@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星灯 — SIYYY.XYZ</title>
+<meta name="description" content="在 siyyy.xyz 的夜空里点亮一颗属于你的星，留下一句话。">
+<meta name="theme-color" content="#05060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367e8f9'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2305060b'/%3E%3Cpath d='M32 10l4.6 17.4L54 32l-17.4 4.6L32 54l-4.6-17.4L10 32l17.4-4.6z' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05060b;
+  --ink:#eef1ff;
+  --muted:#9aa3c0;
+  --cyan:#67e8f9;
+  --violet:#a78bfa;
+  --pink:#f472b6;
+  --line:rgba(255,255,255,.1);
+  --font:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+::selection{background:rgba(167,139,250,.38);color:#fff}
+
+.nebula{
+  position:fixed; inset:-12%; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(42% 36% at 18% 24%, rgba(56,189,248,.17), transparent 70%),
+    radial-gradient(46% 40% at 82% 28%, rgba(167,139,250,.19), transparent 70%),
+    radial-gradient(52% 42% at 52% 92%, rgba(244,114,182,.12), transparent 70%);
+  filter:blur(22px);
+  animation:drift 30s ease-in-out infinite alternate;
+}
+@keyframes drift{ to{ transform:translate3d(-3%,2%,0) scale(1.06) } }
+#sky{ position:fixed; inset:0; z-index:1; display:block; touch-action:manipulation; }
+.noise{
+  position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.045; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 顶栏 */
+.topbar{
+  position:fixed; top:0; left:0; right:0; z-index:10;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:18px clamp(18px,4vw,48px);
+  background:linear-gradient(180deg,rgba(5,6,11,.72),rgba(5,6,11,0));
+}
+.topbar a{
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+  color:var(--muted); text-decoration:none;
+  padding:7px 12px; border-radius:999px; border:1px solid transparent;
+  transition:color .3s,border-color .3s,background .3s;
+}
+.topbar a:hover{ color:#fff; border-color:var(--line); background:rgba(255,255,255,.04); }
+.topbar .brand{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; color:rgba(255,255,255,.65); }
+
+/* 顶部文案 */
+.intro{
+  position:fixed; top:clamp(74px,11vh,120px); left:0; right:0; z-index:5;
+  text-align:center; padding:0 20px; pointer-events:none;
+}
+.kicker{ font-family:var(--mono); font-size:11px; letter-spacing:.3em; color:var(--cyan); opacity:.85; }
+.intro h1{
+  margin:14px 0 0;
+  font-size:clamp(30px,5.4vw,62px); font-weight:800; letter-spacing:-.03em; line-height:1.1;
+  background:linear-gradient(100deg,#fff 10%,#a8b6ff 55%,#f472b6 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.intro p{ margin:12px 0 0; font-size:clamp(13px,1.6vw,15px); color:var(--muted); letter-spacing:.04em; }
+.hint{
+  position:fixed; z-index:5; left:50%; top:clamp(190px,25vh,255px);
+  transform:translateX(-50%); pointer-events:none;
+  font-family:var(--mono); font-size:10px; letter-spacing:.22em;
+  color:rgba(255,255,255,.32); white-space:nowrap;
+  animation:hintFade 1.2s ease-in;
+}
+@keyframes hintFade{ from{ opacity:0 } to{ opacity:1 } }
+
+/* 星星气泡 */
+.bubble{
+  position:fixed; z-index:20;
+  width:min(320px,calc(100vw - 32px));
+  padding:18px 20px 16px;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(12,15,28,.84);
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 22px 60px -18px rgba(0,0,0,.85), 0 0 40px -18px var(--tone,var(--cyan));
+  opacity:0; transform:translateY(8px) scale(.97); pointer-events:none;
+  transition:opacity .28s,transform .28s;
+}
+.bubble.show{ opacity:1; transform:none; pointer-events:auto; }
+.bubble::before{
+  content:""; position:absolute; left:20px; right:20px; top:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--tone,var(--cyan)),transparent);
+}
+.bubble-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.bubble-no{ font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--tone,var(--cyan)); }
+.bubble-close{
+  background:none; border:0; color:var(--muted); font-size:18px; line-height:1;
+  cursor:pointer; padding:0 2px; transition:color .2s;
+}
+.bubble-close:hover{ color:#fff; }
+.bubble-text{
+  margin:13px 0 14px; font-size:16px; line-height:1.7; color:#f0f3ff;
+  overflow-wrap:anywhere; white-space:pre-wrap;
+}
+.bubble-foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.bubble-time{ font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:rgba(255,255,255,.34); }
+.bubble-del{
+  background:none; border:0; cursor:pointer; padding:4px 0;
+  font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+  color:rgba(244,114,182,.8); transition:color .2s;
+}
+.bubble-del:hover{ color:var(--pink); }
+
+/* 底部输入面板 */
+.composer{
+  position:fixed; z-index:10; left:50%; bottom:clamp(16px,3vh,30px);
+  transform:translateX(-50%);
+  width:min(680px,calc(100vw - 28px));
+  padding:16px 18px 14px;
+  border-radius:22px;
+  border:1px solid var(--line);
+  background:rgba(12,15,28,.72);
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 24px 70px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.composer-row{ display:flex; align-items:center; gap:10px; }
+#wish{
+  flex:1; min-width:0;
+  padding:12px 16px; border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);
+  color:var(--ink); font-family:var(--font); font-size:14px;
+  transition:border-color .25s,background .25s;
+}
+#wish::placeholder{ color:rgba(255,255,255,.32); }
+#wish:focus{ outline:none; border-color:rgba(167,139,250,.65); background:rgba(255,255,255,.06); }
+#wish.shake{ animation:shake .35s; border-color:var(--pink); }
+@keyframes shake{ 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+.btn-light{
+  flex:none;
+  padding:12px 20px; border:0; border-radius:14px; cursor:pointer;
+  font-family:var(--font); font-size:14px; font-weight:600; letter-spacing:.06em;
+  color:#04060c;
+  background:linear-gradient(100deg,#67e8f9,#a78bfa 55%,#f472b6);
+  box-shadow:0 8px 30px -10px rgba(167,139,250,.8);
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-light:hover{ transform:translateY(-2px); box-shadow:0 12px 36px -8px rgba(167,139,250,.95); }
+.composer-meta{
+  display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+  margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.07);
+}
+.meta-left{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.counter{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted); }
+.counter b{ color:#fff; font-weight:600; }
+.tones{ display:flex; align-items:center; gap:7px; }
+.tones span{ font-family:var(--mono); font-size:10px; color:rgba(255,255,255,.34); margin-right:2px; }
+.tone{
+  width:18px; height:18px; border-radius:50%; cursor:pointer;
+  border:2px solid transparent; padding:0;
+  background:var(--c); box-shadow:0 0 10px -2px var(--c);
+  transition:transform .2s,border-color .2s;
+}
+.tone:hover{ transform:scale(1.15); }
+.tone.active{ border-color:#fff; transform:scale(1.15); }
+.btn-random{
+  background:none; border:0; cursor:pointer; padding:0;
+  font-family:var(--mono); font-size:10px; letter-spacing:.12em;
+  color:rgba(255,255,255,.42); transition:color .2s;
+}
+.btn-random:hover{ color:var(--cyan); }
+.note{ margin-top:9px; font-size:11px; color:rgba(255,255,255,.28); line-height:1.5; }
+.toast{
+  position:fixed; z-index:30; left:50%; bottom:clamp(160px,24vh,220px);
+  transform:translateX(-50%) translateY(6px);
+  padding:9px 16px; border-radius:999px;
+  border:1px solid var(--line); background:rgba(12,15,28,.9);
+  font-size:12px; color:#eef1ff; letter-spacing:.04em;
+  opacity:0; pointer-events:none; transition:opacity .25s,transform .25s;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+@media (max-width:600px){
+  .topbar{ padding:14px 16px; }
+  .topbar .brand{ display:none; }
+  .intro{ top:76px; }
+  .hint{ top:168px; font-size:9px; }
+  .composer-row{ flex-direction:column; align-items:stretch; }
+  .btn-light{ width:100%; }
+  .composer-meta{ justify-content:center; }
+  .note{ text-align:center; }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+<canvas id="sky" aria-label="夜空星灯，点击星星查看留言"></canvas>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a href="../">← 返回首页</a>
+  <div class="brand">SIYYY.XYZ / 星灯</div>
+  <a href="ref/">工程速查 →</a>
+</header>
+
+<div class="intro" aria-hidden="true">
+  <div class="kicker">STARLIGHT · LOCAL EDITION</div>
+  <h1>把一句话，放上夜空。</h1>
+  <p>点亮一颗属于你的星，让后来的人看见。</p>
+</div>
+<div class="hint" aria-hidden="true">点击星星读一句话 · 空白处写下你的</div>
+
+<div class="bubble" id="bubble" role="dialog" aria-label="星星留言" aria-hidden="true">
+  <div class="bubble-head">
+    <span class="bubble-no" id="bNo">STAR · 001</span>
+    <button class="bubble-close" id="bClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="bubble-text" id="bText"></div>
+  <div class="bubble-foot">
+    <span class="bubble-time" id="bTime"></span>
+    <button class="bubble-del" id="bDel" type="button" hidden>收回这颗星</button>
+  </div>
+</div>
+
+<section class="composer" aria-label="点亮星灯">
+  <div class="composer-row">
+    <input id="wish" type="text" maxlength="30" autocomplete="off" placeholder="写一句 ≤30 字的话，放上夜空…" aria-label="想留在夜空里的话">
+    <button class="btn-light" id="lightBtn" type="button">点亮一颗星</button>
+  </div>
+  <div class="composer-meta">
+    <div class="meta-left">
+      <div class="counter">夜空共 <b id="total">0</b> 颗星 · 你点亮了 <b id="mine">0</b> 颗</div>
+      <div class="tones" aria-label="选择星星颜色">
+        <span>颜色</span>
+        <button class="tone active" type="button" data-tone="cyan" style="--c:#67e8f9" aria-label="青色"></button>
+        <button class="tone" type="button" data-tone="violet" style="--c:#a78bfa" aria-label="紫色"></button>
+        <button class="tone" type="button" data-tone="pink" style="--c:#f472b6" aria-label="粉色"></button>
+        <button class="tone" type="button" data-tone="white" style="--c:#e2e8f0" aria-label="白色"></button>
+      </div>
+    </div>
+    <button class="btn-random" id="randomBtn" type="button">随机读一颗 ✦</button>
+  </div>
+  <div class="note">本地演示版：留言仅保存在你当前浏览器（localStorage），换设备或清理缓存会消失；接入数据库后即可跨访客共享。</div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'siyyy_starlight_v1';
+  var TONES = {
+    cyan:   { rgb:'103,232,249', hex:'#67e8f9' },
+    violet: { rgb:'167,139,250', hex:'#a78bfa' },
+    pink:   { rgb:'244,114,182', hex:'#f472b6' },
+    white:  { rgb:'226,232,240', hex:'#e2e8f0' }
+  };
+  var PRESET = [
+    { id:'p1', text:'今晚的风刚好，适合把心事交给天空。', x:.20, y:.40, tone:'cyan',   time:'夜空原有' },
+    { id:'p2', text:'愿屏幕前的你，也有一盏不灭的灯。',   x:.78, y:.37, tone:'violet', time:'夜空原有' },
+    { id:'p3', text:'第一次来到这里，留个坐标。',         x:.42, y:.58, tone:'pink',   time:'夜空原有' },
+    { id:'p4', text:'慢慢来，比较快。',                   x:.63, y:.48, tone:'white',  time:'夜空原有' },
+    { id:'p5', text:'写代码和看星星，都是和世界对话。',   x:.14, y:.66, tone:'violet', time:'夜空原有' },
+    { id:'p6', text:'2026，一切才刚开始。',               x:.87, y:.62, tone:'cyan',   time:'夜空原有' }
+  ];
+
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var canvas = document.getElementById('sky');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+  var bgStars = [];
+  var meta = loadMine();
+  var stars = [];
+  var hovered = null;
+  var activeStar = null;
+  var rafId = null, lastT = 0, nextMeteor = 0;
+  var meteors = [];
+
+  var wish = document.getElementById('wish');
+  var lightBtn = document.getElementById('lightBtn');
+  var randomBtn = document.getElementById('randomBtn');
+  var totalEl = document.getElementById('total');
+  var mineEl = document.getElementById('mine');
+  var bubble = document.getElementById('bubble');
+  var bNo = document.getElementById('bNo');
+  var bText = document.getElementById('bText');
+  var bTime = document.getElementById('bTime');
+  var bDel = document.getElementById('bDel');
+  var bClose = document.getElementById('bClose');
+  var toastEl = document.getElementById('toast');
+  var chosenTone = 'cyan';
+  var toastTimer = null;
+
+  function loadMine(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function(s){
+        return s && typeof s.text === 'string' && typeof s.x === 'number' && typeof s.y === 'number' && TONES[s.tone];
+      }) : [];
+    } catch(e){ return []; }
+  }
+  function saveMine(){
+    try { localStorage.setItem(KEY, JSON.stringify(meta)); } catch(e){ /* 隐私模式降级为内存 */ }
+  }
+
+  function buildStars(){
+    stars = PRESET.concat(meta).map(function(s, i){
+      return Object.assign({}, s, { born: -999, mine: i >= PRESET.length });
+    });
+    updateCount();
+  }
+  function updateCount(){
+    totalEl.textContent = String(stars.length);
+    mineEl.textContent = String(meta.length);
+  }
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bgStars = [];
+    var n = Math.round(Math.min(240, Math.max(90, (W * H) / 6500)));
+    for (var i = 0; i < n; i++) {
+      bgStars.push({
+        x: Math.random(), y: Math.random(),
+        r: 0.3 + Math.random() * 1.15,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 1.2,
+        a: 0.2 + Math.random() * 0.6
+      });
+    }
+    if (activeStar) positionBubble(activeStar);
+    if (reduce) render(0);
+  }
+
+  function spawnMeteor(){
+    var speed = 520 + Math.random() * 340;
+    var ang = 0.34 + Math.random() * 0.2;
+    meteors.push({
+      x: -50 + Math.random() * W * 0.6,
+      y: -30 - Math.random() * H * 0.1,
+      vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      len: 80 + Math.random() * 100, age: 0, life: 1.1 + Math.random() * .8
+    });
+  }
+
+  function render(dt){
+    var time = performance.now() / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    // 背景微星
+    for (var i = 0; i < bgStars.length; i++) {
+      var b = bgStars[i];
+      var tw = reduce ? 1 : 0.6 + 0.4 * Math.sin(time * b.speed + b.phase);
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(226,232,255,' + (b.a * tw).toFixed(3) + ')';
+      ctx.arc(b.x * W, b.y * H, b.r, 0, 6.2832);
+      ctx.fill();
+    }
+
+    // 流星
+    if (!reduce) {
+      if (time > nextMeteor) { spawnMeteor(); nextMeteor = time + 3 + Math.random() * 4; }
+      for (var m = meteors.length - 1; m >= 0; m--) {
+        var mm = meteors[m];
+        mm.age += dt; mm.x += mm.vx * dt; mm.y += mm.vy * dt;
+        var k = mm.age / mm.life;
+        if (k >= 1 || mm.x > W + 200 || mm.y > H + 200) { meteors.splice(m, 1); continue; }
+        var fade = k < .15 ? k / .15 : (1 - k) / .85;
+        var norm = Math.sqrt(mm.vx * mm.vx + mm.vy * mm.vy);
+        var tx = mm.x - mm.vx / norm * mm.len, ty = mm.y - mm.vy / norm * mm.len;
+        var g = ctx.createLinearGradient(mm.x, mm.y, tx, ty);
+        g.addColorStop(0, 'rgba(255,255,255,' + (.8 * fade).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(167,196,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(mm.x, mm.y); ctx.lineTo(tx, ty); ctx.stroke();
+      }
+    }
+
+    // 星灯
+    for (var j = 0; j < stars.length; j++) {
+      var s = stars[j];
+      var sx = s.x * W, sy = s.y * H;
+      var tone = TONES[s.tone] || TONES.cyan;
+      var pulse = reduce ? 1 : 0.82 + 0.18 * Math.sin(time * 1.6 + j * 1.7);
+      var isHot = (hovered === s || activeStar === s);
+      var bloom = Math.max(0, Math.min(1, (time - s.born) / 0.9));
+      var expand = s.born > -900 && bloom < 1 ? (1 - bloom) * 26 : 0;
+      var halo = (isHot ? 42 : 26) + expand;
+
+      var grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, halo);
+      grad.addColorStop(0, 'rgba(' + tone.rgb + ',' + ((isHot ? .55 : .38) * pulse).toFixed(3) + ')');
+      grad.addColorStop(0.35, 'rgba(' + tone.rgb + ',' + ((isHot ? .18 : .11) * pulse).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(' + tone.rgb + ',0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(sx, sy, halo, 0, 6.2832); ctx.fill();
+
+      var arm = isHot ? 13 : 8;
+      ctx.strokeStyle = 'rgba(' + tone.rgb + ',' + ((isHot ? .75 : .42) * pulse).toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx - arm, sy); ctx.lineTo(sx + arm, sy);
+      ctx.moveTo(sx, sy - arm); ctx.lineTo(sx, sy + arm);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,' + (isHot ? 1 : .92) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy, isHot ? 3.4 : 2.5, 0, 6.2832); ctx.fill();
+
+      if (isHot) {
+        ctx.strokeStyle = 'rgba(' + tone.rgb + ',.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 6.2832); ctx.stroke();
+      }
+    }
+  }
+
+  function tick(now){
+    if (!lastT) lastT = now;
+    var dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+    render(dt);
+    rafId = requestAnimationFrame(tick);
+  }
+  function start(){ if (rafId == null) { lastT = 0; rafId = requestAnimationFrame(tick); } }
+  function stop(){ if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; } }
+
+  function hitStar(clientX, clientY){
+    var hit = null, best = 26;
+    for (var i = 0; i < stars.length; i++) {
+      var dx = clientX - stars[i].x * W;
+      var dy = clientY - stars[i].y * H;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < best) { best = d; hit = stars[i]; }
+    }
+    return hit;
+  }
+
+  function positionBubble(s){
+    var sx = s.x * W, sy = s.y * H;
+    var bw = bubble.offsetWidth || 320, bh = bubble.offsetHeight || 160;
+    var left = Math.max(16, Math.min(W - bw - 16, sx - bw / 2));
+    var top = sy - bh - 24;
+    if (top < 110) top = Math.min(H - bh - 16, sy + 28);
+    top = Math.max(80, Math.min(H - bh - 16, top));
+    bubble.style.left = Math.round(left) + 'px';
+    bubble.style.top = Math.round(top) + 'px';
+  }
+
+  function showBubble(s){
+    activeStar = s;
+    var tone = TONES[s.tone] || TONES.cyan;
+    bubble.style.setProperty('--tone', tone.hex);
+    bNo.textContent = 'STAR · ' + String(stars.indexOf(s) + 1).padStart(3, '0');
+    bText.textContent = s.text;
+    bTime.textContent = s.mine ? ('你点亮于 ' + s.time) : s.time;
+    bDel.hidden = !s.mine;
+    bubble.classList.add('show');
+    bubble.setAttribute('aria-hidden', 'false');
+    positionBubble(s);
+    if (reduce) render(0);
+  }
+  function hideBubble(){
+    activeStar = null;
+    bubble.classList.remove('show');
+    bubble.setAttribute('aria-hidden', 'true');
+    if (reduce) render(0);
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+
+  function pickSpot(){
+    var x, y, ok, tries = 0;
+    do {
+      x = 0.08 + Math.random() * 0.84;
+      y = 0.27 + Math.random() * 0.46;
+      ok = true;
+      for (var i = 0; i < stars.length; i++) {
+        var dx = (x - stars[i].x) * W, dy = (y - stars[i].y) * H;
+        if (Math.sqrt(dx * dx + dy * dy) < 48) { ok = false; break; }
+      }
+      tries++;
+    } while (!ok && tries < 30);
+    return { x:x, y:y };
+  }
+
+  function addStar(){
+    var text = wish.value.trim();
+    if (!text) {
+      wish.classList.remove('shake');
+      void wish.offsetWidth;
+      wish.classList.add('shake');
+      wish.focus();
+      return;
+    }
+    var spot = pickSpot();
+    var now = new Date();
+    var stamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') +
+                ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    var item = {
+      id: 'm' + Date.now() + Math.floor(Math.random() * 1000),
+      text: text, x: spot.x, y: spot.y, tone: chosenTone, time: stamp, mine: true
+    };
+    meta.push(item);
+    saveMine();
+    wish.value = '';
+    buildStars();
+    var added = stars[stars.length - 1];
+    added.born = performance.now() / 1000;
+    showBubble(added);
+    toast('第 ' + stars.length + ' 颗星已点亮 ✦');
+    if (reduce) render(0);
+  }
+
+  canvas.addEventListener('pointermove', function(e){
+    hovered = hitStar(e.clientX, e.clientY);
+    canvas.style.cursor = hovered ? 'pointer' : 'default';
+    if (reduce) render(0);
+  });
+  canvas.addEventListener('pointerdown', function(e){
+    var s = hitStar(e.clientX, e.clientY);
+    if (s) showBubble(s);
+    else hideBubble();
+  });
+  lightBtn.addEventListener('click', addStar);
+  wish.addEventListener('keydown', function(e){ if (e.key === 'Enter') addStar(); });
+  bClose.addEventListener('click', hideBubble);
+  bDel.addEventListener('click', function(){
+    if (!activeStar || !activeStar.mine) return;
+    meta = meta.filter(function(s){ return s.id !== activeStar.id; });
+    saveMine();
+    hideBubble();
+    buildStars();
+    toast('这颗星已收回');
+    if (reduce) render(0);
+  });
+  randomBtn.addEventListener('click', function(){
+    if (!stars.length) return;
+    showBubble(stars[Math.floor(Math.random() * stars.length)]);
+  });
+  document.querySelectorAll('.tone').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tone').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      chosenTone = btn.getAttribute('data-tone');
+    });
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideBubble(); });
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120); }, { passive:true });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) stop(); else if (!reduce) start(); });
+
+  buildStars();
+  resize();
+  if (reduce) render(0);
+  else { nextMeteor = performance.now() / 1000 + 2.5; start(); }
+})();
+</script>
+</body>
+</html>

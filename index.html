@@ -103,6 +103,15 @@ body{
 }
 .pill .dot{ width:6px; height:6px; border-radius:50%; background:#34d399; box-shadow:0 0 10px #34d399; animation:pulse 2s ease-in-out infinite; }
 @keyframes pulse{ 50%{ opacity:.35 } }
+.nav-right{ display:flex; align-items:center; gap:14px; }
+.nav-link{
+  padding:7px 13px; border-radius:999px;
+  border:1px solid transparent;
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+  color:var(--muted); text-decoration:none;
+  transition:color .3s,border-color .3s,background .3s;
+}
+.nav-link:hover{ color:#fff; border-color:var(--line); background:rgba(255,255,255,.04); }
 
 /* ---------- 内容层 ---------- */
 .wrap{ position:relative; z-index:3; }
@@ -406,7 +415,10 @@ body{
     </svg>
     <span>SIYYY.XYZ</span>
   </div>
-  <div class="pill"><span class="dot"></span>ONLINE</div>
+  <div class="nav-right">
+    <a class="nav-link" href="tools/">星灯 · 速查</a>
+    <div class="pill"><span class="dot"></span>ONLINE</div>
+  </div>
 </header>
 
 <main class="wrap">
