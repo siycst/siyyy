@@ -193,7 +193,7 @@ body.tmap #globe{opacity:0;pointer-events:none}
     <button class="tab" type="button" data-layer="satellites" role="tab" aria-selected="false">卫星</button>
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">星轨视图仅绘数学经纬网与信息光点，不含行政边界；正式底图可切换至腾讯地图合规图层。</div>
+  <div class="panel-foot">星面为抽象光纹，仅绘数学经纬网与信息光点，不含陆地轮廓与行政边界；接入自有 key 后可切换至合规底图。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -206,6 +206,7 @@ body.tmap #globe{opacity:0;pointer-events:none}
   <button class="ctrl on sep" type="button" id="spinBtn">⟳ 自转</button>
   <button class="ctrl" type="button" id="speedBtn">1× 速度</button>
   <button class="ctrl" type="button" id="resetBtn">⌖ 复位</button>
+  <button class="ctrl on sep" type="button" data-toggle="surface">◐ 星面</button>
   <button class="ctrl sep" type="button" id="tmapBtn">合规底图</button>
   <span class="clock" id="clock">UTC --:--:--</span>
 </div>
@@ -235,6 +236,10 @@ body.tmap #globe{opacity:0;pointer-events:none}
      ========================================================== */
   var TMAP_KEY = "请在腾讯位置服务开放平台自行申请 key 并替换此占位符";
   var TMAP_PLACEHOLDER = "请在腾讯位置服务开放平台自行申请 key 并替换此占位符";
+
+  /* 固定星面纹理接口：留空则使用下方程序生成的抽象星球光纹（无陆地轮廓、无国界）。
+     之后如需替换为自己的合规纹理或底图切片，把地址填到这里即可；加载失败会自动回退。 */
+  var SURFACE_TEXTURE_URL = '';
 
   /* 演示数据：全部为前端内置样例，动态推进但并非真实实时数据。
      接入真实数据时，可在此替换 CITIES / FLIGHTS / WEATHER / NEWS / SATS 的生成逻辑。 */
@@ -297,7 +302,7 @@ body.tmap #globe{opacity:0;pointer-events:none}
     {id:'s4', name:'Sentinel-2A', type:'地球观测卫星', inc:98.6, alt:'786 km', speed:'7.45 km/s', period:100, color:'#f472b6', phase:5.1}
   ];
 
-  var layers = {flights:true, weather:true, news:true, satellites:true};
+  var layers = {flights:true, weather:true, news:true, satellites:true, surface:true};
   var activeLayer = 'flights';
   var selected = {type:'flight', id:'f1'};
   var spin = true, speedIdx = 0, speeds = [1, 5, 20];
@@ -392,6 +397,100 @@ body.tmap #globe{opacity:0;pointer-events:none}
     ctx.globalAlpha = 1;
   }
 
+  /* ---------- 固定星面纹理（抽象海洋光纹，不含陆地轮廓与行政边界） ---------- */
+  var surfaceTex = null, surfaceImg = null;
+  function buildSurfaceTexture(){
+    var tw = 1024, th = 512;
+    var c = document.createElement('canvas');
+    c.width = tw; c.height = th;
+    var g = c.getContext('2d');
+    // 首尾色一致，保证水平与垂直平铺无接缝
+    var bg = g.createLinearGradient(0,0,0,th);
+    bg.addColorStop(0,'#071b36');
+    bg.addColorStop(.24,'#174473');
+    bg.addColorStop(.5,'#0f3058');
+    bg.addColorStop(.76,'#16406d');
+    bg.addColorStop(1,'#071b36');
+    g.fillStyle = bg; g.fillRect(0,0,tw,th);
+
+    // 固定参数的柔和光斑（模拟洋流/深海反光；水平环绕平铺消除接缝）
+    var blobs = [
+      [120,140,190,'56,189,248',.24],[330,320,220,'99,102,241',.19],
+      [520,110,170,'45,212,191',.16],[710,370,210,'56,189,248',.22],
+      [910,210,190,'129,140,248',.18],[220,420,150,'14,165,233',.21],
+      [620,260,160,'45,212,191',.14],[840,80,180,'56,189,248',.18],
+      [430,190,130,'103,232,249',.14],[980,430,160,'99,102,241',.16],
+      [270,240,120,'14,165,233',.13],[775,230,130,'103,232,249',.12]
+    ];
+    for (var i=0;i<blobs.length;i++){
+      var b = blobs[i];
+      for (var wrap=-1;wrap<=1;wrap++){
+        var bx = b[0] + wrap*tw;
+        if (bx + b[2] < 0 || bx - b[2] > tw) continue;
+        var rg = g.createRadialGradient(bx,b[1],b[2]*.06,bx,b[1],b[2]);
+        rg.addColorStop(0,'rgba('+b[3]+','+b[4]+')');
+        rg.addColorStop(.55,'rgba('+b[3]+','+(b[4]*.35)+')');
+        rg.addColorStop(1,'rgba('+b[3]+',0)');
+        g.fillStyle = rg;
+        g.fillRect(bx-b[2],b[1]-b[2],b[2]*2,b[2]*2);
+      }
+    }
+    // 极淡的纬向流光带
+    g.lineCap = 'round';
+    for (var k=0;k<3;k++){
+      var y0 = 100 + k*150;
+      g.strokeStyle = 'rgba(186,230,253,' + (k%2 ? '.028' : '.02') + ')';
+      g.lineWidth = 8 + (k%2)*5;
+      g.beginPath();
+      for (var x=0;x<=tw;x+=16){
+        var y = y0 + Math.sin(x*.012 + k*1.6)*20 + Math.cos(x*.027 - k)*8;
+        if (x===0) g.moveTo(x,y); else g.lineTo(x,y);
+      }
+      g.stroke();
+    }
+    // 确定性海面微光点，增加表面质感（不构成任何轮廓或边界）
+    var seed = 137;
+    function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for (var p=0;p<220;p++){
+      var px = rnd()*tw, py = 24 + rnd()*(th-48), pr = .5 + rnd()*1.1;
+      g.fillStyle = 'rgba(186,230,253,' + (.05 + rnd()*.12).toFixed(3) + ')';
+      g.beginPath(); g.arc(px,py,pr,0,6.283); g.fill();
+    }
+    return c;
+  }
+  surfaceTex = buildSurfaceTexture();
+  if (SURFACE_TEXTURE_URL){
+    var texLoader = new Image();
+    texLoader.onload = function(){ surfaceImg = texLoader; };
+    texLoader.onerror = function(){ surfaceImg = null; };
+    texLoader.src = SURFACE_TEXTURE_URL;
+  }
+  function drawSurface(){
+    var img = surfaceImg || surfaceTex;
+    if (!img || !layers.surface) return;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CX,CY,R*.997,0,6.283); ctx.clip();
+    // 等距圆柱贴图：360° 经度映射为 4R 宽，随 rotY / rotX 与经纬网同步滚动
+    var dw = R*4, dh = R*2;
+    var centerLng = ((-rotY / RAD) % 360 + 540) % 360 - 180;
+    var u = (centerLng + 180) / 360;
+    var dx = CX - u*dw;
+    var dy = CY + Math.sin(rotX)*R - dh/2;
+    for (var my=-1;my<=1;my++){
+      for (var mx=-1;mx<=1;mx++){
+        ctx.drawImage(img, dx+mx*dw, dy+my*dh, dw, dh);
+      }
+    }
+    // 球面明暗压边，让纹理贴合球体
+    var shade = ctx.createRadialGradient(CX-R*.3,CY-R*.32,R*.06,CX,CY,R*1.04);
+    shade.addColorStop(0,'rgba(255,255,255,.04)');
+    shade.addColorStop(.45,'rgba(6,18,38,.06)');
+    shade.addColorStop(.78,'rgba(3,8,20,.44)');
+    shade.addColorStop(1,'rgba(2,5,14,.84)');
+    ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(CX,CY,R,0,6.283); ctx.fill();
+    ctx.restore();
+  }
+
   /* ---------- 球体与经纬网 ---------- */
   function drawSphere(){
     // 大气外辉光
@@ -408,6 +507,9 @@ body.tmap #globe{opacity:0;pointer-events:none}
     body.addColorStop(.78,'#071225');
     body.addColorStop(1,'#040812');
     ctx.fillStyle = body; ctx.beginPath(); ctx.arc(CX,CY,R,0,6.283); ctx.fill();
+
+    // 固定抽象星面纹理（可在 SURFACE_TEXTURE_URL 处替换为自己的合规纹理）
+    drawSurface();
 
     // 晨昏高光
     var light = ctx.createRadialGradient(CX-R*.35,CY-R*.35,R*.05,CX-R*.1,CY-R*.1,R*.95);
