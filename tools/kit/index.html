@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>随身工具箱 — SIYYY.XYZ</title>
+<meta name="description" content="时间戳、Base64/URL 编解码、JSON 格式化、UUID 生成、颜色换算：全部本地运行，不上传任何内容。">
+<meta name="theme-color" content="#05060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060b'/%3E%3Cpath d='M14 20h16v6H20v8h10v6H14zM36 20h6l8 20h-6l-1.3-3.5h-7.4L34 40h-6zm3 7l2.3 6h-4.6z' fill='%2367e8f9'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05060b; --ink:#eef1ff; --muted:#9aa3c0;
+  --cyan:#67e8f9; --violet:#a78bfa; --pink:#f472b6;
+  --line:rgba(255,255,255,.1); --card:rgba(255,255,255,.035);
+  --font:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:rgba(167,139,250,.38);color:#fff}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:#05060b}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#22d3ee,#a78bfa);border-radius:9px;border:2px solid #05060b}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.nebula{position:fixed;inset:-12%;z-index:0;pointer-events:none;
+  background:radial-gradient(42% 36% at 16% 20%,rgba(56,189,248,.14),transparent 70%),
+  radial-gradient(46% 40% at 84% 26%,rgba(167,139,250,.17),transparent 70%),
+  radial-gradient(52% 42% at 52% 94%,rgba(244,114,182,.1),transparent 70%);
+  filter:blur(22px);animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+.noise{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.04;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:2}
+
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px clamp(18px,4vw,48px);background:rgba(5,6,11,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar a{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);text-decoration:none;
+  padding:6px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.25s}
+.topbar a:hover{color:#fff;border-color:var(--line);background:rgba(255,255,255,.05)}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.7)}
+.topbar .links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:620px){.topbar .links a.hide-sm{display:none}}
+
+.container{max-width:1000px;margin:0 auto;padding:clamp(28px,5vw,56px) 20px 72px}
+.hero{margin-bottom:30px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--cyan)}
+.hero h1{margin:12px 0 10px;font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.15;
+  background:linear-gradient(100deg,#fff 12%,#a8b6ff 58%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.8;max-width:640px}
+.badge{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em}
+.badge i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:10px 16px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);cursor:pointer;transition:.25s}
+.tab:hover{color:#fff;border-color:rgba(167,139,250,.45)}
+.tab.active{color:#fff;background:linear-gradient(120deg,rgba(103,232,249,.16),rgba(167,139,250,.2));border-color:rgba(103,232,249,.45);box-shadow:0 0 20px rgba(103,232,249,.08)}
+.panel{display:none}
+.panel.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(16px,2.6vw,24px);margin-bottom:16px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card h2{margin:0 0 6px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px}
+.card h2::before{content:'';width:3px;height:16px;border-radius:3px;background:linear-gradient(180deg,var(--cyan),var(--violet))}
+.card .desc{margin:0 0 17px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],textarea,select{
+  background:rgba(5,6,11,.65);border:1px solid var(--line);border-radius:10px;color:#fff;
+  font-family:var(--mono);font-size:13px;padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,textarea:focus,select:focus{border-color:rgba(103,232,249,.6);box-shadow:0 0 0 3px rgba(103,232,249,.08)}
+textarea{resize:vertical;min-height:132px;line-height:1.65}
+select{width:auto;min-width:132px;cursor:pointer}
+.btn{font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:10px 16px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);transition:.22s;white-space:nowrap}
+.btn:hover{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.12);transform:translateY(-1px)}
+.btn.primary{border-color:rgba(103,232,249,.5);color:#061018;font-weight:700;
+  background:linear-gradient(120deg,#67e8f9,#a78bfa)}
+.btn.primary:hover{box-shadow:0 6px 22px rgba(103,232,249,.25)}
+.grid{display:grid;gap:12px}
+.grid.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.grid.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid.cols4,.grid.cols2{grid-template-columns:1fr}}
+
+.stat{position:relative;border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01));cursor:pointer;transition:.2s}
+.stat:hover{border-color:rgba(103,232,249,.45);transform:translateY(-2px)}
+.stat .label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:7px}
+.stat .value{font-family:var(--mono);font-size:clamp(13px,1.8vw,16px);color:#fff;word-break:break-all;line-height:1.4}
+.stat .copy-hint{position:absolute;top:10px;right:10px;font-size:10px;color:var(--cyan);opacity:0;transition:.2s}
+.stat:hover .copy-hint{opacity:1}
+
+.result{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,6,11,.6);padding:15px}
+.result .res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.result pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:#dbe4ff;max-height:320px;overflow:auto}
+.result.err{border-color:rgba(251,113,133,.4)}
+.result.err pre{color:#fb7185}
+.meta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px}
+
+.pass-list{margin-top:14px;display:grid;gap:8px}
+.pass-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(5,6,11,.55);font-family:var(--mono);font-size:13px;cursor:pointer;transition:.2s}
+.pass-item:hover{border-color:rgba(103,232,249,.5);background:rgba(103,232,249,.06)}
+.pass-item span{word-break:break-all}
+.pass-item em{font-style:normal;font-size:10px;color:var(--cyan);flex:none}
+
+.color-main{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+input[type=color]{width:74px;height:56px;border:1px solid var(--line);border-radius:12px;padding:3px;background:rgba(255,255,255,.04);cursor:pointer}
+.color-main input[type=text]{max-width:190px;font-size:16px}
+.swatch-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.swatch{border-radius:10px;border:1px solid var(--line);overflow:hidden;cursor:pointer;transition:.2s}
+.swatch:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
+.swatch .chip{height:54px}
+.swatch .cap{padding:7px 5px;text-align:center;font-family:var(--mono);font-size:10px;color:var(--muted);background:rgba(5,6,11,.6)}
+.contrast{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.8}
+.contrast b{color:#fff}
+.tag-ok{color:#6ee7b7}.tag-no{color:#fb7185}
+
+.foot{text-align:center;padding:22px 16px 34px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(154,163,192,.55);border-top:1px solid var(--line)}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);z-index:30;
+  padding:9px 18px;border-radius:999px;background:rgba(13,16,28,.94);border:1px solid rgba(103,232,249,.45);
+  color:var(--cyan);font-family:var(--mono);font-size:12px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <a href="../../">← 返回首页</a>
+    <div class="brand">SIYYY.XYZ / 工具箱</div>
+    <div class="links">
+      <a href="../" class="hide-sm">星灯</a>
+      <a href="ref/" class="hide-sm">速查</a>
+      <a href="../earth/" class="hide-sm">地球</a>
+      <a href="term/">终端 →</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <div class="kicker">DAILY KIT · LOCAL ONLY</div>
+      <h1>随身工具箱</h1>
+      <p>时间戳、编解码、JSON、UUID 与颜色换算，五个高频小工具放在一屏。不用注册、不联网、不上传，所有计算只发生在你的浏览器里。</p>
+      <div class="badge"><i></i>ZERO NETWORK · 点任意结果即可复制</div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="工具分类">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-panel="time">时间戳</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="encode">编码转换</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="json">JSON</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="uuid">UUID</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="color">颜色</button>
+    </div>
+
+    <!-- 1 时间戳 -->
+    <section class="panel active" id="panel-time" role="tabpanel">
+      <div class="card">
+        <h2>此刻</h2>
+        <p class="desc">每秒自动刷新，点卡片复制数值。</p>
+        <div class="grid cols4">
+          <div class="stat" data-copy="tSec"><div class="copy-hint">复制</div><div class="label">UNIX 秒</div><div class="value" id="tSec">-</div></div>
+          <div class="stat" data-copy="tMs"><div class="copy-hint">复制</div><div class="label">UNIX 毫秒</div><div class="value" id="tMs">-</div></div>
+          <div class="stat" data-copy="tLocal"><div class="copy-hint">复制</div><div class="label">本地时间</div><div class="value" id="tLocal">-</div></div>
+          <div class="stat" data-copy="tIso"><div class="copy-hint">复制</div><div class="label">ISO 8601</div><div class="value" id="tIso">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>时间戳 ↔ 日期</h2>
+        <p class="desc">输入 10 位秒、13 位毫秒时间戳，或形如 2026-12-25 22:00:00 的日期，自动识别并双向转换。</p>
+        <div class="row">
+          <input id="tsInput" type="text" placeholder="例如 1766666400 或 2026-12-25 22:00:00" aria-label="时间戳或日期">
+          <button class="btn primary" id="tsGo" type="button">转换</button>
+          <button class="btn" id="tsNow" type="button">填入此刻</button>
+        </div>
+        <div class="result" id="tsResult"><div class="res-head"><span>转换结果</span></div><pre id="tsOut">输入内容后点「转换」…</pre></div>
+      </div>
+    </section>
+
+    <!-- 2 编码转换 -->
+    <section class="panel" id="panel-encode" role="tabpanel">
+      <div class="card">
+        <h2>文本编解码</h2>
+        <p class="desc">Base64 完整支持中文与 Emoji（UTF-8），全部本地处理。</p>
+        <div class="row" style="margin-bottom:12px">
+          <select id="encMode" aria-label="编码方式">
+            <option value="b64">Base64</option>
+            <option value="url">URL 编解码</option>
+            <option value="html">HTML 实体</option>
+            <option value="unicode">Unicode \u 转义</option>
+          </select>
+          <button class="btn primary" id="encBtn" type="button">编码 →</button>
+          <button class="btn" id="decBtn" type="button">← 解码</button>
+          <button class="btn" id="swapBtn" type="button">⇅ 交换</button>
+        </div>
+        <div class="grid cols2">
+          <div><div class="meta" style="margin:0 0 6px">输入</div><textarea id="encIn" placeholder="在这里输入文本…"></textarea></div>
+          <div><div class="meta" style="margin:0 0 6px">输出（点下方按钮复制）</div><textarea id="encOut" placeholder="结果会出现在这里…" readonly></textarea></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="encCopy" type="button">复制输出</button></div>
+      </div>
+    </section>
+
+    <!-- 3 JSON -->
+    <section class="panel" id="panel-json" role="tabpanel">
+      <div class="card">
+        <h2>JSON 格式化与校验</h2>
+        <p class="desc">粘贴 JSON，一键美化、压缩或找出语法错误；同样不上传任何数据。</p>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn primary" id="jsonPretty2" type="button">美化 · 2 空格</button>
+          <button class="btn" id="jsonPretty4" type="button">美化 · 4 空格</button>
+          <button class="btn" id="jsonMin" type="button">压缩成一行</button>
+          <button class="btn" id="jsonCopy" type="button">复制结果</button>
+        </div>
+        <div class="grid cols2">
+          <div><div class="meta" style="margin:0 0 6px">输入</div><textarea id="jsonIn" placeholder='{"hello":"siyyy","stars":6}'></textarea></div>
+          <div><div class="meta" style="margin:0 0 6px">输出</div><textarea id="jsonOut" placeholder="格式化结果…" readonly></textarea></div>
+        </div>
+        <div class="result" id="jsonResult"><div class="res-head"><span>状态</span></div><pre id="jsonStatus">等待输入…</pre></div>
+      </div>
+    </section>
+
+    <!-- 4 UUID -->
+    <section class="panel" id="panel-uuid" role="tabpanel">
+      <div class="card">
+        <h2>UUID v4 生成</h2>
+        <p class="desc">生成标准 128 位随机标识符，优先使用浏览器加密级随机源；点击任意一条即可复制。</p>
+        <div class="row">
+          <button class="btn primary" id="genUuid1" type="button">生成 1 个</button>
+          <button class="btn" id="genUuid5" type="button">生成 5 个</button>
+          <button class="btn" id="genUuid20" type="button">生成 20 个</button>
+        </div>
+        <div class="pass-list" id="uuidList"></div>
+      </div>
+    </section>
+
+    <!-- 5 颜色 -->
+    <section class="panel" id="panel-color" role="tabpanel">
+      <div class="card">
+        <h2>颜色换算与对比度</h2>
+        <p class="desc">选色或输入 HEX，实时得到 RGB / HSL、5 档色阶，以及白字 / 黑字谁更清晰（WCAG）。</p>
+        <div class="color-main">
+          <input id="colorPicker" type="color" value="#67e8f9" aria-label="选择颜色">
+          <input id="hexInput" type="text" value="#67E8F9" maxlength="7" aria-label="HEX 颜色值">
+          <button class="btn" id="copyHex" type="button">复制 HEX</button>
+        </div>
+        <div class="grid cols4">
+          <div class="stat" data-cfmt="hex"><div class="copy-hint">复制</div><div class="label">HEX</div><div class="value" id="cHex">-</div></div>
+          <div class="stat" data-cfmt="rgb"><div class="copy-hint">复制</div><div class="label">RGB</div><div class="value" id="cRgb">-</div></div>
+          <div class="stat" data-cfmt="hsl"><div class="copy-hint">复制</div><div class="label">HSL</div><div class="value" id="cHsl">-</div></div>
+          <div class="stat" data-cfmt="int"><div class="copy-hint">复制</div><div class="label">CSS 变量 / 整数</div><div class="value" id="cInt">-</div></div>
+        </div>
+        <div style="margin-top:20px">
+          <div class="meta" style="margin-bottom:6px">明暗色阶（点击色块复制 HEX）</div>
+          <div class="swatch-row" id="swatchRow"></div>
+        </div>
+        <div class="contrast" id="contrast"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      SIYYY.XYZ · 全部在本地浏览器运行 · <a href="term/">去终端逛逛 →</a>
+    </footer>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+  var toastEl = document.getElementById('toast'), toastTimer = null;
+  function toast(m){
+    toastEl.textContent = m; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1700);
+  }
+  function copy(text, okMsg){
+    if (!text) return;
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(okMsg || '已复制'); }
+      catch(e){ toast('复制失败，请手动选中'); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg || '已复制'); }, fallback);
+    } else fallback();
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function $(id){ return document.getElementById(id); }
+
+  /* Tabs */
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(x){ x.classList.remove('active'); x.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      t.classList.add('active'); t.setAttribute('aria-selected','true');
+      $('panel-' + t.dataset.panel).classList.add('active');
+    });
+  });
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function localStr(d){
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  function tick(){
+    var d = new Date();
+    $('tSec').textContent = Math.floor(d.getTime()/1000);
+    $('tMs').textContent = d.getTime();
+    $('tLocal').textContent = localStr(d);
+    $('tIso').textContent = d.toISOString();
+  }
+  tick(); setInterval(tick, 1000);
+  document.querySelectorAll('.stat[data-copy]').forEach(function(el){
+    el.addEventListener('click',function(){ copy($(el.dataset.copy).textContent); });
+  });
+
+  /* 时间戳转换 */
+  function relTime(ms){
+    var diff = ms - Date.now(), abs = Math.abs(diff), unit, n;
+    if (abs < 60000){ unit='秒'; n=Math.round(abs/1000); }
+    else if (abs < 3600000){ unit='分钟'; n=Math.round(abs/60000); }
+    else if (abs < 86400000){ unit='小时'; n=Math.round(abs/3600000); }
+    else { unit='天'; n=Math.round(abs/86400000); }
+    return (diff >= 0 ? '约 ' : '已过去 ') + n + ' ' + unit;
+  }
+  function convertTs(){
+    var v = $('tsInput').value.trim(), out = $('tsOut'), res = $('tsResult');
+    res.classList.remove('err');
+    if (!v){ out.textContent = '请先输入时间戳或日期'; res.classList.add('err'); return; }
+    var d = null;
+    if (/^\d{9,14}$/.test(v)){
+      var num = Number(v);
+      d = new Date(v.length <= 10 ? num * 1000 : num);
+    } else {
+      var s = v.replace(/-/g,'/').replace('T',' ').replace(/\.\d+Z?$/,'');
+      d = new Date(s);
+    }
+    if (!d || isNaN(d.getTime())){
+      out.textContent = '无法识别：' + v + '\n支持 10 位秒、13 位毫秒，或 2026-12-25 22:00:00';
+      res.classList.add('err'); return;
+    }
+    out.textContent =
+      'UNIX 秒     ' + Math.floor(d.getTime()/1000) + '\n' +
+      'UNIX 毫秒   ' + d.getTime() + '\n' +
+      '本地时间    ' + localStr(d) + '\n' +
+      'UTC 时间    ' + d.toUTCString() + '\n' +
+      'ISO 8601    ' + d.toISOString() + '\n' +
+      '相对此刻    ' + relTime(d.getTime());
+  }
+  $('tsGo').addEventListener('click', convertTs);
+  $('tsInput').addEventListener('keydown',function(e){ if(e.key==='Enter') convertTs(); });
+  $('tsNow').addEventListener('click',function(){ $('tsInput').value = Math.floor(Date.now()/1000); convertTs(); });
+
+  /* 编解码 */
+  function utf8B64(s){
+    var b = new TextEncoder().encode(s), bin = '';
+    for (var i=0;i<b.length;i++) bin += String.fromCharCode(b[i]);
+    return btoa(bin);
+  }
+  function b64Utf8(s){
+    var bin = atob(s.replace(/\s+/g,'')), b = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(b);
+  }
+  function encodeText(s, mode){
+    switch(mode){
+      case 'b64': return utf8B64(s);
+      case 'url': return encodeURIComponent(s);
+      case 'html': return s.replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+      case 'unicode': return s.replace(/[^\x00-\x7F]/g,function(c){ return '\\u' + c.charCodeAt(0).toString(16).padStart(4,'0'); });
+    }
+  }
+  function decodeText(s, mode){
+    switch(mode){
+      case 'b64': return b64Utf8(s);
+      case 'url': return decodeURIComponent(s);
+      case 'html': { var ta = document.createElement('textarea'); ta.innerHTML = s; return ta.value; }
+      case 'unicode': return s.replace(/\\u([0-9a-fA-F]{4})/g,function(_,h){ return String.fromCharCode(parseInt(h,16)); });
+    }
+  }
+  function doConvert(isEncode){
+    var mode = $('encMode').value, v = $('encIn').value;
+    try { $('encOut').value = isEncode ? encodeText(v,mode) : decodeText(v,mode); }
+    catch(e){ $('encOut').value = ''; toast('转换失败：内容格式不匹配'); }
+  }
+  $('encBtn').addEventListener('click',function(){ doConvert(true); });
+  $('decBtn').addEventListener('click',function(){ doConvert(false); });
+  $('swapBtn').addEventListener('click',function(){
+    var a = $('encIn').value; $('encIn').value = $('encOut').value; $('encOut').value = a;
+  });
+  $('encCopy').addEventListener('click',function(){ copy($('encOut').value); });
+
+  /* JSON */
+  function jsonDo(space){
+    var v = $('jsonIn').value, st = $('jsonStatus'), res = $('jsonResult');
+    if (!v.trim()){ st.textContent = '请先粘贴 JSON'; res.classList.add('err'); return; }
+    try {
+      var obj = JSON.parse(v);
+      $('jsonOut').value = JSON.stringify(obj, null, space);
+      function count(o){
+        if (Array.isArray(o)) return o.reduce(function(a,x){ return a + count(x); }, 0);
+        if (o && typeof o === 'object') return Object.keys(o).reduce(function(a,k){ return a + 1 + count(o[k]); }, 0);
+        return 0;
+      }
+      st.textContent = '✓ 合法 JSON · ' + Object.keys(obj).length + ' 个顶层字段 · 共 ' + count(obj) +
+        ' 个键/元素 · ' + new Blob([v]).size + ' 字节';
+      res.classList.remove('err');
+    } catch(e){
+      st.textContent = '✗ 语法错误：' + e.message;
+      res.classList.add('err');
+    }
+  }
+  $('jsonPretty2').addEventListener('click',function(){ jsonDo(2); });
+  $('jsonPretty4').addEventListener('click',function(){ jsonDo(4); });
+  $('jsonMin').addEventListener('click',function(){ jsonDo(0); });
+  $('jsonCopy').addEventListener('click',function(){ copy($('jsonOut').value); });
+
+  /* UUID */
+  function uuid4(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){
+      var r = Math.floor(Math.random()*16), v = c === 'x' ? r : (r&0x3|0x8);
+      return v.toString(16);
+    });
+  }
+  function addUuidList(n){
+    var box = $('uuidList'); box.innerHTML = '';
+    for (var i=0;i<n;i++){
+      (function(u){
+        var d = document.createElement('div'); d.className = 'pass-item';
+        d.innerHTML = '<span>' + esc(u) + '</span><em>复制</em>';
+        d.addEventListener('click',function(){ copy(u); });
+        box.appendChild(d);
+      })(uuid4());
+    }
+  }
+  $('genUuid1').addEventListener('click',function(){ addUuidList(1); });
+  $('genUuid5').addEventListener('click',function(){ addUuidList(5); });
+  $('genUuid20').addEventListener('click',function(){ addUuidList(20); });
+  addUuidList(1);
+
+  /* 颜色 */
+  function rgbToHsl(r,g,b){
+    r/=255; g/=255; b/=255;
+    var mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, h=0, s=0, l=(mx+mn)/2;
+    if (d){
+      s = l > .5 ? d/(2-mx-mn) : d/(mx+mn);
+      if (mx===r) h = ((g-b)/d + (g<b?6:0));
+      else if (mx===g) h = (b-r)/d + 2;
+      else h = (r-g)/d + 4;
+      h *= 60;
+    }
+    return [Math.round(h),Math.round(s*100),Math.round(l*100)];
+  }
+  function hslToRgb(h,s,l){
+    s/=100; l/=100;
+    var c = (1-Math.abs(2*l-1))*s, x = c*(1-Math.abs((h/60)%2-1)), m = l-c/2, r,g,b;
+    if (h<60){r=c;g=x;b=0;} else if(h<120){r=x;g=c;b=0;} else if(h<180){r=0;g=c;b=x;}
+    else if(h<240){r=0;g=x;b=c;} else if(h<300){r=x;g=0;b=c;} else {r=c;g=0;b=x;}
+    return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+  }
+  function toHex(r,g,b){
+    return '#' + [r,g,b].map(function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }).join('').toUpperCase();
+  }
+  function lum(r,g,b){
+    function f(v){ v/=255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }
+    return .2126*f(r)+.7152*f(g)+.0722*f(b);
+  }
+  function ratio(a,b){
+    var l1=lum.apply(null,a), l2=lum.apply(null,b);
+    return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
+  }
+  var current = [103,232,249];
+  function renderColor(rgb){
+    current = rgb;
+    var hex = toHex(rgb[0],rgb[1],rgb[2]), hsl = rgbToHsl(rgb[0],rgb[1],rgb[2]);
+    $('colorPicker').value = hex.toLowerCase();
+    if (document.activeElement !== $('hexInput')) $('hexInput').value = hex;
+    $('cHex').textContent = hex;
+    $('cRgb').textContent = 'rgb(' + rgb.join(', ') + ')';
+    $('cHsl').textContent = 'hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)';
+    $('cInt').textContent = '0x' + hex.slice(1).toLowerCase();
+
+    var row = $('swatchRow'); row.innerHTML = '';
+    [16,32,50,68,84].forEach(function(l){
+      var c = hslToRgb(hsl[0], Math.max(hsl[1], 35), l), ch = toHex.apply(null,c);
+      var d = document.createElement('div'); d.className = 'swatch';
+      d.innerHTML = '<div class="chip" style="background:' + ch + '"></div><div class="cap">' + l + '% · ' + ch + '</div>';
+      d.addEventListener('click',function(){ copy(ch); });
+      row.appendChild(d);
+    });
+    var w = ratio(rgb,[255,255,255]), b = ratio(rgb,[0,0,0]);
+    function tag(x){ return x >= 7 ? 'AAA' : x >= 4.5 ? 'AA' : '不达标'; }
+    $('contrast').innerHTML =
+      '白字对比度 <b>' + w.toFixed(2) + ':1</b> <span class="' + (w>=4.5?'tag-ok':'tag-no') + '">' + tag(w) + '</span> · ' +
+      '黑字对比度 <b>' + b.toFixed(2) + ':1</b> <span class="' + (b>=4.5?'tag-ok':'tag-no') + '">' + tag(b) + '</span>';
+  }
+  $('colorPicker').addEventListener('input',function(){
+    var v = this.value.slice(1);
+    renderColor([parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16)]);
+  });
+  $('hexInput').addEventListener('input',function(){
+    var v = this.value.trim().replace(/^#/,'');
+    if (/^[0-9a-fA-F]{6}$/.test(v)){
+      renderColor([parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16)]);
+    }
+  });
+  $('copyHex').addEventListener('click',function(){ copy($('cHex').textContent); });
+  document.querySelectorAll('.stat[data-cfmt]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var map = {hex:'cHex',rgb:'cRgb',hsl:'cHsl',int:'cInt'};
+      copy($(map[el.dataset.cfmt]).textContent);
+    });
+  });
+  renderColor(current);
+})();
+</script>
+</body>
+</html>

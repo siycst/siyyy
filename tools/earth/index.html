@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIYYY ORBIT — 3D 地球信息云</title>
+<meta name="description" content="可旋转的 3D 星轨地球：云层之上实时流转航班航线、城市天气、全球资讯与在轨卫星。">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%2311263f' stroke='%2367e8f9' stroke-width='2'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='9' transform='rotate(-25 32 32)' fill='none' stroke='%23a78bfa' stroke-width='2'/%3E%3Ccircle cx='52' cy='22' r='3' fill='%23f472b6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#04060d; --ink:#eef1ff; --muted:#9aa3c0;
+  --cyan:#67e8f9; --violet:#a78bfa; --pink:#f472b6; --green:#6ee7b7; --amber:#fbbf24;
+  --line:rgba(255,255,255,.1); --panel:rgba(9,13,26,.72);
+  --font:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+::selection{background:rgba(167,139,250,.38);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:rgba(167,139,250,.4);border-radius:99px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.nebula{position:fixed;inset:-15%;z-index:0;pointer-events:none;
+  background:radial-gradient(40% 36% at 18% 22%,rgba(56,189,248,.14),transparent 70%),
+  radial-gradient(44% 40% at 84% 26%,rgba(167,139,250,.16),transparent 70%),
+  radial-gradient(50% 44% at 50% 92%,rgba(244,114,182,.09),transparent 70%);
+  filter:blur(24px);animation:drift 32s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+
+#stage{position:fixed;inset:0;z-index:1}
+#globe{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#globe.dragging{cursor:grabbing}
+#tmaphost{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(78vh,78vw,760px);height:min(78vh,78vw,760px);border-radius:50%;
+  overflow:hidden;display:none;border:1px solid rgba(103,232,249,.35);
+  box-shadow:0 0 90px rgba(103,232,249,.18),inset 0 0 70px rgba(4,6,13,.8)}
+body.tmap #tmaphost{display:block}
+body.tmap #globe{opacity:0;pointer-events:none}
+.tmap-vignette{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;
+  box-shadow:inset 0 0 80px 24px rgba(4,6,13,.82),inset -18px -14px 60px rgba(103,232,249,.12)}
+
+/* 顶栏 */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px clamp(14px,3vw,30px);background:linear-gradient(180deg,rgba(4,6,13,.86),rgba(4,6,13,0));pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;font-weight:700}
+.brand .mark{width:22px;height:22px;border-radius:50%;border:1px solid var(--cyan);position:relative;
+  box-shadow:0 0 12px rgba(103,232,249,.45)}
+.brand .mark::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:6px;border:1px solid var(--violet);border-radius:50%;transform:rotate(-24deg)}
+.brand small{color:var(--muted);font-weight:400;letter-spacing:.1em}
+.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tb-right a{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-decoration:none;
+  padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);transition:.2s}
+.tb-right a:hover{color:#fff;border-color:var(--cyan)}
+.live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  color:var(--green);padding:6px 10px;border:1px solid rgba(110,231,183,.28);border-radius:999px;background:rgba(110,231,183,.06)}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* 左侧图层面板 */
+.panel{position:fixed;left:clamp(12px,2.4vw,28px);top:74px;bottom:74px;width:288px;z-index:8;
+  display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;
+  background:var(--panel);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:0 18px 60px rgba(0,0,0,.4)}
+.panel-head{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.panel-head .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--cyan)}
+.panel-head h1{margin:6px 0 4px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.panel-head p{margin:0;font-size:11px;color:var(--muted);line-height:1.6}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 10px 8px}
+.tab{font-family:var(--mono);font-size:10px;padding:8px 3px;border-radius:8px;border:1px solid transparent;
+  background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.2s}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;border-color:rgba(103,232,249,.42);background:rgba(103,232,249,.12)}
+.feed{flex:1;overflow-y:auto;padding:2px 10px 12px}
+.item{padding:10px 11px;margin-bottom:7px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.025);cursor:pointer;transition:.2s}
+.item:hover{border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.08)}
+.item.active{border-color:rgba(103,232,249,.6);background:rgba(103,232,249,.1);box-shadow:0 0 18px rgba(103,232,249,.08)}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.item-top .code{color:var(--cyan);font-weight:700;letter-spacing:.06em}
+.item-title{font-size:12.5px;font-weight:600;margin-top:5px;line-height:1.45;color:var(--ink)}
+.item-sub{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.item .bar{height:3px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.item .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.panel-foot{padding:9px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9.5px;color:rgba(154,163,192,.65);line-height:1.5}
+
+/* 右侧详情卡 */
+.detail{position:fixed;right:clamp(12px,2.4vw,28px);top:74px;width:290px;z-index:8;
+  border:1px solid rgba(103,232,249,.24);border-radius:16px;background:var(--panel);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:16px;
+  box-shadow:0 18px 60px rgba(0,0,0,.4)}
+.detail .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--violet)}
+.detail h2{margin:8px 0 4px;font-size:18px;line-height:1.35}
+.detail .sub{font-size:11px;color:var(--muted);line-height:1.6}
+.route{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-family:var(--mono);font-size:12px}
+.route .ap{flex:1}
+.route .ap small{display:block;font-family:var(--font);font-size:10px;color:var(--muted);margin-top:2px}
+.route .arrow{flex:none;color:var(--cyan);font-size:14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.kv div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:rgba(255,255,255,.025)}
+.kv span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.kv b{display:block;margin-top:4px;font-family:var(--mono);font-size:12px;color:#fff;font-weight:600}
+.detail .progress{margin-top:14px}
+.detail .progress .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.detail .progress .track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.detail .progress .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .3s}
+
+/* 底部控制条 */
+.controls{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  padding:8px 10px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(9,13,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  max-width:calc(100vw - 24px)}
+.ctrl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:7px 11px;border-radius:999px;
+  border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap}
+.ctrl:hover{color:#fff;background:rgba(255,255,255,.06)}
+.ctrl.on{color:var(--cyan);border-color:rgba(103,232,249,.38);background:rgba(103,232,249,.1)}
+.ctrl.sep{border-left:1px solid var(--line);border-radius:0;padding-left:12px;margin-left:2px}
+.clock{font-family:var(--mono);font-size:10px;color:var(--muted);padding:0 8px;white-space:nowrap}
+
+.modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,6,13,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal.show{display:flex}
+.modal-card{width:min(520px,100%);border:1px solid rgba(103,232,249,.35);border-radius:16px;
+  background:#0b1020;padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.modal-card h3{margin:0 0 8px;font-size:17px}
+.modal-card p{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0 0 12px}
+.modal-card code{font-family:var(--mono);font-size:11px;color:var(--cyan);word-break:break-all;display:block;
+  padding:10px;border-radius:8px;background:rgba(103,232,249,.06);border:1px solid var(--line)}
+.modal-card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;left:50%;top:68px;transform:translate(-50%,-8px);z-index:40;
+  padding:8px 16px;border-radius:999px;background:rgba(13,18,34,.95);border:1px solid rgba(103,232,249,.4);
+  color:var(--cyan);font-family:var(--mono);font-size:11px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1080px){
+  .detail{display:none}
+  .panel{width:250px}
+}
+@media(max-width:720px){
+  .panel{left:10px;right:10px;width:auto;top:auto;bottom:62px;height:206px}
+  .panel-head{padding:9px 12px 6px}
+  .panel-head h1{font-size:14px}
+  .panel-head p{display:none}
+  .tabs{padding:6px 8px 4px}
+  .tab{padding:6px 2px}
+  .panel-foot{display:none}
+  .brand small{display:none}
+  .tb-right a.hide-sm{display:none}
+  .controls{left:10px;right:10px;transform:none;max-width:none;bottom:10px;
+    flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;
+    padding:6px 8px;border-radius:14px;-webkit-overflow-scrolling:touch}
+  .controls::-webkit-scrollbar{display:none}
+  .ctrl{padding:6px 9px;font-size:9.5px;flex:none}
+  .ctrl.sep{border-left:0;padding-left:9px;margin-left:0}
+  .clock{display:none}
+  .toast{top:60px}
+}
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+
+<div id="stage">
+  <canvas id="globe" aria-label="可旋转的 3D 星轨地球，云层上显示航班、天气、资讯与卫星"></canvas>
+  <div id="tmaphost" aria-label="腾讯地图合规底图模式">
+    <div class="tmap-vignette"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>SIYYY ORBIT <small>· 地球信息云</small></div>
+  <div class="tb-right">
+    <a href="../../">首页</a>
+    <a href="../" class="hide-sm">星灯</a>
+    <a href="../ref/" class="hide-sm">速查</a>
+    <a href="../term/" class="hide-sm">终端</a>
+    <span class="live"><i></i>DEMO STREAM</span>
+  </div>
+</header>
+
+<aside class="panel" aria-label="信息图层列表">
+  <div class="panel-head">
+    <div class="kicker">ORBITAL INFORMATION LAYER</div>
+    <h1>地球信息云</h1>
+    <p>拖拽旋转地球 · 滚轮缩放 · 点击云层光点查看详情。当前为演示数据流，非真实实时 feeds。</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="信息类型">
+    <button class="tab active" type="button" data-layer="flights" role="tab" aria-selected="true">航班</button>
+    <button class="tab" type="button" data-layer="weather" role="tab" aria-selected="false">天气</button>
+    <button class="tab" type="button" data-layer="news" role="tab" aria-selected="false">资讯</button>
+    <button class="tab" type="button" data-layer="satellites" role="tab" aria-selected="false">卫星</button>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="panel-foot">星轨视图仅绘数学经纬网与信息光点，不含行政边界；正式底图可切换至腾讯地图合规图层。</div>
+</aside>
+
+<aside class="detail" id="detail" aria-label="选中项详情"></aside>
+
+<div class="controls" role="toolbar" aria-label="地球控制">
+  <button class="ctrl on" type="button" data-toggle="flights">✈ 航班</button>
+  <button class="ctrl on" type="button" data-toggle="weather">☀ 天气</button>
+  <button class="ctrl on" type="button" data-toggle="news">✦ 资讯</button>
+  <button class="ctrl on" type="button" data-toggle="satellites">◉ 卫星</button>
+  <button class="ctrl on sep" type="button" id="spinBtn">⟳ 自转</button>
+  <button class="ctrl" type="button" id="speedBtn">1× 速度</button>
+  <button class="ctrl" type="button" id="resetBtn">⌖ 复位</button>
+  <button class="ctrl sep" type="button" id="tmapBtn">合规底图</button>
+  <span class="clock" id="clock">UTC --:--:--</span>
+</div>
+
+<div class="modal" id="tmapModal" role="dialog" aria-modal="true" aria-label="配置合规地图底图">
+  <div class="modal-card">
+    <h3>启用腾讯地图合规底图</h3>
+    <p>全球及海外区域需使用你自行申请的地图 key。请前往 <b>腾讯位置服务开放平台</b>（lbs.qq.com）→ 控制台 → 应用管理 → 创建应用并添加 Key（勾选 WebServiceAPI / JavaScript API GL），然后把下面代码中的占位符替换为你的 key，并把 <code>siyyy.xyz</code> 加入 Referer 白名单。</p>
+    <code id="keySnippet">var TMAP_KEY = "请在腾讯位置服务开放平台自行申请 key 并替换此占位符";</code>
+    <p style="margin-top:12px;font-size:11px">替换后刷新页面，点「合规底图」即可在圆形舷窗中加载官方底图，航班大圆航线与城市信息会自动叠加。为安全起见，请勿把可随意使用的明文 key 公开分享。</p>
+    <div class="row">
+      <button class="ctrl" type="button" id="modalClose">知道了</button>
+      <a class="ctrl on" style="text-decoration:none" href="https://lbs.qq.com/dev/console/application/mine" target="_blank" rel="noopener">去申请 key ↗</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==========================================================
+     合规配置：全球/海外底图属于需自行申请 key 的场景
+     将下方占位符替换为你自己在腾讯位置服务申请的 key 后，
+     点击底部「合规底图」即可加载官方底图与航班大圆航线图层。
+     ========================================================== */
+  var TMAP_KEY = "请在腾讯位置服务开放平台自行申请 key 并替换此占位符";
+  var TMAP_PLACEHOLDER = "请在腾讯位置服务开放平台自行申请 key 并替换此占位符";
+
+  /* 演示数据：全部为前端内置样例，动态推进但并非真实实时数据。
+     接入真实数据时，可在此替换 CITIES / FLIGHTS / WEATHER / NEWS / SATS 的生成逻辑。 */
+  var CITIES = {
+    PEK:{name:'北京',lat:39.90,lng:116.41},
+    PVG:{name:'上海',lat:31.23,lng:121.47},
+    CAN:{name:'广州',lat:23.13,lng:113.26},
+    HKG:{name:'中国香港',lat:22.32,lng:114.17},
+    HND:{name:'东京',lat:35.55,lng:139.78},
+    ICN:{name:'首尔',lat:37.46,lng:126.44},
+    SIN:{name:'新加坡',lat:1.35,lng:103.82},
+    DXB:{name:'迪拜',lat:25.25,lng:55.36},
+    LHR:{name:'伦敦',lat:51.47,lng:-0.45},
+    CDG:{name:'巴黎',lat:49.01,lng:2.55},
+    AMS:{name:'阿姆斯特丹',lat:52.31,lng:4.76},
+    FRA:{name:'法兰克福',lat:50.03,lng:8.56},
+    JFK:{name:'纽约',lat:40.64,lng:-73.78},
+    LAX:{name:'洛杉矶',lat:33.94,lng:-118.41},
+    SYD:{name:'悉尼',lat:-33.94,lng:151.18},
+    GRU:{name:'圣保罗',lat:-23.43,lng:-46.47}
+  };
+
+  var FLIGHTS = [
+    {id:'f1', no:'CA937', from:'PEK', to:'LHR', p:.36, spd:.0085, alt:'10,668 m', aircraft:'Boeing 777-300ER', eta:'+6h 12m'},
+    {id:'f2', no:'MU553', from:'PVG', to:'CDG', p:.58, spd:.0092, alt:'10,668 m', aircraft:'Boeing 777-300ER', eta:'+4h 05m'},
+    {id:'f3', no:'CX251', from:'HKG', to:'LHR', p:.24, spd:.0088, alt:'10,973 m', aircraft:'Airbus A350-1000', eta:'+9h 40m'},
+    {id:'f4', no:'NH106', from:'HND', to:'LAX', p:.63, spd:.0110, alt:'10,668 m', aircraft:'Boeing 787-9', eta:'+3h 55m'},
+    {id:'f5', no:'SQ231', from:'SIN', to:'SYD', p:.44, spd:.0125, alt:'10,058 m', aircraft:'Airbus A350-900', eta:'+3h 18m'},
+    {id:'f6', no:'EK203', from:'DXB', to:'JFK', p:.71, spd:.0102, alt:'11,582 m', aircraft:'Airbus A380-800', eta:'+3h 02m'},
+    {id:'f7', no:'CZ307', from:'CAN', to:'AMS', p:.18, spd:.0080, alt:'10,668 m', aircraft:'Airbus A330-300', eta:'+10h 20m'},
+    {id:'f8', no:'AF011', from:'CDG', to:'JFK', p:.52, spd:.0108, alt:'10,668 m', aircraft:'Boeing 777-200ER', eta:'+3h 44m'}
+  ];
+
+  var WEATHER = [
+    {id:'w1', city:'PEK', t:'18°', cond:'晴', wind:'东北风 2 级', icon:'☀'},
+    {id:'w2', city:'PVG', t:'21°', cond:'多云', wind:'东南风 3 级', icon:'⛅'},
+    {id:'w3', city:'HKG', t:'25°', cond:'阵雨', wind:'东风 3 级', icon:'🌦'},
+    {id:'w4', city:'HND', t:'16°', cond:'晴', wind:'西北风 2 级', icon:'☀'},
+    {id:'w5', city:'SIN', t:'29°', cond:'雷阵雨', wind:'西南风 2 级', icon:'⛈'},
+    {id:'w6', city:'DXB', t:'31°', cond:'晴', wind:'西北风 3 级', icon:'☀'},
+    {id:'w7', city:'LHR', t:'11°', cond:'阴', wind:'西风 4 级', icon:'☁'},
+    {id:'w8', city:'JFK', t:'14°', cond:'多云', wind:'东北风 3 级', icon:'⛅'},
+    {id:'w9', city:'SYD', t:'24°', cond:'晴', wind:'东风 2 级', icon:'☀'}
+  ];
+
+  var NEWS = [
+    {id:'n1', tag:'航天', city:'PEK', title:'新一代通信卫星完成在轨测试，星地链路稳定', time:'12 分钟前'},
+    {id:'n2', tag:'气象', city:'SIN', title:'西北太平洋热带气旋监测通报已更新', time:'28 分钟前'},
+    {id:'n3', tag:'航空', city:'LHR', title:'跨洲际航线运力稳步回升，多机场放行平稳', time:'1 小时前'},
+    {id:'n4', tag:'科研', city:'HND', title:'近地轨道空间科学实验迎来新一轮数据回传', time:'2 小时前'},
+    {id:'n5', tag:'物流', city:'DXB', title:'亚欧货运通道运行正常，中转效率提升', time:'3 小时前'},
+    {id:'n6', tag:'环境', city:'SYD', title:'南半球海洋观测浮标传回最新温度剖面', time:'4 小时前'}
+  ];
+
+  /* 公开民用/科研卫星的示意轨道（轨道高度按视觉比例放大，非精密星历） */
+  var SATS = [
+    {id:'s1', name:'国际空间站 ISS', type:'近地载人空间站', inc:51.6, alt:'约 420 km', speed:'7.66 km/s', period:92, color:'#67e8f9', phase:.2},
+    {id:'s2', name:'风云四号 B 星', type:'静止气象卫星', inc:0, alt:'35,786 km', speed:'3.07 km/s', period:1440, color:'#a78bfa', phase:1.75},
+    {id:'s3', name:'北斗三号 MEO', type:'导航卫星（示意）', inc:55, alt:'21,528 km', speed:'3.87 km/s', period:773, color:'#6ee7b7', phase:3.6},
+    {id:'s4', name:'Sentinel-2A', type:'地球观测卫星', inc:98.6, alt:'786 km', speed:'7.45 km/s', period:100, color:'#f472b6', phase:5.1}
+  ];
+
+  var layers = {flights:true, weather:true, news:true, satellites:true};
+  var activeLayer = 'flights';
+  var selected = {type:'flight', id:'f1'};
+  var spin = true, speedIdx = 0, speeds = [1, 5, 20];
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduceMotion) spin = false;
+
+  var RAD = Math.PI / 180;
+  var canvas = document.getElementById('globe');
+  var ctx = canvas.getContext('2d');
+  var feedEl = document.getElementById('feed');
+  var detailEl = document.getElementById('detail');
+  var toastEl = document.getElementById('toast');
+  var clockEl = document.getElementById('clock');
+  var W = 0, H = 0, CX = 0, CY = 0, R = 220;
+  var rotY = -1.35, rotX = .32, targetRotY = null, velY = 0, velX = 0;
+  var cloudShift = 0, tsec = 0, lastTs = 0;
+  var hits = [];
+  var dragging = false, moved = false, lastX = 0, lastY = 0;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function toast(m){
+    toastEl.textContent = m; toastEl.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+  function fmtUtc(){
+    var d = new Date();
+    function p(n){ return n < 10 ? '0'+n : ''+n; }
+    return 'UTC ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+  }
+  clockEl.textContent = fmtUtc();
+  setInterval(function(){ clockEl.textContent = fmtUtc(); }, 1000);
+
+  /* ---------- 球面数学 ---------- */
+  function ll2v(lat, lng, r){
+    var la = lat*RAD, lo = lng*RAD;
+    return { x:r*Math.cos(la)*Math.sin(lo), y:r*Math.sin(la), z:r*Math.cos(la)*Math.cos(lo) };
+  }
+  function rot(p){
+    var cy = Math.cos(rotY), sy = Math.sin(rotY);
+    var x1 = p.x*cy + p.z*sy, z1 = -p.x*sy + p.z*cy;
+    var cx = Math.cos(rotX), sx = Math.sin(rotX);
+    return { x:x1, y:p.y*cx - z1*sx, z:p.y*sx + z1*cx };
+  }
+  function proj(p){
+    var k = 1 / (1 - (p.z / (R * 4.6)));
+    return { x:CX + p.x*k, y:CY - p.y*k, z:p.z, k:k };
+  }
+  function slerp(a, b, t){
+    var dot = clamp(a.x*b.x+a.y*b.y+a.z*b.z,-1,1), om = Math.acos(dot);
+    if (om < 1e-5) return a;
+    var s = Math.sin(om), w1 = Math.sin((1-t)*om)/s, w2 = Math.sin(t*om)/s;
+    return { x:a.x*w1+b.x*w2, y:a.y*w1+b.y*w2, z:a.z*w1+b.z*w2 };
+  }
+  function arcPoint(a, b, t, lift){
+    var v = slerp(a,b,t), r = R * (1 + lift * Math.sin(Math.PI*t));
+    return { x:v.x*r, y:v.y*r, z:v.z*r };
+  }
+  function latLngArc(lat1,lng1,lat2,lng2, lift, steps){
+    var a = ll2v(lat1,lng1,1), b = ll2v(lat2,lng2,1), pts = [];
+    for (var i=0;i<=steps;i++){
+      var q = proj(rot(arcPoint(a,b,i/steps,lift)));
+      pts.push({x:q.x,y:q.y,z:q.z});
+    }
+    return pts;
+  }
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    CX = W/2; CY = H/2 + (W <= 720 ? -20 : 0);
+    R = Math.min(W,H) * (W <= 720 ? .36 : .37);
+    R = clamp(R, 110, 330);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ---------- 背景星野 ---------- */
+  var bgStars = [];
+  for (var bi=0;bi<210;bi++){
+    bgStars.push({x:Math.random(), y:Math.random(), r:Math.random()*1.2+.3, a:Math.random()*.6+.15, ph:Math.random()*6.28});
+  }
+  function drawBg(){
+    ctx.clearRect(0,0,W,H);
+    for (var i=0;i<bgStars.length;i++){
+      var s = bgStars[i];
+      ctx.globalAlpha = s.a * (.65 + .35*Math.sin(tsec*1.2 + s.ph));
+      ctx.fillStyle = i%9===0 ? '#a78bfa' : '#e2e8f0';
+      ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- 球体与经纬网 ---------- */
+  function drawSphere(){
+    // 大气外辉光
+    var glow = ctx.createRadialGradient(CX,CY,R*.82,CX,CY,R*1.42);
+    glow.addColorStop(0,'rgba(103,232,249,.22)');
+    glow.addColorStop(.45,'rgba(103,232,249,.09)');
+    glow.addColorStop(1,'rgba(103,232,249,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(CX,CY,R*1.42,0,6.283); ctx.fill();
+
+    // 球体底色
+    var body = ctx.createRadialGradient(CX-R*.32,CY-R*.36,R*.08,CX,CY,R*1.08);
+    body.addColorStop(0,'#1b3a68');
+    body.addColorStop(.38,'#0d2040');
+    body.addColorStop(.78,'#071225');
+    body.addColorStop(1,'#040812');
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(CX,CY,R,0,6.283); ctx.fill();
+
+    // 晨昏高光
+    var light = ctx.createRadialGradient(CX-R*.35,CY-R*.35,R*.05,CX-R*.1,CY-R*.1,R*.95);
+    light.addColorStop(0,'rgba(103,232,249,.22)');
+    light.addColorStop(.5,'rgba(167,139,250,.06)');
+    light.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = light; ctx.beginPath(); ctx.arc(CX,CY,R,0,6.283); ctx.fill();
+
+    // 经纬线（纯数学网格，无任何陆地轮廓或行政边界）
+    ctx.lineWidth = .8;
+    for (var lat=-75; lat<=75; lat+=15){
+      ctx.strokeStyle = lat===0 ? 'rgba(103,232,249,.28)' : 'rgba(103,232,249,.11)';
+      var drawing = false;
+      ctx.beginPath();
+      for (var lng=-180; lng<=180; lng+=4){
+        var q = proj(rot(ll2v(lat,lng,R)));
+        if (q.z > 0){ if(!drawing){ctx.moveTo(q.x,q.y);drawing=true;} else ctx.lineTo(q.x,q.y); }
+        else drawing = false;
+      }
+      ctx.stroke();
+    }
+    for (var lng=-180; lng<180; lng+=15){
+      ctx.strokeStyle = lng===0 ? 'rgba(103,232,249,.24)' : 'rgba(103,232,249,.1)';
+      var on = false;
+      ctx.beginPath();
+      for (var la=-90; la<=90; la+=4){
+        var p = proj(rot(ll2v(la,lng,R)));
+        if (p.z > 0){ if(!on){ctx.moveTo(p.x,p.y);on=true;} else ctx.lineTo(p.x,p.y); }
+        else on = false;
+      }
+      ctx.stroke();
+    }
+
+    // 流动云带（半透明柔光，随自转漂移）
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CX,CY,R*.995,0,6.283); ctx.clip();
+    for (var c=0;c<7;c++){
+      var baseLat = -52 + c*17;
+      ctx.strokeStyle = 'rgba(226,238,255,' + (c%2 ? .085 : .055) + ')';
+      ctx.lineWidth = 7 + (c%3)*5;
+      ctx.lineCap = 'round';
+      var active = false;
+      ctx.beginPath();
+      for (var lo=-180; lo<=180; lo+=5){
+        var la = baseLat + Math.sin((lo+cloudShift)*.045 + c*1.7)*4.5 + Math.cos((lo-cloudShift)*.09+c)*2;
+        var s = proj(rot(ll2v(la,lo,R*1.006)));
+        if (s.z > 0){ if(!active){ctx.moveTo(s.x,s.y);active=true;} else ctx.lineTo(s.x,s.y); }
+        else active = false;
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 球体边缘大气亮线
+    ctx.strokeStyle = 'rgba(103,232,249,.34)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(CX,CY,R,0,6.283); ctx.stroke();
+  }
+
+  /* ---------- 航线 ---------- */
+  function drawFlights(){
+    hits = [];
+    if (!layers.flights) return;
+    for (var i=0;i<FLIGHTS.length;i++){
+      var f = FLIGHTS[i], a = CITIES[f.from], b = CITIES[f.to];
+      var pts = latLngArc(a.lat,a.lng,b.lat,b.lng,.17,60);
+      var isSel = selected.type==='flight' && selected.id===f.id;
+      ctx.save();
+      ctx.beginPath();
+      var started = false;
+      for (var j=0;j<pts.length;j++){
+        if (pts[j].z > -R*.08){ if(!started){ctx.moveTo(pts[j].x,pts[j].y);started=true;} else ctx.lineTo(pts[j].x,pts[j].y); }
+        else started = false;
+      }
+      ctx.strokeStyle = isSel ? 'rgba(103,232,249,.85)' : 'rgba(167,139,250,.36)';
+      ctx.lineWidth = isSel ? 2.1 : 1.1;
+      ctx.setLineDash(isSel ? [] : [4,5]);
+      ctx.stroke();
+      ctx.restore();
+
+      // 飞机光点
+      var va = ll2v(a.lat,a.lng,1), vb = ll2v(b.lat,b.lng,1);
+      var ap = proj(rot(arcPoint(va,vb,f.p,.17)));
+      if (ap.z <= -R*.05) continue;
+      var pulse = 3.2 + Math.sin(tsec*3 + i)*.7;
+      ctx.fillStyle = isSel ? '#67e8f9' : '#f472b6';
+      ctx.shadowColor = isSel ? '#67e8f9' : '#f472b6'; ctx.shadowBlur = isSel ? 16 : 9;
+      ctx.beginPath(); ctx.arc(ap.x,ap.y,pulse,0,6.283); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      var label = f.no + '  ' + f.from + '→' + f.to;
+      if (isSel || i < 3){
+        drawTag(ap.x,ap.y-14, label, isSel ? '#67e8f9' : 'rgba(238,241,255,.72)', isSel);
+      }
+      hits.push({x:ap.x,y:ap.y,type:'flight',id:f.id,r:18});
+    }
+  }
+
+  function drawTag(x,y,text,color,strong){
+    ctx.save();
+    ctx.font = '600 10px ui-monospace,Consolas,monospace';
+    var w = ctx.measureText(text).width + 14;
+    var bx = clamp(x - w/2, 6, W - w - 6), by = clamp(y - 18, 52, H - 90);
+    ctx.fillStyle = strong ? 'rgba(9,18,36,.92)' : 'rgba(7,12,24,.68)';
+    ctx.strokeStyle = strong ? 'rgba(103,232,249,.6)' : 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 1;
+    roundRect(ctx,bx,by,w,20,6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx+7, by+10);
+    ctx.restore();
+  }
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+  }
+
+  /* ---------- 天气 / 资讯浮标 ---------- */
+  function drawPins(){
+    if (layers.weather){
+      for (var i=0;i<WEATHER.length;i++){
+        var w = WEATHER[i], c = CITIES[w.city];
+        var p = proj(rot(ll2v(c.lat,c.lng,R*1.015)));
+        if (p.z <= 0) continue;
+        var sel = selected.type==='weather' && selected.id===w.id;
+        // 竖直光柱
+        var top = proj(rot(ll2v(c.lat,c.lng,R*1.075)));
+        ctx.strokeStyle = 'rgba(251,191,36,' + (sel ? .8 : .28) + ')';
+        ctx.lineWidth = sel ? 1.6 : 1;
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(top.x,top.y); ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.shadowColor='#fbbf24'; ctx.shadowBlur = sel ? 14 : 6;
+        ctx.beginPath(); ctx.arc(p.x,p.y,sel?3.6:2.2,0,6.283); ctx.fill(); ctx.shadowBlur=0;
+        if (sel || i<2) drawTag(top.x, top.y-2, w.icon+' '+c.name+' '+w.t, sel?'#fbbf24':'rgba(238,241,255,.8)', sel);
+        hits.push({x:top.x,y:top.y,type:'weather',id:w.id,r:18});
+      }
+    }
+    if (layers.news){
+      for (var k=0;k<NEWS.length;k++){
+        var n = NEWS[k], nc = CITIES[n.city];
+        var q = proj(rot(ll2v(nc.lat,nc.lng,R*1.03)));
+        if (q.z <= 0) continue;
+        var isSel = selected.type==='news' && selected.id===n.id;
+        var ring = 4 + (tsec*8 + k)%10;
+        ctx.strokeStyle = 'rgba(110,231,183,' + (isSel ? .7 : clamp(.5 - (ring-4)/18,0,.4)) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(q.x,q.y,ring,0,6.283); ctx.stroke();
+        ctx.fillStyle = '#6ee7b7';
+        ctx.beginPath(); ctx.arc(q.x,q.y,isSel?3.6:2.3,0,6.283); ctx.fill();
+        if (isSel) drawTag(q.x,q.y-16,'✦ '+n.tag+' · '+nc.name,'#6ee7b7',true);
+        hits.push({x:q.x,y:q.y,type:'news',id:n.id,r:18});
+      }
+    }
+  }
+
+  /* ---------- 卫星轨道 ---------- */
+  function drawSatellites(){
+    if (!layers.satellites) return;
+    for (var i=0;i<SATS.length;i++){
+      var s = SATS[i];
+      var orbitR = R * (s.alt === '35,786 km' ? 1.42 : s.alt === '21,528 km' ? 1.3 : 1.16);
+      var inc = s.inc * RAD;
+      // 轨道采样（绕 Y 轴旋转）
+      ctx.beginPath();
+      var started = false;
+      for (var a=0;a<=360;a+=4){
+        var th = a*RAD, lon = th*180/Math.PI;
+        // 倾斜圆轨道：在局部平面 (x=cosθ, z=sinθ)，绕 X 轴倾斜 inc
+        var px = orbitR*Math.cos(th);
+        var pz0 = orbitR*Math.sin(th);
+        var py = pz0*Math.sin(inc);
+        var pz = pz0*Math.cos(inc);
+        var q = proj(rot({x:px,y:py,z:pz}));
+        if (q.z > -R*.3){ if(!started){ctx.moveTo(q.x,q.y);started=true;} else ctx.lineTo(q.x,q.y); }
+        else started=false;
+      }
+      ctx.strokeStyle = s.color; ctx.globalAlpha = .22; ctx.lineWidth = 1;
+      ctx.stroke(); ctx.globalAlpha = 1;
+
+      var th2 = (tsec * (2*Math.PI / Math.max(s.period,90)) * 6 + s.phase) % (2*Math.PI);
+      var sx = orbitR*Math.cos(th2), sz0 = orbitR*Math.sin(th2);
+      var sat = proj(rot({x:sx, y:sz0*Math.sin(inc), z:sz0*Math.cos(inc)}));
+      var sel = selected.type==='satellite' && selected.id===s.id;
+      ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = sel ? 18 : 10;
+      ctx.beginPath(); ctx.arc(sat.x,sat.y,sel?4.5:3,0,6.283); ctx.fill(); ctx.shadowBlur=0;
+      // 小十字
+      ctx.strokeStyle = s.color; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(sat.x-7,sat.y); ctx.lineTo(sat.x+7,sat.y);
+      ctx.moveTo(sat.x,sat.y-7); ctx.lineTo(sat.x,sat.y+7); ctx.stroke();
+      if (sel) drawTag(sat.x,sat.y-16,'◉ '+s.name,'#a78bfa',true);
+      hits.push({x:sat.x,y:sat.y,type:'satellite',id:s.id,r:18});
+    }
+  }
+
+  function frame(ts){
+    if (!lastTs) lastTs = ts;
+    var dt = clamp((ts - lastTs)/1000, 0, .06);
+    lastTs = ts;
+    var mult = speeds[speedIdx];
+    tsec += dt * mult;
+    cloudShift += dt * 6 * mult;
+    for (var i=0;i<FLIGHTS.length;i++){
+      FLIGHTS[i].p = (FLIGHTS[i].p + dt * FLIGHTS[i].spd * mult) % 1;
+    }
+    if (spin && !dragging) rotY += dt * .11 * (mult > 1 ? 1.6 : 1);
+    if (targetRotY !== null && !dragging){
+      rotY += (targetRotY - rotY) * .1;
+      if (Math.abs(targetRotY - rotY) < .002) targetRotY = null;
+    }
+    rotY += velY; rotX = clamp(rotX + velX, -1.05, 1.05);
+    velY *= .92; velX *= .92;
+    if (Math.abs(velY) < .0002) velY = 0;
+    if (Math.abs(velX) < .0002) velX = 0;
+
+    if (!document.body.classList.contains('tmap')){
+      drawBg(); drawSphere(); drawFlights(); drawPins(); drawSatellites();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- 交互：拖拽 / 缩放 / 点选 ---------- */
+  canvas.addEventListener('pointerdown', function(e){
+    dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+    targetRotY = null; velY = 0; velX = 0;
+    canvas.classList.add('dragging');
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (Math.abs(dx)+Math.abs(dy) > 2) moved = true;
+    rotY += dx * .006; rotX = clamp(rotX + dy * .005, -1.05, 1.05);
+    velY = dx * .0014; velX = dy * .0012;
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  canvas.addEventListener('pointerup', function(e){
+    dragging = false; canvas.classList.remove('dragging');
+    if (!moved){
+      var best = null, bd = 26;
+      for (var i=0;i<hits.length;i++){
+        var d = Math.hypot(hits[i].x - e.clientX, hits[i].y - e.clientY);
+        if (d < bd){ bd = d; best = hits[i]; }
+      }
+      if (best){ select(best.type, best.id); }
+    }
+  });
+  canvas.addEventListener('wheel', function(e){
+    e.preventDefault();
+    var factor = e.deltaY > 0 ? .93 : 1.07;
+    R = clamp(R * factor, Math.min(W,H)*.22, Math.min(W,H)*.62);
+  }, {passive:false});
+
+  /* ---------- 面板渲染 ---------- */
+  function currentList(){
+    switch(activeLayer){
+      case 'flights': return FLIGHTS;
+      case 'weather': return WEATHER;
+      case 'news': return NEWS;
+      case 'satellites': return SATS;
+    }
+    return [];
+  }
+  function focusOn(lat, lng){
+    targetRotY = -lng*RAD - Math.PI/2;
+    var desiredX = -lat*RAD*.7;
+    velX = (desiredX - rotX) * .06;
+    activeLayer = mapLayer(selected.type);
+    renderTabs(); renderFeed(); renderDetail();
+  }
+  function mapLayer(type){
+    return {flight:'flights', weather:'weather', news:'news', satellite:'satellites'}[type] || 'flights';
+  }
+  function select(type, id){
+    selected = {type:type, id:id};
+    var obj = findObj(type,id);
+    if (obj){
+      if (type==='flight'){
+        var c = CITIES[obj.from]; if(c) focusOn(c.lat,c.lng);
+      } else if (type==='weather' || type==='news'){
+        var c2 = CITIES[obj.city]; if(c2) focusOn(c2.lat,c2.lng);
+      } else {
+        renderTabs(); renderFeed(); renderDetail();
+      }
+    }
+  }
+  function findObj(type,id){
+    var arr = {flight:FLIGHTS, weather:WEATHER, news:NEWS, satellite:SATS}[type] || [];
+    for (var i=0;i<arr.length;i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function renderTabs(){
+    document.querySelectorAll('.tab').forEach(function(t){
+      var on = t.dataset.layer === activeLayer;
+      t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true':'false');
+    });
+  }
+  function itemHtml(type, o){
+    var sel = selected.type===type && selected.id===o.id;
+    var head='', title='', sub='', extra='';
+    if (type==='flight'){
+      var a=CITIES[o.from], b=CITIES[o.to];
+      head = '<span class="code">'+esc(o.no)+'</span><span>'+esc(o.from)+' → '+esc(o.to)+'</span>';
+      title = a.name+' → '+b.name;
+      sub = esc(o.aircraft)+' · 巡航 '+esc(o.alt);
+      extra = '<div class="bar"><i style="width:'+(o.p*100).toFixed(0)+'%"></i></div>';
+    } else if (type==='weather'){
+      var c=CITIES[o.city];
+      head = '<span class="code">'+esc(o.icon)+' '+esc(o.t)+'</span><span>'+esc(o.city)+'</span>';
+      title = c.name+' · '+o.cond;
+      sub = esc(o.wind)+' · 演示气象';
+    } else if (type==='news'){
+      var c2=CITIES[o.city];
+      head = '<span class="code">'+esc(o.tag)+'</span><span>'+esc(o.time)+'</span>';
+      title = esc(o.title);
+      sub = '锚点：'+c2.name+' · 演示资讯';
+    } else {
+      head = '<span class="code">◉ '+esc(o.alt)+'</span><span>'+esc(o.speed)+'</span>';
+      title = esc(o.name);
+      sub = esc(o.type)+' · 倾角 '+o.inc+'°';
+    }
+    return '<div class="item'+(sel?' active':'')+'" data-type="'+type+'" data-id="'+esc(o.id)+'">'+
+      '<div class="item-top">'+head+'</div><div class="item-title">'+title+'</div>'+
+      '<div class="item-sub">'+sub+'</div>'+extra+'</div>';
+  }
+  function renderFeed(){
+    var arr = currentList(), type = ({flights:'flight',weather:'weather',news:'news',satellites:'satellite'})[activeLayer];
+    feedEl.innerHTML = arr.map(function(o){ return itemHtml(type,o); }).join('');
+    feedEl.querySelectorAll('.item').forEach(function(el){
+      el.addEventListener('click',function(){ select(el.dataset.type, el.dataset.id); });
+    });
+  }
+  function renderDetail(){
+    var o = findObj(selected.type, selected.id);
+    if (!o){ detailEl.innerHTML = ''; return; }
+    var html = '';
+    if (selected.type === 'flight'){
+      var a = CITIES[o.from], b = CITIES[o.to];
+      html = '<div class="kicker">FLIGHT TRACK · 演示航线</div><h2>'+esc(o.no)+'</h2>'+
+        '<div class="sub">'+esc(o.aircraft)+'</div>'+
+        '<div class="route"><div class="ap">'+esc(o.from)+'<small>'+a.name+'</small></div>'+
+        '<div class="arrow">✈ ──────→</div><div class="ap" style="text-align:right">'+esc(o.to)+'<small>'+b.name+'</small></div></div>'+
+        '<div class="kv"><div><span>巡航高度</span><b>'+esc(o.alt)+'</b></div><div><span>预计剩余</span><b>'+esc(o.eta)+'</b></div></div>'+
+        '<div class="progress"><div class="lab"><span>航程进度</span><span>'+(o.p*100).toFixed(0)+'%</span></div>'+
+        '<div class="track"><div class="fill" style="width:'+(o.p*100).toFixed(0)+'%"></div></div></div>';
+    } else if (selected.type === 'weather'){
+      var c = CITIES[o.city];
+      html = '<div class="kicker">CITY WEATHER · 演示气象</div><h2>'+esc(o.icon)+' '+esc(c.name)+' '+esc(o.t)+'</h2>'+
+        '<div class="sub">'+esc(o.cond)+' · '+esc(o.city)+'</div>'+
+        '<div class="kv"><div><span>气温</span><b>'+esc(o.t)+'</b></div><div><span>风况</span><b>'+esc(o.wind)+'</b></div></div>';
+    } else if (selected.type === 'news'){
+      var c2 = CITIES[o.city];
+      html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
+        '<div class="sub">发布锚点：'+esc(c2.name)+' · '+esc(o.time)+'</div>'+
+        '<div class="kv"><div><span>地区</span><b>'+esc(c2.name)+'</b></div><div><span>时效</span><b>'+esc(o.time)+'</b></div></div>';
+    } else {
+      html = '<div class="kicker">ORBITAL OBJECT · 示意轨道</div><h2>'+esc(o.name)+'</h2>'+
+        '<div class="sub">'+esc(o.type)+'</div>'+
+        '<div class="kv"><div><span>轨道高度</span><b>'+esc(o.alt)+'</b></div><div><span>轨道速度</span><b>'+esc(o.speed)+'</b></div>'+
+        '<div><span>轨道倾角</span><b>'+o.inc+'°</b></div><div><span>示意周期</span><b>'+o.period+' min</b></div></div>'+
+        '<div class="sub" style="margin-top:12px">轨道半径已按视觉比例放大，仅用于信息演示，不作为精密星历或定位依据。</div>';
+    }
+    detailEl.innerHTML = html;
+  }
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){ activeLayer=t.dataset.layer; renderTabs(); renderFeed(); });
+  });
+  document.querySelectorAll('[data-toggle]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k = b.dataset.toggle;
+      layers[k] = !layers[k];
+      b.classList.toggle('on', layers[k]);
+      toast((layers[k] ? '已开启 ' : '已关闭 ') + b.textContent.trim());
+    });
+  });
+  document.getElementById('spinBtn').addEventListener('click',function(){
+    spin = !spin; this.classList.toggle('on', spin);
+  });
+  document.getElementById('speedBtn').addEventListener('click',function(){
+    speedIdx = (speedIdx+1)%speeds.length;
+    this.textContent = speeds[speedIdx]+'× 速度';
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    rotY = -1.35; rotX = .32; targetRotY = null; velX = velY = 0;
+    R = clamp(Math.min(W,H)*.37, 110, 330);
+    toast('视角已复位');
+  });
+
+  /* ---------- 腾讯地图合规底图模式（需自申请 key） ---------- */
+  var tmapReady = false, tmapInstance = null;
+  function initTencentMap(){
+    if (tmapReady || typeof window.TMap === 'undefined') return;
+    tmapReady = true;
+    try {
+      tmapInstance = new TMap.Map('tmaphost', {
+        center: new TMap.LatLng(28, 105),
+        zoom: 2.4,
+        pitch: 45,
+        rotation: 0,
+        showControl: false
+      });
+      var pathGeo = FLIGHTS.map(function(f){
+        var a = CITIES[f.from], b = CITIES[f.to];
+        var coords = [];
+        for (var i=0;i<=28;i++){
+          var v = slerp(ll2v(a.lat,a.lng,1), ll2v(b.lat,b.lng,1), i/28);
+          var lat = Math.asin(clamp(v.y,-1,1))/RAD;
+          var lng = Math.atan2(v.x,v.z)/RAD;
+          coords.push(new TMap.LatLng(lat,lng));
+        }
+        return { id:f.id, styleId:'route', paths:coords };
+      });
+      new TMap.MultiPolyline({
+        map: tmapInstance,
+        styles: { route: new TMap.PolylineStyle({ color:'rgba(103,232,249,.75)', width:3, borderWidth:0, showArrow:true, dashArray:[8,6] }) },
+        geometries: pathGeo,
+        enableGeodesic: true
+      });
+      var markers = [];
+      Object.keys(CITIES).forEach(function(code, idx){
+        var c = CITIES[code];
+        markers.push({ id:code, styleId:'city', position:new TMap.LatLng(c.lat,c.lng) });
+      });
+      new TMap.MultiMarker({
+        map: tmapInstance,
+        styles: { city: new TMap.MarkerStyle({ width:12, height:12, anchor:{x:6,y:6},
+          src:'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><circle cx="6" cy="6" r="4" fill="#67e8f9" stroke="#fff" stroke-width="1.2"/></svg>') }) },
+        geometries: markers
+      });
+      new TMap.MultiLabel({
+        map: tmapInstance,
+        styles: { label: new TMap.LabelStyle({ color:'#eef1ff', size:11, offset:{x:8,y:-6}, backgroundColor:'rgba(9,13,26,.75)', borderWidth:0 }) },
+        geometries: Object.keys(CITIES).map(function(code){
+          var c = CITIES[code];
+          return { id:'l_'+code, styleId:'label', position:new TMap.LatLng(c.lat,c.lng), content:c.name+' '+code };
+        })
+      });
+    } catch(e){ toast('底图初始化失败：' + e.message); }
+  }
+  function loadTMapScript(){
+    var s = document.createElement('script');
+    s.src = 'https://map.qq.com/api/gljs?v=1.exp&key=' + encodeURIComponent(TMAP_KEY);
+    s.onload = initTencentMap;
+    s.onerror = function(){ toast('地图 SDK 加载失败，请检查网络与 key'); };
+    document.head.appendChild(s);
+  }
+  document.getElementById('tmapBtn').addEventListener('click',function(){
+    if (TMAP_KEY === TMAP_PLACEHOLDER || !TMAP_KEY.trim()){
+      document.getElementById('tmapModal').classList.add('show');
+      return;
+    }
+    if (!window.TMap){ loadTMapScript(); toast('正在加载腾讯地图合规底图…'); return; }
+    document.body.classList.toggle('tmap');
+    this.classList.toggle('on', document.body.classList.contains('tmap'));
+    initTencentMap();
+  });
+  document.getElementById('modalClose').addEventListener('click',function(){
+    document.getElementById('tmapModal').classList.remove('show');
+  });
+  document.getElementById('tmapModal').addEventListener('click',function(e){
+    if (e.target === this) this.classList.remove('show');
+  });
+
+  renderTabs(); renderFeed(); renderDetail();
+})();
+</script>
+</body>
+</html>

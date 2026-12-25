@@ -384,6 +384,11 @@ body{
   .nav{ padding:14px 18px; }
   .pill{ padding:6px 11px; font-size:10px; }
   .tagline{ font-size:14.5px; }
+  .nav-right{ gap:6px; }
+  .nav-right .pill{ display:none; }
+  .nav-link{ padding:6px 7px; font-size:9.5px; letter-spacing:.08em; }
+  .nav-tools{ font-size:0; letter-spacing:0; }
+  .nav-tools::after{ content:'工具'; font-size:9.5px; letter-spacing:.08em; }
   .footer{ justify-content:center; text-align:center; }
 }
 
@@ -416,7 +421,9 @@ body{
     <span>SIYYY.XYZ</span>
   </div>
   <div class="nav-right">
-    <a class="nav-link" href="tools/">星灯 · 速查</a>
+    <a class="nav-link nav-tools" href="tools/" aria-label="星灯与工程速查">星灯 · 速查</a>
+    <a class="nav-link" href="tools/earth/">地球</a>
+    <a class="nav-link" href="tools/term/" title="也可在首页按 ~ 键直达">终端 &gt;_</a>
     <div class="pill"><span class="dot"></span>ONLINE</div>
   </div>
 </header>
@@ -808,6 +815,15 @@ body{
       setTimeout(step, 900);
     }
   }
+
+  /* ================= 彩蛋：按 ~ 直达终端 ================= */
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Backquote' || e.key === '~' || e.key === '`') {
+      location.href = 'tools/term/';
+    }
+  });
 
   /* ================= 启动 ================= */
   resize();
