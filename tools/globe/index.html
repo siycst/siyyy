@@ -188,7 +188,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   };
   /* 真实数据源：优先独立 API Worker，失败回退同源 /api/
    * 若暂未绑定 api.siyyy.xyz，把首项改为部署后得到的 *.workers.dev 域名 */
-  var API_BASES = ['https://api.siyyy.xyz', 'https://siyyy-api.1528301443.workers.dev', ''];
+  var API_BASES = ['https://api.siyyy.xyz', '', 'https://siyyy-api.1528301443.workers.dev'];
   var FLIGHTS = [];
   var WEATHER = [];
   var liveState = { flights:false, weather:false, flightsMsg:'', weatherMsg:'' };
