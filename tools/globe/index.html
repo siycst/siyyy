@@ -118,7 +118,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <a href="../ref/" class="hide-sm">速查</a>
     <a href="../term/" class="hide-sm">终端</a>
     <a href="../kit/" class="hide-sm">工具箱</a>
-    <span class="live"><i></i>DEMO STREAM</span>
+    <span class="live" id="liveBadge"><i></i>CONNECTING</span>
   </div>
 </header>
 
@@ -135,7 +135,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <button class="tab" type="button" data-layer="satellites">卫星</button>
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">默认加载<b>天地图官方卫星影像与中文注记</b>，可切换矢量底图或抽象星面。航班/天气/资讯为演示数据流。</div>
+  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班为 <b>ADS-B 实时位置 + adsbdb 航线</b>（国内 → 国际），天气为 <b>Open-Meteo 实况</b>；资讯与卫星轨道仍为演示数据。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -169,27 +169,12 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     JFK:{name:'纽约',lat:40.64,lng:-73.78}, LAX:{name:'洛杉矶',lat:33.94,lng:-118.41},
     SYD:{name:'悉尼',lat:-33.94,lng:151.18}, GRU:{name:'圣保罗',lat:-23.43,lng:-46.47}
   };
-  var FLIGHTS = [
-    {id:'f1',no:'CA937',from:'PEK',to:'LHR',p:.36,spd:.0085,alt:'10,668 m',aircraft:'Boeing 777-300ER',eta:'+6h 12m'},
-    {id:'f2',no:'MU553',from:'PVG',to:'CDG',p:.58,spd:.0092,alt:'10,668 m',aircraft:'Boeing 777-300ER',eta:'+4h 05m'},
-    {id:'f3',no:'CX251',from:'HKG',to:'LHR',p:.24,spd:.0088,alt:'10,973 m',aircraft:'Airbus A350-1000',eta:'+9h 40m'},
-    {id:'f4',no:'NH106',from:'HND',to:'LAX',p:.63,spd:.0110,alt:'10,668 m',aircraft:'Boeing 787-9',eta:'+3h 55m'},
-    {id:'f5',no:'SQ231',from:'SIN',to:'SYD',p:.44,spd:.0125,alt:'10,058 m',aircraft:'Airbus A350-900',eta:'+3h 18m'},
-    {id:'f6',no:'EK203',from:'DXB',to:'JFK',p:.71,spd:.0102,alt:'11,582 m',aircraft:'Airbus A380-800',eta:'+3h 02m'},
-    {id:'f7',no:'CZ307',from:'CAN',to:'AMS',p:.18,spd:.0080,alt:'10,668 m',aircraft:'Airbus A330-300',eta:'+10h 20m'},
-    {id:'f8',no:'AF011',from:'CDG',to:'JFK',p:.52,spd:.0108,alt:'10,668 m',aircraft:'Boeing 777-200ER',eta:'+3h 44m'}
-  ];
-  var WEATHER = [
-    {id:'w1',city:'PEK',t:'18°',cond:'晴',wind:'东北风 2 级',icon:'☀'},
-    {id:'w2',city:'PVG',t:'21°',cond:'多云',wind:'东南风 3 级',icon:'⛅'},
-    {id:'w3',city:'HKG',t:'25°',cond:'阵雨',wind:'东风 3 级',icon:'🌦'},
-    {id:'w4',city:'HND',t:'16°',cond:'晴',wind:'西北风 2 级',icon:'☀'},
-    {id:'w5',city:'SIN',t:'29°',cond:'雷阵雨',wind:'西南风 2 级',icon:'⛈'},
-    {id:'w6',city:'DXB',t:'31°',cond:'晴',wind:'西北风 3 级',icon:'☀'},
-    {id:'w7',city:'LHR',t:'11°',cond:'阴',wind:'西风 4 级',icon:'☁'},
-    {id:'w8',city:'JFK',t:'14°',cond:'多云',wind:'东北风 3 级',icon:'⛅'},
-    {id:'w9',city:'SYD',t:'24°',cond:'晴',wind:'东风 2 级',icon:'☀'}
-  ];
+  /* 真实数据源：同源 /api/flights（adsb.lol + adsbdb）与 /api/weather（Open-Meteo）
+   * 若 API 单独部署为独立 Worker，把 API_BASE 改为 'https://api.siyyy.xyz' */
+  var API_BASE = '';
+  var FLIGHTS = [];
+  var WEATHER = [];
+  var liveState = { flights:false, weather:false, flightsMsg:'', weatherMsg:'' };
   var NEWS = [
     {id:'n1',tag:'航天',city:'PEK',title:'新一代通信卫星完成在轨测试，星地链路稳定',time:'12 分钟前'},
     {id:'n2',tag:'气象',city:'SIN',title:'西北太平洋热带气旋监测通报已更新',time:'28 分钟前'},
@@ -224,6 +209,83 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function fmtDur(min){
+    var m = Math.max(0, Math.round(min));
+    return Math.floor(m/60) + 'h ' + (m%60<10?'0':'') + (m%60) + 'm';
+  }
+  /* 程序生成的飞机俯视剪影（机头朝上），避免 emoji 各平台样式不一 */
+  var PLANE_ICON = (function(){
+    var c = document.createElement('canvas'); c.width = c.height = 96;
+    var g = c.getContext('2d'); g.translate(48,48);
+    var halo = g.createRadialGradient(0,0,4,0,0,44);
+    halo.addColorStop(0,'rgba(103,232,249,.5)'); halo.addColorStop(1,'rgba(103,232,249,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(0,0,44,0,6.283); g.fill();
+    g.fillStyle = '#f0fdff'; g.strokeStyle = '#22d3ee'; g.lineWidth = 2.2; g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(0,-34); g.quadraticCurveTo(3,-30,3,-20); g.lineTo(3,-8);
+    g.lineTo(28,7); g.lineTo(28,13); g.lineTo(3,6); g.lineTo(3,19);
+    g.lineTo(14,27); g.lineTo(14,31); g.lineTo(3,28); g.lineTo(2,33);
+    g.lineTo(-2,33); g.lineTo(-3,28); g.lineTo(-14,31); g.lineTo(-14,27);
+    g.lineTo(-3,19); g.lineTo(-3,6); g.lineTo(-28,13); g.lineTo(-28,7);
+    g.lineTo(-3,-8); g.lineTo(-3,-20); g.quadraticCurveTo(-3,-30,0,-34);
+    g.closePath(); g.fill(); g.stroke();
+    return c.toDataURL('image/png');
+  })();
+  /* 沿大圆航线前进方向的单位切向量，用于把 billboard 的机头对准目的地 */
+  function planeHeading(p, geo){
+    var c0 = geo.interpolateUsingFraction(Math.max(0, p - .0025));
+    var c1 = geo.interpolateUsingFraction(Math.min(1, p + .0025));
+    var v0 = Cesium.Cartesian3.fromRadians(c0.longitude, c0.latitude, 220000);
+    var v1 = Cesium.Cartesian3.fromRadians(c1.longitude, c1.latitude, 220000);
+    return Cesium.Cartesian3.normalize(
+      Cesium.Cartesian3.subtract(v1, v0, new Cesium.Cartesian3()), new Cesium.Cartesian3()
+    );
+  }
+  /* 用 ADS-B 真航向（从正北顺时针）生成世界坐标下的机头方向 */
+  function planeAxisByTrack(lat, lng, track){
+    var C = Cesium;
+    var enu = C.Transforms.eastNorthUpToFixedFrame(C.Cartesian3.fromDegrees(lng, lat, 220000));
+    var east = C.Matrix4.getColumn(enu, 0, new C.Cartesian3());
+    var north = C.Matrix4.getColumn(enu, 1, new C.Cartesian3());
+    var rad = (track || 0) * C.Math.RADIANS_PER_DEGREE;
+    var d = C.Cartesian3.add(
+      C.Cartesian3.multiplyByScalar(east, Math.sin(rad), new C.Cartesian3()),
+      C.Cartesian3.multiplyByScalar(north, Math.cos(rad), new C.Cartesian3()),
+      new C.Cartesian3()
+    );
+    return C.Cartesian3.normalize(d, new C.Cartesian3());
+  }
+  function haversineKm(lat1,lng1,lat2,lng2){
+    var R = 6371, r = Math.PI/180;
+    var dLat = (lat2-lat1)*r, dLng = (lng2-lng1)*r;
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+      Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));
+  }
+  function cityName(code, fallback){
+    return (CITIES[code] && CITIES[code].name) || fallback || code || '';
+  }
+  /* 依实时位置算出航程进度与按当前地速估算的剩余时间 */
+  function normalizeFlights(list){
+    list.forEach(function(f){
+      var total = haversineKm(f.fromLat,f.fromLng,f.toLat,f.toLng);
+      var done = haversineKm(f.fromLat,f.fromLng,f.lat,f.lng);
+      var left = haversineKm(f.lat,f.lng,f.toLat,f.toLng);
+      var spd = (f.gs && f.gs > 100) ? f.gs : 850;
+      f.p = clamp(done / Math.max(total, 1), 0, 1);
+      f.etaMin = left / spd * 60;
+      f.totalMin = total / spd * 60;
+      f.spd = spd;
+    });
+  }
+  function updateLiveBadge(){
+    var el = document.getElementById('liveBadge');
+    if (!el) return;
+    var ok = liveState.flights && liveState.weather;
+    var any = liveState.flights || liveState.weather;
+    el.innerHTML = '<i></i>' + (ok ? 'LIVE · ADS-B / METEO' : (any ? 'PARTIAL LIVE' : 'OFFLINE'));
+    el.style.color = ok ? 'var(--cyan)' : (any ? '#fbbf24' : '#fca5a5');
+  }
 
   function findObj(type,id){
     var arr = {flight:FLIGHTS,weather:WEATHER,news:NEWS,satellite:SATS}[type] || [];
@@ -239,20 +301,27 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   function renderFeed(){
     var html = '';
     if (activeLayer==='flights'){
+      if (!FLIGHTS.length){
+        html = '<div style="padding:18px 8px;font-size:11px;line-height:1.6;color:var(--muted)">'+
+          (liveState.flightsMsg || (liveState.flights ? '当前暂无国内 → 国际在途航班信号，稍后自动重试。' : '正在连接实时 ADS-B 数据源…')) + '</div>';
+      }
       FLIGHTS.forEach(function(f){
-        var a=CITIES[f.from], b=CITIES[f.to];
-        html += '<button class="item'+(selected.type==='flight'&&selected.id===f.id?' active':'')+'" type="button" data-type="flight" data-id="'+f.id+'">'+
+        var meta = [f.airline, f.alt != null ? (f.alt + ' m') : '', f.gs != null ? (f.gs + ' km/h') : ''].filter(Boolean).join(' · ');
+        html += '<button class="item'+(selected.type==='flight'&&selected.id===f.id?' active':'')+'" type="button" data-type="flight" data-id="'+esc(f.id)+'">'+
           '<div class="top"><span>'+esc(f.no)+'</span><span>'+esc(f.from)+' → '+esc(f.to)+'</span></div>'+
-          '<div class="main">'+esc(a.name)+' → '+esc(b.name)+'</div>'+
-          '<div class="sub">'+esc(f.aircraft)+' · 巡航 '+esc(f.alt)+'</div>'+
+          '<div class="main">'+esc(cityName(f.from,f.fromCity))+' → '+esc(cityName(f.to,f.toCity))+'</div>'+
+          '<div class="sub">'+esc(meta || '实时航班')+'</div>'+
           '<div class="bar"><i style="width:'+Math.round(f.p*100)+'%"></i></div></button>';
       });
     } else if (activeLayer==='weather'){
+      if (!WEATHER.length){
+        html = '<div style="padding:18px 8px;font-size:11px;line-height:1.6;color:var(--muted)">'+
+          (liveState.weatherMsg || '正在连接 Open-Meteo 实况天气…') + '</div>';
+      }
       WEATHER.forEach(function(w){
-        var c=CITIES[w.city];
-        html += '<button class="item'+(selected.type==='weather'&&selected.id===w.id?' active':'')+'" type="button" data-type="weather" data-id="'+w.id+'">'+
+        html += '<button class="item'+(selected.type==='weather'&&selected.id===w.id?' active':'')+'" type="button" data-type="weather" data-id="'+esc(w.id)+'">'+
           '<div class="top"><span>'+esc(w.icon)+' '+esc(w.t)+'</span><span>'+esc(w.city)+'</span></div>'+
-          '<div class="main">'+esc(c.name)+' · '+esc(w.cond)+'</div><div class="sub">'+esc(w.wind)+'</div></button>';
+          '<div class="main">'+esc(cityName(w.city))+' · '+esc(w.cond)+'</div><div class="sub">'+esc(w.wind)+'</div></button>';
       });
     } else if (activeLayer==='news'){
       NEWS.forEach(function(n){
@@ -277,16 +346,20 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     var o = findObj(selected.type, selected.id); if (!o) return;
     var html = '';
     if (selected.type==='flight'){
-      var a=CITIES[o.from], b=CITIES[o.to];
-      html = '<div class="kicker">FLIGHT TRACK · 演示航路</div><h2>'+esc(o.no)+'</h2>'+
-        '<div class="sub">'+esc(o.aircraft)+'</div>'+
-        '<div class="kv"><div><span>出发</span><b>'+esc(a.name)+' '+esc(o.from)+'</b></div><div><span>到达</span><b>'+esc(b.name)+' '+esc(o.to)+'</b></div>'+
-        '<div><span>巡航高度</span><b>'+esc(o.alt)+'</b></div><div><span>预计剩余</span><b>'+esc(o.eta)+'</b></div></div>'+
-        '<div class="bar" style="margin-top:12px"><i style="width:'+Math.round(o.p*100)+'%"></i></div>';
+      var aName = cityName(o.from,o.fromCity), bName = cityName(o.to,o.toCity);
+      html = '<div class="kicker">FLIGHT TRACK · 实时 ADS-B</div><h2>'+esc(o.no)+'</h2>'+
+        '<div class="sub">'+esc(aName)+' → '+esc(bName)+' · '+esc([o.airline,o.type].filter(Boolean).join(' · '))+'</div>'+
+        '<div class="kv"><div><span>出发</span><b>'+esc(aName)+' '+esc(o.from)+'</b></div><div><span>到达</span><b>'+esc(bName)+' '+esc(o.to)+'</b></div>'+
+        '<div><span>实时高度</span><b>'+(o.alt != null ? esc(o.alt.toLocaleString()+' m') : '—')+'</b></div>'+
+        '<div><span>地速</span><b>'+(o.gs != null ? esc(o.gs+' km/h') : '—')+'</b></div>'+
+        '<div><span>预计飞行多久到</span><b>'+fmtDur(o.etaMin)+'</b></div>'+
+        '<div><span>航程进度</span><b>'+Math.round(o.p*100)+'%</b></div></div>'+
+        '<div class="bar" style="margin-top:12px"><i style="width:'+Math.round(o.p*100)+'%"></i></div>'+
+        '<div class="sub" style="margin-top:10px">位置来自 ADS-B 实时广播，航线来自 adsbdb；到达时间按当前地速与大圆剩余距离估算，非航司官方 ETA。</div>';
     } else if (selected.type==='weather'){
       var c=CITIES[o.city];
-      html = '<div class="kicker">CITY WEATHER · 演示气象</div><h2>'+esc(o.icon)+' '+esc(c.name)+' '+esc(o.t)+'</h2>'+
-        '<div class="sub">'+esc(o.cond)+' · '+esc(o.city)+'</div>'+
+      html = '<div class="kicker">CITY WEATHER · OPEN-METEO 实况</div><h2>'+esc(o.icon)+' '+esc(c ? c.name : o.city)+' '+esc(o.t)+'</h2>'+
+        '<div class="sub">'+esc(o.cond)+' · '+esc(o.city)+(o.updated ? ' · '+esc(o.updated.replace('T',' ')) : '')+'</div>'+
         '<div class="kv"><div><span>气温</span><b>'+esc(o.t)+'</b></div><div><span>风况</span><b>'+esc(o.wind)+'</b></div></div>';
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
@@ -306,8 +379,12 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     selected = {type:type,id:id};
     var o = findObj(type,id);
     if (o && viewer && type!=='satellite'){
-      var c = type==='flight' ? CITIES[o.from] : CITIES[o.city];
-      if (c) flyToCity(c.lng,c.lat);
+      if (type==='flight' && typeof o.lng==='number' && typeof o.lat==='number'){
+        flyToCity(o.lng,o.lat);
+      } else if (type!=='flight'){
+        var c = CITIES[o.city];
+        if (c) flyToCity(c.lng,c.lat);
+      }
     }
     activeLayer = {flight:'flights',weather:'weather',news:'news',satellite:'satellites'}[type] || 'flights';
     renderTabs(); renderFeed(); renderDetail();
@@ -385,6 +462,73 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     btn.classList.toggle('on', true);
   }
 
+  function clearLayer(k){
+    if (!viewer) return;
+    entByLayer[k].forEach(function(e){ viewer.entities.remove(e); });
+    entByLayer[k] = [];
+  }
+  function buildFlightEntities(){
+    var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
+    clearLayer('flights');
+    planeEnt = {};
+    FLIGHTS.forEach(function(f){
+      var geo = new C.EllipsoidGeodesic(
+        C.Cartographic.fromDegrees(f.fromLng,f.fromLat),
+        C.Cartographic.fromDegrees(f.toLng,f.toLat)
+      );
+      f._geo = geo;
+      var coords = [];
+      for (var i=0;i<=48;i++){
+        var pt = geo.interpolateUsingFraction(i/48);
+        coords.push(C.Cartesian3.fromRadians(pt.longitude,pt.latitude,160000));
+      }
+      var line = viewer.entities.add({
+        id: 'route:'+f.id,
+        polyline: { positions:coords, width:2.2, arcType:C.ArcType.GEODESIC,
+          material:new C.PolylineDashMaterialProperty({ color:col('#67e8f9',.62), dashLength:14 }) }
+      });
+      var axis = (f.track != null && (f.gs == null || f.gs > 150))
+        ? planeAxisByTrack(f.lat, f.lng, f.track)
+        : planeHeading(f.p, geo);
+      var plane = viewer.entities.add({
+        id: 'plane:'+f.id,
+        position: C.Cartesian3.fromDegrees(f.lng,f.lat,220000),
+        billboard: {
+          image: PLANE_ICON,
+          alignedAxis: axis,
+          scaleByDistance: new C.NearFarScalar(1000000, .55, 45000000, .28),
+          horizontalOrigin: C.HorizontalOrigin.CENTER,
+          verticalOrigin: C.VerticalOrigin.CENTER,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,60000000)
+        },
+        label: { text:f.no, font:'bold 10px monospace', fillColor:col('#67e8f9',1),
+          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(0,-22),
+          horizontalOrigin:C.HorizontalOrigin.CENTER,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,45000000) }
+      });
+      entByLayer.flights.push(line, plane);
+      planeEnt[f.id] = plane;
+    });
+    applyLayerVisibility();
+  }
+  function buildWeatherEntities(){
+    var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
+    clearLayer('weather');
+    WEATHER.forEach(function(w){
+      var c = CITIES[w.city];
+      if (!c) return;
+      var e = viewer.entities.add({
+        position: C.Cartesian3.fromDegrees(c.lng,c.lat,320000),
+        point: { pixelSize:8, color:col('#fbbf24',.95), outlineColor:col('#ffffff',.7), outlineWidth:1 },
+        label: { text:w.icon+' '+w.t, font:'11px sans-serif', fillColor:col('#fde68a',1),
+          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(10,-10),
+          horizontalOrigin:C.HorizontalOrigin.LEFT,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,13000000) }
+      });
+      entByLayer.weather.push(e);
+    });
+    applyLayerVisibility();
+  }
   function buildEntities(){
     var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
     // 城市点
@@ -402,45 +546,9 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       });
       entByLayer.news.push(e);
     });
-    // 航班大圆航线 + 飞机
-    FLIGHTS.forEach(function(f){
-      var a=CITIES[f.from], b=CITIES[f.to];
-      var geo = new C.EllipsoidGeodesic(C.Cartographic.fromDegrees(a.lng,a.lat), C.Cartographic.fromDegrees(b.lng,b.lat));
-      f._geo = geo;
-      var coords = [];
-      for (var i=0;i<=48;i++){
-        var pt = geo.interpolateUsingFraction(i/48);
-        coords.push(C.Cartesian3.fromRadians(pt.longitude,pt.latitude,160000));
-      }
-      var line = viewer.entities.add({
-        polyline: { positions:coords, width:2.2, arcType:C.ArcType.GEODESIC,
-          material:new C.PolylineDashMaterialProperty({ color:col('#67e8f9',.72), dashLength:14 }) }
-      });
-      var pos = C.Cartesian3.fromRadians(geo.interpolateUsingFraction(f.p).longitude, geo.interpolateUsingFraction(f.p).latitude, 220000);
-      var plane = viewer.entities.add({
-        position: pos,
-        point: { pixelSize:9, color:col('#a5f3fc',1), outlineColor:col('#22d3ee',1), outlineWidth:2 },
-        label: { text:f.no, font:'bold 10px monospace', fillColor:col('#67e8f9',1),
-          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(0,-14),
-          horizontalOrigin:C.HorizontalOrigin.CENTER,
-          distanceDisplayCondition: new C.DistanceDisplayCondition(0,45000000) }
-      });
-      entByLayer.flights.push(line, plane);
-      planeEnt[f.id] = plane;
-    });
-    // 天气浮标
-    WEATHER.forEach(function(w){
-      var c = CITIES[w.city];
-      var e = viewer.entities.add({
-        position: C.Cartesian3.fromDegrees(c.lng,c.lat,320000),
-        point: { pixelSize:8, color:col('#fbbf24',.95), outlineColor:col('#ffffff',.7), outlineWidth:1 },
-        label: { text:w.icon+' '+w.t, font:'11px sans-serif', fillColor:col('#fde68a',1),
-          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(10,-10),
-          horizontalOrigin:C.HorizontalOrigin.LEFT,
-          distanceDisplayCondition: new C.DistanceDisplayCondition(0,13000000) }
-      });
-      entByLayer.weather.push(e);
-    });
+    // 实时航班与天气（数据源就绪后也会增量重建）
+    buildFlightEntities();
+    buildWeatherEntities();
     // 资讯锚点
     NEWS.forEach(function(n){
       var c = CITIES[n.city];
@@ -524,6 +632,13 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       handler.setInputAction(function(){ userDragging = true; }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
       handler.setInputAction(function(){ userDragging = false; pauseUntil = performance.now() + 1100; }, Cesium.ScreenSpaceEventType.LEFT_UP);
       handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_CLICK);
+      handler.setInputAction(function(movement){
+        var pick = viewer.scene.pick(movement.position);
+        var eid = pick && pick.id && pick.id.id;
+        if (typeof eid === 'string' && (eid.indexOf('plane:')===0 || eid.indexOf('route:')===0)){
+          select('flight', eid.slice(6));
+        }
+      }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
       handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
       applyBase('satellite');
@@ -534,11 +649,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         var now = performance.now();
         var dt = clamp((now-last)/1000, 0, .06); last = now;
         var mult = speeds[speedIdx]; tsec += dt*mult;
-        FLIGHTS.forEach(function(f){
-          f.p = (f.p + dt*f.spd*mult) % 1;
-          var pt = f._geo.interpolateUsingFraction(f.p);
-          planeEnt[f.id].position = Cesium.Cartesian3.fromRadians(pt.longitude,pt.latitude,220000);
-        });
+        // 航班位置为真实 ADS-B 快照，由 refreshLive 定时更新，不做本地假推进
         SATS.forEach(function(s){
           satEnt[s.id].position = satPosition(s,tsec);
         });
@@ -572,6 +683,38 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     document.head.appendChild(s);
   }
 
+  async function fetchLive(path){
+    var res = await fetch(API_BASE + path, { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+  async function refreshLive(){
+    try {
+      var d = await fetchLive('/api/flights');
+      if (!d || !Array.isArray(d.flights)) throw new Error('返回格式异常');
+      normalizeFlights(d.flights);
+      FLIGHTS = d.flights;
+      liveState.flights = true; liveState.flightsMsg = '';
+      if (!findObj('flight', selected.id) && FLIGHTS.length) selected = { type:'flight', id:FLIGHTS[0].id };
+      if (viewer) buildFlightEntities();
+    } catch(e){
+      liveState.flights = false;
+      liveState.flightsMsg = '实时航班暂不可用（' + esc(e.message || e) + '），请稍后自动重试。';
+    }
+    try {
+      var w = await fetchLive('/api/weather');
+      if (!w || !Array.isArray(w.weather)) throw new Error('返回格式异常');
+      WEATHER = w.weather;
+      liveState.weather = true; liveState.weatherMsg = '';
+      if (viewer) buildWeatherEntities();
+    } catch(e){
+      liveState.weather = false;
+      liveState.weatherMsg = '实况天气暂不可用（' + esc(e.message || e) + '），请稍后自动重试。';
+    }
+    updateLiveBadge();
+    renderFeed(); renderDetail();
+  }
+
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click',function(){ activeLayer=t.dataset.layer; renderTabs(); renderFeed(); });
   });
@@ -591,8 +734,9 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     toast('视角已复位');
   });
 
-  renderTabs(); renderFeed(); renderDetail();
-  loadCesium();
+  renderTabs(); renderFeed(); renderDetail(); updateLiveBadge();
+  loadCesium(); refreshLive();
+  setInterval(refreshLive, 120000);
 })();
 </script>
 </body>
