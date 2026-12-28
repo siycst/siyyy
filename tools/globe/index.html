@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIYYY GLOBE — 真球形地球 · 谷歌地球式交互</title>
+<style>
+:root{--bg:#04060d;--panel:rgba(10,15,29,.82);--line:rgba(148,163,184,.18);--cyan:#67e8f9;--violet:#a78bfa;--muted:#8b96b2;--text:#eef1ff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+#cesiumContainer{position:fixed;inset:0;z-index:1}
+.cesium-viewer-bottom{font-size:10px!important;opacity:.72;right:8px!important;bottom:6px!important;left:auto!important}
+.cesium-credit-logoContainer,.cesium-credit-expand-link{display:none!important}
+.cesium-widget-credits{color:#94a3b8!important;font-size:10px!important;text-shadow:none!important}
+.cesium-viewer .cesium-widget-credits a{color:#cbd5e1!important}
+#loading{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(60% 60% at 50% 45%,#0d1830,#04060d 75%);transition:opacity .6s;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--cyan)}
+#loading.hide{opacity:0;pointer-events:none}
+.loadring{width:48px;height:48px;border:1px solid rgba(103,232,249,.25);border-top-color:var(--cyan);border-radius:50%;animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px clamp(14px,3vw,30px);background:linear-gradient(180deg,rgba(4,6,13,.9),rgba(4,6,13,0));pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;font-weight:700;white-space:nowrap}
+.brand .mark{width:22px;height:22px;border-radius:50%;border:1px solid var(--cyan);position:relative;box-shadow:0 0 12px rgba(103,232,249,.45)}
+.brand .mark::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:6px;border:1px solid var(--violet);border-radius:50%;transform:rotate(-24deg)}
+.brand small{color:var(--muted);font-weight:400;letter-spacing:.1em}
+.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tb-right a{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;color:#e2ecff;text-decoration:none;
+  padding:8px 13px;border:1px solid rgba(103,232,249,.34);border-radius:10px;background:rgba(11,19,38,.82);
+  box-shadow:0 4px 18px rgba(0,0,0,.35);transition:.2s;white-space:nowrap}
+.tb-right a:hover,.tb-right a.hi{color:#fff;border-color:var(--cyan);background:rgba(103,232,249,.16);box-shadow:0 0 18px rgba(103,232,249,.22)}
+.live{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--cyan);
+  border:1px solid rgba(103,232,249,.32);border-radius:999px;padding:5px 10px;background:rgba(103,232,249,.06)}
+.live i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+
+.panel{position:fixed;left:clamp(14px,3vw,30px);top:82px;z-index:10;width:288px;height:min(620px,calc(100vh - 150px));
+  display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
+.panel-head{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--cyan);opacity:.85}
+.panel-head h1{margin:8px 0 5px;font-size:19px;letter-spacing:.06em;font-weight:600}
+.panel-head p{margin:0;font-size:11px;line-height:1.6;color:var(--muted)}
+.tabs{display:flex;gap:4px;padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.tab{flex:1;padding:7px 0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:11px;cursor:pointer;transition:.2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--cyan);background:rgba(103,232,249,.1);box-shadow:inset 0 0 0 1px rgba(103,232,249,.28)}
+.feed{flex:1;overflow-y:auto;padding:10px 12px;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.3) transparent}
+.feed::-webkit-scrollbar{width:4px}
+.feed::-webkit-scrollbar-thumb{background:rgba(103,232,249,.3);border-radius:4px}
+.item{width:100%;text-align:left;padding:10px 11px;margin-bottom:7px;border:1px solid var(--line);border-radius:10px;
+  background:rgba(255,255,255,.025);color:var(--text);cursor:pointer;transition:.2s}
+.item:hover{border-color:rgba(103,232,249,.4);background:rgba(103,232,249,.06)}
+.item.active{border-color:rgba(103,232,249,.65);background:rgba(103,232,249,.1)}
+.item .top{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10px;color:var(--cyan)}
+.item .top span:last-child{color:var(--muted)}
+.item .main{margin-top:5px;font-size:12.5px;font-weight:600}
+.item .sub{margin-top:3px;font-size:10px;color:var(--muted)}
+.bar{height:2px;margin-top:8px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.panel-foot{padding:10px 14px;border-top:1px solid var(--line);font-size:10px;line-height:1.55;color:var(--muted)}
+.panel-foot b{color:var(--cyan);font-weight:500}
+
+.detail{position:fixed;right:clamp(14px,3vw,30px);top:82px;z-index:10;width:244px;padding:16px;
+  border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 18px 60px rgba(0,0,0,.4)}
+.detail h2{margin:8px 0 4px;font-size:16px;font-weight:600}
+.detail .sub{font-size:11px;color:var(--muted);line-height:1.5}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv div{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
+.kv span{display:block;font-size:9px;color:var(--muted)}
+.kv b{display:block;margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--text)}
+
+.controls{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:6px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(10,15,29,.88);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100vw - 20px)}
+.ctrl{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap;text-decoration:none;flex:none}
+.ctrl:hover{color:var(--text);border-color:rgba(103,232,249,.35)}
+.ctrl.on{color:var(--cyan);border-color:rgba(103,232,249,.45);background:rgba(103,232,249,.1)}
+.ctrl.sep{margin-left:6px;border-left:1px solid var(--line);padding-left:12px;border-top-left-radius:0;border-bottom-left-radius:0}
+
+.toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-8px);z-index:40;
+  padding:8px 16px;border-radius:999px;background:rgba(13,18,34,.95);border:1px solid rgba(103,232,249,.4);
+  color:var(--cyan);font-family:var(--mono);font-size:11px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1080px){.detail{display:none}.panel{width:250px}}
+@media(max-width:720px){
+  .brand small{display:none}
+  .tb-right a.hide-sm{display:none}
+  .panel{left:10px;right:10px;width:auto;top:auto;bottom:62px;height:200px}
+  .panel-head{padding:9px 12px 6px}
+  .panel-head h1{font-size:14px;margin:4px 0 2px}
+  .panel-head p,.panel-foot{display:none}
+  .tabs{padding:6px 8px 4px}
+  .tab{padding:6px 2px}
+  .feed{padding:8px}
+  .controls{left:10px;right:10px;transform:none;max-width:none;bottom:10px;border-radius:14px;
+    flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:6px 8px}
+  .controls::-webkit-scrollbar{display:none}
+  .ctrl{padding:6px 9px;font-size:9.5px}
+  .ctrl.sep{margin-left:0;padding-left:9px;border-left:0}
+  .toast{top:60px}
+}
+</style>
+</head>
+<body>
+<div id="cesiumContainer" aria-label="真球形 3D 地球"></div>
+<div id="loading"><div class="loadring"></div><div>INITIALIZING 3D GLOBE…</div></div>
+
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>SIYYY GLOBE <small>· 真球形投影</small></div>
+  <div class="tb-right">
+    <a href="../../">首页</a>
+    <a href="../" class="hide-sm">星灯</a>
+    <a href="../ref/" class="hide-sm">速查</a>
+    <a href="../term/" class="hide-sm">终端</a>
+    <a href="../kit/" class="hide-sm">工具箱</a>
+    <span class="live"><i></i>DEMO STREAM</span>
+  </div>
+</header>
+
+<aside class="panel" aria-label="信息图层列表">
+  <div class="panel-head">
+    <div class="kicker">TRUE SPHERICAL PROJECTION</div>
+    <h1>真球形地球</h1>
+    <p>像谷歌地球一样拖拽转球、倾斜俯视、滚轮拉近；可转到背面与极区。点击列表可平滑飞抵城市。</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab active" type="button" data-layer="flights">航班</button>
+    <button class="tab" type="button" data-layer="weather">天气</button>
+    <button class="tab" type="button" data-layer="news">资讯</button>
+    <button class="tab" type="button" data-layer="satellites">卫星</button>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="panel-foot">默认加载<b>天地图官方卫星影像与中文注记</b>，可切换矢量底图或抽象星面。航班/天气/资讯为演示数据流。</div>
+</aside>
+
+<aside class="detail" id="detail" aria-label="选中项详情"></aside>
+
+<div class="controls" role="toolbar" aria-label="地球控制">
+  <button class="ctrl on" type="button" id="baseBtn">◈ 影像</button>
+  <button class="ctrl on sep" type="button" id="spinBtn">⟳ 自转</button>
+  <button class="ctrl" type="button" id="resetBtn">⌖ 复位</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/';
+</script>
+<script>
+(function(){
+  'use strict';
+  /* 合规：底图仅使用天地图（国家地理信息公共服务平台）官方影像与中文注记 */
+  var TDT_TK = 'd72915ed892da20c9280b9d3605d85f5';
+  var CESIUM_JS = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/Cesium.js';
+  var CESIUM_CSS = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/Widgets/widgets.css';
+
+  var CITIES = {
+    PEK:{name:'北京',lat:39.90,lng:116.41}, PVG:{name:'上海',lat:31.23,lng:121.47},
+    CAN:{name:'广州',lat:23.13,lng:113.26}, HKG:{name:'中国香港',lat:22.32,lng:114.17},
+    HND:{name:'东京',lat:35.55,lng:139.78}, ICN:{name:'首尔',lat:37.46,lng:126.44},
+    SIN:{name:'新加坡',lat:1.35,lng:103.82}, DXB:{name:'迪拜',lat:25.25,lng:55.36},
+    LHR:{name:'伦敦',lat:51.47,lng:-0.45}, CDG:{name:'巴黎',lat:49.01,lng:2.55},
+    AMS:{name:'阿姆斯特丹',lat:52.31,lng:4.76}, FRA:{name:'法兰克福',lat:50.03,lng:8.56},
+    JFK:{name:'纽约',lat:40.64,lng:-73.78}, LAX:{name:'洛杉矶',lat:33.94,lng:-118.41},
+    SYD:{name:'悉尼',lat:-33.94,lng:151.18}, GRU:{name:'圣保罗',lat:-23.43,lng:-46.47}
+  };
+  var FLIGHTS = [
+    {id:'f1',no:'CA937',from:'PEK',to:'LHR',p:.36,spd:.0085,alt:'10,668 m',aircraft:'Boeing 777-300ER',eta:'+6h 12m'},
+    {id:'f2',no:'MU553',from:'PVG',to:'CDG',p:.58,spd:.0092,alt:'10,668 m',aircraft:'Boeing 777-300ER',eta:'+4h 05m'},
+    {id:'f3',no:'CX251',from:'HKG',to:'LHR',p:.24,spd:.0088,alt:'10,973 m',aircraft:'Airbus A350-1000',eta:'+9h 40m'},
+    {id:'f4',no:'NH106',from:'HND',to:'LAX',p:.63,spd:.0110,alt:'10,668 m',aircraft:'Boeing 787-9',eta:'+3h 55m'},
+    {id:'f5',no:'SQ231',from:'SIN',to:'SYD',p:.44,spd:.0125,alt:'10,058 m',aircraft:'Airbus A350-900',eta:'+3h 18m'},
+    {id:'f6',no:'EK203',from:'DXB',to:'JFK',p:.71,spd:.0102,alt:'11,582 m',aircraft:'Airbus A380-800',eta:'+3h 02m'},
+    {id:'f7',no:'CZ307',from:'CAN',to:'AMS',p:.18,spd:.0080,alt:'10,668 m',aircraft:'Airbus A330-300',eta:'+10h 20m'},
+    {id:'f8',no:'AF011',from:'CDG',to:'JFK',p:.52,spd:.0108,alt:'10,668 m',aircraft:'Boeing 777-200ER',eta:'+3h 44m'}
+  ];
+  var WEATHER = [
+    {id:'w1',city:'PEK',t:'18°',cond:'晴',wind:'东北风 2 级',icon:'☀'},
+    {id:'w2',city:'PVG',t:'21°',cond:'多云',wind:'东南风 3 级',icon:'⛅'},
+    {id:'w3',city:'HKG',t:'25°',cond:'阵雨',wind:'东风 3 级',icon:'🌦'},
+    {id:'w4',city:'HND',t:'16°',cond:'晴',wind:'西北风 2 级',icon:'☀'},
+    {id:'w5',city:'SIN',t:'29°',cond:'雷阵雨',wind:'西南风 2 级',icon:'⛈'},
+    {id:'w6',city:'DXB',t:'31°',cond:'晴',wind:'西北风 3 级',icon:'☀'},
+    {id:'w7',city:'LHR',t:'11°',cond:'阴',wind:'西风 4 级',icon:'☁'},
+    {id:'w8',city:'JFK',t:'14°',cond:'多云',wind:'东北风 3 级',icon:'⛅'},
+    {id:'w9',city:'SYD',t:'24°',cond:'晴',wind:'东风 2 级',icon:'☀'}
+  ];
+  var NEWS = [
+    {id:'n1',tag:'航天',city:'PEK',title:'新一代通信卫星完成在轨测试，星地链路稳定',time:'12 分钟前'},
+    {id:'n2',tag:'气象',city:'SIN',title:'西北太平洋热带气旋监测通报已更新',time:'28 分钟前'},
+    {id:'n3',tag:'航空',city:'LHR',title:'跨洲际航线运力稳步回升，多机场放行平稳',time:'1 小时前'},
+    {id:'n4',tag:'科研',city:'HND',title:'近地轨道空间科学实验迎来新一轮数据回传',time:'2 小时前'},
+    {id:'n5',tag:'物流',city:'DXB',title:'亚欧货运通道运行正常，中转效率提升',time:'3 小时前'},
+    {id:'n6',tag:'环境',city:'SYD',title:'南半球海洋观测浮标传回最新温度剖面',time:'4 小时前'}
+  ];
+  var SATS = [
+    {id:'s1',name:'国际空间站 ISS',type:'近地载人空间站',inc:51.6,alt:'约 420 km',speed:'7.66 km/s',period:92,color:'#67e8f9',phase:.2,h:1400000},
+    {id:'s2',name:'风云四号 B 星',type:'静止气象卫星',inc:0,alt:'35,786 km',speed:'3.07 km/s',period:1440,color:'#a78bfa',phase:1.75,h:8200000},
+    {id:'s3',name:'北斗三号 MEO',type:'导航卫星（示意）',inc:55,alt:'21,528 km',speed:'3.87 km/s',period:773,color:'#6ee7b7',phase:3.6,h:5600000},
+    {id:'s4',name:'Sentinel-2A',type:'地球观测卫星',inc:98.6,alt:'786 km',speed:'7.45 km/s',period:100,color:'#f472b6',phase:5.1,h:1800000}
+  ];
+
+  var layers = {flights:true,weather:true,news:true,satellites:true};
+  var activeLayer = 'flights';
+  var selected = {type:'flight',id:'f1'};
+  var baseMode = 'surface'; // surface | satellite | vector
+  var spin = true, speedIdx = 0, speeds = [1,5,20];
+  var viewer = null, Cesium = null, userDragging = false, pauseUntil = 0;
+  var entByLayer = {flights:[],weather:[],news:[],satellites:[]};
+  var planeEnt = {}, satEnt = {}, satOrbit = {};
+
+  var feedEl = document.getElementById('feed');
+  var detailEl = document.getElementById('detail');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  function findObj(type,id){
+    var arr = {flight:FLIGHTS,weather:WEATHER,news:NEWS,satellite:SATS}[type] || [];
+    for (var i=0;i<arr.length;i++) if (arr[i].id===id) return arr[i];
+    return null;
+  }
+  function renderTabs(){
+    document.querySelectorAll('.tab').forEach(function(t){
+      var on = t.dataset.layer===activeLayer;
+      t.classList.toggle('active',on); t.setAttribute('aria-selected',on?'true':'false');
+    });
+  }
+  function renderFeed(){
+    var html = '';
+    if (activeLayer==='flights'){
+      FLIGHTS.forEach(function(f){
+        var a=CITIES[f.from], b=CITIES[f.to];
+        html += '<button class="item'+(selected.type==='flight'&&selected.id===f.id?' active':'')+'" type="button" data-type="flight" data-id="'+f.id+'">'+
+          '<div class="top"><span>'+esc(f.no)+'</span><span>'+esc(f.from)+' → '+esc(f.to)+'</span></div>'+
+          '<div class="main">'+esc(a.name)+' → '+esc(b.name)+'</div>'+
+          '<div class="sub">'+esc(f.aircraft)+' · 巡航 '+esc(f.alt)+'</div>'+
+          '<div class="bar"><i style="width:'+Math.round(f.p*100)+'%"></i></div></button>';
+      });
+    } else if (activeLayer==='weather'){
+      WEATHER.forEach(function(w){
+        var c=CITIES[w.city];
+        html += '<button class="item'+(selected.type==='weather'&&selected.id===w.id?' active':'')+'" type="button" data-type="weather" data-id="'+w.id+'">'+
+          '<div class="top"><span>'+esc(w.icon)+' '+esc(w.t)+'</span><span>'+esc(w.city)+'</span></div>'+
+          '<div class="main">'+esc(c.name)+' · '+esc(w.cond)+'</div><div class="sub">'+esc(w.wind)+'</div></button>';
+      });
+    } else if (activeLayer==='news'){
+      NEWS.forEach(function(n){
+        var c=CITIES[n.city];
+        html += '<button class="item'+(selected.type==='news'&&selected.id===n.id?' active':'')+'" type="button" data-type="news" data-id="'+n.id+'">'+
+          '<div class="top"><span>'+esc(n.tag)+'</span><span>'+esc(n.time)+'</span></div>'+
+          '<div class="main">'+esc(n.title)+'</div><div class="sub">锚点：'+esc(c.name)+'</div></button>';
+      });
+    } else {
+      SATS.forEach(function(s){
+        html += '<button class="item'+(selected.type==='satellite'&&selected.id===s.id?' active':'')+'" type="button" data-type="satellite" data-id="'+s.id+'">'+
+          '<div class="top"><span style="color:'+s.color+'">◉ '+esc(s.id.toUpperCase())+'</span><span>'+esc(s.alt)+'</span></div>'+
+          '<div class="main">'+esc(s.name)+'</div><div class="sub">'+esc(s.type)+'</div></button>';
+      });
+    }
+    feedEl.innerHTML = html;
+    feedEl.querySelectorAll('.item').forEach(function(el){
+      el.addEventListener('click',function(){ select(el.dataset.type, el.dataset.id); });
+    });
+  }
+  function renderDetail(){
+    var o = findObj(selected.type, selected.id); if (!o) return;
+    var html = '';
+    if (selected.type==='flight'){
+      var a=CITIES[o.from], b=CITIES[o.to];
+      html = '<div class="kicker">FLIGHT TRACK · 演示航路</div><h2>'+esc(o.no)+'</h2>'+
+        '<div class="sub">'+esc(o.aircraft)+'</div>'+
+        '<div class="kv"><div><span>出发</span><b>'+esc(a.name)+' '+esc(o.from)+'</b></div><div><span>到达</span><b>'+esc(b.name)+' '+esc(o.to)+'</b></div>'+
+        '<div><span>巡航高度</span><b>'+esc(o.alt)+'</b></div><div><span>预计剩余</span><b>'+esc(o.eta)+'</b></div></div>'+
+        '<div class="bar" style="margin-top:12px"><i style="width:'+Math.round(o.p*100)+'%"></i></div>';
+    } else if (selected.type==='weather'){
+      var c=CITIES[o.city];
+      html = '<div class="kicker">CITY WEATHER · 演示气象</div><h2>'+esc(o.icon)+' '+esc(c.name)+' '+esc(o.t)+'</h2>'+
+        '<div class="sub">'+esc(o.cond)+' · '+esc(o.city)+'</div>'+
+        '<div class="kv"><div><span>气温</span><b>'+esc(o.t)+'</b></div><div><span>风况</span><b>'+esc(o.wind)+'</b></div></div>';
+    } else if (selected.type==='news'){
+      var c2=CITIES[o.city];
+      html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
+        '<div class="sub">发布锚点：'+esc(c2.name)+' · '+esc(o.time)+'</div>'+
+        '<div class="kv"><div><span>地区</span><b>'+esc(c2.name)+'</b></div><div><span>时效</span><b>'+esc(o.time)+'</b></div></div>';
+    } else {
+      html = '<div class="kicker">ORBITAL OBJECT · 示意轨道</div><h2>'+esc(o.name)+'</h2>'+
+        '<div class="sub">'+esc(o.type)+'</div>'+
+        '<div class="kv"><div><span>轨道高度</span><b>'+esc(o.alt)+'</b></div><div><span>轨道速度</span><b>'+esc(o.speed)+'</b></div>'+
+        '<div><span>轨道倾角</span><b>'+o.inc+'°</b></div><div><span>示意周期</span><b>'+o.period+' min</b></div></div>'+
+        '<div class="sub" style="margin-top:12px">轨道半径已按视觉比例放大，仅用于信息演示，不作为精密星历或定位依据。</div>';
+    }
+    detailEl.innerHTML = html;
+  }
+  function select(type,id){
+    selected = {type:type,id:id};
+    var o = findObj(type,id);
+    if (o && viewer && type!=='satellite'){
+      var c = type==='flight' ? CITIES[o.from] : CITIES[o.city];
+      if (c) flyToCity(c.lng,c.lat);
+    }
+    activeLayer = {flight:'flights',weather:'weather',news:'news',satellite:'satellites'}[type] || 'flights';
+    renderTabs(); renderFeed(); renderDetail();
+  }
+  function flyToCity(lng,lat){
+    pauseUntil = performance.now() + 1600;
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(lng,lat,4200000),
+      duration: 1.35
+    });
+  }
+  function homeCamera(){
+    return Cesium.Cartesian3.fromDegrees(105,28, window.innerWidth < 720 ? 25000000 : 16500000);
+  }
+
+  /* 程序生成抽象星面纹理（无陆地轮廓、无国界），作为无 key 兜底贴图 */
+  function buildAbstractSurface(){
+    var c = document.createElement('canvas'); c.width=1024; c.height=512;
+    var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0,0,0,512);
+    bg.addColorStop(0,'#071a35'); bg.addColorStop(.25,'#10325a'); bg.addColorStop(.5,'#0c264a');
+    bg.addColorStop(.75,'#103158'); bg.addColorStop(1,'#071a35');
+    g.fillStyle=bg; g.fillRect(0,0,1024,512);
+    var blobs = [[120,140,190,'56,189,248',.2],[330,320,220,'99,102,241',.16],[520,110,170,'45,212,191',.14],
+      [710,370,210,'56,189,248',.18],[910,210,190,'129,140,248',.15],[220,420,150,'14,165,233',.17],
+      [620,260,160,'45,212,191',.12],[840,80,180,'56,189,248',.15]];
+    blobs.forEach(function(b){
+      for (var k=-1;k<=1;k++){
+        var x=b[0]+k*1024, r=b[2], gr=g.createRadialGradient(x,b[1],0,x,b[1],r);
+        gr.addColorStop(0,'rgba('+b[3]+','+b[4]+')'); gr.addColorStop(1,'rgba('+b[3]+',0)');
+        g.fillStyle=gr; g.beginPath(); g.arc(x,b[1],r,0,6.283); g.fill();
+      }
+    });
+    g.lineCap='round';
+    for (var k=0;k<5;k++){
+      var y0=72+k*92;
+      g.strokeStyle='rgba(186,230,253,'+(k%2?'.07':'.05')+')'; g.lineWidth=18+(k%3)*10;
+      g.beginPath();
+      for (var x=0;x<=1024;x+=16){
+        var y=y0+Math.sin(x*.012+k*1.6)*22+Math.cos(x*.027-k)*9;
+        if (x===0) g.moveTo(x,y); else g.lineTo(x,y);
+      }
+      g.stroke();
+    }
+    return c.toDataURL('image/jpeg',.86);
+  }
+
+  function tdtProvider(layer){
+    return new Cesium.UrlTemplateImageryProvider({
+      url: 'https://t{s}.tianditu.gov.cn/DataServer?T='+layer+'&x={x}&y={y}&l={z}&tk=' + encodeURIComponent(TDT_TK),
+      subdomains: ['0','1','2','3','4','5','6','7'],
+      tilingScheme: new Cesium.WebMercatorTilingScheme(),
+      minimumLevel:1, maximumLevel:18,
+      credit: new Cesium.Credit('天地图 · 国家地理信息公共服务平台')
+    });
+  }
+  function applyBase(mode){
+    if (!viewer) return;
+    baseMode = mode;
+    viewer.imageryLayers.removeAll();
+    if (mode==='surface'){
+      viewer.imageryLayers.addImageryProvider(new Cesium.SingleTileImageryProvider({
+        url: buildAbstractSurface(),
+        credit: new Cesium.Credit('SIYYY 抽象星面（不含行政边界）')
+      }));
+      viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#071a33');
+    } else {
+      var main = mode==='satellite' ? 'img_w' : 'vec_w';
+      var anno = mode==='satellite' ? 'cia_w' : 'cva_w';
+      viewer.imageryLayers.addImageryProvider(tdtProvider(main));
+      viewer.imageryLayers.addImageryProvider(tdtProvider(anno));
+    }
+    var btn = document.getElementById('baseBtn');
+    btn.textContent = mode==='surface' ? '◐ 星面' : (mode==='satellite' ? '◈ 影像' : '◈ 矢量');
+    btn.classList.toggle('on', true);
+  }
+
+  function buildEntities(){
+    var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
+    // 城市点
+    Object.keys(CITIES).forEach(function(code){
+      var c = CITIES[code];
+      var e = viewer.entities.add({
+        position: C.Cartesian3.fromDegrees(c.lng,c.lat,80000),
+        point: { pixelSize:4, color:col('#67e8f9',.85), outlineColor:col('#ffffff',.75), outlineWidth:1,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,16000000) },
+        label: { text:c.name+' '+code, font:'10px monospace', fillColor:col('#eef1ff',.9),
+          outlineColor:col('#04060d',.85), outlineWidth:2, pixelOffset:new C.Cartesian2(8,-4),
+          horizontalOrigin:C.HorizontalOrigin.LEFT, showBackground:true,
+          backgroundColor:col('#09101f',.7),
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,9000000) }
+      });
+      entByLayer.news.push(e);
+    });
+    // 航班大圆航线 + 飞机
+    FLIGHTS.forEach(function(f){
+      var a=CITIES[f.from], b=CITIES[f.to];
+      var geo = new C.EllipsoidGeodesic(C.Cartographic.fromDegrees(a.lng,a.lat), C.Cartographic.fromDegrees(b.lng,b.lat));
+      f._geo = geo;
+      var coords = [];
+      for (var i=0;i<=48;i++){
+        var pt = geo.interpolateUsingFraction(i/48);
+        coords.push(C.Cartesian3.fromRadians(pt.longitude,pt.latitude,160000));
+      }
+      var line = viewer.entities.add({
+        polyline: { positions:coords, width:2.2, arcType:C.ArcType.GEODESIC,
+          material:new C.PolylineDashMaterialProperty({ color:col('#67e8f9',.72), dashLength:14 }) }
+      });
+      var pos = C.Cartesian3.fromRadians(geo.interpolateUsingFraction(f.p).longitude, geo.interpolateUsingFraction(f.p).latitude, 220000);
+      var plane = viewer.entities.add({
+        position: pos,
+        point: { pixelSize:9, color:col('#a5f3fc',1), outlineColor:col('#22d3ee',1), outlineWidth:2 },
+        label: { text:f.no, font:'bold 10px monospace', fillColor:col('#67e8f9',1),
+          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(0,-14),
+          horizontalOrigin:C.HorizontalOrigin.CENTER,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,45000000) }
+      });
+      entByLayer.flights.push(line, plane);
+      planeEnt[f.id] = plane;
+    });
+    // 天气浮标
+    WEATHER.forEach(function(w){
+      var c = CITIES[w.city];
+      var e = viewer.entities.add({
+        position: C.Cartesian3.fromDegrees(c.lng,c.lat,320000),
+        point: { pixelSize:8, color:col('#fbbf24',.95), outlineColor:col('#ffffff',.7), outlineWidth:1 },
+        label: { text:w.icon+' '+w.t, font:'11px sans-serif', fillColor:col('#fde68a',1),
+          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(10,-10),
+          horizontalOrigin:C.HorizontalOrigin.LEFT,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,13000000) }
+      });
+      entByLayer.weather.push(e);
+    });
+    // 资讯锚点
+    NEWS.forEach(function(n){
+      var c = CITIES[n.city];
+      var e = viewer.entities.add({
+        position: C.Cartesian3.fromDegrees(c.lng,c.lat,480000),
+        point: { pixelSize:7, color:col('#a78bfa',.95), outlineColor:col('#ffffff',.7), outlineWidth:1 },
+        label: { text:'✦ '+n.tag, font:'10px sans-serif', fillColor:col('#ddd6fe',1),
+          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(8,-8),
+          horizontalOrigin:C.HorizontalOrigin.LEFT,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,11000000) }
+      });
+      entByLayer.news.push(e);
+    });
+    // 卫星示意轨道
+    SATS.forEach(function(s){
+      var pts = [];
+      for (var i=0;i<=72;i++){
+        var u = i/72 * Math.PI*2;
+        var lng = (u*180/Math.PI + s.phase*57.3 + 540)%360 - 180;
+        var lat = Math.sin(u) * s.inc;
+        pts.push(C.Cartesian3.fromDegrees(lng, lat, s.h));
+      }
+      var orbit = viewer.entities.add({
+        polyline: { positions:pts, width:1.2, arcType:C.ArcType.NONE,
+          material:new C.PolylineDashMaterialProperty({ color:col(s.color,.42), dashLength:10 }) }
+      });
+      var sat = viewer.entities.add({
+        position: C.Cartesian3.fromDegrees(0,0,s.h),
+        point: { pixelSize:8, color:col(s.color,1), outlineColor:col('#ffffff',.8), outlineWidth:1 },
+        label: { text:'◉ '+s.id.toUpperCase(), font:'10px monospace', fillColor:col(s.color,1),
+          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(0,-12),
+          horizontalOrigin:C.HorizontalOrigin.CENTER,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0,30000000) }
+      });
+      entByLayer.satellites.push(orbit, sat);
+      satEnt[s.id] = sat; satOrbit[s.id] = pts;
+    });
+    applyLayerVisibility();
+  }
+  function applyLayerVisibility(){
+    Object.keys(entByLayer).forEach(function(k){
+      entByLayer[k].forEach(function(e){ e.show = layers[k]; });
+    });
+  }
+  function satPosition(s, t){
+    var u = t * (24*60/s.period) * .06 + s.phase;
+    var lng = ((u*180/Math.PI + 540)%360) - 180;
+    var lat = Math.sin(u) * s.inc;
+    return Cesium.Cartesian3.fromDegrees(lng, lat, s.h);
+  }
+
+  function initCesium(){
+    try {
+      Cesium = window.Cesium;
+      if (Cesium.Ion) Cesium.Ion.defaultAccessToken = ''; // 禁止请求 Cesium ion / Bing 默认底图
+      viewer = new Cesium.Viewer('cesiumContainer', {
+        baseLayer: false, baseLayerPicker:false, geocoder:false, homeButton:false,
+        sceneModePicker:false, navigationHelpButton:false, fullscreenButton:false,
+        animation:false, timeline:false, infoBox:false, selectionIndicator:false,
+        shouldAnimate:true, scene3DOnly:true,
+        contextOptions:{ webgl:{ alpha:false, antialias:true } }
+      });
+      viewer.imageryLayers.removeAll();
+      var ctrl = viewer.scene.screenSpaceCameraController;
+      ctrl.inertiaSpin = .92;
+      ctrl.inertiaTranslate = .9;
+      ctrl.inertiaZoom = .88;
+      ctrl.minimumZoomDistance = 1200000;
+      ctrl.maximumZoomDistance = 48000000;
+      viewer.scene.globe.enableLighting = false;
+      viewer.scene.globe.showGroundAtmosphere = true;
+      viewer.scene.globe.atmosphereBrightnessShift = .25;
+      viewer.scene.skyAtmosphere.show = true;
+      viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#071a33');
+      viewer.camera.setView({
+        destination: homeCamera(),
+        orientation:{ heading:0, pitch:-Cesium.Math.PI_OVER_TWO, roll:0 }
+      });
+      // 拖拽状态跟踪（供自转暂停）
+      var handler = viewer.screenSpaceEventHandler;
+      handler.setInputAction(function(){ userDragging = true; }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
+      handler.setInputAction(function(){ userDragging = false; pauseUntil = performance.now() + 1100; }, Cesium.ScreenSpaceEventType.LEFT_UP);
+      handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_CLICK);
+      handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+
+      applyBase('satellite');
+      buildEntities();
+
+      var last = performance.now(), tsec = 0;
+      viewer.clock.onTick.addEventListener(function(){
+        var now = performance.now();
+        var dt = clamp((now-last)/1000, 0, .06); last = now;
+        var mult = speeds[speedIdx]; tsec += dt*mult;
+        FLIGHTS.forEach(function(f){
+          f.p = (f.p + dt*f.spd*mult) % 1;
+          var pt = f._geo.interpolateUsingFraction(f.p);
+          planeEnt[f.id].position = Cesium.Cartesian3.fromRadians(pt.longitude,pt.latitude,220000);
+        });
+        SATS.forEach(function(s){
+          satEnt[s.id].position = satPosition(s,tsec);
+        });
+        if (spin && !userDragging && now > pauseUntil){
+          var pos = viewer.camera.positionWC;
+          var carto = Cesium.Cartographic.fromCartesian(pos);
+          if (carto){
+            var h = viewer.camera.heading, p = viewer.camera.pitch;
+            viewer.camera.setView({
+              destination: Cesium.Cartesian3.fromRadians(carto.longitude + dt*.028*mult, carto.latitude, carto.height),
+              orientation:{ heading:h, pitch:p, roll:0 }
+            });
+          }
+        }
+      });
+      document.getElementById('loading').classList.add('hide');
+      setTimeout(function(){ document.getElementById('loading').remove(); }, 700);
+    } catch(e){
+      document.getElementById('loading').innerHTML = '<div style="color:#fca5a5;font-size:13px">3D 引擎初始化失败：'+esc(e.message)+'</div>';
+    }
+  }
+
+  function loadCesium(){
+    var link = document.createElement('link'); link.rel='stylesheet'; link.href=CESIUM_CSS;
+    document.head.appendChild(link);
+    var s = document.createElement('script'); s.src=CESIUM_JS;
+    s.onload = initCesium;
+    s.onerror = function(){
+      document.getElementById('loading').innerHTML = '<div style="color:#fca5a5;font-size:13px">Cesium 引擎加载失败，请检查网络后刷新</div>';
+    };
+    document.head.appendChild(s);
+  }
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){ activeLayer=t.dataset.layer; renderTabs(); renderFeed(); });
+  });
+  document.getElementById('baseBtn').addEventListener('click',function(){
+    var next = baseMode==='surface' ? 'satellite' : (baseMode==='satellite' ? 'vector' : 'surface');
+    applyBase(next);
+    toast(next==='surface'?'已切回抽象星面':(next==='satellite'?'已切换天地图卫星影像':'已切换天地图矢量底图'));
+  });
+  document.getElementById('spinBtn').addEventListener('click',function(){
+    spin = !spin; this.classList.toggle('on',spin);
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if (viewer) viewer.camera.setView({
+      destination: homeCamera(),
+      orientation:{ heading:0, pitch:-Cesium.Math.PI_OVER_TWO, roll:0 }
+    });
+    toast('视角已复位');
+  });
+
+  renderTabs(); renderFeed(); renderDetail();
+  loadCesium();
+})();
+</script>
+</body>
+</html>

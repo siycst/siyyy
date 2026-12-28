@@ -55,11 +55,12 @@ body.rain #matrix{display:block}
 @keyframes pulse{50%{opacity:.3}}
 .tb-right{display:flex;align-items:center;gap:8px}
 .tb-right a,.tb-right button{
-  font:inherit;color:var(--muted);text-decoration:none;background:rgba(255,255,255,.03);
-  border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;
-  transition:color .2s,border-color .2s,background .2s;
+  font:inherit;color:#e2ecff;font-weight:600;text-decoration:none;background:rgba(11,19,38,.82);
+  border:1px solid rgba(103,232,249,.3);border-radius:8px;padding:7px 12px;cursor:pointer;
+  box-shadow:0 4px 18px rgba(0,0,0,.32);
+  transition:color .2s,border-color .2s,background .2s,box-shadow .2s;
 }
-.tb-right a:hover,.tb-right button:hover{color:#fff;border-color:var(--accent);background:rgba(103,232,249,.08)}
+.tb-right a:hover,.tb-right button:hover{color:#fff;border-color:var(--accent);background:rgba(103,232,249,.16);box-shadow:0 0 18px rgba(103,232,249,.22)}
 @media(max-width:620px){.tb-right .hide-sm{display:none}}
 
 .screen{
@@ -127,7 +128,7 @@ body.rain #matrix{display:block}
       <a href="../../">首页</a>
       <a href="../">星灯</a>
       <a href="../ref/">速查</a>
-      <a href="../earth/">地球</a>
+      <a href="../globe/">地球</a>
       <a href="../kit/">工具箱</a>
       <button type="button" id="clearBtn">清屏</button>
     </div>
@@ -185,7 +186,7 @@ body.rain #matrix{display:block}
     home:['../../','首页 · 星辰与代码'],
     stars:['../','星灯 · 点亮一句话'],
     ref:['../ref/','工程速查卡'],
-    earth:['../earth/','3D 地球信息云'],
+    globe:['../globe/','真球形 3D 地球'],
     kit:['../kit/','随身工具箱'],
     term:['./','SIYYY SHELL']
   };
@@ -390,7 +391,7 @@ body.rain #matrix{display:block}
           '<span class="hl2">SIYYY.XYZ</span> — 一枚域名，一个永远在线的坐标。<br>' +
           '访客身份：你（未登录，也不需要登录）<br>' +
           '技术栈：纯静态 HTML/CSS/JS + Cloudflare Worker，零外部依赖<br>' +
-          '现有房间：<a href="../../">首页</a> · <a href="../">星灯</a> · <a href="../ref/">工程速查</a> · <a href="../earth/">地球</a> · <a href="../kit/">工具箱</a> · <a href="./">终端</a>');
+          '现有房间：<a href="../../">首页</a> · <a href="../">星灯</a> · <a href="../ref/">工程速查</a> · <a href="../globe/">地球</a> · <a href="../kit/">工具箱</a> · <a href="./">终端</a>');
         break;
 
       case 'ls':
