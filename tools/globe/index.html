@@ -71,15 +71,39 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .panel-foot{padding:10px 14px;border-top:1px solid var(--line);font-size:10px;line-height:1.55;color:var(--muted)}
 .panel-foot b{color:var(--cyan);font-weight:500}
 
-.detail{position:fixed;right:clamp(14px,3vw,30px);top:82px;z-index:10;width:244px;padding:16px;
-  border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  box-shadow:0 18px 60px rgba(0,0,0,.4)}
+.detail{position:fixed;right:clamp(14px,3vw,30px);top:82px;z-index:14;width:296px;max-height:calc(100vh - 130px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.3) transparent;
+  border:1px solid rgba(103,232,249,.26);border-radius:16px;background:rgba(7,11,22,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 18px 60px rgba(0,0,0,.55)}
 .detail h2{margin:8px 0 4px;font-size:16px;font-weight:600}
 .detail .sub{font-size:11px;color:var(--muted);line-height:1.5}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .kv div{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
 .kv span{display:block;font-size:9px;color:var(--muted)}
 .kv b{display:block;margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--text)}
+/* 城市档案卡（仿星系详情页） */
+.detail.city-card{padding:0;width:320px}
+.detail.city-card img{display:block;width:100%;height:158px;object-fit:cover;background:#03050c}
+.cbody{padding:14px 16px 16px}
+.cclose{float:right;margin:-2px 0 0 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;line-height:1.4}
+.cclose:hover{color:#fff;border-color:var(--cyan)}
+.ctitle{font-size:20px;font-weight:700;margin:2px 0 3px}
+.cen{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--cyan)}
+.cintro{margin:10px 0 12px;font-size:11.5px;line-height:1.7;color:#c2cce6}
+.cfact{margin-top:12px;padding:10px 12px;border-radius:10px;border-left:2px solid var(--violet);
+  background:rgba(167,139,250,.08);font-size:11px;line-height:1.7;color:#d5dcf5}
+.cact{margin-top:12px;display:flex;gap:7px}
+.cact button{flex:1;padding:8px;border-radius:9px;border:1px solid rgba(103,232,249,.34);background:rgba(103,232,249,.1);
+  color:#e8f9ff;font-size:11px;cursor:pointer;transition:.2s}
+.cact button:hover{background:rgba(103,232,249,.2);border-color:var(--cyan)}
+.dbd{position:fixed;inset:0;z-index:13;background:rgba(2,4,10,.58);backdrop-filter:blur(3px);display:none}
+.dbd.show{display:block}
+/* 手机竖屏底部抽屉把手 */
+.drawer-handle{display:none;flex:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  padding:8px 0 6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.drawer-handle:active{cursor:grabbing}
+.drawer-handle .grab{width:40px;height:4px;border-radius:99px;background:rgba(103,232,249,.6);box-shadow:0 0 10px rgba(103,232,249,.35)}
+.drawer-handle small{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}
 
 .controls{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:6px;
   padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(10,15,29,.88);
@@ -94,8 +118,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   padding:8px 16px;border-radius:999px;background:rgba(13,18,34,.95);border:1px solid rgba(103,232,249,.4);
   color:var(--cyan);font-family:var(--mono);font-size:11px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.gtip{position:fixed;z-index:20;pointer-events:none;opacity:0;transition:opacity .12s;
+  padding:6px 10px;border-radius:9px;border:1px solid rgba(251,191,36,.45);background:rgba(7,11,22,.94);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:11px;line-height:1.5;color:#eef1ff;white-space:nowrap}
+.gtip.show{opacity:1}
+.gtip b{color:#fde68a}
+.gtip small{display:block;font-family:var(--mono);font-size:9px;color:var(--muted)}
 
-@media(max-width:1080px){.detail{display:none}.panel{width:250px}}
+@media(max-width:1080px){.detail:not(.city-open){display:none}.panel{width:250px}}
+@media(max-width:720px) and (orientation:landscape){.detail.city-open{left:10px;right:10px;top:52px;bottom:10px;width:auto;max-height:none}}
 @media(max-width:720px){
   .brand{display:none}
   .tb-right{gap:4px;flex-wrap:nowrap;overflow-x:auto}
@@ -113,6 +144,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .ctrl{padding:6px 9px;font-size:9.5px}
   .ctrl.sep{margin-left:0;padding-left:9px;border-left:0}
   .toast{top:60px}
+}
+/* 手机竖屏：底部可上下拉动的信息抽屉 */
+@media(max-width:720px) and (orientation:portrait){
+  .panel{left:0;right:0;bottom:0;width:auto;height:var(--drawer-h,44vh);top:auto;
+    border-radius:18px 18px 0 0;border-bottom:0;transition:height .28s cubic-bezier(.22,1,.36,1);
+    padding-bottom:env(safe-area-inset-bottom)}
+  .panel.dragging{transition:none}
+  .drawer-handle{display:flex}
+  .panel-head{padding:0 12px 4px}
+  .panel-head .kicker,.panel-head h1,.panel-head p{display:none}
+  .tabs{padding:2px 8px 5px}
+  .wfilter{padding:6px 10px;gap:5px}
+  .controls{bottom:calc(var(--drawer-h,44vh) + 8px);transition:bottom .28s cubic-bezier(.22,1,.36,1)}
+  .controls.dragging{transition:none}
+  .detail.city-open{left:10px;right:10px;top:54px;bottom:10px;width:auto;max-height:none;z-index:14}
+  .detail.city-open img{height:132px}
+  .toast{top:54px}
 }
 </style>
 </head>
@@ -133,7 +181,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   </div>
 </header>
 
-<aside class="panel" aria-label="信息图层列表">
+<div class="dbd" id="dbd" aria-hidden="true"></div>
+<aside class="panel" id="panel" aria-label="信息图层列表">
+  <div class="drawer-handle" id="drawerHandle" role="button" tabindex="0" aria-label="上下拖动展开或收起面板">
+    <span class="grab"></span><small id="drawerHint">上拉展开 · 下拉收起</small>
+  </div>
   <div class="panel-head">
     <div class="kicker">TRUE SPHERICAL PROJECTION</div>
     <h1>真球形地球</h1>
@@ -166,6 +218,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="gtip" id="gtip" aria-hidden="true"></div>
 
 <script>
 window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/';
@@ -287,6 +340,245 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   function cityName(code, preferred){
     return preferred || (CITIES[code] && CITIES[code].name) || code || '';
   }
+
+  /* ============ 城市档案数据：所属国家 / 特色 / 简介 ============ */
+  var CAPITAL_COUNTRY = {
+    '东京':'日本','首尔':'韩国','新加坡':'新加坡','曼谷':'泰国','吉隆坡':'马来西亚','雅加达':'印度尼西亚',
+    '马尼拉':'菲律宾','河内':'越南','金边':'柬埔寨','万象':'老挝','仰光':'缅甸','内比都':'缅甸',
+    '新德里':'印度','伊斯兰堡':'巴基斯坦','达卡':'孟加拉国','科伦坡':'斯里兰卡','加德满都':'尼泊尔',
+    '廷布':'不丹','马累':'马尔代夫','乌兰巴托':'蒙古','阿斯塔纳':'哈萨克斯坦','比什凯克':'吉尔吉斯斯坦',
+    '杜尚别':'塔吉克斯坦','塔什干':'乌兹别克斯坦','阿什哈巴德':'土库曼斯坦','巴库':'阿塞拜疆',
+    '第比利斯':'格鲁吉亚','埃里温':'亚美尼亚','利雅得':'沙特阿拉伯','多哈':'卡塔尔','阿布扎比':'阿联酋',
+    '马斯喀特':'阿曼','麦纳麦':'巴林','科威特城':'科威特','安曼':'约旦','耶路撒冷':'以色列',
+    '贝鲁特':'黎巴嫩','大马士革':'叙利亚','巴格达':'伊拉克','德黑兰':'伊朗','喀布尔':'阿富汗',
+    '安卡拉':'土耳其','尼科西亚':'塞浦路斯','伦敦':'英国','巴黎':'法国','柏林':'德国','马德里':'西班牙',
+    '罗马':'意大利','维也纳':'奥地利','阿姆斯特丹':'荷兰','布鲁塞尔':'比利时','苏黎世':'瑞士',
+    '日内瓦':'瑞士','里斯本':'葡萄牙','都柏林':'爱尔兰','哥本哈根':'丹麦','斯德哥尔摩':'瑞典',
+    '奥斯陆':'挪威','赫尔辛基':'芬兰','雷克雅未克':'冰岛','华沙':'波兰','布拉格':'捷克','布达佩斯':'匈牙利',
+    '布加勒斯特':'罗马尼亚','索非亚':'保加利亚','雅典':'希腊','贝尔格莱德':'塞尔维亚','萨格勒布':'克罗地亚',
+    '卢布尔雅那':'斯洛文尼亚','布拉迪斯拉发':'斯洛伐克','维尔纽斯':'立陶宛','里加':'拉脱维亚','塔林':'爱沙尼亚',
+    '基辅':'乌克兰','明斯克':'白俄罗斯','莫斯科':'俄罗斯','伊斯坦布尔':'土耳其','卢森堡':'卢森堡',
+    '瓦杜兹':'列支敦士登','圣马力诺':'圣马力诺','摩纳哥':'摩纳哥','安道尔':'安道尔','瓦莱塔':'马耳他',
+    '波德戈里察':'黑山','斯科普里':'北马其顿','地拉那':'阿尔巴尼亚','开罗':'埃及','阿尔及尔':'阿尔及利亚',
+    '突尼斯':'突尼斯','的黎波里':'利比亚','拉巴特':'摩洛哥','达喀尔':'塞内加尔','巴马科':'马里',
+    '亚穆苏克罗':'科特迪瓦','阿克拉':'加纳','洛美':'多哥','波多诺伏':'贝宁','阿布贾':'尼日利亚',
+    '恩贾梅纳':'乍得','喀土穆':'苏丹','亚的斯亚贝巴':'埃塞俄比亚','内罗毕':'肯尼亚','坎帕拉':'乌干达',
+    '基加利':'卢旺达','布琼布拉':'布隆迪','金沙萨':'刚果（金）','布拉柴维尔':'刚果（布）','罗安达':'安哥拉',
+    '温得和克':'纳米比亚','哈博罗内':'博茨瓦纳','哈拉雷':'津巴布韦','比勒陀利亚':'南非','马普托':'莫桑比克',
+    '安塔那那利佛':'马达加斯加','路易港':'毛里求斯','维多利亚':'塞舌尔','朱巴':'南苏丹','摩加迪沙':'索马里',
+    '阿斯马拉':'厄立特里亚','吉布提':'吉布提','班吉':'中非','利伯维尔':'加蓬','马拉博':'赤道几内亚',
+    '圣多美':'圣多美和普林西比','马塞卢':'莱索托','姆巴巴内':'斯威士兰','华盛顿':'美国','渥太华':'加拿大',
+    '墨西哥城':'墨西哥','危地马拉城':'危地马拉','伯利兹城':'伯利兹','特古西加尔巴':'洪都拉斯',
+    '马那瓜':'尼加拉瓜','圣何塞':'哥斯达黎加','巴拿马城':'巴拿马','哈瓦那':'古巴','金斯敦':'牙买加',
+    '圣多明各':'多米尼加','圣胡安':'波多黎各','巴斯特尔':'圣基茨和尼维斯','卡斯特里':'圣卢西亚',
+    '圣乔治':'格林纳达','布里奇顿':'巴巴多斯','波哥大':'哥伦比亚','加拉加斯':'委内瑞拉','基多':'厄瓜多尔',
+    '利马':'秘鲁','拉巴斯':'玻利维亚','圣地亚哥':'智利','布宜诺斯艾利斯':'阿根廷','蒙得维的亚':'乌拉圭',
+    '亚松森':'巴拉圭','巴西利亚':'巴西','乔治敦':'圭亚那','帕拉马里博':'苏里南','卡耶恩':'法属圭亚那',
+    '堪培拉':'澳大利亚','惠灵顿':'新西兰','莫尔兹比港':'巴布亚新几内亚','苏瓦':'斐济','努库阿洛法':'汤加',
+    '阿皮亚':'萨摩亚','帕利基尔':'密克罗尼西亚','霍尼亚拉':'所罗门群岛','维拉港':'瓦努阿图','努美阿':'新喀里多尼亚',
+    '帕果帕果':'美属萨摩亚','塔拉瓦':'基里巴斯','马朱罗':'马绍尔群岛','恩吉鲁穆德':'帕劳','富纳富提':'图瓦卢','阿瓦鲁阿':'库克群岛'
+  };
+  /* 精选城市故事：en 英文名 / country 国家 / intro 简介 / feat 特色 / style 意象画风 */
+  var CITY_STORY = {
+    '北京':{en:'Beijing',country:'中国',intro:'中华人民共和国首都，三千年建城史与八百余年建都史交汇之地。中轴线纵贯南北，胡同与摩天楼并存，是政治、文化、国际交往与科技创新中心。',feat:'故宫、天坛、长城、胡同、中关村',style:'ancient'},
+    '上海':{en:'Shanghai',country:'中国',intro:'坐落于长江入海口的国际大都市，近代开埠后成为东西方文化融汇的窗口。外滩万国建筑与陆家嘴天际线隔黄浦江相望。',feat:'外滩、陆家嘴、豫园、黄浦江',style:'modern'},
+    '广州':{en:'Guangzhou',country:'中国',intro:'岭南千年商都，海上丝绸之路的重要起点。四季花城、早茶与珠江夜景构成独特的城市气质，也是粤港澳大湾区核心引擎之一。',feat:'珠江、小蛮腰、陈家祠、早茶',style:'modern'},
+    '深圳':{en:'Shenzhen',country:'中国',intro:'从边陲小镇成长起来的创新之城，毗邻中国香港，以科技、设计与高速城市化闻名，是中国改革开放的重要窗口。',feat:'深圳湾、平安大厦、华强北、科技创新',style:'modern'},
+    '成都':{en:'Chengdu',country:'中国',intro:'四川盆地西缘的「天府之国」核心，三千年来城址未迁。慢生活、茶馆、川菜与大熊猫构成它的名片，也是西部重要的高新产业基地。',feat:'大熊猫、宽窄巷子、都江堰、川菜',style:'ancient'},
+    '重庆':{en:'Chongqing',country:'中国',intro:'依山而建的立体山城，长江与嘉陵江在此交汇。层叠的立交、穿楼轻轨与两江夜色让它有「8D 魔幻城市」之称。',feat:'洪崖洞、两江交汇、轻轨穿楼、火锅',style:'mountain'},
+    '杭州':{en:'Hangzhou',country:'中国',intro:'「上有天堂，下有苏杭」，西湖山水与南宋临安底蕴相融，如今也是数字经济与云计算产业重镇。',feat:'西湖、灵隐寺、龙井茶、钱塘江',style:'coast'},
+    '西安':{en:'Xi\'an',country:'中国',intro:'古称长安，十三朝古都，丝绸之路东方起点。城墙、大雁塔与兵马俑见证周秦汉唐的恢弘气象。',feat:'兵马俑、古城墙、大雁塔、回民街',style:'ancient'},
+    '南京':{en:'Nanjing',country:'中国',intro:'六朝古都、十朝都会，秦淮河与明城墙勾勒出厚重的历史轮廓，高校与科研院所云集。',feat:'中山陵、夫子庙、明城墙、秦淮河',style:'ancient'},
+    '武汉':{en:'Wuhan',country:'中国',intro:'长江与汉江交汇的「九省通衢」，由武昌、汉口、汉阳三镇组成，桥梁、高校与早樱是它的鲜明印记。',feat:'黄鹤楼、东湖、长江大桥、樱花',style:'river'},
+    '天津':{en:'Tianjin',country:'中国',intro:'海河之畔的近代通商口岸，中西合璧的建筑群与相声、煎饼果子等市井文化相映成趣。',feat:'五大道、天津之眼、海河、相声',style:'river'},
+    '苏州':{en:'Suzhou',country:'中国',intro:'江南水乡与古典园林之城，「园林甲天下」，粉墙黛瓦、小桥流水与现代工业园区同框。',feat:'拙政园、平江路、太湖、评弹',style:'ancient'},
+    '厦门':{en:'Xiamen',country:'中国',intro:'海岛花园城市，鼓浪屿的琴声、环岛路的海风与骑楼老街，使它在东南沿海独树一帜。',feat:'鼓浪屿、环岛路、厦大、海风',style:'coast'},
+    '青岛':{en:'Qingdao',country:'中国',intro:'依山傍海的红瓦绿树之城，德式老建筑与啤酒文化相伴，是黄海沿岸重要港口与帆船之都。',feat:'八大关、栈桥、崂山、啤酒',style:'coast'},
+    '昆明':{en:'Kunming',country:'中国',intro:'云贵高原上的「春城」，四季如春、鲜花常开，是面向南亚东南亚的门户枢纽。',feat:'滇池、石林、翠湖、鲜花',style:'mountain'},
+    '拉萨':{en:'Lhasa',country:'中国',intro:'青藏高原上的日光之城，布达拉宫依山而立，藏地文化、雪山与高原湖泊构成独特风景。',feat:'布达拉宫、大昭寺、八廓街、高原日光',style:'mountain'},
+    '乌鲁木齐':{en:'Urumqi',country:'中国',intro:'天山北麓的丝路重镇，亚洲大陆地理中心，雪山、草原与沙漠在同一视野里交叠。',feat:'天山、国际大巴扎、博格达峰、瓜果',style:'desert'},
+    '哈尔滨':{en:'Harbin',country:'中国',intro:'松花江畔的「冰城」，俄式建筑与冰雪节享誉中外，夏季则是清凉的避暑胜地。',feat:'冰雪大世界、圣索菲亚教堂、中央大街',style:'river'},
+    '沈阳':{en:'Shenyang',country:'中国',intro:'清王朝发祥地，辽宁省会，重工业基地与历史文化名城，故宫与张氏帅府记录近代风云。',feat:'沈阳故宫、中街、浑河、工业遗产',style:'ancient'},
+    '长沙':{en:'Changsha',country:'中国',intro:'湘江之畔的「星城」，岳麓书院千年文脉绵延，夜经济、橘子洲与美食让它常年人气高涨。',feat:'橘子洲、岳麓山、岳麓书院、夜市',style:'river'},
+    '中国香港':{en:'Hong Kong, China',country:'中国',intro:'中国香港特别行政区，维多利亚港两岸摩天楼密集，是国际金融、航运与贸易中心，中西文化交融。',feat:'维多利亚港、太平山、中环、离岛',style:'modern'},
+    '中国澳门':{en:'Macao, China',country:'中国',intro:'中国澳门特别行政区，葡式建筑与岭南街巷并存，历史城区被列入世界文化遗产名录。',feat:'大三巴、议事亭前地、妈阁庙、葡式街区',style:'ancient'},
+    '中国台北':{en:'Taipei, China',country:'中国',intro:'中国台湾地区的政治文化中心，盆地地形被群山环抱，夜市、故宫博物院与阳明山是代表性名片。',feat:'台北101、士林夜市、故宫博物院、阳明山',style:'modern'},
+    '东京':{en:'Tokyo',country:'日本',intro:'日本首都，全球规模最大的都市圈之一。明治神宫的森林与涩谷、新宿的霓虹比邻，传统与未来感并存。',feat:'东京塔、浅草寺、涩谷、新宿',style:'modern'},
+    '首尔':{en:'Seoul',country:'韩国',intro:'韩国首都，汉江穿城而过。景福宫的朝鲜王朝遗韵与江南区的现代商业形成鲜明对照。',feat:'景福宫、N首尔塔、汉江、明洞',style:'modern'},
+    '新加坡':{en:'Singapore',country:'新加坡',intro:'赤道附近的花园城市国家，滨海湾、花园与组屋体系闻名，是东南亚重要金融与航运枢纽。',feat:'滨海湾、鱼尾狮、圣淘沙、夜间动物园',style:'modern'},
+    '曼谷':{en:'Bangkok',country:'泰国',intro:'泰国首都，湄南河穿城而过，金碧辉煌的佛寺与水上市场构成鲜明的热带都市风情。',feat:'大皇宫、湄南河、郑王庙、夜市',style:'ancient'},
+    '新德里':{en:'New Delhi',country:'印度',intro:'印度首都，与老德里相连。印度门、红堡与胡马雍陵展现莫卧儿与近现代建筑的交叠。',feat:'印度门、红堡、莲花寺、月光集市',style:'ancient'},
+    '伦敦':{en:'London',country:'英国',intro:'英国首都，泰晤士河蜿蜒穿过千年城区。大本钟、博物馆群与金融城共同塑造这座世界级都市。',feat:'大本钟、伦敦塔桥、大英博物馆、海德公园',style:'ancient'},
+    '巴黎':{en:'Paris',country:'法国',intro:'法国首都，塞纳河两岸的奥斯曼建筑、艺术馆藏与咖啡馆文化使其成为「光之城」。',feat:'埃菲尔铁塔、卢浮宫、塞纳河、蒙马特',style:'ancient'},
+    '柏林':{en:'Berlin',country:'德国',intro:'德国首都，冷战印记与先锋艺术并存，博物馆岛、勃兰登堡门与工业风街区记录着城市记忆。',feat:'勃兰登堡门、博物馆岛、柏林墙遗址',style:'modern'},
+    '罗马':{en:'Rome',country:'意大利',intro:'意大利首都，「永恒之城」，古罗马竞技场、万神殿与梵蒂冈构成露天博物馆般的城市肌理。',feat:'斗兽场、万神殿、许愿池、梵蒂冈',style:'ancient'},
+    '马德里':{en:'Madrid',country:'西班牙',intro:'西班牙首都，坐落于伊比利亚半岛中央高原，普拉多博物馆与太阳门广场是城市核心。',feat:'普拉多博物馆、王宫、太阳门、丽池公园',style:'ancient'},
+    '莫斯科':{en:'Moscow',country:'俄罗斯',intro:'俄罗斯首都，莫斯科河环绕克里姆林宫，红场与洋葱顶教堂构成极具辨识度的天际线。',feat:'红场、克里姆林宫、圣瓦西里大教堂',style:'ancient'},
+    '伊斯坦布尔':{en:'Istanbul',country:'土耳其',intro:'横跨博斯普鲁斯海峡、连接欧亚的千年古都，拜占庭与奥斯曼遗产在海峡两岸层叠。',feat:'圣索菲亚、蓝色清真寺、博斯普鲁斯海峡',style:'ancient'},
+    '开罗':{en:'Cairo',country:'埃及',intro:'埃及首都，尼罗河三角洲顶端，吉萨金字塔与狮身人面像就在城郊，古埃及文明触手可及。',feat:'吉萨金字塔、狮身人面像、尼罗河、哈利利集市',style:'desert'},
+    '迪拜':{en:'Dubai',country:'阿联酋',intro:'波斯湾畔的现代化都市，以哈利法塔、人工岛与沙漠帆船酒店闻名，是中东航空与贸易枢纽。',feat:'哈利法塔、朱美拉棕榈岛、沙漠冲沙',style:'desert'},
+    '纽约':{en:'New York',country:'美国',intro:'美国最大城市，曼哈顿天际线、中央公园与多元街区构成全球文化、金融与艺术交汇点。',feat:'自由女神像、中央公园、时代广场、华尔街',style:'modern'},
+    '华盛顿':{en:'Washington, D.C.',country:'美国',intro:'美国首都，波托马克河畔的国家广场串联国会山、白宫与史密森尼博物馆群。',feat:'国会山、白宫、林肯纪念堂、国家广场',style:'ancient'},
+    '洛杉矶':{en:'Los Angeles',country:'美国',intro:'美国西海岸大都会，好莱坞、圣莫尼卡海滩与棕榈树勾勒出影视与阳光之城的形象。',feat:'好莱坞、格里菲斯天文台、圣莫尼卡、比佛利山',style:'coast'},
+    '旧金山':{en:'San Francisco',country:'美国',intro:'加州半岛上的山城，金门大桥、缆车与海湾雾气交织，也是硅谷的门户。',feat:'金门大桥、渔人码头、九曲花街、硅谷',style:'coast'},
+    '芝加哥':{en:'Chicago',country:'美国',intro:'密歇根湖畔的「风城」，现代摩天大楼发源地之一，建筑、爵士乐与深盘披萨闻名。',feat:'云门、威利斯大厦、密歇根湖、河畔建筑',style:'modern'},
+    '多伦多':{en:'Toronto',country:'加拿大',intro:'加拿大最大城市，安大略湖畔的多元文化都会，CN 塔与市中心天际线极具辨识度。',feat:'CN 塔、安大略湖、肯辛顿市场',style:'modern'},
+    '渥太华':{en:'Ottawa',country:'加拿大',intro:'加拿大首都，渥太华河畔，国会山与冬季里多运河滑冰场是城市标志。',feat:'国会山、里多运河、加拿大国家美术馆',style:'ancient'},
+    '墨西哥城':{en:'Mexico City',country:'墨西哥',intro:'墨西哥首都，建于阿兹特克古城遗址之上，高原盆地里殖民建筑与壁画艺术交相辉映。',feat:'宪法广场、太阳金字塔、查普尔特佩克',style:'ancient'},
+    '里约热内卢':{en:'Rio de Janeiro',country:'巴西',intro:'巴西旧都，山海之间的狂欢之城，基督像与面包山俯瞰瓜纳巴拉湾。',feat:'基督像、面包山、科帕卡巴纳海滩、桑巴',style:'coast'},
+    '巴西利亚':{en:'Brasília',country:'巴西',intro:'巴西首都，20 世纪中叶按现代主义规划新建，飞机形城市布局被列入世界文化遗产。',feat:'国会大厦、三权广场、奥斯卡·尼迈耶建筑',style:'modern'},
+    '布宜诺斯艾利斯':{en:'Buenos Aires',country:'阿根廷',intro:'阿根廷首都，拉普拉塔河畔的「南美巴黎」，探戈、博卡区彩屋与宽阔大道富有魅力。',feat:'博卡区、五月广场、探戈、雷科莱塔',style:'ancient'},
+    '悉尼':{en:'Sydney',country:'澳大利亚',intro:'澳大利亚最大城市，悉尼歌剧院与海港大桥勾勒出世界著名的海滨天际线。',feat:'悉尼歌剧院、海港大桥、邦迪海滩',style:'coast'},
+    '堪培拉':{en:'Canberra',country:'澳大利亚',intro:'澳大利亚首都，规划型花园城市，国会大厦与格里芬湖构成开阔的城市轴线。',feat:'国会大厦、格里芬湖、澳大利亚战争纪念馆',style:'modern'},
+    '惠灵顿':{en:'Wellington',country:'新西兰',intro:'新西兰首都，位于北岛南端，以风力强劲、丘陵地形与特色咖啡馆文化著称。',feat:'国会大厦、缆车、港湾、风城',style:'coast'},
+    '内罗毕':{en:'Nairobi',country:'肯尼亚',intro:'肯尼亚首都，东非重要枢纽，城区内即设有国家公园，都市与野生动物栖息地相邻。',feat:'内罗毕国家公园、东非大裂谷门户',style:'mountain'},
+    '开普敦':{en:'Cape Town',country:'南非',intro:'南非立法首都，桌山矗立海岸，好望角与葡萄酒产区让它在全球城市里独树一帜。',feat:'桌山、好望角、博卡普彩色街区',style:'coast'}
+  };
+  var CITY_IMG_CACHE = {}, ICON_CACHE = {};
+
+  function getCityInfo(w){
+    var name = w.name || w.city || '';
+    var st = CITY_STORY[name];
+    if (st) return {
+      name:name, en:st.en, country:st.country, intro:st.intro, feat:st.feat,
+      style:st.style, major:true,
+      regionLabel: w.region==='国际' ? '各国首都' : '国内城市'
+    };
+    var country = w.region==='国际' ? (CAPITAL_COUNTRY[name] || '海外首都') : '中国';
+    var major = w.region==='国际' || /省|市|自治区/.test(name);
+    return {
+      name:name, en:'', country:country,
+      intro: w.region==='国际'
+        ? (name + ' 是 ' + country + ' 的首都，本页接入 Open-Meteo 实时气象观测，点击地理图层可直接飞抵该坐标。')
+        : (name + ' 为中国境内城市实况节点，接入 Open-Meteo 实时气象观测。经纬度与实况数据由数据代理实时返回。'),
+      feat: w.region==='国际' ? [country+'首都','实况气象节点'] : ['中国城市','实况气象节点'],
+      style: 'generic', major:!!major,
+      regionLabel: w.region==='国际' ? '各国首都' : '国内城市'
+    };
+  }
+
+  /* 按天气与城市意象程序生成配图（离线可用，无外链图片依赖） */
+  function makeCityImage(info, w){
+    var key = info.name + '|' + (w.icon||'') + '|' + (w.t||'') + '|' + info.style;
+    if (CITY_IMG_CACHE[key]) return CITY_IMG_CACHE[key];
+    var c = document.createElement('canvas'); c.width=640; c.height=360;
+    var g = c.getContext('2d');
+    var kind = w.icon || '☀';
+    var palettes = {
+      '☀':['#0b2b57','#2a77b8','#f8b85c'], '⛅':['#12304e','#4a7fa8','#d8e6f5'],
+      '☁':['#182634','#4b5d70','#a9bacd'], '🌫':['#263440','#70808d','#cfd8de'],
+      '🌦':['#13253f','#3f5d7d','#9dc4e0'], '🌧':['#0f1d32','#314a68','#7fa3c4'],
+      '❄':['#1b3250','#6d96bd','#e6f4ff'], '⛈':['#120e29','#383063','#8f80c9']
+    };
+    var pal = palettes[kind] || palettes['⛅'];
+    var sky = g.createLinearGradient(0,0,0,360);
+    sky.addColorStop(0,pal[0]); sky.addColorStop(.62,pal[1]); sky.addColorStop(1,pal[2]);
+    g.fillStyle=sky; g.fillRect(0,0,640,360);
+    // 星点 / 日月光晕
+    var seed=0; for (var i=0;i<info.name.length;i++) seed=(seed*31+info.name.charCodeAt(i))%997;
+    function rnd(){ seed=(seed*48271)%2147483647; return seed/2147483647; }
+    if (kind==='☀' || kind==='⛅' || kind==='🌦'){
+      var sx=kind==='☀'?470:130, sy=kind==='☀'?82:76;
+      var sun=g.createRadialGradient(sx,sy,4,sx,sy,96);
+      sun.addColorStop(0,'rgba(255,236,170,.95)'); sun.addColorStop(.35,'rgba(255,205,110,.38)'); sun.addColorStop(1,'rgba(255,205,110,0)');
+      g.fillStyle=sun; g.beginPath(); g.arc(sx,sy,96,0,6.283); g.fill();
+      g.fillStyle='#fff0b8'; g.beginPath(); g.arc(sx,sy,20,0,6.283); g.fill();
+    } else {
+      for (var k=0;k<42;k++){
+        g.fillStyle='rgba(255,255,255,'+(.15+rnd()*.45)+')';
+        g.beginPath(); g.arc(rnd()*640,rnd()*140,.5+rnd()*1.2,0,6.283); g.fill();
+      }
+      g.fillStyle='rgba(255,250,225,.85)'; g.beginPath(); g.arc(490,72,16,0,6.283); g.fill();
+      g.fillStyle=pal[0]; g.beginPath(); g.arc(497,67,14,0,6.283); g.fill();
+    }
+    // 云层
+    function cloud(x,y,s,a){
+      g.fillStyle='rgba(240,247,255,'+a+')';
+      g.beginPath(); g.arc(x,y,18*s,0,6.283); g.arc(x+22*s,y-6*s,24*s,0,6.283);
+      g.arc(x+48*s,y+2*s,17*s,0,6.283); g.fill();
+    }
+    if (kind!=='☀'){ cloud(60+rnd()*80,70,.9,.22); cloud(360+rnd()*80,96,1.1,.18); }
+    cloud(220+rnd()*120,58,.75,.12);
+    // 远山
+    g.fillStyle='rgba(8,19,38,.42)'; g.beginPath(); g.moveTo(0,268);
+    for (var x=0;x<=640;x+=28) g.lineTo(x,210+Math.sin(x*.011+seed)*24+Math.cos(x*.029)*12);
+    g.lineTo(640,360); g.lineTo(0,360); g.fill();
+    // 城市意象剪影
+    var base=272, dark='#07111f';
+    g.fillStyle=dark;
+    if (info.style==='ancient'){
+      g.fillRect(0,base,640,88);
+      // 城楼与重檐轮廓
+      g.beginPath(); g.moveTo(180,base); g.lineTo(180,225); g.lineTo(150,225); g.lineTo(230,188);
+      g.lineTo(310,225); g.lineTo(280,225); g.lineTo(280,base); g.closePath(); g.fill();
+      g.fillStyle='rgba(251,191,36,.55)'; g.fillRect(222,236,16,16); g.fillRect(258,236,16,16);
+      g.fillStyle=dark; g.fillRect(400,base-56,64,56);
+      g.beginPath(); g.moveTo(392,base-56); g.lineTo(432,base-82); g.lineTo(472,base-56); g.fill();
+    } else if (info.style==='desert'){
+      g.beginPath(); g.moveTo(0,base+20);
+      for (var x=0;x<=640;x+=20) g.lineTo(x,base-12+Math.sin(x*.008+seed*.1)*26);
+      g.lineTo(640,360); g.lineTo(0,360); g.fill();
+      g.fillStyle='rgba(255,215,140,.25)'; g.beginPath(); g.moveTo(120,base+12); g.quadraticCurveTo(300,base-34,520,base+18); g.fill();
+    } else if (info.style==='mountain'){
+      g.beginPath(); g.moveTo(0,base+30);
+      g.lineTo(120,166); g.lineTo(210,242); g.lineTo(340,132); g.lineTo(450,236); g.lineTo(540,178); g.lineTo(640,264);
+      g.lineTo(640,360); g.lineTo(0,360); g.fill();
+      g.fillStyle='rgba(226,242,255,.5)'; g.beginPath(); g.moveTo(340,132); g.lineTo(310,166); g.lineTo(332,158); g.lineTo(346,172); g.lineTo(368,160); g.closePath(); g.fill();
+    } else {
+      // 现代天际线
+      for (var x=0;x<640;){
+        var w0=18+Math.floor(rnd()*26), h0=36+Math.floor(rnd()*96);
+        g.fillRect(x,base-h0,w0,h0+88);
+        if (rnd()>.6){ g.fillStyle='rgba(103,232,249,.45)';
+          for (var yy=base-h0+9;yy<base-8;yy+=11) for (var xx=x+4;xx<x+w0-4;xx+=8) g.fillRect(xx,yy,3,4);
+          g.fillStyle=dark;
+        }
+        x+=w0+3;
+      }
+      if (info.style==='modern'){
+        g.beginPath(); g.moveTo(300,base-150); g.lineTo(316,base-150); g.lineTo(320,base); g.lineTo(296,base); g.fill();
+      }
+    }
+    // 水面/地面反光
+    var water=g.createLinearGradient(0,base,0,360);
+    water.addColorStop(0,'rgba(103,232,249,.18)'); water.addColorStop(1,'rgba(4,6,13,.78)');
+    g.fillStyle=water; g.fillRect(0,base,640,360-base);
+    g.strokeStyle='rgba(103,232,249,.22)'; g.lineWidth=1;
+    for (var y=base+8;y<360;y+=12){ g.beginPath(); g.moveTo(0,y); g.lineTo(640,y); g.stroke(); }
+    // 雨丝 / 雪花 / 闪电
+    if (kind==='🌧' || kind==='🌦'){
+      g.strokeStyle='rgba(186,230,253,.42)'; g.lineWidth=1.2;
+      for (var i=0;i<60;i++){ var rx=rnd()*640, ry=rnd()*300; g.beginPath(); g.moveTo(rx,ry); g.lineTo(rx-6,ry+18); g.stroke(); }
+    } else if (kind==='❄'){
+      g.fillStyle='rgba(240,250,255,.75)';
+      for (var i=0;i<48;i++){ g.beginPath(); g.arc(rnd()*640,rnd()*320,1+rnd()*2,0,6.283); g.fill(); }
+    } else if (kind==='⛈'){
+      g.strokeStyle='rgba(250,224,120,.9)'; g.lineWidth=2.5;
+      g.beginPath(); g.moveTo(430,90); g.lineTo(408,150); g.lineTo(428,150); g.lineTo(400,214); g.stroke();
+    }
+    // 角落标注
+    g.fillStyle='rgba(4,6,13,.6)'; g.fillRect(0,0,210,28);
+    g.fillStyle='rgba(103,232,249,.9)'; g.font='11px monospace';
+    g.fillText('CITY IMPRESSION · 程序生成',12,18);
+    var url = c.toDataURL('image/jpeg',.84);
+    CITY_IMG_CACHE[key]=url; return url;
+  }
+
+  /* 程序生成天气图标：无外框/圆圈，仅保留天气符号与温度；远近由 Cesium 距离缩放控制 */
+  function makeWeatherIcon(kind, temp){
+    var key = kind + '|' + temp;
+    if (ICON_CACHE[key]) return ICON_CACHE[key];
+    var c = document.createElement('canvas'); c.width=88; c.height=80;
+    var g = c.getContext('2d');
+    g.textAlign='center'; g.textBaseline='middle';
+    g.shadowColor='rgba(2,6,16,.95)'; g.shadowBlur=7; g.shadowOffsetY=1;
+    g.font='bold 32px system-ui,sans-serif'; g.fillStyle='#fff';
+    g.fillText(kind || '☀',44,30);
+    g.font='bold 15px ui-monospace,monospace'; g.fillStyle='#fde68a';
+    g.fillText(temp || '',44,62);
+    var url = c.toDataURL('image/png');
+    ICON_CACHE[key]=url; return url;
+  }
   /* 依实时位置算出航程进度与按当前地速估算的剩余时间 */
   function normalizeFlights(list){
     list.forEach(function(f){
@@ -383,6 +675,13 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       el.addEventListener('click',function(){ select(el.dataset.type, el.dataset.id); });
     });
   }
+  var cityCardOpen = false;
+  function closeCityCard(){
+    cityCardOpen = false;
+    detailEl.classList.remove('city-open');
+    var bd = document.getElementById('dbd');
+    if (bd) bd.classList.remove('show');
+  }
   function renderDetail(){
     var o = findObj(selected.type, selected.id); if (!o) return;
     var html = '';
@@ -399,9 +698,27 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         '<div class="sub" style="margin-top:10px">位置来自 ADS-B 实时广播，航线来自 adsbdb；到达时间按当前地速与大圆剩余距离估算，非航司官方 ETA。</div>';
     } else if (selected.type==='weather'){
       var wName = cityName(o.city, o.name);
-      html = '<div class="kicker">CITY WEATHER · OPEN-METEO 实况</div><h2>'+esc(o.icon)+' '+esc(wName)+' '+esc(o.t)+'</h2>'+
-        '<div class="sub">'+esc(o.cond)+' · '+(o.region==='国际'?'各国首都':'国内城市')+(o.updated ? ' · '+esc(o.updated.replace('T',' ')) : '')+'</div>'+
-        '<div class="kv"><div><span>气温</span><b>'+esc(o.t)+'</b></div><div><span>风况</span><b>'+esc(o.wind)+'</b></div></div>';
+      var info = getCityInfo(o);
+      var kv = [
+        ['所属国家 / 地区', info.country],
+        ['城市类别', info.regionLabel],
+        ['实时气温', o.t || '—'],
+        ['天气现象', o.cond || '—'],
+        ['风况', o.wind || '—'],
+        ['经纬度', (typeof o.lat==='number' && typeof o.lng==='number')
+          ? (o.lat.toFixed(2)+'°N, '+o.lng.toFixed(2)+'°E') : '—']
+      ];
+      if (o.updated) kv.push(['观测时间', String(o.updated).replace('T',' ') + ' 当地']);
+      html = '<img src="'+makeCityImage(info,o)+'" alt="'+esc(wName)+'城市意象示意图">'+
+        '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭城市档案">✕</button>'+
+        '<div class="kicker">CITY PROFILE · OPEN-METEO 实况</div>'+
+        '<div class="ctitle">'+esc(o.icon)+' '+esc(wName)+' <span style="font-size:14px;color:var(--cyan)">'+esc(o.t||'')+'</span></div>'+
+        (info.en ? '<div class="cen">'+esc(info.en)+' · '+esc(info.country)+'</div>' : '<div class="cen">'+esc(info.country)+'</div>')+
+        '<p class="cintro">'+esc(info.intro)+'</p>'+
+        '<div class="kv">'+kv.map(function(p){ return '<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>'; }).join('')+'</div>'+
+        '<div class="cfact"><b>城市特色 · </b>'+esc(info.feat.join(' / '))+'</div>'+
+        '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cclose2">关闭</button></div>'+
+        '<div class="sub" style="margin-top:10px">气象为 Open-Meteo 实时观测；配图按天气与城市意象程序生成，仅作展示示意。</div></div>';
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
       html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
@@ -415,6 +732,29 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         '<div class="sub" style="margin-top:12px">轨道半径已按视觉比例放大，仅用于信息演示，不作为精密星历或定位依据。</div>';
     }
     detailEl.innerHTML = html;
+    var isCity = selected.type==='weather';
+    detailEl.classList.toggle('city-card', isCity);
+    if (isCity && !cityCardOpen && window.innerWidth <= 1080){
+      cityCardOpen = true;
+      detailEl.classList.add('city-open');
+      var bd = document.getElementById('dbd'); if (bd) bd.classList.add('show');
+    } else if (!isCity){
+      closeCityCard();
+    }
+    if (isCity){
+      var c1 = document.getElementById('cclose'), c2 = document.getElementById('cclose2');
+      if (c1) c1.onclick = closeCityCard;
+      if (c2) c2.onclick = closeCityCard;
+      var cf = document.getElementById('cfly');
+      if (cf) cf.onclick = function(){
+        var cur = findObj('weather', selected.id);
+        if (cur && viewer && typeof cur.lng==='number' && typeof cur.lat==='number'){
+          if (window.innerWidth <= 1080) closeCityCard();
+          flyToCity(cur.lng, cur.lat);
+          toast('已飞向 ' + cityName(cur.city, cur.name));
+        }
+      };
+    }
   }
   function select(type,id){
     selected = {type:type,id:id};
@@ -562,13 +902,19 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       var lng = (typeof w.lng==='number') ? w.lng : (c && c.lng);
       var lat = (typeof w.lat==='number') ? w.lat : (c && c.lat);
       if (typeof lng!=='number' || typeof lat!=='number') return;
+      var info = getCityInfo(w);
+      var far = info.major ? 28000000 : 5500000; // 远处只显示主要城市，拉近后全部显现
       var e = viewer.entities.add({
-        position: C.Cartesian3.fromDegrees(lng,lat,320000),
-        point: { pixelSize:8, color:col('#fbbf24',.95), outlineColor:col('#ffffff',.7), outlineWidth:1 },
-        label: { text:w.icon+' '+w.t, font:'11px sans-serif', fillColor:col('#fde68a',1),
-          outlineColor:col('#04060d',.9), outlineWidth:2, pixelOffset:new C.Cartesian2(10,-10),
-          horizontalOrigin:C.HorizontalOrigin.LEFT,
-          distanceDisplayCondition: new C.DistanceDisplayCondition(0,13000000) }
+        id: 'weather:'+w.id,
+        position: C.Cartesian3.fromDegrees(lng,lat,360000),
+        billboard: {
+          image: makeWeatherIcon(w.icon||'☀', w.t||''),
+          scaleByDistance: new C.NearFarScalar(200000, 1.05, 18000000, 0.18),
+          translucencyByDistance: new C.NearFarScalar(300000, 1.0, 18000000, 0.72),
+          horizontalOrigin: C.HorizontalOrigin.CENTER,
+          verticalOrigin: C.VerticalOrigin.CENTER,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0, far)
+        }
       });
       entByLayer.weather.push(e);
     });
@@ -680,10 +1026,37 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       handler.setInputAction(function(movement){
         var pick = viewer.scene.pick(movement.position);
         var eid = pick && pick.id && pick.id.id;
-        if (typeof eid === 'string' && (eid.indexOf('plane:')===0 || eid.indexOf('route:')===0)){
+        if (typeof eid === 'string' && eid.indexOf('plane:')===0){
           select('flight', eid.slice(6));
+        } else if (typeof eid === 'string' && eid.indexOf('weather:')===0){
+          select('weather', eid.slice(8));
         }
       }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+      var gtip = document.getElementById('gtip');
+      handler.setInputAction(function(movement){
+        var pick = viewer.scene.pick(movement.endPosition);
+        var eid = pick && pick.id && pick.id.id;
+        if (typeof eid === 'string' && eid.indexOf('weather:')===0){
+          var w = findObj('weather', eid.slice(8));
+          if (w){
+            var info = getCityInfo(w);
+            gtip.innerHTML = '<b>'+esc(w.icon)+' '+esc(info.name)+' '+esc(w.t||'')+'</b> · '+esc(w.cond||'')+
+              '<small>'+esc(info.country)+' · 点击查看城市档案</small>';
+            gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
+            gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
+            gtip.classList.add('show');
+          }
+        } else if (typeof eid === 'string' && eid.indexOf('plane:')===0){
+          var f = findObj('flight', eid.slice(6));
+          if (f){
+            gtip.innerHTML = '<b>'+esc(f.no)+'</b> · '+esc(cityName(f.from,f.fromName||f.fromCity))+' → '+esc(cityName(f.to,f.toName||f.toCity))+
+              '<small>点击查看预计到达时间</small>';
+            gtip.style.left = Math.min(window.innerWidth-240, movement.endPosition.x+14)+'px';
+            gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
+            gtip.classList.add('show');
+          }
+        } else gtip.classList.remove('show');
+      }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
       handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
       applyBase('satellite');
@@ -806,6 +1179,69 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     });
     toast('视角已复位');
   });
+
+  /* ===== 手机竖屏底部抽屉：可上下拖动、三档吸附 ===== */
+  (function(){
+    var handle = document.getElementById('drawerHandle'), panel = document.getElementById('panel');
+    var controls = document.querySelector('.controls'), hint = document.getElementById('drawerHint');
+    if (!handle || !panel) return;
+    var stops = [62, Math.round(window.innerHeight * .44), Math.round(window.innerHeight * .84)];
+    var idx = 1, dragging = false, startY = 0, startH = 0, curH = stops[1], moved = 0;
+    function isPortrait(){ return window.innerWidth <= 720 && window.innerHeight > window.innerWidth; }
+    function setHeight(h, noTransition){
+      curH = clamp(h, stops[0], stops[2]);
+      document.documentElement.style.setProperty('--drawer-h', curH + 'px');
+      panel.classList.toggle('dragging', !!noTransition);
+      if (controls) controls.classList.toggle('dragging', !!noTransition);
+    }
+    function snapTo(i){
+      idx = clamp(i, 0, 2); setHeight(stops[idx], false);
+      if (hint) hint.textContent = idx===0 ? '上拉展开面板' : (idx===2 ? '下拉收起 · 已全展开' : '上拉展开 · 下拉收起');
+    }
+    function nearest(h){
+      var best = 0, bd = 1e9;
+      for (var i=0;i<stops.length;i++){ var d=Math.abs(stops[i]-h); if (d<bd){bd=d;best=i;} }
+      return best;
+    }
+    handle.addEventListener('pointerdown', function(e){
+      if (!isPortrait()) return;
+      dragging = true; moved = 0; startY = e.clientY; startH = curH;
+      try { handle.setPointerCapture(e.pointerId); } catch(_){}
+      setHeight(curH, true);
+      e.preventDefault();
+    });
+    handle.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      var dy = e.clientY - startY;
+      moved = Math.max(moved, Math.abs(dy));
+      setHeight(startH - dy, true);
+    });
+    function endDrag(e){
+      if (!dragging) return;
+      dragging = false;
+      try { handle.releasePointerCapture(e.pointerId); } catch(_){}
+      if (moved < 6){
+        snapTo(idx === 0 ? 1 : (idx === 1 ? 2 : 0));
+      } else {
+        var dy = e.clientY - startY;
+        var target = nearest(curH - dy * .35);
+        snapTo(target);
+      }
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); snapTo(idx === 2 ? 0 : idx + 1); }
+    });
+    window.addEventListener('resize', function(){
+      if (!isPortrait()) return;
+      stops = [62, Math.round(window.innerHeight * .44), Math.round(window.innerHeight * .84)];
+      snapTo(idx);
+    });
+    var bd = document.getElementById('dbd');
+    if (bd) bd.addEventListener('click', closeCityCard);
+    snapTo(1);
+  })();
 
   renderTabs(); renderFeed(); renderDetail(); updateLiveBadge();
   loadCesium(); refreshLive();
