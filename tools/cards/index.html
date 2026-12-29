@@ -346,9 +346,9 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
           <span><b id="xpNum">0</b> / 10</span>
         </div>
       </div>
-      <div class="cooldown" id="cooldownBox" hidden>
-        <span>本轮十张已抽完 · <b id="cdText">03:00</b> 后可再领十张</span>
-        <button class="abtn" id="claimTen" type="button" disabled>领取十张</button>
+      <div class="cooldown" id="cooldownBox">
+        <span>待领卡包 <b id="bankNum">0</b> 组（<b id="bankCards">0</b> 张）· <span id="cdTip">下一组 <b>03:00</b> 后自动累计</span></span>
+        <button class="abtn" id="claimTen" type="button" disabled>等待累计</button>
       </div>
     </div>
 
@@ -2437,9 +2437,9 @@ function updateProgress(){
   document.getElementById('ownedBar').style.width=(n/CARDS.length*100).toFixed(1)+'%';
 }
 
-/* 玩法状态：首次赠十张、3 分钟冷却、等级进度、金卡 */
-var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=180000;
-var st={gifted:false,pending:[],packLeft:0,cooldownUntil:0,xp:0,level:1,goldClaimed:0};
+/* 玩法状态：首次赠十张、每 3 分钟自动累计一组卡包（最多堆叠 10 组，可一次性领取）、等级进度、金卡 */
+var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=180000, PACK_SIZE=10, MAX_BANK=10;
+var st={gifted:false,pending:[],packLeft:0,cooldownUntil:0,bank:0,bankAt:0,xp:0,level:1,goldClaimed:0};
 function isSpecialItem(p){
   if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
   return p.t==='continent'?!!(BY_CONTINENT[p.v]&&BY_CONTINENT[p.v].length):!!(BY_COUNTRY[p.v]&&BY_COUNTRY[p.v].length);
@@ -2454,6 +2454,12 @@ function loadState(){
       }).map(function(p){ if(p.gold&&!p.t)p.t='gold'; return p; }):[];
       st.packLeft=Number(raw.packLeft)||0;
       st.cooldownUntil=Number(raw.cooldownUntil)||0;
+      st.bank=Math.max(0,Math.min(MAX_BANK,Number(raw.bank)||0));
+      st.bankAt=Number(raw.bankAt)||0;
+      if(!st.bankAt){
+        var now0=Date.now();
+        st.bankAt=(st.cooldownUntil&&st.cooldownUntil>now0)?(st.cooldownUntil-COOLDOWN_MS):now0;
+      }
       st.xp=Number(raw.xp)||0;
       st.level=Math.max(1,Number(raw.level)||1);
       st.goldClaimed=Number(raw.goldClaimed)||0;
@@ -2495,11 +2501,19 @@ function drawGoldCard(){
   var x=Math.random(), pool=x<0.08?GOLD_GALAXY:(x<0.32?GOLD_PLANET:GOLD_CITY);
   return pool[Math.floor(Math.random()*pool.length)];
 }
+/* 升级礼包：每次升级随机赠送若干张（1~5 张，整十级额外 +2），并保留每 10 级一张金卡 */
+var LEVEL_GIFT_WEIGHTS=[[1,42],[2,30],[3,16],[4,8],[5,4]];
+function rollLevelGiftCount(level){
+  var n=pickWeighted(LEVEL_GIFT_WEIGHTS);
+  if(level%10===0)n+=2;
+  return Math.max(1,n);
+}
 function grantLevelRewards(){
   var gifts=[], up=0, gold=0;
   while(st.xp>=10){
     st.xp-=10; st.level++; up++;
-    gifts.push({k:drawOneCard().key,bonus:true});
+    var cnt=rollLevelGiftCount(st.level);
+    for(var g=0;g<cnt;g++) gifts.push({k:drawOneCard().key,bonus:true});
     var want=Math.floor(st.level/10);
     while(st.goldClaimed<want){ st.goldClaimed++; gold++; gifts.push({k:drawGoldCard().key,gold:true,bonus:true}); }
   }
@@ -2587,7 +2601,28 @@ function rollSpecialCards(){
     toast('✦ 获得洲际绿卡 · '+continent+'（仅可开出'+continent+'城市）');
   }
 }
-function cooldownLeft(){ return Math.max(0,st.cooldownUntil-Date.now()); }
+/* 卡包累计：每 COOLDOWN_MS 自动累计一组（10 张）到 bank，未领取不会丢失，最多堆叠 MAX_BANK 组 */
+function accrueBank(){
+  var now=Date.now();
+  if(!st.bankAt||st.bankAt>now)st.bankAt=now;
+  if(st.bank>=MAX_BANK){ st.bank=MAX_BANK; st.bankAt=now; return 0; }
+  var gained=Math.floor((now-st.bankAt)/COOLDOWN_MS);
+  if(gained<=0)return 0;
+  var before=st.bank;
+  st.bank=Math.min(MAX_BANK,st.bank+gained);
+  st.bankAt+=gained*COOLDOWN_MS;
+  if(st.bank>=MAX_BANK)st.bankAt=now;
+  if(st.bank>before){
+    saveState();
+    if(document.getElementById('toast')) toast('卡包累计 +'+(st.bank-before)+' 组（共 '+(st.bank-before)*PACK_SIZE+' 张待领）');
+    return st.bank-before;
+  }
+  return 0;
+}
+function nextPackIn(){
+  if(st.bank>=MAX_BANK)return 0;
+  return Math.max(0,COOLDOWN_MS-(Date.now()-st.bankAt));
+}
 function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'+pad(s%60,2); }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
 
@@ -2647,7 +2682,6 @@ function openPending(index){
   activePackKey=pendingGroupKey(item);
   st.pending.splice(index,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
-  if(item.pack&&st.packLeft===0)st.cooldownUntil=Date.now()+COOLDOWN_MS;
   var dup=isOwned(c);
   markOwned(c);
   st.xp+=XP_GAIN[c.level]||1;
@@ -2695,7 +2729,7 @@ function renderPending(){
       (n>1?'<span class="pb-count">'+n+'</span>':'')+
       '<div class="pb-emblem">'+emblem+'</div>'+
       '<span class="pb-tag">'+label+'</span></div>';
-  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 倒计时结束后可再领十张</div>';
+  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 卡包会随时间自动累计，领取后即可开卡</div>';
   Array.prototype.forEach.call(grid.children,function(el){
     var gk=el.getAttribute('data-gk');
     if(!gk)return;
@@ -2707,11 +2741,19 @@ function updateStateUI(){
   document.getElementById('lvNum').textContent=st.level;
   document.getElementById('xpNum').textContent=st.xp;
   document.getElementById('xpBar').style.width=(Math.min(10,st.xp)/10*100).toFixed(1)+'%';
-  var left=cooldownLeft(), box=document.getElementById('cooldownBox'), claim=document.getElementById('claimTen');
-  document.getElementById('cdText').textContent=left>0?fmtCd(left):'可以领取十张';
-  box.hidden=!(left>0||(!st.pending.length&&st.packLeft===0&&st.gifted));
-  claim.disabled=left>0;
-  claim.textContent=left>0?'冷却中':'领取十张';
+  accrueBank();
+  var box=document.getElementById('cooldownBox'), claim=document.getElementById('claimTen');
+  var tip=document.getElementById('cdTip'), full=(st.bank>=MAX_BANK);
+  var nxt=nextPackIn();
+  if(tip){
+    tip.innerHTML=full?('已达上限 '+MAX_BANK+' 组 · 请尽快领取')
+      :('下一组 <b>'+fmtCd(nxt)+'</b> 后自动累计');
+  }
+  document.getElementById('bankNum').textContent=st.bank;
+  document.getElementById('bankCards').textContent=st.bank*PACK_SIZE;
+  if(box)box.hidden=false;
+  claim.disabled=(st.bank<=0);
+  claim.textContent=st.bank>0?('领取 '+st.bank+' 组 · '+(st.bank*PACK_SIZE)+' 张'):'等待累计';
   document.getElementById('stagePending').textContent=st.pending.length;
   var curAi=activePackIndex(), curPack=document.getElementById('stagePack');
   if(curPack){
@@ -2728,13 +2770,13 @@ function updateStateUI(){
   var sp=(nGold||nGreen||nPurple)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple):'';
   document.getElementById('pendingSub').textContent=st.pending.length
     ?('点击卡包切换卡池 · 点击上方卡片或「抽取一张」开卡'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
-    :'本轮已抽完';
+    :'暂无待开卡片 · 卡包会随时间自动累计';
   document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
   if(typeof syncNextHit==='function')syncNextHit();
 }
 function triggerDraw(){
   if(flipBusy)return;
-  if(!st.pending.length){ toast(cooldownLeft()>0?'本轮已抽完，请等待倒计时结束':'暂无待开卡片'); return; }
+  if(!st.pending.length){ toast(st.bank>0?'有 '+st.bank+' 组卡包待领取，点击「领取」后开卡':'暂无待开卡片，卡包会自动累计'); return; }
   var idx=activePackIndex();
   if(idx>=0)openPending(idx);
 }
@@ -2749,11 +2791,13 @@ document.getElementById('openAllBtn').onclick=function(){
   if(idx>=0)openPending(idx);
 };
 document.getElementById('claimTen').onclick=function(){
-  if(cooldownLeft()>0)return;
-  st.pending=st.pending.concat(makePack(10));
-  st.packLeft=10; st.cooldownUntil=0;
+  accrueBank();
+  if(st.bank<=0){ toast('下一组卡包还在累计中'); return; }
+  var packs=st.bank, cards=packs*PACK_SIZE;
+  st.pending=st.pending.concat(makePack(cards));
+  st.bank=0; st.packLeft=cards;
   saveState();updateStateUI();renderPending();
-  toast('已领取十张新卡 · 点击卡片开始抽取');
+  toast('已领取 '+packs+' 组卡包 · 共 '+cards+' 张新卡');
 };
 
 var filter='all', query='';
