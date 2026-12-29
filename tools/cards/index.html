@@ -209,6 +209,27 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .cardback::before{content:"";position:absolute;inset:12px;border:1px solid rgba(103,232,249,.28);border-radius:12px}
 .cb-emblem{width:104px;height:104px;border-radius:50%;border:2px solid rgba(103,232,249,.55);display:grid;place-items:center;font-size:42px;color:#e0f2fe;box-shadow:0 0 34px rgba(103,232,249,.35),inset 0 0 24px rgba(167,139,250,.25)}
 .cb-label{position:absolute;bottom:26px;font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:rgba(186,230,253,.7)}
+/* 选中待开卡片后，上方大卡背同步该卡包的背面状态 */
+.cardback.gold{border-color:rgba(253,224,71,.85);background:radial-gradient(circle at 50% 42%,rgba(251,191,36,.42),transparent 58%),repeating-linear-gradient(45deg,#1c1506 0 12px,#241b08 12px 24px);box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(251,191,36,.62);animation:cbPulseGold 3.2s ease-in-out infinite}
+.cardback.gold::before{border-color:rgba(253,224,71,.34)}
+.cardback.gold .cb-emblem{border-color:#fde68a;color:#fde68a;box-shadow:0 0 34px rgba(251,191,36,.42),inset 0 0 24px rgba(251,191,36,.22)}
+.cardback.gold .cb-label,.cardback.gold .cb-pack{color:#fde68a}
+.cardback.gold .cb-pending{color:#fde68a}
+.cardback.continent{border-color:rgba(74,222,128,.9);background:radial-gradient(circle at 50% 42%,rgba(34,197,94,.36),transparent 58%),repeating-linear-gradient(45deg,#061a10 0 12px,#0a2416 12px 24px);box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(74,222,128,.6);animation:cbPulseGreen 3.2s ease-in-out infinite}
+.cardback.continent::before{border-color:rgba(74,222,128,.36)}
+.cardback.continent .cb-emblem{border-color:#86efac;color:#86efac;box-shadow:0 0 34px rgba(74,222,128,.42),inset 0 0 24px rgba(34,197,94,.22)}
+.cardback.continent .cb-label,.cardback.continent .cb-pack{color:#86efac}
+.cardback.country{border-color:rgba(192,132,252,.9);background:radial-gradient(circle at 50% 42%,rgba(168,85,247,.38),transparent 58%),repeating-linear-gradient(45deg,#160a24 0 12px,#1f0f30 12px 24px);box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(192,132,252,.6);animation:cbPulsePurple 3.2s ease-in-out infinite}
+.cardback.country::before{border-color:rgba(192,132,252,.36)}
+.cardback.country .cb-emblem{border-color:#d8b4fe;color:#d8b4fe;box-shadow:0 0 34px rgba(192,132,252,.42),inset 0 0 24px rgba(168,85,247,.22)}
+.cardback.country .cb-label,.cardback.country .cb-pack{color:#d8b4fe}
+@keyframes cbPulseGold{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(251,191,36,.7)}}
+@keyframes cbPulseGreen{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(74,222,128,.68)}}
+@keyframes cbPulsePurple{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(192,132,252,.68)}}
+.cardback.swap{animation:cbSwap .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes cbSwap{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.cardback.swap .cb-emblem{animation:cbEmb .4s ease-out}
+@keyframes cbEmb{0%{transform:scale(.7);opacity:.4}100%{transform:scale(1);opacity:1}}
 .result-line{text-align:center;min-height:26px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
 .result-line b{color:#fff}
 .ten-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:18px auto 0;max-width:1150px}
@@ -357,7 +378,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <div class="beam" aria-hidden="true"></div>
       <div class="particles" id="particles" aria-hidden="true"></div>
       <div class="flip" id="flip" role="button" tabindex="0" aria-label="点击抽卡">
-        <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">TAP TO DRAW · 点击抽卡</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
+        <div class="face back"><div class="cardback" id="cardBack"><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO DRAW · 点击抽卡</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
         <div class="face front" id="front"></div>
       </div>
       <button class="next-hit" id="nextHit" type="button" aria-label="点击卡面，继续开下一张" hidden></button>
@@ -423,7 +444,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
         <div class="acard">
           <h3><i>02 /</i> 领取与抽卡节奏</h3>
           <ul>
-            <li>首次进入赠送 <b>10 张待开卡</b>，显示在抽卡页下方「待开卡片」区，点卡背或大卡即可抽取，也能一键全开。</li>
+            <li>首次进入赠送 <b>10 张待开卡</b>，显示在抽卡页下方「待开卡片」区，点卡背或大卡即可抽取，也能一键全开；一键全开途中开到 <b>RR 及以上稀有度</b> 的卡会自动暂停，点击卡面后继续开剩余卡片。</li>
             <li>本轮十张抽完后进入 <b>3 分钟倒计时</b>，倒计时按本机时间保存，刷新页面不会重置；结束后点「领取十张」开启新一轮。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数。</li>
           </ul>
@@ -2627,7 +2648,9 @@ function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
 
 var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine'),nextHit=document.getElementById('nextHit');
-var flipTimer=null, flipBusy=false, autoOpenLeft=0;
+var flipTimer=null, flipBusy=false, autoOpenLeft=0, autoPaused=false;
+/* 一键开卡时抽到这些稀有度（RR 及以上）会自动暂停，等用户点击后继续 */
+var AUTO_PAUSE_LEVELS=['RR','SR','HR','UR'];
 function syncNextHit(){
   nextHit.hidden=!(flip.classList.contains('flipping')&&st.pending.length>0);
 }
@@ -2664,21 +2687,26 @@ function playFlip(c,item,dup){
     var lead=item.t==='continent'?('<b>◆ 洲际绿卡 · '+esc(item.v)+'</b> · ')
       :(item.t==='country'?('<b>✦ 国家紫卡 · '+esc(item.v)+'</b> · ')
       :(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
+    var rarePause=autoOpenLeft>0&&AUTO_PAUSE_LEVELS.indexOf(c.level)>=0;
     resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
       ' · 进度 +'+(XP_GAIN[c.level]||1)+
-      (st.pending.length?' <span class="rl-tip">· 点击卡面继续开下一张</span>':'');
+      (st.pending.length?' <span class="rl-tip">· '+(rarePause?'稀有卡已暂停 · 点击卡面继续开卡':'点击卡面继续开下一张')+'</span>':'');
     requestRealImage(c);
     flipBusy=false;
     syncNextHit();
-    if(autoOpenLeft>0){ autoOpenLeft--; setTimeout(autoOpenNext,160); }
+    if(autoOpenLeft>0){
+      if(rarePause){ autoPaused=true; toast('✦ '+c.level+' 稀有卡 · 一键开卡已暂停，点击卡面继续'); }
+      else { autoOpenLeft--; setTimeout(autoOpenNext,160); }
+    }
   },270);
 }
 function openPending(index){
   if(flipBusy)return;
   var item=st.pending[index], c=item?resolveDrawCard(item):null;
-  if(!item){ toast('暂无待开卡片'); return; }
-  if(!c){ toast('全部卡片已收集完成，暂无新卡可抽'); return; }
+  if(!item){ autoOpenLeft=0; autoPaused=false; toast('暂无待开卡片'); return; }
+  if(!c){ autoOpenLeft=0; autoPaused=false; toast('全部卡片已收集完成，暂无新卡可抽'); return; }
+  autoPaused=false;
   activePackKey=pendingGroupKey(item);
   st.pending.splice(index,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
@@ -2697,14 +2725,48 @@ function autoOpenNext(){
   var idx=activePackIndex();
   if(idx>=0)openPending(idx);
 }
-/* 点击下方卡包只切换当前卡池，不直接抽卡；需再点上方卡面或「抽取一张」 */
+/* 稀有卡暂停后，点击卡面 / 抽取一张即接着开剩下的卡 */
+function resumeAutoOpen(){
+  if(!autoPaused)return false;
+  autoPaused=false;
+  if(autoOpenLeft<=0||!st.pending.length){ autoOpenLeft=0; return false; }
+  autoOpenLeft--;
+  autoOpenNext();
+  return true;
+}
+/* 点击下方卡包即选为当前待开卡包，上方大卡背同步显示它的背面状态 */
 function selectPack(gk){
   if(!gk)return;
+  if(activePackKey===gk)return;
+  autoOpenLeft=0; autoPaused=false;
   activePackKey=gk;
   renderPending(); updateStateUI();
-  var nm='';
-  for(var i=0;i<st.pending.length;i++) if(pendingGroupKey(st.pending[i])===gk){ nm=pendingPackName(st.pending[i]); break; }
-  toast('已切换到「'+nm+'」· 点击卡面或「抽取一张」开卡');
+  var back=document.getElementById('cardBack');
+  if(back){
+    back.classList.remove('swap'); void back.offsetWidth; back.classList.add('swap');
+    clearTimeout(selectPack._t);
+    selectPack._t=setTimeout(function(){back.classList.remove('swap');},480);
+  }
+}
+/* 上方大卡背同步当前选中的待开卡包：颜色、徽记、标签与该卡包背面一致 */
+function syncStageBack(){
+  var back=document.getElementById('cardBack');
+  if(!back)return;
+  var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel'), pk=document.getElementById('stagePack');
+  var curAi=activePackIndex(), t='', it=null, n=0;
+  if(curAi>=0){
+    it=st.pending[curAi]; t=pendingType(it);
+    var gk=pendingGroupKey(it);
+    st.pending.forEach(function(p){ if(pendingGroupKey(p)===gk)n++; });
+  }
+  var keepSwap=back.classList.contains('swap');
+  back.className='cardback'+(t?' '+t:'')+(keepSwap?' swap':'');
+  if(em)em.textContent=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
+  if(lb)lb.textContent=t==='gold'?'GOLD PACK · 金卡'
+    :(t==='continent'?'CONTINENT · 洲际绿卡'
+    :(t==='country'?'COUNTRY · 国家紫卡'
+    :(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO DRAW · 点击抽卡')));
+  if(pk)pk.textContent=it?('当前：'+pendingPackName(it)+(n>1?' ×'+n:'')):'';
 }
 function renderPending(){
   var grid=document.getElementById('pendingGrid');
@@ -2755,27 +2817,21 @@ function updateStateUI(){
   claim.disabled=(st.bank<=0);
   claim.textContent=st.bank>0?('领取 '+st.bank+' 组 · '+(st.bank*PACK_SIZE)+' 张'):'等待累计';
   document.getElementById('stagePending').textContent=st.pending.length;
-  var curAi=activePackIndex(), curPack=document.getElementById('stagePack');
-  if(curPack){
-    if(curAi>=0){
-      var curIt=st.pending[curAi], curG=pendingGroupKey(curIt), curN=0;
-      st.pending.forEach(function(p){ if(pendingGroupKey(p)===curG)curN++; });
-      curPack.textContent='当前：'+pendingPackName(curIt)+(curN>1?' ×'+curN:'');
-    }else curPack.textContent='';
-  }
+  syncStageBack();
   document.getElementById('pendingCount').textContent=st.pending.length;
   var nGold=st.pending.filter(function(p){return p.t==='gold';}).length;
   var nGreen=st.pending.filter(function(p){return p.t==='continent';}).length;
   var nPurple=st.pending.filter(function(p){return p.t==='country';}).length;
   var sp=(nGold||nGreen||nPurple)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple):'';
   document.getElementById('pendingSub').textContent=st.pending.length
-    ?('点击卡包切换卡池 · 点击上方卡片或「抽取一张」开卡'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
+    ?('点击卡包即切换上方卡背 · 点击上方卡面或「抽取一张」开卡'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'暂无待开卡片 · 卡包会随时间自动累计';
   document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
   if(typeof syncNextHit==='function')syncNextHit();
 }
 function triggerDraw(){
   if(flipBusy)return;
+  if(resumeAutoOpen())return;
   if(!st.pending.length){ toast(st.bank>0?'有 '+st.bank+' 组卡包待领取，点击「领取」后开卡':'暂无待开卡片，卡包会自动累计'); return; }
   var idx=activePackIndex();
   if(idx>=0)openPending(idx);
@@ -2785,7 +2841,9 @@ nextHit.onclick=triggerDraw;
 flip.addEventListener('click',triggerDraw);
 flip.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();triggerDraw();}});
 document.getElementById('openAllBtn').onclick=function(){
+  if(flipBusy)return;
   if(!st.pending.length){ toast('暂无待开卡片'); return; }
+  autoPaused=false;
   autoOpenLeft=Math.min(st.pending.length,10)-1;
   var idx=activePackIndex();
   if(idx>=0)openPending(idx);
