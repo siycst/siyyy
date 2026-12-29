@@ -429,15 +429,15 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <div class="acards">
         <div class="acard wide">
           <h3><i>01 /</i> 卡片等级与进度点</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 2 / R 3 / RR 5 / SR 8 / HR 12 / UR 20</b>。每累计 10 点升 1 级并获赠 1 张卡；每 10 级额外获赠 1 张金卡。</p>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 0 / U 0 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获赠 1 张卡；每 10 级额外获赠 1 张金卡。</p>
           <div class="aranks">
-            <span class="arank r-C"><b>C</b><span>普通 · +1</span></span>
-            <span class="arank r-U"><b>U</b><span>非凡 · +2</span></span>
-            <span class="arank r-R"><b>R</b><span>稀有 · +3</span></span>
-            <span class="arank r-RR"><b>RR</b><span>双重稀有 · +5</span></span>
-            <span class="arank r-SR"><b>SR</b><span>超级稀有 · +8</span></span>
-            <span class="arank r-HR"><b>HR</b><span>超稀有 · 城市上限 · +12</span></span>
-            <span class="arank r-UR"><b>UR</b><span>究极稀有 · 星球/星系 · +20</span></span>
+            <span class="arank r-C"><b>C</b><span>普通 · +0</span></span>
+            <span class="arank r-U"><b>U</b><span>非凡 · +0</span></span>
+            <span class="arank r-R"><b>R</b><span>稀有 · +1</span></span>
+            <span class="arank r-RR"><b>RR</b><span>双重稀有 · +2</span></span>
+            <span class="arank r-SR"><b>SR</b><span>超级稀有 · +3</span></span>
+            <span class="arank r-HR"><b>HR</b><span>超稀有 · 城市上限 · +4</span></span>
+            <span class="arank r-UR"><b>UR</b><span>究极稀有 · 星球/星系 · +5</span></span>
           </div>
         </div>
 
@@ -450,13 +450,13 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
           </ul>
           <table class="atable" style="margin-top:12px">
             <tr><th>等级</th><th>概率</th><th>范围</th></tr>
-            <tr><td>C</td><td>28%</td><td>城市</td></tr>
+            <tr><td>C</td><td>47.5%</td><td>城市</td></tr>
             <tr><td>U</td><td>24%</td><td>城市</td></tr>
             <tr><td>R</td><td>19%</td><td>城市</td></tr>
-            <tr><td>RR</td><td>13%</td><td>城市</td></tr>
-            <tr><td>SR</td><td>8%</td><td>城市</td></tr>
-            <tr><td>HR</td><td>5%</td><td>城市</td></tr>
-            <tr><td>UR</td><td>3%</td><td>星球 / 星系</td></tr>
+            <tr><td>RR</td><td>5%</td><td>城市</td></tr>
+            <tr><td>SR</td><td>3%</td><td>城市</td></tr>
+            <tr><td>HR</td><td>1%</td><td>城市</td></tr>
+            <tr><td>UR</td><td>0.5%</td><td>星球 / 星系</td></tr>
           </table>
         </div>
 
@@ -2488,7 +2488,7 @@ function loadState(){
   }catch(e){}
 }
 function saveState(){ try{ localStorage.setItem(STATE_STORE,JSON.stringify(st)); }catch(e){} }
-var WEIGHTS=[['C',28],['U',24],['R',19],['RR',13],['SR',8],['HR',5],['UR',3]];
+var WEIGHTS=[['C',47.5],['U',24],['R',19],['RR',5],['SR',3],['HR',1],['UR',0.5]];
 function pickLevel(){
   var total=0;WEIGHTS.forEach(function(w){total+=w[1];});
   var x=Math.random()*total;
@@ -2514,7 +2514,8 @@ function makePack(n){
   if(!st.gifted){ st.gifted=true; st.pending=makePack(10); st.packLeft=10; saveState(); }
 })();
 
-var XP_GAIN={C:1,U:2,R:3,RR:5,SR:8,HR:12,UR:20};
+var XP_GAIN={C:0,U:0,R:1,RR:2,SR:3,HR:4,UR:5};
+function xpGainOf(level){ var v=XP_GAIN[level]; return v==null?1:v; }
 var GOLD_CITY=CARDS.filter(function(c){return c.kind==='city'&&(c.level==='SR'||c.level==='HR');});
 var GOLD_PLANET=CARDS.filter(function(c){return c.kind==='planet'&&!c.galaxy;});
 var GOLD_GALAXY=CARDS.filter(function(c){return !!c.galaxy;});
@@ -2690,7 +2691,7 @@ function playFlip(c,item,dup){
     var rarePause=autoOpenLeft>0&&AUTO_PAUSE_LEVELS.indexOf(c.level)>=0;
     resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
-      ' · 进度 +'+(XP_GAIN[c.level]||1)+
+      ' · 进度 +'+(xpGainOf(c.level)||0)+
       (st.pending.length?' <span class="rl-tip">· '+(rarePause?'稀有卡已暂停 · 点击卡面继续开卡':'点击卡面继续开下一张')+'</span>':'');
     requestRealImage(c);
     flipBusy=false;
@@ -2712,7 +2713,7 @@ function openPending(index){
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
   var dup=isOwned(c);
   markOwned(c);
-  st.xp+=XP_GAIN[c.level]||1;
+  st.xp+=xpGainOf(c.level)||0;
   saveState();
   grantLevelRewards();
   rollSpecialCards();
