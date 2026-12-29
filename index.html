@@ -3,407 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SIYYY.XYZ — 星辰与代码</title>
-<meta name="description" content="SIYYY.XYZ —— 一枚域名，一个永远在线的坐标。把想象写进星辰，把代码跑成光。">
+<title>SIYYY.XYZ — 地球、星海与一整册卡片</title>
+<meta name="description" content="SIYYY.XYZ：真球形 3D 地球（实时航班与天气）、第一人称天文星系、全球城市与星球集卡、星灯与随身工具箱。">
 <meta name="theme-color" content="#05060b">
-<meta property="og:title" content="SIYYY.XYZ — 星辰与代码">
-<meta property="og:description" content="一枚域名，一个永远在线的坐标。">
+<meta property="og:title" content="SIYYY.XYZ — 地球、星海与一整册卡片">
+<meta property="og:description" content="一个坐标，装下地球、星海与一整册卡片。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367e8f9'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2305060b'/%3E%3Cpath d='M32 10l4.6 17.4L54 32l-17.4 4.6L32 54l-4.6-17.4L10 32l17.4-4.6z' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#05060b;
-  --ink:#eef1ff;
-  --muted:#9aa3c0;
-  --cyan:#67e8f9;
-  --violet:#a78bfa;
-  --pink:#f472b6;
+  --bg:#05060b;--ink:#eef1ff;--muted:#9aa3c0;--cyan:#67e8f9;--violet:#a78bfa;--pink:#f472b6;
   --line:rgba(255,255,255,.09);
   --font:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:var(--font);
-  overflow-x:hidden;
-  min-height:100vh;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);overflow-x:hidden;min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:rgba(167,139,250,.38);color:#fff}
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-track{background:#05060b}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#22d3ee,#a78bfa);border-radius:10px;border:2px solid #05060b}
 :focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 
-/* ---------- 背景层 ---------- */
-.nebula{
-  position:fixed;
-  inset:-12%;
-  z-index:0;
-  pointer-events:none;
-  background:
-    radial-gradient(42% 36% at 16% 20%, rgba(56,189,248,.16), transparent 70%),
-    radial-gradient(46% 40% at 84% 26%, rgba(167,139,250,.19), transparent 70%),
-    radial-gradient(52% 42% at 52% 94%, rgba(244,114,182,.11), transparent 70%);
-  filter:blur(22px);
-  animation:drift 28s ease-in-out infinite alternate;
-}
-@keyframes drift{ to{ transform:translate3d(-3%,2%,0) scale(1.06) } }
-#sky{ position:fixed; inset:0; z-index:1; display:block; pointer-events:none; }
-.noise{
-  position:fixed; inset:0; z-index:2; pointer-events:none;
-  opacity:.045; mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.glow{
-  position:fixed; top:0; left:0; z-index:2;
-  width:640px; height:640px; border-radius:50%;
-  background:radial-gradient(circle, rgba(124,150,255,.17), transparent 62%);
-  pointer-events:none; mix-blend-mode:screen;
-  opacity:0; transition:opacity .6s;
-  will-change:transform;
-}
+/* 背景 */
+.nebula{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:radial-gradient(42% 36% at 16% 20%,rgba(56,189,248,.16),transparent 70%),radial-gradient(46% 40% at 84% 26%,rgba(167,139,250,.19),transparent 70%),radial-gradient(52% 42% at 52% 94%,rgba(244,114,182,.11),transparent 70%);filter:blur(22px);animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+#sky{position:fixed;inset:0;z-index:1;display:block;pointer-events:none}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.045;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.glow{position:fixed;top:0;left:0;z-index:2;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(124,150,255,.17),transparent 62%);pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s;will-change:transform}
 
-/* ---------- 顶部进度条 & 导航 ---------- */
-.progress{
-  position:fixed; top:0; left:0; z-index:30;
-  width:100%; height:2px;
-  transform:scaleX(0); transform-origin:0 50%;
-  background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);
-  box-shadow:0 0 12px rgba(167,139,250,.8);
-  will-change:transform;
-}
-.nav{
-  position:fixed; top:0; left:0; right:0; z-index:20;
-  display:flex; justify-content:space-between; align-items:center;
-  padding:18px clamp(20px,4vw,48px);
-  border-bottom:1px solid transparent;
-  transition:background .4s,border-color .4s,backdrop-filter .4s;
-}
-.nav.scrolled{
-  background:rgba(5,6,11,.55);
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  border-bottom-color:var(--line);
-}
-.brand{
-  display:flex; align-items:center; gap:10px;
-  font-family:var(--mono); font-size:13px; font-weight:600; letter-spacing:.2em;
-}
-.brand svg{ width:18px; height:18px; color:var(--cyan); filter:drop-shadow(0 0 8px rgba(103,232,249,.7)); }
-.pill{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:7px 14px; border:1px solid var(--line); border-radius:999px;
-  font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--muted);
-  background:rgba(255,255,255,.02);
-}
-.pill .dot{ width:6px; height:6px; border-radius:50%; background:#34d399; box-shadow:0 0 10px #34d399; animation:pulse 2s ease-in-out infinite; }
-@keyframes pulse{ 50%{ opacity:.35 } }
-.nav-right{ display:flex; align-items:center; gap:10px; }
-.nav-link{
-  padding:8px 14px; border-radius:10px;
-  border:1px solid rgba(103,232,249,.3);
-  font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.1em;
-  color:#e2ecff; text-decoration:none;
-  background:rgba(11,19,38,.72); box-shadow:0 4px 18px rgba(0,0,0,.32);
-  transition:color .3s,border-color .3s,background .3s,box-shadow .3s;
-}
-.nav-link:hover,.nav-link.active{ color:#fff; border-color:var(--cyan); background:rgba(103,232,249,.16); box-shadow:0 0 18px rgba(103,232,249,.22); }
+/* 进度与固定导航 */
+.progress{position:fixed;top:0;left:0;z-index:30;width:100%;height:2px;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);box-shadow:0 0 12px rgba(167,139,250,.8);will-change:transform}
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(18px,4vw,48px);border-bottom:1px solid transparent;transition:background .4s,border-color .4s,backdrop-filter .4s}
+.nav.scrolled{background:rgba(5,6,11,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.2em}
+.brand svg{width:18px;height:18px;color:var(--cyan);filter:drop-shadow(0 0 8px rgba(103,232,249,.7))}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);background:rgba(255,255,255,.02)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.nav-right{display:flex;align-items:center;gap:9px}
+.nav-link{padding:8px 14px;border-radius:10px;border:1px solid rgba(103,232,249,.3);font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.1em;color:#e2ecff;text-decoration:none;background:rgba(11,19,38,.72);box-shadow:0 4px 18px rgba(0,0,0,.32);transition:color .3s,border-color .3s,background .3s,box-shadow .3s}
+.nav-link:hover,.nav-link.active{color:#fff;border-color:var(--cyan);background:rgba(103,232,249,.16);box-shadow:0 0 18px rgba(103,232,249,.22)}
 
-/* ---------- 内容层 ---------- */
-.wrap{ position:relative; z-index:3; }
+.wrap{position:relative;z-index:3}
 
-/* ---------- Hero ---------- */
-.hero{
-  position:relative;
-  isolation:isolate;
-  min-height:100vh; min-height:100svh;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  text-align:center;
-  padding:120px 24px 100px;
-}
-.eyebrow{
-  margin:0 0 26px;
-  display:flex; align-items:center; gap:14px;
-  font-family:var(--mono); font-size:12px; letter-spacing:.32em; color:var(--muted);
-  opacity:0; animation:fadeIn .9s .05s ease forwards;
-}
-.eyebrow::before,.eyebrow::after{
-  content:""; width:38px; height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4));
-}
-.eyebrow::after{ transform:scaleX(-1) }
-@keyframes fadeIn{ to{ opacity:1 } }
+/* Hero */
+.hero{position:relative;isolation:isolate;min-height:86vh;min-height:86svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 24px 90px}
+.eyebrow{margin:0 0 24px;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;letter-spacing:.32em;color:var(--muted);opacity:0;animation:fadeIn .9s .05s ease forwards}
+.eyebrow::before,.eyebrow::after{content:"";width:38px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4))}
+.eyebrow::after{transform:scaleX(-1)}
+@keyframes fadeIn{to{opacity:1}}
+.title-wrap{will-change:transform}
+.hero-title{position:relative;margin:0;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;font-size:clamp(58px,14vw,158px);font-weight:800;line-height:.94;letter-spacing:-.045em}
+.hero-title::before{content:"";position:absolute;left:50%;top:52%;z-index:-1;width:min(760px,94vw);height:min(330px,42vh);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(124,140,255,.3),rgba(124,140,255,0));filter:blur(34px);pointer-events:none}
+.hero-title .word{display:inline-flex;align-items:baseline}
+.hero-title .ch{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff 28%,#a8b6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(.5em);opacity:0;animation:rise .95s cubic-bezier(.2,.75,.25,1) forwards;animation-delay:calc(.15s + var(--i) * .06s)}
+@keyframes rise{to{transform:translateY(0);opacity:1}}
+.hero-title .tld{background:linear-gradient(100deg,#67e8f9 0%,#a78bfa 46%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:.56em;letter-spacing:-.02em;margin-left:.07em;opacity:0;animation:fadeUp .9s .55s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+.tagline{margin:28px 0 0;min-height:1.7em;font-size:clamp(15px,2vw,19px);letter-spacing:.05em;color:#c6cee8}
+.typed::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:4px;vertical-align:-.15em;background:linear-gradient(180deg,#67e8f9,#a78bfa);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.cta{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 26px;border-radius:999px;font-size:14px;letter-spacing:.06em;text-decoration:none;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s}
+.btn.primary{color:#04060c;font-weight:700;background:linear-gradient(100deg,#67e8f9,#a78bfa 55%,#f472b6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),0 10px 40px -10px rgba(167,139,250,.7)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 16px 50px -8px rgba(167,139,250,.9)}
+.btn.primary .arr{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(3px)}}
+.btn.ghost{color:var(--ink);border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.06);transform:translateY(-2px)}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:var(--muted)}
+.scroll-hint .line{position:relative;width:1px;height:40px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent)}
+.scroll-hint .line::after{content:"";position:absolute;top:-50%;left:0;width:100%;height:50%;background:linear-gradient(180deg,transparent,#fff);animation:scrollDown 1.9s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes scrollDown{to{top:110%}}
 
-.title-wrap{ will-change:transform; }
-.hero-title{
-  position:relative;
-  margin:0;
-  display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap;
-  font-size:clamp(64px,15vw,176px);
-  font-weight:800; line-height:.94; letter-spacing:-.045em;
-}
-.hero-title::before{
-  content:""; position:absolute; left:50%; top:52%; z-index:-1;
-  width:min(780px,94vw); height:min(340px,42vh);
-  transform:translate(-50%,-50%);
-  background:radial-gradient(closest-side, rgba(124,140,255,.30), rgba(124,140,255,0));
-  filter:blur(34px); pointer-events:none;
-}
-.hero-title .word{ display:inline-flex; align-items:baseline; }
-.hero-title .ch{
-  display:inline-block; font-style:normal;
-  background:linear-gradient(180deg,#ffffff 28%,#a8b6ff 100%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  transform:translateY(.5em); opacity:0;
-  animation:rise .95s cubic-bezier(.2,.75,.25,1) forwards;
-  animation-delay:calc(.15s + var(--i) * .06s);
-}
-@keyframes rise{ to{ transform:translateY(0); opacity:1 } }
-.hero-title .tld{
-  background:linear-gradient(100deg,#67e8f9 0%,#a78bfa 46%,#f472b6 100%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  font-size:.56em; letter-spacing:-.02em; margin-left:.07em;
-  opacity:0;
-  animation:fadeUp .9s .55s cubic-bezier(.2,.75,.25,1) forwards;
-}
-@keyframes fadeUp{ from{ opacity:0; transform:translateY(.4em) } to{ opacity:1; transform:none } }
+/* 通用 section */
+.section{max-width:1240px;margin:0 auto;padding:clamp(72px,11vh,130px) clamp(20px,5vw,56px);scroll-margin-top:70px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.28em;color:var(--cyan)}
+.section h2{margin:14px 0 0;font-size:clamp(28px,4.4vw,48px);font-weight:700;line-height:1.16;letter-spacing:-.02em}
+.lead{margin:20px 0 0;max-width:56ch;color:var(--muted);font-size:15.5px;line-height:1.85}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.section-head .mono-note{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)}
 
-.tagline{
-  margin:30px 0 0;
-  min-height:1.7em;
-  font-size:clamp(15px,2vw,19px);
-  letter-spacing:.05em; color:#c6cee8;
-}
-.typed::after{
-  content:""; display:inline-block;
-  width:2px; height:1.05em; margin-left:4px; vertical-align:-.15em;
-  background:linear-gradient(180deg,#67e8f9,#a78bfa);
-  animation:blink 1s steps(2) infinite;
-}
-@keyframes blink{ 50%{ opacity:0 } }
+/* 功能卡网格 */
+.features{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.fcard{position:relative;overflow:hidden;grid-column:span 2;display:flex;flex-direction:column;padding:26px 26px 24px;border-radius:22px;border:1px solid var(--line);text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s}
+.fcard.wide{grid-column:span 3}
+.fcard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),var(--glow,rgba(140,170,255,.16)),transparent 66%);opacity:0;transition:opacity .35s}
+.fcard:hover::before{opacity:1}
+.fcard::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent,#a78bfa),transparent);opacity:.7}
+.fcard:hover{transform:translateY(-7px);border-color:rgba(255,255,255,.24);box-shadow:0 28px 64px -28px var(--shadow,rgba(120,140,255,.55))}
+.f-no{position:absolute;top:22px;right:24px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.28)}
+.f-visual{height:132px;margin-bottom:20px;border-radius:15px;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;background:#070d1b}
+.f-visual svg{width:100%;height:100%;display:block}
+.f-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.f-title h3{margin:0;font-size:22px;letter-spacing:.01em}
+.f-title em{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent,#a78bfa)}
+.fcard p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.75;flex:1}
+.f-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
+.f-tags span{padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#cdd6ef}
+.f-go{margin-top:18px;display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent,#a78bfa)}
+.f-go i{font-style:normal;font-size:16px;transition:transform .3s}
+.fcard:hover .f-go i{transform:translateX(5px)}
 
-.cta{ margin-top:40px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
-.btn{
-  display:inline-flex; align-items:center; gap:10px;
-  padding:13px 26px; border-radius:999px;
-  font-size:14px; letter-spacing:.08em; text-decoration:none;
-  transition:transform .25s,box-shadow .25s,background .25s,border-color .25s;
-}
-.btn.primary{
-  color:#04060c; font-weight:600;
-  background:linear-gradient(100deg,#67e8f9,#a78bfa 55%,#f472b6);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15), 0 10px 40px -10px rgba(167,139,250,.7);
-}
-.btn.primary:hover{ transform:translateY(-2px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 16px 50px -8px rgba(167,139,250,.9); }
-.btn.primary .arr{ display:inline-block; animation:nudge 1.6s ease-in-out infinite; }
-@keyframes nudge{ 50%{ transform:translateY(3px) } }
-.btn.ghost{ color:var(--ink); border:1px solid var(--line); background:rgba(255,255,255,.02); }
-.btn.ghost:hover{ border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.06); transform:translateY(-2px); }
+/* 指标条 */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.metric{padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.metric b{display:block;font-family:var(--mono);font-size:clamp(20px,2.6vw,30px);font-weight:700;background:linear-gradient(100deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric span{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 
-.scroll-hint{
-  position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
-  display:flex; flex-direction:column; align-items:center; gap:10px;
-  font-family:var(--mono); font-size:10px; letter-spacing:.32em; color:var(--muted);
-}
-.scroll-hint .line{ position:relative; width:1px; height:44px; overflow:hidden; background:linear-gradient(180deg,rgba(255,255,255,.35),transparent); }
-.scroll-hint .line::after{
-  content:""; position:absolute; top:-50%; left:0; width:100%; height:50%;
-  background:linear-gradient(180deg,transparent,#fff);
-  animation:scrollDown 1.9s cubic-bezier(.6,0,.3,1) infinite;
-}
-@keyframes scrollDown{ to{ top:110% } }
+/* 坐标区 */
+.coord-section{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,6vw,80px);align-items:center}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:9px 16px;border-radius:999px;border:1px solid rgba(52,211,153,.25);background:rgba(52,211,153,.06);font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#6ee7b7}
+.status .dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399;animation:pulse 1.8s ease-in-out infinite}
+.clock{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.clock div{flex:1;min-width:120px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.clock span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--muted)}
+.clock b{display:block;margin-top:6px;font-family:var(--mono);font-size:19px;color:#fff;letter-spacing:.04em}
+.orbit{position:relative;width:min(420px,82vw);aspect-ratio:1;margin:0 auto}
+.orbit::before{content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(129,140,248,.24),transparent 65%);filter:blur(28px)}
+.orbit .tilt{position:absolute;inset:0;transform:rotate(var(--rot,-20deg))}
+.orbit .squeeze{position:absolute;inset:0;transform:scaleY(var(--flat,.42))}
+.orbit .ring{position:absolute;left:50%;top:50%;width:var(--size,90%);height:var(--size,90%);border-radius:50%;border:1px solid rgba(255,255,255,.18);animation:orbitSpin var(--dur,18s) linear infinite;animation-direction:var(--dir,normal);will-change:transform}
+@keyframes orbitSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orbit .planet{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c,#67e8f9);box-shadow:0 0 10px var(--c,#67e8f9),0 0 26px var(--c,#67e8f9)}
+.orbit .core{position:absolute;left:50%;top:50%;width:33%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;z-index:2;padding-left:.14em;font-family:var(--mono);font-weight:700;font-size:clamp(10px,1.15vw,13px);letter-spacing:.14em;color:#fff;background:radial-gradient(circle at 35% 30%,#dbeafe,#818cf8 45%,#4c1d95 100%);box-shadow:0 0 60px rgba(129,140,248,.6),inset 0 0 24px rgba(255,255,255,.35);animation:corePulse 4.5s ease-in-out infinite}
+@keyframes corePulse{50%{box-shadow:0 0 84px rgba(129,140,248,.85),inset 0 0 30px rgba(255,255,255,.45)}}
 
-/* ---------- 通用 section ---------- */
-.section{
-  position:relative;
-  max-width:1180px;
-  margin:0 auto;
-  padding:clamp(80px,12vh,150px) clamp(20px,5vw,64px);
-  scroll-margin-top:70px;
-}
-.kicker{ font-family:var(--mono); font-size:12px; letter-spacing:.28em; color:var(--cyan); }
-.section h2{
-  margin:14px 0 0;
-  font-size:clamp(28px,4.4vw,48px);
-  font-weight:700; line-height:1.16; letter-spacing:-.02em;
-}
-.lead{ margin:22px 0 0; max-width:46ch; color:var(--muted); font-size:16px; line-height:1.85; }
-.reveal{
-  opacity:0; transform:translateY(28px);
-  transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1);
-  transition-delay:var(--d,0s);
-}
-.reveal.in{ opacity:1; transform:none; }
+.marquee{position:relative;overflow:hidden;margin-top:20px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.015);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite;will-change:transform}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-group{display:flex;align-items:center;gap:36px;padding-right:36px;font-size:clamp(20px,3.2vw,36px);font-weight:700;letter-spacing:.02em;white-space:nowrap;color:rgba(255,255,255,.13)}
+.marquee-group i{font-style:normal;font-size:.5em;color:rgba(167,139,250,.6)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.footer{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:28px clamp(20px,5vw,64px);font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.36)}
+.footer a{color:inherit;text-decoration:none;transition:color .3s}
+.footer a:hover{color:#fff}
 
-/* ---------- 卡片 ---------- */
-.section-head{ margin-bottom:clamp(34px,5vh,58px); }
-.cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-.card{
-  position:relative; overflow:hidden;
-  padding:30px 28px 34px;
-  border-radius:22px; border:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
-  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-  transition:transform .4s cubic-bezier(.2,.7,.2,1), border-color .4s, box-shadow .4s;
-}
-.card:hover{
-  transform:translateY(-6px);
-  border-color:rgba(255,255,255,.22);
-  box-shadow:0 24px 60px -24px rgba(120,140,255,.5);
-}
-.card::before{
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%), rgba(140,170,255,.16), transparent 65%);
-  opacity:0; transition:opacity .35s;
-}
-.card:hover::before{ opacity:1 }
-.card::after{
-  content:""; position:absolute; left:28px; right:28px; bottom:0; height:1px;
-  background:linear-gradient(90deg,transparent,var(--accent,#a78bfa),transparent);
-  opacity:.6;
-}
-.card-icon{
-  width:46px; height:46px; margin-bottom:22px;
-  display:grid; place-items:center;
-  border-radius:14px; border:1px solid var(--line);
-  background:rgba(255,255,255,.03);
-  color:var(--accent,#a78bfa);
-  box-shadow:0 0 22px -6px var(--accent,#a78bfa);
-}
-.card-icon svg{ width:22px; height:22px; }
-.card h3{ margin:0 0 10px; font-size:20px; letter-spacing:.01em; }
-.card p{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.78; }
-.card-no{
-  position:absolute; top:26px; right:26px;
-  font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:rgba(255,255,255,.28);
-}
-
-/* ---------- 轨道区 ---------- */
-.orbit-section{
-  display:grid; grid-template-columns:1.05fr .95fr;
-  gap:clamp(32px,6vw,80px); align-items:center;
-}
-.status{
-  display:inline-flex; align-items:center; gap:10px;
-  margin-top:28px; padding:9px 16px; border-radius:999px;
-  border:1px solid rgba(52,211,153,.25); background:rgba(52,211,153,.06);
-  font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:#6ee7b7;
-}
-.status .dot{ width:7px; height:7px; border-radius:50%; background:#34d399; box-shadow:0 0 12px #34d399; animation:pulse 1.8s ease-in-out infinite; }
-.orbit{
-  position:relative;
-  width:min(440px,82vw); aspect-ratio:1;
-  margin:0 auto;
-}
-.orbit::before{
-  content:""; position:absolute; inset:10%; border-radius:50%;
-  background:radial-gradient(circle,rgba(129,140,248,.24),transparent 65%);
-  filter:blur(28px);
-}
-.orbit .tilt{ position:absolute; inset:0; transform:rotate(var(--rot,-20deg)); }
-.orbit .squeeze{ position:absolute; inset:0; transform:scaleY(var(--flat,.42)); }
-.orbit .ring{
-  position:absolute; left:50%; top:50%;
-  width:var(--size,90%); height:var(--size,90%);
-  border-radius:50%;
-  border:1px solid rgba(255,255,255,.18);
-  animation:orbitSpin var(--dur,18s) linear infinite;
-  animation-direction:var(--dir,normal);
-  will-change:transform;
-}
-@keyframes orbitSpin{
-  from{ transform:translate(-50%,-50%) rotate(0deg) }
-  to{ transform:translate(-50%,-50%) rotate(360deg) }
-}
-.orbit .planet{
-  position:absolute; top:-4px; left:50%;
-  width:8px; height:8px; margin-left:-4px;
-  border-radius:50%;
-  background:var(--c,#67e8f9);
-  box-shadow:0 0 10px var(--c,#67e8f9), 0 0 26px var(--c,#67e8f9);
-}
-.orbit .core{
-  position:absolute; left:50%; top:50%;
-  width:33%; aspect-ratio:1;
-  transform:translate(-50%,-50%);
-  display:grid; place-items:center;
-  border-radius:50%; z-index:2;
-  padding-left:.14em;
-  font-family:var(--mono); font-weight:700;
-  font-size:clamp(10px,1.15vw,13px); letter-spacing:.14em; color:#fff;
-  background:radial-gradient(circle at 35% 30%, #dbeafe, #818cf8 45%, #4c1d95 100%);
-  box-shadow:0 0 60px rgba(129,140,248,.6), inset 0 0 24px rgba(255,255,255,.35);
-  animation:corePulse 4.5s ease-in-out infinite;
-}
-@keyframes corePulse{ 50%{ box-shadow:0 0 84px rgba(129,140,248,.85), inset 0 0 30px rgba(255,255,255,.45) } }
-
-/* ---------- 跑马灯 ---------- */
-.marquee{
-  position:relative; overflow:hidden;
-  margin-top:20px; padding:24px 0;
-  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-  background:rgba(255,255,255,.015);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-}
-.marquee-track{ display:flex; width:max-content; animation:marquee 30s linear infinite; will-change:transform; }
-.marquee:hover .marquee-track{ animation-play-state:paused; }
-.marquee-group{
-  display:flex; align-items:center; gap:36px; padding-right:36px;
-  font-size:clamp(22px,3.4vw,40px); font-weight:700; letter-spacing:.02em;
-  white-space:nowrap; color:rgba(255,255,255,.13);
-}
-.marquee-group i{ font-style:normal; font-size:.5em; color:rgba(167,139,250,.6); }
-@keyframes marquee{ to{ transform:translateX(-50%) } }
-
-/* ---------- Footer ---------- */
-.footer{
-  position:relative; z-index:3;
-  display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
-  padding:28px clamp(20px,5vw,64px);
-  font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:rgba(255,255,255,.36);
-}
-.footer a{ color:inherit; text-decoration:none; transition:color .3s; }
-.footer a:hover{ color:#fff; }
-
-/* ---------- 响应式 ---------- */
-@media (max-width:900px){
-  .orbit-section{ grid-template-columns:1fr; }
-  .orbit{ order:-1; }
-  .orbit-copy{ text-align:center; }
-  .orbit-copy .lead{ margin-left:auto; margin-right:auto; }
-}
-@media (max-width:820px){
-  .cards{ grid-template-columns:1fr; }
-}
-@media (max-width:520px){
-  .nav{ padding:14px 18px; }
-  .pill{ padding:6px 11px; font-size:10px; }
-  .tagline{ font-size:14.5px; }
-  .nav-right{ gap:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  .nav-right .pill{ display:none; }
-  .nav-link{ padding:6px 8px; font-size:10px; letter-spacing:.04em; white-space:nowrap; }
-  .hide-sm{ display:none; }
-  .footer{ justify-content:center; text-align:center; }
-}
-
-/* ---------- 减少动态效果 ---------- */
-@media (prefers-reduced-motion:reduce){
-  html{ scroll-behavior:auto; }
-  *,*::before,*::after{
-    animation-duration:.001ms !important;
-    animation-delay:0s !important;
-    animation-iteration-count:1 !important;
-    transition-duration:.001ms !important;
-  }
-  .reveal{ opacity:1; transform:none; }
-  .glow{ display:none; }
-}
+@media(max-width:980px){.features{grid-template-columns:repeat(2,1fr)}.fcard,.fcard.wide{grid-column:span 1}.metrics{grid-template-columns:repeat(2,1fr)}.coord-section{grid-template-columns:1fr}.orbit{order:-1}.orbit-copy{text-align:center}.orbit-copy .lead{margin-left:auto;margin-right:auto}.orbit-copy .status,.orbit-copy .clock{justify-content:center}}
+@media(max-width:620px){.nav{padding:13px 16px}.pill,.hide-sm{display:none}.nav-right{gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch}.nav-link{padding:6px 8px;font-size:10px;letter-spacing:.03em;white-space:nowrap}.features{grid-template-columns:1fr}.f-visual{height:112px}.tagline{font-size:14.5px}.footer{justify-content:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.reveal{opacity:1;transform:none}.glow{display:none}}
 </style>
 </head>
 <body>
@@ -415,24 +157,21 @@ body{
 
 <header class="nav" id="nav">
   <div class="brand">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/>
-    </svg>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/></svg>
     <span>SIYYY.XYZ</span>
   </div>
   <div class="nav-right">
     <a class="nav-link active" href="./" title="返回首页">首页</a>
     <a class="nav-link" href="tools/" title="点亮星灯">星灯</a>
-    <a class="nav-link" href="tools/ref/" title="工程速查">速查</a>
     <a class="nav-link" href="tools/kit/" title="随身工具箱">工具箱</a>
     <a class="nav-link" href="tools/globe/" title="真球形 3D 地球">地球</a>
-    <a class="nav-link" href="tools/galaxy/" title="以地球为原点的天文星图">星系</a>
+    <a class="nav-link" href="tools/galaxy/" title="第一人称天文星图">星系</a>
+    <a class="nav-link" href="tools/cards/" title="城市与星球集卡">集卡</a>
     <div class="pill"><span class="dot"></span>ONLINE</div>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- Hero -->
   <section class="hero" id="top">
     <p class="eyebrow">PERSONAL SPACE · EST. 2026</p>
     <div class="title-wrap" id="titleWrap">
@@ -442,94 +181,153 @@ body{
     </div>
     <p class="tagline"><span id="typed" class="typed"></span></p>
     <div class="cta">
-      <a class="btn primary" href="#explore">向下探索 <span class="arr">↓</span></a>
-      <a class="btn ghost" href="#orbit">看看坐标</a>
+      <a class="btn primary" href="tools/globe/">进入 3D 地球 <span class="arr">↓</span></a>
+      <a class="btn ghost" href="tools/cards/">抽一张世界卡</a>
+      <a class="btn ghost" href="#features">看看有哪些功能</a>
     </div>
-    <div class="scroll-hint" aria-hidden="true"><span>SCROLL</span><span class="line"></span></div>
+    <div class="scroll-hint" aria-hidden="true"><span>EXPLORE</span><span class="line"></span></div>
   </section>
 
-  <!-- 卡片 -->
-  <section class="section" id="explore">
+  <section class="section" id="features">
     <div class="section-head reveal">
-      <span class="kicker">01 — WHAT'S HERE</span>
-      <h2>三件小事，放在星野里</h2>
+      <div>
+        <span class="kicker">01 — FIVE WORLDS, ONE DOMAIN</span>
+        <h2>五个入口，一整片宇宙</h2>
+        <p class="lead">从脚下的真实地球，到抬头的星海，再到装在口袋里的城市与星球卡——每个入口都是可以在浏览器里直接玩起来的东西。</p>
+      </div>
+      <span class="mono-note">ALL IN BROWSER · NO INSTALL</span>
     </div>
-    <div class="cards">
-      <article class="card reveal" style="--d:.05s;--accent:#67e8f9">
-        <span class="card-no">N°01</span>
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>
-            <circle cx="19" cy="5" r="1" fill="currentColor" stroke="none"/>
+
+    <div class="features">
+      <!-- 地球 -->
+      <a class="fcard wide reveal" href="tools/globe/" style="--d:.02s;--accent:#67e8f9;--glow:rgba(103,232,249,.18);--shadow:rgba(56,189,248,.5)">
+        <span class="f-no">N°01</span>
+        <div class="f-visual">
+          <svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><radialGradient id="ev" cx="36%" cy="30%"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".55" stop-color="#0284c7"/><stop offset="1" stop-color="#082f49"/></radialGradient><radialGradient id="ea"><stop offset=".6" stop-color="rgba(56,189,248,.35)"/><stop offset="1" stop-color="rgba(56,189,248,0)"/></radialGradient></defs>
+            <rect width="480" height="140" fill="#050c1c"/><circle cx="240" cy="70" r="95" fill="url(#ea)"/>
+            <g fill="#e2e8f0"><circle cx="44" cy="26" r="1"/><circle cx="112" cy="108" r="1.2"/><circle cx="404" cy="34" r="1"/><circle cx="448" cy="104" r="1.3"/><circle cx="358" cy="118" r=".8"/></g>
+            <ellipse cx="240" cy="70" rx="105" ry="28" fill="none" stroke="rgba(103,232,249,.3)" stroke-dasharray="4 6" transform="rotate(-16 240 70)"/>
+            <circle cx="240" cy="70" r="52" fill="url(#ev)"/>
+            <g fill="rgba(52,211,153,.65)"><ellipse cx="222" cy="54" rx="18" ry="11" transform="rotate(-25 222 54)"/><ellipse cx="256" cy="84" rx="13" ry="18" transform="rotate(20 256 84)"/></g>
+            <circle cx="240" cy="70" r="52" fill="none" stroke="rgba(186,230,253,.6)"/>
+            <circle cx="316" cy="46" r="3" fill="#fde68a"/><circle cx="316" cy="46" r="8" fill="none" stroke="rgba(253,230,138,.35)"/>
           </svg>
         </div>
-        <h3>星野</h3>
-        <p>Canvas 绘制的粒子星图，会随你的目光轻轻偏转，每次闪烁都不重复。</p>
-      </article>
-      <article class="card reveal" style="--d:.14s;--accent:#a78bfa">
-        <span class="card-no">N°02</span>
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 20L15 9"/>
-            <path d="M13 19l6-6"/>
-            <circle cx="18.4" cy="5.6" r="1.7" fill="currentColor" stroke="none"/>
+        <div class="f-title"><h3>3D 地球</h3><em>REAL GLOBE</em></div>
+        <p>真球形投影 + 天地图卫星影像，可像谷歌地球一样自由拖拽旋转；叠加实时航班、全球城市天气与深空星云背景。</p>
+        <div class="f-tags"><span>真球拖拽</span><span>实时航班</span><span>533 城天气</span><span>近距放大</span></div>
+        <div class="f-go"><span>打开地球</span><i>→</i></div>
+      </a>
+
+      <!-- 星系 -->
+      <a class="fcard wide reveal" href="tools/galaxy/" style="--d:.1s;--accent:#a78bfa;--glow:rgba(167,139,250,.18);--shadow:rgba(167,139,250,.5)">
+        <span class="f-no">N°02</span>
+        <div class="f-visual">
+          <svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><radialGradient id="gv" cx="50%" cy="50%"><stop offset="0" stop-color="#fef3c7"/><stop offset=".35" stop-color="rgba(167,139,250,.6)"/><stop offset="1" stop-color="rgba(79,124,255,0)"/></radialGradient></defs>
+            <rect width="480" height="140" fill="#040714"/>
+            <g fill="#dbeafe"><circle cx="34" cy="30" r="1"/><circle cx="96" cy="112" r="1.1"/><circle cx="180" cy="22" r=".9"/><circle cx="310" cy="116" r="1.2"/><circle cx="420" cy="42" r="1"/><circle cx="452" cy="120" r=".8"/><circle cx="270" cy="46" r="1"/></g>
+            <ellipse cx="240" cy="70" rx="140" ry="45" fill="url(#gv)" transform="rotate(-22 240 70)" opacity=".7"/>
+            <g stroke="rgba(196,181,253,.45)" fill="none" transform="rotate(-22 240 70)"><ellipse cx="240" cy="70" rx="112" ry="26"/><ellipse cx="240" cy="70" rx="68" ry="16"/></g>
+            <circle cx="240" cy="70" r="8" fill="#fff"/><circle cx="240" cy="70" r="18" fill="rgba(253,230,138,.35)"/>
+            <circle cx="352" cy="40" r="3" fill="#67e8f9"/><circle cx="352" cy="40" r="12" fill="none" stroke="rgba(103,232,249,.5)" stroke-dasharray="3 3"/>
           </svg>
         </div>
-        <h3>光轨</h3>
-        <p>每一道划过的流星，都是一次正在发生的灵感，不早不晚，刚好被你看见。</p>
-      </article>
-      <article class="card reveal" style="--d:.23s;--accent:#f472b6">
-        <span class="card-no">N°03</span>
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"/>
-            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-24 12 12)"/>
-            <circle cx="19.2" cy="7.8" r="1" fill="currentColor" stroke="none"/>
+        <div class="f-title"><h3>第一人称星系</h3><em>ATLAS FROM HERE</em></div>
+        <p>站在当前位置向外看真实星空：太阳系天体、恒星、星座、星系与立体星云；点「飞向」即可跃迁到那颗星球继续观测。</p>
+        <div class="f-tags"><span>第一人称环视</span><span>飞向天体</span><span>曲速过场</span><span>姿态罗盘</span></div>
+        <div class="f-go"><span>进入星海</span><i>→</i></div>
+      </a>
+
+      <!-- 集卡 -->
+      <a class="fcard reveal" href="tools/cards/" style="--d:.18s;--accent:#fbbf24;--glow:rgba(251,191,36,.18);--shadow:rgba(251,191,36,.45)">
+        <span class="f-no">N°03</span>
+        <div class="f-visual">
+          <svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f472b6"/><stop offset="1" stop-color="#67e8f9"/></linearGradient></defs>
+            <rect width="480" height="140" fill="#080a18"/>
+            <g transform="translate(148 18) rotate(-12)"><rect width="76" height="106" rx="8" fill="#141d36" stroke="rgba(167,139,250,.7)" stroke-width="2"/><rect x="7" y="7" width="62" height="44" rx="5" fill="rgba(167,139,250,.35)"/></g>
+            <g transform="translate(202 12) rotate(4)"><rect width="76" height="106" rx="8" fill="#141d36" stroke="rgba(103,232,249,.7)" stroke-width="2"/><rect x="7" y="7" width="62" height="44" rx="5" fill="rgba(103,232,249,.35)"/></g>
+            <g transform="translate(256 18) rotate(14)"><rect width="76" height="106" rx="8" fill="#141d36" stroke="url(#cg)" stroke-width="3"/><rect x="7" y="7" width="62" height="44" rx="5" fill="rgba(251,191,36,.45)"/><circle cx="38" cy="29" r="13" fill="#fde68a"/><rect x="8" y="88" width="60" height="11" rx="3" fill="rgba(251,191,36,.6)"/></g>
           </svg>
         </div>
-        <h3>坐标</h3>
-        <p>一枚域名，一个固定的坐标。无论何时打开，这里都亮着同一片星空。</p>
-      </article>
+        <div class="f-title"><h3>世界集卡</h3><em>285 CARDS</em></div>
+        <p>全球城市与星球做成宝可梦式精致卡牌：城市按知名度分 C→HR，星球皆为 UR；随机抽卡、十连保底、本地收集图鉴。</p>
+        <div class="f-tags"><span>城市卡</span><span>UR 星球卡</span><span>十连抽</span></div>
+        <div class="f-go"><span>翻开一册</span><i>→</i></div>
+      </a>
+
+      <!-- 星灯 -->
+      <a class="fcard reveal" href="tools/" style="--d:.26s;--accent:#f472b6;--glow:rgba(244,114,182,.18);--shadow:rgba(244,114,182,.45)">
+        <span class="f-no">N°04</span>
+        <div class="f-visual">
+          <svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="480" height="140" fill="#0a0718"/>
+            <g fill="#fbcfe8"><circle cx="70" cy="36" r="1"/><circle cx="140" cy="100" r="1.2"/><circle cx="370" cy="30" r="1"/><circle cx="420" cy="96" r="1.3"/><circle cx="290" cy="116" r=".9"/></g>
+            <circle cx="240" cy="70" r="52" fill="rgba(244,114,182,.12)"/>
+            <path d="M240 22l8.4 39.6L288 70l-39.6 8.4L240 118l-8.4-39.6L192 70l39.6-8.4z" fill="#f9a8d4"/>
+            <circle cx="240" cy="70" r="6" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="f-title"><h3>星灯</h3><em>STAR LIGHT</em></div>
+        <p>在夜空里点亮一盏属于你的星灯，写下此刻的一句话。每次回来，它都还亮在原处。</p>
+        <div class="f-tags"><span>点亮星灯</span><span>本地保存</span></div>
+        <div class="f-go"><span>去点灯</span><i>→</i></div>
+      </a>
+
+      <!-- 工具箱 -->
+      <a class="fcard reveal" href="tools/kit/" style="--d:.34s;--accent:#34d399;--glow:rgba(52,211,153,.16);--shadow:rgba(52,211,153,.4)">
+        <span class="f-no">N°05</span>
+        <div class="f-visual">
+          <svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="480" height="140" fill="#06120f"/>
+            <g fill="none" stroke="rgba(52,211,153,.65)" stroke-width="2">
+              <rect x="166" y="24" width="48" height="38" rx="8"/><rect x="226" y="24" width="48" height="38" rx="8"/><rect x="286" y="24" width="48" height="38" rx="8"/>
+              <rect x="166" y="74" width="48" height="38" rx="8"/><rect x="226" y="74" width="48" height="38" rx="8"/><rect x="286" y="74" width="48" height="38" rx="8"/>
+            </g>
+            <g fill="rgba(110,231,183,.8)"><circle cx="190" cy="43" r="5"/><rect x="238" y="36" width="24" height="3" rx="1.5"/><rect x="238" y="44" width="16" height="3" rx="1.5"/><path d="M300 47l9-12 8 8 9-14" stroke="#6ee7b7" stroke-width="2.4" fill="none"/><rect x="178" y="87" width="24" height="3" rx="1.5"/><rect x="178" y="95" width="16" height="3" rx="1.5"/><circle cx="250" cy="93" r="9"/><rect x="298" y="86" width="24" height="13" rx="3"/></g>
+          </svg>
+        </div>
+        <div class="f-title"><h3>随身工具箱</h3><em>LOCAL KIT</em></div>
+        <p>编码、换算、格式化、生成与校验等常用小工具，全部在本地浏览器即时运行，即开即用。</p>
+        <div class="f-tags"><span>纯本地</span><span>即开即用</span></div>
+        <div class="f-go"><span>打开工具箱</span><i>→</i></div>
+      </a>
+    </div>
+
+    <div class="metrics reveal" style="--d:.15s">
+      <div class="metric"><b>533</b><span>地球页覆盖城市与首都实况天气</span></div>
+      <div class="metric"><b>285</b><span>集卡图鉴：城市卡 + UR 星球卡</span></div>
+      <div class="metric"><b>100+</b><span>星系图鉴真实恒星、星系与太阳系天体</span></div>
+      <div class="metric"><b>0</b><span>需要安装的客户端或登录账号</span></div>
     </div>
   </section>
 
-  <!-- 轨道 -->
-  <section class="section orbit-section" id="orbit">
+  <section class="section coord-section" id="orbit">
     <div class="orbit-copy reveal">
       <span class="kicker">02 — ALWAYS ON</span>
-      <h2>在互联网的坐标里，<br>稳定发光。</h2>
-      <p class="lead">不喧哗，不缺席。siyyy.xyz 每天 24 小时在线，安静地等每一次到访。</p>
+      <h2>一枚域名，<br>一个一直亮着的坐标。</h2>
+      <p class="lead">无论从地球、星海还是一册卡片进来，这里都保持在线。没有广告，没有账号，打开就能开始。</p>
       <div class="status"><span class="dot"></span>SYSTEM ONLINE · 2026</div>
+      <div class="clock">
+        <div><span>LOCAL TIME</span><b id="clockLocal">--:--:--</b></div>
+        <div><span>UTC</span><b id="clockUtc">--:--:--</b></div>
+        <div><span>TODAY</span><b id="clockDate">----</b></div>
+      </div>
     </div>
     <div class="orbit reveal" style="--d:.1s" aria-hidden="true">
-      <div class="tilt" style="--rot:-22deg;--flat:.42">
-        <div class="squeeze">
-          <div class="ring" style="--size:94%;--dur:22s;--c:#67e8f9"><span class="planet"></span></div>
-        </div>
-      </div>
-      <div class="tilt" style="--rot:26deg;--flat:.52">
-        <div class="squeeze">
-          <div class="ring" style="--size:74%;--dur:14s;--c:#a78bfa;--dir:reverse"><span class="planet"></span></div>
-        </div>
-      </div>
-      <div class="tilt" style="--rot:-8deg;--flat:.34">
-        <div class="squeeze">
-          <div class="ring" style="--size:54%;--dur:9s;--c:#f472b6"><span class="planet"></span></div>
-        </div>
-      </div>
+      <div class="tilt" style="--rot:-22deg;--flat:.42"><div class="squeeze"><div class="ring" style="--size:94%;--dur:22s;--c:#67e8f9"><span class="planet"></span></div></div></div>
+      <div class="tilt" style="--rot:26deg;--flat:.52"><div class="squeeze"><div class="ring" style="--size:74%;--dur:14s;--c:#a78bfa;--dir:reverse"><span class="planet"></span></div></div></div>
+      <div class="tilt" style="--rot:-8deg;--flat:.34"><div class="squeeze"><div class="ring" style="--size:54%;--dur:9s;--c:#f472b6"><span class="planet"></span></div></div></div>
       <div class="core">SIYYY</div>
     </div>
   </section>
 
-  <!-- 跑马灯 -->
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <div class="marquee-group">
-        <span>SIYYY.XYZ</span><i>✦</i><span>星辰与代码</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i><span>SIYYY.XYZ</span><i>✦</i><span>星辰与代码</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i>
-      </div>
-      <div class="marquee-group">
-        <span>SIYYY.XYZ</span><i>✦</i><span>星辰与代码</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i><span>SIYYY.XYZ</span><i>✦</i><span>星辰与代码</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i>
-      </div>
+      <div class="marquee-group"><span>SIYYY.XYZ</span><i>✦</i><span>地球 · 星系 · 集卡</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i><span>SIYYY.XYZ</span><i>✦</i><span>地球 · 星系 · 集卡</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i></div>
+      <div class="marquee-group"><span>SIYYY.XYZ</span><i>✦</i><span>地球 · 星系 · 集卡</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i><span>SIYYY.XYZ</span><i>✦</i><span>地球 · 星系 · 集卡</span><i>✦</i><span>ALWAYS ONLINE</span><i>✦</i><span>KEEP SHINING</span><i>✦</i></div>
     </div>
   </div>
 </main>
@@ -541,292 +339,110 @@ body{
 </footer>
 
 <script>
-(function () {
-  'use strict';
+(function(){
+'use strict';
+var reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var finePointer=!!(window.matchMedia&&window.matchMedia('(pointer: fine)').matches);
 
-  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var finePointer = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
-
-  /* ================= Canvas 星空 ================= */
-  var canvas = document.getElementById('sky');
-  var ctx = canvas.getContext('2d');
-  var W = 0, H = 0, DPR = 1;
-  var stars = [], meteors = [];
-  var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-  var rafId = null, lastT = 0, nextMeteor = 0;
-  var glow = document.getElementById('glow');
-  var glowOn = false;
-  var titleWrap = document.getElementById('titleWrap');
-
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    buildStars();
-    if (reduceMotion) render(0);
+/* Canvas 星空 */
+var canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+var W=0,H=0,DPR=1,stars=[],meteors=[];
+var pointer={x:.5,y:.5,tx:.5,ty:.5},rafId=null,lastT=0,nextMeteor=0;
+var glow=document.getElementById('glow'),glowOn=false,titleWrap=document.getElementById('titleWrap');
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;
+  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+  canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);
+  stars=[];var count=Math.round(Math.min(340,Math.max(110,(W*H)/6200)));
+  for(var i=0;i<count;i++){var d=Math.random();stars.push({x:Math.random(),y:Math.random(),z:.25+d*.75,r:(.35+Math.random()*1.25)*(.45+d*.75),phase:Math.random()*6.283,speed:.4+Math.random()*1.4,tone:Math.random()});}
+  if(reduceMotion)render(0);
+}
+function toneColor(t){if(t>.9)return'244,114,182';if(t>.72)return'167,139,250';if(t>.46)return'125,211,252';return'255,255,255';}
+function spawnMeteor(){var speed=520+Math.random()*380,ang=.32+Math.random()*.22;meteors.push({x:-60+Math.random()*W*.65,y:-30-Math.random()*H*.12,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,len:90+Math.random()*120,age:0,life:1.2+Math.random()*.9,w:1+Math.random()*1.2});}
+function render(dt){
+  var time=performance.now()/1000,px=pointer.x-.5,py=pointer.y-.5,scroll=window.scrollY||0;
+  ctx.clearRect(0,0,W,H);
+  for(var i=0;i<stars.length;i++){
+    var s=stars[i],tw=.55+.45*Math.sin(time*s.speed+s.phase);
+    var sx=s.x*W+px*46*s.z,sy=s.y*H+py*46*s.z-scroll*.14*s.z;sy=((sy%H)+H)%H;
+    var a=(.25+.75*tw)*(.55+.45*s.z),col=toneColor(s.tone);
+    ctx.beginPath();ctx.fillStyle='rgba('+col+','+a.toFixed(3)+')';ctx.arc(sx,sy,s.r,0,6.2832);ctx.fill();
+    if(s.r>1.15){ctx.beginPath();ctx.fillStyle='rgba('+col+','+(a*.14).toFixed(3)+')';ctx.arc(sx,sy,s.r*3.4,0,6.2832);ctx.fill();}
   }
-
-  function buildStars() {
-    stars = [];
-    var count = Math.round(Math.min(340, Math.max(110, (W * H) / 6200)));
-    for (var i = 0; i < count; i++) {
-      var depth = Math.random();
-      stars.push({
-        x: Math.random(),
-        y: Math.random(),
-        z: 0.25 + depth * 0.75,
-        r: (0.35 + Math.random() * 1.25) * (0.45 + depth * 0.75),
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.4 + Math.random() * 1.4,
-        tone: Math.random()
-      });
-    }
+  if(reduceMotion)return;
+  if(time>nextMeteor){spawnMeteor();nextMeteor=time+2.2+Math.random()*3.6;}
+  for(var j=meteors.length-1;j>=0;j--){
+    var m=meteors[j];m.age+=dt;m.x+=m.vx*dt;m.y+=m.vy*dt;var k=m.age/m.life;
+    if(k>=1||m.x>W+220||m.y>H+220){meteors.splice(j,1);continue;}
+    var fade=k<.15?k/.15:(1-k)/.85,norm=Math.sqrt(m.vx*m.vx+m.vy*m.vy);
+    var tx=m.x-(m.vx/norm)*m.len,ty=m.y-(m.vy/norm)*m.len;
+    var gr=ctx.createLinearGradient(m.x,m.y,tx,ty);
+    gr.addColorStop(0,'rgba(255,255,255,'+(.9*fade).toFixed(3)+')');gr.addColorStop(.35,'rgba(167,196,255,'+(.45*fade).toFixed(3)+')');gr.addColorStop(1,'rgba(167,196,255,0)');
+    ctx.strokeStyle=gr;ctx.lineWidth=m.w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();
+    ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(.85*fade).toFixed(3)+')';ctx.arc(m.x,m.y,m.w*.9,0,6.2832);ctx.fill();
   }
+}
+function tick(now){
+  if(!lastT)lastT=now;var dt=Math.min((now-lastT)/1000,.05);lastT=now;
+  pointer.x+=(pointer.tx-pointer.x)*Math.min(1,dt*5);pointer.y+=(pointer.ty-pointer.y)*Math.min(1,dt*5);
+  if(glowOn&&glow)glow.style.transform='translate3d('+(pointer.x*W-320).toFixed(1)+'px,'+(pointer.y*H-320).toFixed(1)+'px,0)';
+  if(titleWrap&&finePointer)titleWrap.style.transform='perspective(900px) rotateX('+((pointer.y-.5)*-6).toFixed(2)+'deg) rotateY('+((pointer.x-.5)*8).toFixed(2)+'deg)';
+  render(dt);rafId=requestAnimationFrame(tick);
+}
+function start(){if(rafId!=null)return;lastT=0;rafId=requestAnimationFrame(tick);}
+function stop(){if(rafId!=null){cancelAnimationFrame(rafId);rafId=null;}}
+var resizeTimer=null;
+window.addEventListener('resize',function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,120);},{passive:true});
+if(finePointer)window.addEventListener('pointermove',function(e){pointer.tx=e.clientX/Math.max(1,window.innerWidth);pointer.ty=e.clientY/Math.max(1,window.innerHeight);if(!glowOn&&glow){glowOn=true;glow.style.opacity='1';}},{passive:true});
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else if(!reduceMotion)start();});
 
-  function toneColor(t) {
-    if (t > 0.90) return '244,114,182';
-    if (t > 0.72) return '167,139,250';
-    if (t > 0.46) return '125,211,252';
-    return '255,255,255';
+/* 滚动进度 & 导航 */
+var nav=document.getElementById('nav'),progress=document.getElementById('progress');
+function onScroll(){
+  var y=window.scrollY||0;
+  if(nav)nav.classList.toggle('scrolled',y>24);
+  if(progress){var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);progress.style.transform='scaleX('+Math.min(1,y/max).toFixed(4)+')';}
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* 实时时钟 */
+function pad(n){return(n<10?'0':'')+n;}
+function tickClock(){
+  var d=new Date(),lo=document.getElementById('clockLocal'),ut=document.getElementById('clockUtc'),da=document.getElementById('clockDate');
+  if(lo)lo.textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  if(ut)ut.textContent=pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds());
+  if(da)da.textContent=d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
+}
+tickClock();setInterval(tickClock,1000);
+
+/* 入场 reveal */
+var reveals=document.querySelectorAll('.reveal');
+if('IntersectionObserver'in window&&!reduceMotion){
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  for(var r=0;r<reveals.length;r++)io.observe(reveals[r]);
+}else{for(var q=0;q<reveals.length;q++)reveals[q].classList.add('in');}
+
+/* 卡片光斑 */
+var cards=document.querySelectorAll('.fcard');
+for(var c=0;c<cards.length;c++)(function(card){card.addEventListener('pointermove',function(e){var rect=card.getBoundingClientRect();card.style.setProperty('--mx',(e.clientX-rect.left).toFixed(1)+'px');card.style.setProperty('--my',(e.clientY-rect.top).toFixed(1)+'px');});})(cards[c]);
+
+/* 打字机 */
+var typedEl=document.getElementById('typed');
+var sentences=['一枚域名，装下地球、星海与一整册卡片。','从真球地球出发，飞向任意一颗星星。','285 张城市与星球卡，等你翻开第一张。'];
+if(typedEl){
+  if(reduceMotion){typedEl.textContent=sentences[0];typedEl.classList.remove('typed');}
+  else{
+    var si=0,ci=0,deleting=false;
+    var step=function(){
+      var cur=sentences[si];
+      if(!deleting){ci++;typedEl.textContent=cur.slice(0,ci);if(ci>=cur.length){deleting=true;setTimeout(step,2200);return;}setTimeout(step,68+Math.random()*50);}
+      else{ci-=2;if(ci<0)ci=0;typedEl.textContent=cur.slice(0,ci);if(ci<=0){deleting=false;si=(si+1)%sentences.length;setTimeout(step,420);return;}setTimeout(step,28);}
+    };
+    setTimeout(step,900);
   }
+}
 
-  function spawnMeteor() {
-    var speed = 520 + Math.random() * 380;
-    var ang = 0.32 + Math.random() * 0.22;
-    meteors.push({
-      x: -60 + Math.random() * W * 0.65,
-      y: -30 - Math.random() * H * 0.12,
-      vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed,
-      len: 90 + Math.random() * 120,
-      age: 0,
-      life: 1.2 + Math.random() * 0.9,
-      w: 1 + Math.random() * 1.2
-    });
-  }
-
-  function render(dt) {
-    var time = performance.now() / 1000;
-    ctx.clearRect(0, 0, W, H);
-
-    var px = pointer.x - 0.5;
-    var py = pointer.y - 0.5;
-    var scroll = window.scrollY || 0;
-
-    // 星点
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      var tw = 0.55 + 0.45 * Math.sin(time * s.speed + s.phase);
-      var sx = s.x * W + px * 46 * s.z;
-      var sy = s.y * H + py * 46 * s.z - scroll * 0.14 * s.z;
-      sy = ((sy % H) + H) % H;
-      var alpha = (0.25 + 0.75 * tw) * (0.55 + 0.45 * s.z);
-      var col = toneColor(s.tone);
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(' + col + ',' + alpha.toFixed(3) + ')';
-      ctx.arc(sx, sy, s.r, 0, 6.2832);
-      ctx.fill();
-      if (s.r > 1.15) {
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(' + col + ',' + (alpha * 0.14).toFixed(3) + ')';
-        ctx.arc(sx, sy, s.r * 3.4, 0, 6.2832);
-        ctx.fill();
-      }
-    }
-
-    if (reduceMotion) return;
-
-    // 流星
-    if (time > nextMeteor) {
-      spawnMeteor();
-      nextMeteor = time + 2.2 + Math.random() * 3.6;
-    }
-    for (var j = meteors.length - 1; j >= 0; j--) {
-      var m = meteors[j];
-      m.age += dt;
-      m.x += m.vx * dt;
-      m.y += m.vy * dt;
-      var k = m.age / m.life;
-      if (k >= 1 || m.x > W + 220 || m.y > H + 220) {
-        meteors.splice(j, 1);
-        continue;
-      }
-      var fade = k < 0.15 ? k / 0.15 : (1 - k) / 0.85;
-      var norm = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
-      var tx = m.x - (m.vx / norm) * m.len;
-      var ty = m.y - (m.vy / norm) * m.len;
-      var g = ctx.createLinearGradient(m.x, m.y, tx, ty);
-      g.addColorStop(0, 'rgba(255,255,255,' + (0.9 * fade).toFixed(3) + ')');
-      g.addColorStop(0.35, 'rgba(167,196,255,' + (0.45 * fade).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(167,196,255,0)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = m.w;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(m.x, m.y);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * fade).toFixed(3) + ')';
-      ctx.arc(m.x, m.y, m.w * 0.9, 0, 6.2832);
-      ctx.fill();
-    }
-  }
-
-  function tick(now) {
-    if (!lastT) lastT = now;
-    var dt = Math.min((now - lastT) / 1000, 0.05);
-    lastT = now;
-
-    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 5);
-    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 5);
-
-    if (glowOn && glow) {
-      var gx = pointer.x * W - 320;
-      var gy = pointer.y * H - 320;
-      glow.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
-    }
-
-    if (titleWrap && finePointer) {
-      var rx = (pointer.y - 0.5) * -6;
-      var ry = (pointer.x - 0.5) * 8;
-      titleWrap.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-    }
-
-    render(dt);
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function start() {
-    if (rafId != null) return;
-    lastT = 0;
-    rafId = requestAnimationFrame(tick);
-  }
-  function stop() {
-    if (rafId != null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-  }
-
-  var resizeTimer = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 120);
-  }, { passive: true });
-
-  if (finePointer) {
-    window.addEventListener('pointermove', function (e) {
-      pointer.tx = e.clientX / Math.max(1, window.innerWidth);
-      pointer.ty = e.clientY / Math.max(1, window.innerHeight);
-      if (!glowOn && glow) {
-        glowOn = true;
-        glow.style.opacity = '1';
-      }
-    }, { passive: true });
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop();
-    else if (!reduceMotion) start();
-  });
-
-  /* ================= 滚动进度 & 导航 ================= */
-  var nav = document.getElementById('nav');
-  var progress = document.getElementById('progress');
-  function onScroll() {
-    var y = window.scrollY || 0;
-    if (nav) nav.classList.toggle('scrolled', y > 24);
-    if (progress) {
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      progress.style.transform = 'scaleX(' + Math.min(1, y / max).toFixed(4) + ')';
-    }
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  /* ================= 入场 reveal ================= */
-  var reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !reduceMotion) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add('in');
-          io.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.16, rootMargin: '0px 0px -6% 0px' });
-    for (var r = 0; r < reveals.length; r++) io.observe(reveals[r]);
-  } else {
-    for (var q = 0; q < reveals.length; q++) reveals[q].classList.add('in');
-  }
-
-  /* ================= 卡片跟随光斑 ================= */
-  var cards = document.querySelectorAll('.card');
-  for (var c = 0; c < cards.length; c++) {
-    (function (card) {
-      card.addEventListener('pointermove', function (e) {
-        var rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - rect.left).toFixed(1) + 'px');
-        card.style.setProperty('--my', (e.clientY - rect.top).toFixed(1) + 'px');
-      });
-    })(cards[c]);
-  }
-
-  /* ================= 打字机 ================= */
-  var typedEl = document.getElementById('typed');
-  var sentences = [
-    '把想象写进星辰，把代码跑成光。',
-    '一枚域名，一个永远在线的坐标。',
-    'SIYYY.XYZ — 欢迎来到我的星野。'
-  ];
-  if (typedEl) {
-    if (reduceMotion) {
-      typedEl.textContent = sentences[0];
-      typedEl.classList.remove('typed');
-    } else {
-      var si = 0, ci = 0, deleting = false;
-      var step = function () {
-        var cur = sentences[si];
-        if (!deleting) {
-          ci++;
-          typedEl.textContent = cur.slice(0, ci);
-          if (ci >= cur.length) {
-            deleting = true;
-            setTimeout(step, 2200);
-            return;
-          }
-          setTimeout(step, 68 + Math.random() * 50);
-        } else {
-          ci -= 2;
-          if (ci < 0) ci = 0;
-          typedEl.textContent = cur.slice(0, ci);
-          if (ci <= 0) {
-            deleting = false;
-            si = (si + 1) % sentences.length;
-            setTimeout(step, 420);
-            return;
-          }
-          setTimeout(step, 28);
-        }
-      };
-      setTimeout(step, 900);
-    }
-  }
-
-  /* ================= 启动 ================= */
-  resize();
-  if (reduceMotion) {
-    render(0);
-  } else {
-    nextMeteor = performance.now() / 1000 + 1.4;
-    start();
-  }
+resize();if(reduceMotion)render(0);else{nextMeteor=performance.now()/1000+1.4;start();}
 })();
 </script>
 </body>

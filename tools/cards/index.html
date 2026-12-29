@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>世界集卡 — SIYYY.XYZ · 城市与星球图鉴</title>
+<meta name="description" content="以全球城市与星球为卡，随机抽取、收集、翻阅宝可梦式精致卡牌图鉴。">
+<meta name="theme-color" content="#05060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060b'/%3E%3Crect x='12' y='8' width='40' height='48' rx='7' fill='none' stroke='%2367e8f9' stroke-width='3'/%3E%3Ccircle cx='32' cy='27' r='10' fill='%23a78bfa'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05060b;--ink:#eef1ff;--muted:#9aa3c0;--cyan:#67e8f9;--violet:#a78bfa;--pink:#f472b6;
+  --line:rgba(255,255,255,.09);
+  --font:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(167,139,250,.38);color:#fff}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#05060b}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#22d3ee,#a78bfa);border-radius:9px;border:2px solid #05060b}
+.nebula{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:radial-gradient(42% 36% at 14% 18%,rgba(56,189,248,.15),transparent 70%),radial-gradient(46% 40% at 84% 26%,rgba(167,139,250,.17),transparent 70%),radial-gradient(50% 42% at 52% 96%,rgba(244,114,182,.1),transparent 70%);filter:blur(24px);animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+#stars{position:fixed;inset:0;z-index:1;pointer-events:none}
+.wrap{position:relative;z-index:2}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px clamp(14px,4vw,44px);background:rgba(5,6,11,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.18em;color:#dbeafe;white-space:nowrap}
+.brand em{font-style:normal;color:var(--cyan)}
+.links{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.links a{padding:7px 12px;border-radius:9px;border:1px solid rgba(103,232,249,.28);background:rgba(11,19,38,.68);font-family:var(--mono);font-size:11px;font-weight:600;color:#dbeafe;text-decoration:none;white-space:nowrap;transition:.25s}
+.links a:hover,.links a.active{color:#fff;border-color:var(--cyan);background:rgba(103,232,249,.16);box-shadow:0 0 16px rgba(103,232,249,.2)}
+
+/* ---------- Hero / 抽卡台 ---------- */
+.container{max-width:1240px;margin:0 auto;padding:104px clamp(16px,4vw,44px) 80px}
+.hero{text-align:center;padding:26px 0 18px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--cyan)}
+.hero h1{margin:14px 0 0;font-size:clamp(32px,5.4vw,62px);font-weight:800;letter-spacing:-.03em;line-height:1.12;background:linear-gradient(100deg,#fff 10%,#a8b6ff 52%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:14px auto 0;max-width:60ch;color:var(--muted);font-size:14.5px;line-height:1.8}
+.progress-box{display:inline-flex;align-items:center;gap:14px;margin-top:22px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.progress-box b{color:#fff;font-size:13px}
+.pbar{width:110px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);transition:width .5s}
+.drawbar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 12px}
+.drawbtn{cursor:pointer;border:0;border-radius:999px;padding:14px 30px;font-family:var(--font);font-size:15px;font-weight:700;letter-spacing:.06em;transition:transform .25s,box-shadow .25s;color:#04060c;background:linear-gradient(100deg,#67e8f9,#a78bfa 55%,#f472b6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 12px 40px -12px rgba(167,139,250,.85)}
+.drawbtn:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),0 18px 48px -10px rgba(167,139,250,1)}
+.drawbtn:active{transform:translateY(0) scale(.98)}
+.drawbtn.alt{color:#eef1ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);box-shadow:none}
+.drawbtn.alt:hover{border-color:var(--cyan);background:rgba(103,232,249,.1)}
+.odds{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:rgba(255,255,255,.42);text-align:center;line-height:1.9}
+.odds b{color:#fde68a;font-weight:600}
+
+/* ---------- 视图切换 / 说明页 ---------- */
+.viewtabs{display:flex;justify-content:center;gap:8px;margin:18px auto 2px;flex-wrap:wrap}
+.vtab{cursor:pointer;padding:8px 20px;border-radius:999px;border:1px solid rgba(103,232,249,.26);background:rgba(11,19,38,.7);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;color:#dbeafe;transition:.22s}
+.vtab:hover{color:#fff;border-color:var(--cyan)}
+.vtab.on{color:#04060c;border-color:transparent;background:linear-gradient(100deg,#67e8f9,#a78bfa);box-shadow:0 8px 26px -10px rgba(103,232,249,.7)}
+.view{display:none}
+.view.on{display:block}
+.hero.compact{padding:14px 0 6px}
+.hero.compact h1{font-size:clamp(26px,4.2vw,46px)}
+.hero.compact .progress-box{margin-top:14px}
+.hero.compact .drawbar{margin:18px 0 6px}
+.about{max-width:860px;margin:0 auto;padding:16px 0 24px;text-align:left}
+.about .ahead{text-align:center;margin-bottom:30px}
+.about h2{margin:14px 0 10px;font-size:clamp(28px,4.2vw,46px);letter-spacing:-.02em;line-height:1.15;background:linear-gradient(100deg,#fff 10%,#a8b6ff 52%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about .alead{margin:0 auto;max-width:64ch;color:var(--muted);font-size:14.5px;line-height:1.9}
+.acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.acard{padding:20px 22px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.acard.wide{grid-column:1/-1}
+.acard h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;color:#fff}
+.acard h3 i{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.acard p,.acard li{color:#c7d0e8;font-size:13px;line-height:1.85;margin:0}
+.acard ul{margin:0;padding-left:18px}
+.aranks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.arank{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;border:1px solid var(--rc);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:11px;color:var(--rc)}
+.arank b{font-size:13px;font-weight:900}
+.arank span{color:#c7d0e8;font-family:var(--font)}
+.atable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin-top:4px}
+.atable th,.atable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.atable th{color:var(--cyan);font-weight:600;letter-spacing:.1em}
+.atable td{color:#dbeafe}
+.abackup{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.acode{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(4,8,18,.7);color:var(--cyan);font-family:var(--mono);font-size:10.5px;resize:vertical;min-height:54px;outline:none}
+.acode:focus{border-color:var(--cyan)}
+.abtn{cursor:pointer;padding:8px 15px;border-radius:999px;border:1px solid rgba(103,232,249,.32);background:rgba(103,232,249,.1);color:#e0f2fe;font-family:var(--mono);font-size:11px;font-weight:600;transition:.2s}
+.abtn:hover{border-color:var(--cyan);background:rgba(103,232,249,.2)}
+.agoto{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+#view-dex .section-title{margin:20px 0 18px;padding-top:0;border-top:0}
+
+/* ---------- 稀有度配色 ---------- */
+.r-C   {--rc:#94a3b8;--rc2:#64748b;--rglow:rgba(148,163,184,.3);--rname:'COMMON';--stars:'★'}
+.r-U   {--rc:#34d399;--rc2:#059669;--rglow:rgba(52,211,153,.36);--rname:'UNCOMMON';--stars:'★★'}
+.r-R   {--rc:#38bdf8;--rc2:#0284c7;--rglow:rgba(56,189,248,.42);--rname:'RARE';--stars:'★★★'}
+.r-RR  {--rc:#a78bfa;--rc2:#7c3aed;--rglow:rgba(167,139,250,.48);--rname:'DOUBLE RARE';--stars:'★★★★'}
+.r-SR  {--rc:#f472b6;--rc2:#db2777;--rglow:rgba(244,114,182,.52);--rname:'SUPER RARE';--stars:'★★★★☆'}
+.r-HR  {--rc:#fbbf24;--rc2:#f59e0b;--rglow:rgba(251,191,36,.66);--rname:'HYPER RARE';--stars:'★★★★★'}
+.r-UR  {--rc:#fef08a;--rc2:#67e8f9;--rglow:rgba(253,224,71,.78);--rname:'ULTRA RARE';--stars:'★★★★★+'}
+.r-HR .pcard,.r-UR .pcard{border-color:rgba(251,191,36,.65)}
+.r-UR .pcard{box-shadow:0 0 0 1px rgba(103,232,249,.45),0 22px 64px -20px rgba(251,191,36,.55)}
+.r-HR .pcard{box-shadow:0 0 0 1px rgba(251,191,36,.35),0 20px 56px -22px rgba(251,191,36,.45)}
+
+/* ---------- 宝可梦式卡牌 ---------- */
+.stage{position:relative;display:grid;place-items:center;min-height:520px;margin:10px auto 20px;perspective:1600px}
+.burst{position:absolute;width:660px;height:660px;max-width:150vw;max-height:150vw;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .5s,transform .8s cubic-bezier(.15,.8,.2,1);background:conic-gradient(from 0deg,transparent 0 8deg,rgba(253,224,71,.28) 9deg 11deg,transparent 12deg 24deg,rgba(103,232,249,.26) 25deg 27deg,transparent 28deg 40deg,rgba(244,114,182,.28) 41deg 43deg,transparent 44deg 60deg);-webkit-mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);animation:spin 12s linear infinite}
+.stage.hit .burst{opacity:1;transform:scale(1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flip{position:relative;width:min(340px,86vw);aspect-ratio:340/476;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.72,.2,1)}
+.flip.flipping{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .front{transform:rotateY(180deg)}
+
+.pcard{
+  position:relative;width:100%;height:100%;border-radius:20px;padding:9px;
+  border:2px solid rgba(255,255,255,.28);
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(103,232,249,.12) 38%,rgba(167,139,250,.16) 72%,rgba(255,255,255,.18));
+  box-shadow:0 22px 60px -26px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.1);
+  overflow:hidden;
+}
+.r-HR .pcard,.r-UR .pcard{background:linear-gradient(135deg,#fde68a,#67e8f9 26%,#f472b6 52%,#a78bfa 76%,#fde68a)}
+.r-C .pcard,.r-U .pcard{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(148,163,184,.12) 45%,rgba(255,255,255,.14))}
+.pcard-inner{position:relative;width:100%;height:100%;border-radius:13px;background:#0c1120;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+.pc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px 8px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-bottom:1px solid rgba(255,255,255,.09)}
+.pc-name{font-size:16px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.pc-name em{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:500;color:var(--muted);margin-left:6px}
+.pc-hp{font-family:var(--mono);font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
+.pc-art{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:#08101e;border-bottom:2px solid rgba(255,255,255,.14);flex:none}
+.pc-art img{display:block;width:100%;height:100%;object-fit:cover}
+.pc-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%,rgba(2,6,16,.22))}
+.r-HR .pc-art::before,.r-UR .pc-art::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.32) 42%,rgba(103,232,249,.22) 50%,rgba(244,114,182,.22) 58%,transparent 75%);mix-blend-mode:screen;animation:foil 5s linear infinite;background-size:260% 260%}
+@keyframes foil{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.pc-atag{position:absolute;z-index:3;left:9px;top:8px;padding:3px 8px;border-radius:6px;background:rgba(4,8,18,.76);border:1px solid rgba(255,255,255,.2);font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#dbeafe;backdrop-filter:blur(4px)}
+.pc-ano{position:absolute;z-index:3;right:9px;bottom:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 6px #000}
+.pc-body{flex:1;display:flex;flex-direction:column;padding:9px 11px 8px;min-height:0}
+.pc-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--cyan)}
+.pc-meta span:last-child{color:var(--muted)}
+.pc-desc{margin:6px 0 0;padding:7px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-size:10.5px;line-height:1.55;color:#d4dcf2;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.pc-stats{display:flex;gap:6px;margin-top:7px}
+.pc-stats span{flex:1;padding:4px 5px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-family:var(--mono);font-size:8.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-stats b{color:#fff;font-weight:600}
+/* 最下边的等级栏 */
+.pc-grade{display:flex;align-items:center;gap:8px;padding:8px 11px;border-top:2px solid var(--rc);background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.015));position:relative;overflow:hidden}
+.r-HR .pc-grade,.r-UR .pc-grade{background:linear-gradient(90deg,rgba(251,191,36,.18),rgba(167,139,250,.16),rgba(103,232,249,.16))}
+.g-badge{min-width:44px;height:34px;display:grid;place-items:center;padding:0 7px;border-radius:7px;font-family:var(--mono);font-size:17px;font-weight:900;letter-spacing:-.03em;color:#05060b;background:linear-gradient(135deg,var(--rc),var(--rc2));box-shadow:0 0 14px var(--rglow);border:1px solid rgba(255,255,255,.4)}
+.g-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.g-text b{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-text span{font-size:8.5px;color:var(--muted);letter-spacing:.06em}
+.g-stars{font-size:9px;color:var(--rc);letter-spacing:-.05em;white-space:nowrap}
+
+.cardback{border-radius:20px;height:100%;border:2px solid rgba(103,232,249,.5);background:radial-gradient(circle at 50% 42%,rgba(167,139,250,.32),transparent 55%),repeating-linear-gradient(45deg,#0a1022 0 12px,#0d1429 12px 24px);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 22px 60px -26px rgba(0,0,0,.9)}
+.cardback::before{content:"";position:absolute;inset:12px;border:1px solid rgba(103,232,249,.28);border-radius:12px}
+.cb-emblem{width:104px;height:104px;border-radius:50%;border:2px solid rgba(103,232,249,.55);display:grid;place-items:center;font-size:42px;color:#e0f2fe;box-shadow:0 0 34px rgba(103,232,249,.35),inset 0 0 24px rgba(167,139,250,.25)}
+.cb-label{position:absolute;bottom:26px;font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:rgba(186,230,253,.7)}
+.result-line{text-align:center;min-height:26px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.result-line b{color:#fff}
+.ten-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:18px auto 0;max-width:1150px}
+.ten-grid .pcard{aspect-ratio:340/476}
+.ten-grid .pc-name{font-size:12px}
+.ten-grid .pc-name em{display:none}
+.ten-grid .pc-desc{-webkit-line-clamp:2;font-size:9px}
+.ten-grid .g-badge{min-width:32px;height:27px;font-size:13px}
+.ten-grid .g-stars{display:none}
+
+/* ---------- 图鉴 ---------- */
+.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:66px 0 18px;padding-top:26px;border-top:1px solid var(--line)}
+.section-title h2{margin:0;font-size:clamp(22px,3.2vw,32px);letter-spacing:-.02em}
+.section-title span{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)}
+.filters{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.fchip{cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.025);font-family:var(--mono);font-size:11px;color:var(--muted);transition:.2s}
+.fchip:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.fchip.on{color:#04060c;font-weight:700;border-color:transparent;background:linear-gradient(100deg,#67e8f9,#a78bfa)}
+.search{margin-left:auto;min-width:180px;flex:0 1 240px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font-size:12.5px;outline:none}
+.search:focus{border-color:var(--cyan)}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.dex .pcard{aspect-ratio:340/476;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.dex .pcard:hover{transform:translateY(-5px);box-shadow:0 20px 44px -20px var(--rglow)}
+.dex .pc-name{font-size:12px}
+.dex .pc-name em{display:none}
+.dex .pc-desc{-webkit-line-clamp:2;font-size:9px}
+.dex .g-badge{min-width:32px;height:27px;font-size:13px}
+.dex .g-stars{display:none}
+.dex .locked{filter:grayscale(1) brightness(.45);opacity:.65}
+.dex .locked .pc-art img{visibility:hidden}
+.dex .locked::after{content:"???";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:.2em;color:rgba(255,255,255,.5);pointer-events:none}
+.dex .locked .pc-grade{opacity:.25}
+
+/* ---------- 详情弹窗 ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(2,4,10,.82);backdrop-filter:blur(8px)}
+.modal.show{display:grid}
+.modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
+.modal-inner .pcard{width:min(320px,46vw);aspect-ratio:340/476;flex:none}
+.modal-copy{flex:1;min-width:0}
+.modal-copy .kicker{color:var(--rc,#67e8f9)}
+.modal-copy h3{margin:12px 0 4px;font-size:clamp(24px,3.4vw,38px)}
+.modal-copy .en{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em}
+.modal-copy p{color:#cbd5f0;font-size:14px;line-height:1.9;margin:18px 0}
+.mkv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mkv div{padding:9px 11px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.mkv span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.mkv b{font-size:13px;color:#fff}
+.mclose{position:absolute;right:16px;top:14px;cursor:pointer;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-size:14px}
+.toast{position:fixed;z-index:70;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(12,15,28,.94);font-size:12px;color:#fff;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.34)}
+.foot a{color:inherit;text-decoration:none}
+.foot a:hover{color:#fff}
+@media(max-width:900px){.ten-grid{grid-template-columns:repeat(3,1fr)}.modal-inner{flex-direction:column;gap:16px}.modal-inner .pcard{width:min(280px,74vw)}}
+@media(max-width:620px){
+  .topbar{position:static;padding:12px 14px}
+  .brand{font-size:10px}.links a{padding:6px 8px;font-size:10px}
+  .container{padding:36px 14px 60px}
+  .stage{min-height:440px}
+  .ten-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .dex{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .search{margin-left:0;flex:1 1 100%}
+  .mkv{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="wrap">
+<header class="topbar">
+  <div class="brand">SIYYY.XYZ / <em>世界集卡</em></div>
+  <div class="links">
+    <a href="../../">首页</a>
+    <a href="../">星灯</a>
+    <a href="../kit/">工具箱</a>
+    <a href="../globe/">地球</a>
+    <a href="../galaxy/">星系</a>
+    <a href="./" class="active">集卡</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="viewtabs" id="viewTabs" role="tablist" aria-label="集卡页面切换">
+    <button class="vtab on" type="button" data-v="draw" role="tab" aria-selected="true">✦ 抽卡</button>
+    <button class="vtab" type="button" data-v="dex" role="tab" aria-selected="false">图鉴</button>
+    <button class="vtab" type="button" data-v="about" role="tab" aria-selected="false">说明</button>
+  </div>
+
+  <section class="view on" id="view-draw" role="tabpanel">
+    <div class="hero compact">
+      <div class="kicker">WORLD &amp; COSMOS CARD ATLAS</div>
+      <h1>把世界与星海，收进一册卡</h1>
+      <div class="progress-box">
+        <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
+        <span class="pbar"><i id="ownedBar"></i></span>
+      </div>
+      <div class="drawbar">
+        <button class="drawbtn" id="drawOne" type="button">✦ 随机抽一张</button>
+        <button class="drawbtn alt" id="drawTen" type="button">十连抽 · 保底 RR+</button>
+      </div>
+    </div>
+
+    <section class="stage" id="stage" aria-live="polite">
+      <div class="burst" aria-hidden="true"></div>
+      <div class="flip" id="flip">
+        <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">SIYYY CARD</div></div></div>
+        <div class="face front" id="front"></div>
+      </div>
+    </section>
+    <div class="result-line" id="resultLine">按下「随机抽一张」，翻开第一张卡。</div>
+    <div class="ten-grid" id="tenGrid"></div>
+  </section>
+
+  <section class="view" id="view-dex" role="tabpanel">
+    <div class="section-title">
+      <h2>集卡图鉴</h2>
+      <span id="dexCount">—</span>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="筛选卡牌">
+      <button class="fchip on" type="button" data-f="all">全部</button>
+      <button class="fchip" type="button" data-f="city">城市卡</button>
+      <button class="fchip" type="button" data-f="planet">星球卡</button>
+      <button class="fchip" type="button" data-f="C">C</button>
+      <button class="fchip" type="button" data-f="U">U</button>
+      <button class="fchip" type="button" data-f="R">R</button>
+      <button class="fchip" type="button" data-f="RR">RR</button>
+      <button class="fchip" type="button" data-f="SR">SR</button>
+      <button class="fchip" type="button" data-f="HR">HR</button>
+      <button class="fchip" type="button" data-f="UR">UR</button>
+      <input class="search" id="dexSearch" type="search" placeholder="搜索城市 / 国家 / 星球…">
+    </div>
+    <div class="dex" id="dex"></div>
+  </section>
+
+  <section class="view" id="view-about" role="tabpanel">
+    <div class="about">
+      <div class="ahead">
+        <div class="kicker">ABOUT · 集卡说明</div>
+        <h2>把世界与星海，收进一册卡</h2>
+        <p class="alead">以地球上各国的城市为城市卡、以星球为 UR 卡。城市按知名度分为 C → U → R → RR → SR → HR，星球皆为最高稀有度 UR。点一次抽取，翻开属于你的那一张。</p>
+      </div>
+
+      <div class="acards">
+        <div class="acard wide">
+          <h3><i>01 /</i> 卡片等级</h3>
+          <p>城市卡按知名度分六级，不分 UR；星球卡全部为最高等级 UR。卡面下部为等级栏，HR 与 UR 带虹彩光效。</p>
+          <div class="aranks">
+            <span class="arank r-C"><b>C</b><span>普通</span></span>
+            <span class="arank r-U"><b>U</b><span>非凡</span></span>
+            <span class="arank r-R"><b>R</b><span>稀有</span></span>
+            <span class="arank r-RR"><b>RR</b><span>双重稀有</span></span>
+            <span class="arank r-SR"><b>SR</b><span>超级稀有</span></span>
+            <span class="arank r-HR"><b>HR</b><span>超稀有 · 城市上限</span></span>
+            <span class="arank r-UR"><b>UR</b><span>究极稀有 · 星球专属</span></span>
+          </div>
+        </div>
+
+        <div class="acard">
+          <h3><i>02 /</i> 抽取概率</h3>
+          <table class="atable">
+            <tr><th>等级</th><th>概率</th><th>范围</th></tr>
+            <tr><td>C</td><td>28%</td><td>城市</td></tr>
+            <tr><td>U</td><td>24%</td><td>城市</td></tr>
+            <tr><td>R</td><td>19%</td><td>城市</td></tr>
+            <tr><td>RR</td><td>13%</td><td>城市</td></tr>
+            <tr><td>SR</td><td>8%</td><td>城市</td></tr>
+            <tr><td>HR</td><td>5%</td><td>城市</td></tr>
+            <tr><td>UR</td><td>3%</td><td>星球</td></tr>
+          </table>
+          <p style="margin-top:10px">十连抽第 10 张保底 RR 及以上；重复卡不会扣除，只累加收录进度。</p>
+        </div>
+
+        <div class="acard">
+          <h3><i>03 /</i> 进度保存</h3>
+          <ul>
+            <li>收录进度保存在<b>当前浏览器本地</b>，只要不换浏览器、不清除该站点数据就不会被清空。</li>
+            <li>卡片以「名称 + 国家/地区」为稳定标识，<b>后续新增卡片、调整顺序或扩充卡池都不会重置已有进度</b>。</li>
+            <li>本地进度不会跨设备自动同步；可用下方进度码手动备份与恢复。</li>
+          </ul>
+        </div>
+
+        <div class="acard wide">
+          <h3><i>04 /</i> 进度备份与恢复</h3>
+          <p>换机或误清缓存前，可导出进度码保存；在另一台设备的同一页面粘贴并导入，进度会合并而非覆盖。</p>
+          <div class="abackup">
+            <button class="abtn" id="exportBtn" type="button">导出进度码</button>
+            <button class="abtn" id="importBtn" type="button">导入进度码</button>
+            <span id="backupMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)"></span>
+          </div>
+          <textarea class="acode" id="backupCode" placeholder="点击「导出进度码」生成备份；或粘贴进度码后点「导入进度码」合并收录记录" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="agoto">
+        <button class="abtn" type="button" data-go="draw">✦ 去抽卡</button>
+        <button class="abtn" type="button" data-go="dex">查看图鉴</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>© 2026 SIYYY.XYZ · CITY &amp; COSMOS CARDS</span>
+    <span>卡面为程序化高分辨率绘制 · 收集进度保存在本机浏览器</span>
+    <a href="../../">返回首页 ↑</a>
+  </footer>
+</main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="卡牌详情">
+  <div class="modal-inner" id="modalInner"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+ * 卡池：城市按知名度 C/U/R/RR/SR/HR（不分 UR），星球全部 UR
+ * 城市字段：[中文名, 英文名, 国家/地区, 等级, 场景, 天色, 简介]
+ * ============================================================ */
+var CITY_DATA = [
+  /* ---- HR · 世界级超一线 ---- */
+  ['北京','Beijing','中国','HR','pagoda','gold','千年古都与现代都会交汇，紫禁城的中轴线与鸟巢的钢构同在城北铺展。'],
+  ['上海','Shanghai','中国','HR','skyline','night','外滩万国建筑与陆家嘴摩天群隔江对望，是东亚最耀眼的天际线之一。'],
+  ['中国香港','Hong Kong, China','中国','HR','skyline','night','维多利亚港两岸灯火层叠，山与海之间长出全世界最密集的高楼森林。'],
+  ['东京','Tokyo','日本','HR','skyline','night','霓虹、铁道与神社交织的巨型都市，从涩谷十字路口到东京塔皆是公认地标。'],
+  ['纽约','New York','美国','HR','skyline','dusk','自由女神像、帝国大厦与中央公园共同构成这座不夜城的经典轮廓。'],
+  ['伦敦','London','英国','HR','bridge','dusk','泰晤士河穿城而过，大本钟、塔桥与红色双层巴士写满近代城市史。'],
+  ['巴黎','Paris','法国','HR','cathedral','dusk','塞纳河、埃菲尔铁塔与卢浮宫让整座城市像一座露天的艺术长廊。'],
+  ['新加坡','Singapore','新加坡','HR','skyline','night','滨海湾金沙与鱼尾狮照亮赤道之畔，花园与摩天楼共生得毫无违和。'],
+  ['迪拜','Dubai','阿联酋','HR','skyline','gold','哈利法塔直插沙漠晴空，棕榈岛与帆船酒店把未来感做成了日常。'],
+
+  /* ---- SR · 国际一线 ---- */
+  ['中国台湾·台北','Taipei','中国台湾','SR','spire','dusk','台北 101 与淡水河夜色相映，巷弄小吃与阳明山温泉同样出名。'],
+  ['首尔','Seoul','韩国','SR','skyline','night','汉江两岸霓虹流动，景福宫的青瓦与南山塔同框，古今并行不悖。'],
+  ['京都','Kyoto','日本','SR','temples','dawn','千座神社与古寺藏在岚山竹影里，春樱秋枫让四季都成了节日。'],
+  ['大阪','Osaka','日本','SR','castle','night','大阪城的天守阁与道顿堀的招牌灯海，把关西的热闹拧成一股烟火气。'],
+  ['曼谷','Bangkok','泰国','SR','temples','gold','湄南河上金顶佛寺熠熠生辉，水上市场与霓虹夜市终年不息。'],
+  ['孟买','Mumbai','印度','SR','coast','dusk','阿拉伯海边的印度门与宝莱坞光影，让这座大城市永远沸腾。'],
+  ['伊斯坦布尔','Istanbul','土耳其','SR','domes','dusk','博斯普鲁斯海峡分隔欧亚，蓝色清真寺与圣索菲亚的圆顶层叠如浪。'],
+  ['罗马','Rome','意大利','SR','ancient','gold','斗兽场、万神殿与许愿池让两千多年的石头仍在日常街角呼吸。'],
+  ['巴塞罗那','Barcelona','西班牙','SR','cathedral','azure','高迪的圣家堂仍在生长，地中海的风穿过兰布拉大道。'],
+  ['柏林','Berlin','德国','SR','modern','dusk','勃兰登堡门与电视塔见证分合，工业遗址里长满当代艺术与夜生活。'],
+  ['洛杉矶','Los Angeles','美国','SR','coast','gold','太平洋落日、好莱坞标志与棕榈大道，把电影工业写进城市肌理。'],
+  ['旧金山','San Francisco','美国','SR','bridge','dawn','金门大桥在浓雾里若隐若现，缆车沿九曲花街爬上起伏的山丘。'],
+  ['悉尼','Sydney','澳大利亚','SR','coast','azure','歌剧院的白帆与海港大桥定格在南半球的湛蓝海面上。'],
+  ['开罗','Cairo','埃及','SR','pyramid','gold','吉萨金字塔在尼罗河西岸守望千年，宣礼声回荡在老城巷陌。'],
+  ['圣保罗','São Paulo','巴西','SR','skyline','dusk','南美最大的都会，玻璃高楼与涂鸦街墙构成粗粝而鲜活的城市切面。'],
+  ['里约热内卢','Rio de Janeiro','巴西','SR','coast','azure','面包山、基督像与科帕卡巴纳海滩，把山海曲线铺成一张明信片。'],
+  ['莫斯科','Moscow','俄罗斯','SR','domes','dusk','红场、克里姆林宫与洋葱顶教堂在冬日雪光下格外肃穆。'],
+  ['多伦多','Toronto','加拿大','SR','skyline','dusk','CN 塔俯瞰安大略湖，多元文化的街区把四季过成不同颜色。'],
+
+  /* ---- RR · 著名大城与重要首都 ---- */
+  ['广州','Guangzhou','中国','RR','skyline','dusk','珠江新城与“小蛮腰”彼此呼应，千年商都的早茶香气从未断过。'],
+  ['深圳','Shenzhen','中国','RR','skyline','night','从渔村长成创新之城，平安大厦与海岸线记录着数十年的速度。'],
+  ['成都','Chengdu','中国','RR','pagoda','dawn','茶馆、熊猫与九眼桥夜色，把慢生活过成一座城市的世界名片。'],
+  ['杭州','Hangzhou','中国','RR','coast','dawn','西湖十景与钱塘江潮相映，烟雨里藏着最经典的东方园林气质。'],
+  ['西安','Xi\'an','中国','RR','ancient','dusk','城墙、钟楼与兵马俑把十三朝古都的厚重摊开在现代街区旁。'],
+  ['中国澳门','Macao, China','中国','RR','domes','night','大三巴牌坊与葡式彩屋并存，中西建筑在窄巷里贴肩而立。'],
+  ['釜山','Busan','韩国','RR','coast','azure','广安里大桥与海云台沙滩，让海风与海鲜成为城市的开场白。'],
+  ['雅加达','Jakarta','印度尼西亚','RR','skyline','dusk','爪哇海边的庞大都会，国家纪念碑与老城骑楼并存。'],
+  ['马尼拉','Manila','菲律宾','RR','coast','gold','马尼拉湾日落举世闻名，西班牙古堡与摩天楼隔湾相望。'],
+  ['吉隆坡','Kuala Lumpur','马来西亚','RR','skyline','night','双子塔直刺热带夜空，锡矿起家的老城藏着多元文化的街市。'],
+  ['河内','Hanoi','越南','RR','temples','dawn','还剑湖边的三十六行街与法式殖民建筑，摩托车流里藏着从容。'],
+  ['新德里','New Delhi','印度','RR','domes','gold','印度门与莲花寺静立于宽阔大道，莫卧儿遗迹散落城中各处。'],
+  ['德黑兰','Tehran','伊朗','RR','alpine','dusk','厄尔布尔士雪山压在城北，波斯花园与当代街区共处一城。'],
+  ['利雅得','Riyadh','沙特阿拉伯','RR','skyline','gold','沙漠中的王国新都，王国中心大厦与迪里耶老城泥堡对照鲜明。'],
+  ['雅典','Athens','希腊','RR','ancient','gold','卫城帕特农神庙俯瞰白墙蓝顶，西方古典文明的原点仍在此发光。'],
+  ['马德里','Madrid','西班牙','RR','cathedral','dusk','太阳门广场与普拉多博物馆，把艺术和深夜 Tapas 一起端上桌。'],
+  ['米兰','Milan','意大利','RR','cathedral','dusk','哥特式大教堂的尖塔群背后，是时尚与设计的全球橱窗。'],
+  ['维也纳','Vienna','奥地利','RR','domes','gold','美泉宫、金色大厅与环城大道，让音乐几乎成为城市的空气。'],
+  ['阿姆斯特丹','Amsterdam','荷兰','RR','bridge','dawn','运河、船屋与自行车构成一幅缓慢流动的水城版画。'],
+  ['苏黎世','Zurich','瑞士','RR','alpine','azure','利马特河穿过老城，湖光与阿尔卑斯山影触手可及。'],
+  ['布拉格','Prague','捷克','RR','castle','dusk','查理大桥上的雕塑剪影与红瓦尖顶，像一页摊开的童话。'],
+  ['芝加哥','Chicago','美国','RR','skyline','dusk','密歇根湖畔的摩天楼博物馆，威利斯大厦与云门定义现代天际线。'],
+  ['波士顿','Boston','美国','RR','bridge','dawn','自由之路串起独立史迹，查尔斯河两岸是常青藤与红砖街巷。'],
+  ['墨西哥城','Mexico City','墨西哥','RR','ancient','gold','太阳金字塔与改革大道并置，壁画、玉米香与高原阳光浓烈交织。'],
+  ['布宜诺斯艾利斯','Buenos Aires','阿根廷','RR','coast','dusk','探戈、博卡区的彩屋与宽阔林荫道，把南美风情酿得恰到好处。'],
+  ['开普敦','Cape Town','南非','RR','alpine','azure','桌山如巨案悬于城后，好望角的风把两洋水汽吹在一起。'],
+  ['内罗毕','Nairobi','肯尼亚','RR','alpine','dawn','东非高原上的绿色之城，市中心之外便是野生动物保护区的边缘。'],
+  ['墨尔本','Melbourne','澳大利亚','RR','skyline','dusk','电车穿过涂鸦巷与咖啡馆，菲兹罗伊花园里藏着小企鹅的夜归路。'],
+  ['奥克兰','Auckland','新西兰','RR','coast','azure','双海湾环抱的帆船之都，天空塔点亮南太平洋的夜色。'],
+  ['斯德哥尔摩','Stockholm','瑞典','RR','bridge','dawn','十四座岛屿由桥梁相连，老城鹅卵石与诺贝尔晚宴同在一城。'],
+  ['哥本哈根','Copenhagen','丹麦','RR','coast','azure','新港的彩色屋舍与自行车流，把北欧的松弛感写在水边。'],
+  ['布达佩斯','Budapest','匈牙利','RR','bridge','dusk','多瑙河把布达的城堡山与佩斯的国会大厦分成两岸灯火。'],
+  ['华沙','Warsaw','波兰','RR','castle','dusk','维斯瓦河畔的古城按旧貌重建，战后重生得格外端庄。'],
+  ['里斯本','Lisbon','葡萄牙','RR','coast','gold','黄色有轨电车爬上七丘，贝伦塔守望大西洋的航路起点。'],
+  ['卡萨布兰卡','Casablanca','摩洛哥','RR','domes','azure','哈桑二世清真寺临海而立，白墙之城兼有法式街区与老麦地那。'],
+  ['特拉维夫','Tel Aviv','以色列','RR','coast','azure','白色国际风格建筑与地中海沙滩相接，包豪斯遗产贯穿全城。'],
+
+  /* ---- R · 区域枢纽与知名首都 ---- */
+  ['大阪·奈良','Nara','日本','R','temples','dawn','春日大社的鹿群与东大寺大佛，把古都的安静留在林荫里。'],
+  ['札幌','Sapporo','日本','R','aurora','dawn','雪祭、啤酒与北海道的大地风味，冬天把整座城市覆成白色。'],
+  ['重庆','Chongqing','中国','R','skyline','night','山城立体交通层层叠叠，两江交汇的洪崖洞夜色如悬空楼阁。'],
+  ['南京','Nanjing','中国','R','ancient','dawn','明城墙与中山陵安静铺陈，秦淮河畔仍回响六朝旧事。'],
+  ['武汉','Wuhan','中国','R','bridge','dusk','长江大桥连接三镇，黄鹤楼与东湖给水城添了几分豪迈。'],
+  ['厦门','Xiamen','中国','R','coast','azure','鼓浪屿的琴声与环岛路的海风，让这座小岛城显得格外轻盈。'],
+  ['青岛','Qingdao','中国','R','coast','azure','红瓦绿树、碧海蓝天，栈桥与八大关留着明显的欧陆印记。'],
+  ['大阪·神户','Kobe','日本','R','coast','night','港湾夜景与神户牛齐名，六甲山从背后俯瞰整片大阪湾。'],
+  ['平壤','Pyongyang','朝鲜','R','modern','dawn','大同江穿城而过，宽阔大道与纪念性建筑构成严谨的城市轴线。'],
+  ['乌兰巴托','Ulaanbaatar','蒙古','R','alpine','dawn','草原边缘的清朗首都，甘丹寺的金顶在干燥晴空下格外醒目。'],
+  ['金边','Phnom Penh','柬埔寨','R','temples','gold','湄公河与洞里萨河交汇处，银塔寺的金色屋脊倒映在水面。'],
+  ['仰光','Yangon','缅甸','R','temples','gold','大金塔在市区高处闪耀，殖民时期的街廓与佛寺并肩。'],
+  ['万象','Vientiane','老挝','R','temples','dawn','湄公河边的小城，塔銮的金顶与慢节奏生活同样令人难忘。'],
+  ['科伦坡','Colombo','斯里兰卡','R','coast','gold','印度洋港口与贝拉湖，老殖民建筑旁是热带椰影与茶香。'],
+  ['加德满都','Kathmandu','尼泊尔','R','temples','dawn','喜马拉雅山脚的谷地古城，佛塔、经幡与木雕窗棂密布街巷。'],
+  ['伊斯兰堡','Islamabad','巴基斯坦','R','alpine','azure','玛加拉山脚的规划之城，费萨尔清真寺的帐篷式屋顶极具辨识度。'],
+  ['拉合尔','Lahore','巴基斯坦','R','domes','gold','莫卧儿花园与巴德夏希清真寺，把南亚的繁复华丽推到极致。'],
+  ['巴格达','Baghdad','伊拉克','R','domes','gold','底格里斯河养育的古城，曾是阿拔斯王朝智慧与书的中心。'],
+  ['安曼','Amman','约旦','R','ancient','gold','七座山丘上的白石灰岩之城，罗马剧场嵌在现代街区中间。'],
+  ['贝鲁特','Beirut','黎巴嫩','R','coast','dusk','地中海东岸的腓尼基古港，雪松、咖啡馆与遗迹层层叠压。'],
+  ['多哈','Doha','卡塔尔','R','skyline','gold','波斯湾畔的珍珠之城，伊斯兰艺术博物馆如一朵浮水白莲。'],
+  ['阿布扎比','Abu Dhabi','阿联酋','R','domes','gold','谢赫扎耶德清真寺的纯白圆顶与海岸天际线同样震撼。'],
+  ['马斯喀特','Muscat','阿曼','R','domes','gold','山海之间的白色古城，阿拉伯帆船在自然港湾里轻轻摇曳。'],
+  ['巴库','Baku','阿塞拜疆','R','skyline','dusk','里海之滨，火焰塔与 UNESCO 老城石墙构成强烈反差。'],
+  ['第比利斯','Tbilisi','格鲁吉亚','R','castle','dusk','库拉河两岸的木阳台老城与硫磺浴场，飘着葡萄酒与烤饼香。'],
+  ['埃里温','Yerevan','亚美尼亚','R','alpine','gold','亚拉腊雪山遥望的粉红色石城，咖啡馆与 cascade 阶梯层层向上。'],
+  ['阿斯塔纳','Astana','哈萨克斯坦','R','skyline','dawn','草原上拔起的未来主义新城，巴伊杰列克观景塔如金色蛋形。'],
+  ['塔什干','Tashkent','乌兹别克斯坦','R','domes','gold','蓝釉圆顶与瓷砖清真寺，让丝路重镇的色彩浓得像宝石。'],
+  ['赫尔辛基','Helsinki','芬兰','R','coast','dawn','波罗的海边的白色教堂与芬兰堡，极简设计渗透进每个街角。'],
+  ['奥斯陆','Oslo','挪威','R','coast','azure','峡湾尽头的首都，维格兰雕塑公园与蒙克美术馆安静相望。'],
+  ['雷克雅未克','Reykjavik','冰岛','R','aurora','night','世界最北的首都，冬季极光在彩色铁皮屋顶上方缓缓展开。'],
+  ['慕尼黑','Munich','德国','R','castle','azure','巴伐利亚的啤酒花园与宁芬堡宫，阿尔卑斯山就在城南。'],
+  ['法兰克福','Frankfurt','德国','R','skyline','dusk','美因河畔的银行天际线，老城 Römerberg 却仍保留中世纪山墙。'],
+  ['日内瓦','Geneva','瑞士','R','alpine','azure','莱芒湖畔的国际之城，大喷泉把水柱抛向阿尔卑斯晴空。'],
+  ['威尼斯','Venice','意大利','R','bridge','gold','运河代替街道，贡多拉穿过叹息桥，整座城像浮在泻湖上的梦。'],
+  ['佛罗伦萨','Florence','意大利','R','cathedral','gold','圣母百花大教堂的红砖穹顶统领全城，文艺复兴在街角随处可见。'],
+  ['塞维利亚','Seville','西班牙','R','domes','gold','安达卢西亚的橙花与弗拉门戈，西班牙大教堂与阿尔卡萨交相辉映。'],
+  ['布鲁塞尔','Brussels','比利时','R','modern','dusk','大广场的哥特市政厅与原子球塔，把欧盟的总部气质揉进老城。'],
+  ['渥太华','Ottawa','加拿大','R','castle','dawn','国会山矗立在渥太华河畔，秋天整座城市被枫叶染透。'],
+  ['温哥华','Vancouver','加拿大','R','alpine','azure','雪山、森林与太平洋同时压到城边，斯坦利公园步道绕海而行。'],
+  ['西雅图','Seattle','美国','R','skyline','dawn','太空针塔与雷尼尔雪山同框，咖啡香和雨雾是这座城的底色。'],
+  ['华盛顿','Washington, D.C.','美国','R','ancient','dawn','国家广场铺开纪念碑与博物馆群，樱花季把潮汐湖染成粉色。'],
+  ['迈阿密','Miami','美国','R','coast','azure','南海滩的装饰艺术建筑与加勒比海风，让拉丁节奏贯穿全年。'],
+  ['哈瓦那','Havana','古巴','R','coast','gold','老爷车驶过彩色斑驳的老城，海堤 Malecón 每晚都聚满音乐。'],
+  ['巴拿马城','Panama City','巴拿马','R','skyline','dusk','运河入口的摩天群背后，是殖民古城的石墙与热带红树。'],
+  ['波哥大','Bogotá','哥伦比亚','R','alpine','dawn','安第斯高原上的大城市，蒙塞拉特山与黄金博物馆值得一再驻足。'],
+  ['利马','Lima','秘鲁','R','coast','dusk','太平洋悬崖俯瞰老城广场，秘鲁料理让这座海港城声名远扬。'],
+  ['基多','Quito','厄瓜多尔','R','alpine','dawn','赤道附近的安第斯山城，老城白墙与教堂悬在陡峭山谷间。'],
+  ['圣地亚哥','Santiago','智利','R','alpine','azure','安第斯雪山作背景，圣卢西亚山与葡萄园把城市围在谷地里。'],
+  ['蒙得维的亚','Montevideo','乌拉圭','R','coast','azure','拉普拉塔河畔的慢城，老城与海滨大道都适合慢慢走。'],
+  ['巴西利亚','Brasília','巴西','R','modern','azure','规划之城如一架飞鸟，国会大厦的双碗与翅翼是现代主义宣言。'],
+  ['珀斯','Perth','澳大利亚','R','coast','azure','天鹅河穿过西澳首府，日落时分国王公园俯瞰全城与河面。'],
+  ['布里斯班','Brisbane','澳大利亚','R','coast','azure','布里斯班河绕城成弯，故事桥与南岸公园把亚热带日子过得舒展。'],
+  ['惠灵顿','Wellington','新西兰','R','coast','dawn','库克海峡畔的风都之城，缆车与山丘住宅层层俯瞰海港。'],
+  ['约翰内斯堡','Johannesburg','南非','R','skyline','gold','金矿起家的高原大城，桑顿的玻璃楼群映着高地晴空。'],
+  ['阿尔及尔','Algiers','阿尔及利亚','R','coast','azure','地中海边的白色阶梯城，卡斯巴老城层层叠向山顶。'],
+  ['突尼斯城','Tunis','突尼斯','R','domes','gold','蓝白小镇与麦地那集市，把迦太基的古意留到今天。'],
+  ['亚的斯亚贝巴','Addis Ababa','埃塞俄比亚','R','alpine','dawn','东非高原上两千多米的首都，咖啡仪式是城市最温柔的节奏。'],
+  ['达累斯萨拉姆','Dar es Salaam','坦桑尼亚','R','coast','azure','印度洋畔的港口之城，海风与桑给巴尔渡轮带来岛屿气息。'],
+
+  /* ---- U · 国家首都与代表性城市 ---- */
+  ['卢森堡市','Luxembourg','卢森堡','U','bridge','dawn','峡谷与石桥围出的小国首都，老城要塞俯瞰阿尔泽特河。'],
+  ['摩纳哥','Monte Carlo','摩纳哥','U','coast','azure','悬崖上的赌场与游艇港，把地中海的奢华压缩进两平方公里。'],
+  ['圣马力诺','San Marino','圣马力诺','U','castle','gold','三座塔楼立在蒂塔诺山顶，俯瞰亚平宁山丘与平原。'],
+  ['安道尔城','Andorra la Vella','安道尔','U','alpine','azure','比利牛斯山谷里的高山首府，冬季雪道与温泉相邻。'],
+  ['瓦莱塔','Valletta','马耳他','U','coast','gold','骑士团修筑的石灰岩要塞城，大港与双湾映着金色海面。'],
+  ['塔林','Tallinn','爱沙尼亚','U','castle','dusk','中世纪尖顶与城墙保存完好，老城像一页北欧童话。'],
+  ['里加','Riga','拉脱维亚','U','cathedral','dusk','道加瓦河畔的新艺术建筑与哥特尖塔并存，琥珀街巷很有味道。'],
+  ['维尔纽斯','Vilnius','立陶宛','U','castle','dawn','巴洛克老城蜿蜒起伏，圣安妮教堂的砖雕轻盈得像蕾丝。'],
+  ['萨拉热窝','Sarajevo','波黑','U','bridge','dusk','米利亚茨河穿过东西交会的老城，烤饼摊与清真寺相邻。'],
+  ['贝尔格莱德','Belgrade','塞尔维亚','U','bridge','dusk','萨瓦与多瑙河交汇处，卡莱梅格丹堡垒守望夜色与夜生活。'],
+  ['萨格勒布','Zagreb','克罗地亚','U','cathedral','dawn','上城教堂与下城市场由缆车相连，中央公园绿荫浓密。'],
+  ['卢布尔雅那','Ljubljana','斯洛文尼亚','U','bridge','azure','绿色小城被河流穿过，龙桥与城堡山都带着俏皮的童话感。'],
+  ['布拉迪斯拉发','Bratislava','斯洛伐克','U','castle','dusk','多瑙河畔的城堡俯瞰老城，红色屋顶铺成温和的拼图。'],
+  ['索非亚','Sofia','保加利亚','U','domes','dawn','维多利亚大教堂的金顶与里拉山遥望，温泉与公园遍布城中。'],
+  ['布加勒斯特','Bucharest','罗马尼亚','U','domes','dusk','议会宫的宏大与老城咖啡馆，把不同年代并置在一条街上。'],
+  ['明斯克','Minsk','白俄罗斯','U','modern','dawn','宽阔林荫大道与纪念性广场，构成工整而安静的城市秩序。'],
+  ['基辅','Kyiv','乌克兰','U','domes','gold','第聂伯河陡岸之上，金门与圣索菲亚大教堂见证千年历史。'],
+  ['地拉那','Tirana','阿尔巴尼亚','U','modern','azure','斯坎德培广场周围涂抹着明亮色彩，山丘环抱的年轻首都。'],
+  ['斯科普里','Skopje','北马其顿','U','bridge','dusk','瓦达尔河上石桥连起新旧两岸，巨型雕像与奥斯曼遗迹同框。'],
+  ['波德戈里察','Podgorica','黑山','U','bridge','azure','莫拉查河与里布尼察河交汇的低调首府，近处便是斯库台湖。'],
+  ['尼科西亚','Nicosia','塞浦路斯','U','ancient','gold','威尼斯城墙围住的老城，橄榄与海风透出地中海的从容。'],
+  ['耶路撒冷','Jerusalem','以色列','U','domes','gold','旧城石墙内三大宗教的圣迹相邻，金色圆顶在晨光里极醒目。'],
+  ['科威特城','Kuwait City','科威特','U','skyline','gold','波斯湾畔的高楼与古典清真寺并立，海风带着沙漠热量。'],
+  ['麦纳麦','Manama','巴林','U','skyline','dusk','海湾金融塔楼与巴林堡遗址，把古今并排摆在岛国首都。'],
+  ['萨那','Sana\'a','也门','U','ancient','gold','高山盆地里的老城以多层泥砖塔楼闻名，窗棂饰满白色石膏纹。'],
+  ['大马士革','Damascus','叙利亚','U','domes','gold','倭马亚清真寺与老城集市，被称作仍有人居住的最古老城市之一。'],
+  ['安卡拉','Ankara','土耳其','U','ancient','dawn','安纳托利亚高原上的首都，国父陵园与赫梯遗迹遥相呼应。'],
+  ['拉巴特','Rabat','摩洛哥','U','domes','azure','大西洋岸的白色首都，哈桑塔与乌达雅堡守着老城安静。'],
+  ['的黎波里','Tripoli','利比亚','U','ancient','gold','地中海南岸的古港，白色老城与罗马遗迹散落在海岸边。'],
+  ['喀土穆','Khartoum','苏丹','U','coast','gold','青尼罗河与白尼罗河在此交汇，沙漠热风穿过宽阔街巷。'],
+  ['阿斯马拉','Asmara','埃塞俄比亚','U','modern','dawn','高原上的“非洲小罗马”，装饰艺术建筑保存得出乎意料完整。'],
+  ['吉布提市','Djibouti','吉布提','U','coast','gold','亚丁湾与塔朱拉湾之间的要冲，背后是盐湖与火山地貌。'],
+  ['摩加迪沙','Mogadishu','索马里','U','coast','azure','印度洋白沙海岸与老城堡，见证过古老的海上贸易。'],
+  ['坎帕拉','Kampala','乌干达','U','alpine','dawn','七座山丘拼成的首都，卡苏比王陵与湖畔风光相映。'],
+  ['基加利','Kigali','卢旺达','U','alpine','azure','千丘之国里干净清亮的首都，山坡上层层是红土与香蕉林。'],
+  ['布琼布拉','Bujumbura','布隆迪','U','coast','azure','坦噶尼喀湖东岸的港口城，湖面辽阔得像一片内陆海。'],
+  ['金沙萨','Kinshasa','刚果（金）','U','coast','dusk','刚果河畔的巨型都会，音乐与市集撑起中非最鲜活的街景。'],
+  ['布拉柴维尔','Brazzaville','刚果（布）','U','coast','gold','与金沙萨隔河相望，河岸林荫道与圣安娜大教堂安静许多。'],
+  ['利伯维尔','Libreville','加蓬','U','coast','azure','赤道附近的几内亚湾港城，热带雨林就停在城郊。'],
+  ['雅温得','Yaoundé','喀麦隆','U','alpine','dawn','七座山丘上的首都，红土与热带花木把街区衬得层次分明。'],
+  ['阿布贾','Abuja','尼日利亚','U','modern','gold','规划新都坐落于中部高原，阿索岩如巨石立在城北。'],
+  ['拉各斯','Lagos','尼日利亚','U','coast','dusk','泻湖与大桥交错的西非大都会，音乐、时尚与创业热浪滚滚。'],
+  ['阿克拉','Accra','加纳','U','coast','azure','几内亚湾畔的滨海首都，独立门与黑色星旗勾勒国家记忆。'],
+  ['达喀尔','Dakar','塞内加尔','U','coast','azure','佛得角半岛伸入大西洋，戈雷岛的彩色房子记载着历史。'],
+  ['巴马科','Bamako','马里','U','coast','gold','尼日尔河静静流过，苏丹式泥建筑与撒哈拉风沙相接。'],
+  ['阿比让','Abidjan','科特迪瓦','U','coast','azure','泻湖环绕的西非大城，高原区玻璃楼与老城桥影同在。'],
+  ['瓦加杜古','Ouagadougou','布基纳法索','U','ancient','gold','非洲电影之都，干燥平原上的集市与手工织物格外鲜活。'],
+  ['尼亚美','Niamey','尼日尔','U','coast','gold','尼日尔河穿城而过，河洲与沙丘把撒哈拉边缘气象铺开。'],
+  ['恩贾梅纳','N\'Djamena','乍得','U','coast','gold','沙里河与洛贡河汇合处，干燥晴空下是典型的萨赫勒街景。'],
+  ['波多诺伏','Porto-Novo','贝宁','U','coast','gold','大西洋潟湖边的历史首都，王宫与巴西式老屋并存。'],
+  ['洛美','Lomé','多哥','U','coast','azure','几内亚湾的长滩与棕榈大道，让这座港口城节奏舒缓。'],
+  ['科纳克里','Conakry','几内亚','U','coast','azure','由一串岛屿连成的首都，大西洋浪花直接拍在城边。'],
+  ['弗里敦','Freetown','塞拉利昂','U','coast','azure','山与海之间的自由之城，白色灯塔与热带山坡相望。'],
+  ['蒙罗维亚','Monrovia','利比里亚','U','coast','azure','大西洋岸的西非港城，海风穿过梅苏拉多角的老街。'],
+  ['努瓦克肖特','Nouakchott','毛里塔尼亚','U','desert','gold','撒哈拉直抵大西洋的沙漠首都，盐与沙构成生活的底色。'],
+  ['温得和克','Windhoek','纳米比亚','U','alpine','dawn','高原上的清爽小城，德国殖民老建筑与非洲旷野近在咫尺。'],
+  ['哈博罗内','Gaborone','博茨瓦纳','U','alpine','azure','既有现代街区又保留传统村落气质，卡拉哈里在城外展开。'],
+  ['哈拉雷','Harare','津巴布韦','U','alpine','azure','高原花城，蓝花楹盛放时整条街道都笼在淡紫色里。'],
+  ['卢萨卡','Lusaka','赞比亚','U','alpine','dawn','维多利亚瀑布以南的绿城，宽阔大道两旁是紫葳与火焰树。'],
+  ['利隆圭','Lilongwe','马拉维','U','alpine','azure','新旧城分区清晰，湖风与高原阳光让城市显得安静舒展。'],
+  ['马普托','Maputo','莫桑比克','U','coast','azure','地图湾畔的葡语之城，铁火车站与海边公园都很出片。'],
+  ['塔那那利佛','Antananarivo','马达加斯加','U','alpine','dawn','高地上层层叠叠的红砖屋顶，是马达加斯加最有辨识度的剪影。'],
+  ['路易港','Port Louis','毛里求斯','U','coast','azure','印度洋岛国的首府，火山背景下的港口与多元市集热闹非凡。'],
+  ['维多利亚','Victoria','塞舌尔','U','island','azure','花岗岩巨石与椰林夹着小巧首府，印度洋蓝得近乎不真实。'],
+  ['马塞卢','Maseru','莱索托','U','alpine','dawn','“天空王国”里的高原首府，四周围绕着连绵山脊。'],
+  ['姆巴巴内','Mbabane','斯威士兰','U','alpine','azure','山间小城，周围是芦苇与草原环绕的古老王国腹地。'],
+  ['罗安达','Luanda','安哥拉','U','coast','azure','大西洋岸的葡语都会，海湾与新城高楼映着热带阳光。'],
+  ['渥太华·魁北克市','Quebec City','加拿大','U','castle','dawn','圣劳伦斯河畔的法式古城，芳堤娜城堡与石板街满是欧陆气息。'],
+  ['温哥华·维多利亚','Victoria, BC','加拿大','U','coast','azure','温哥华岛南端的花园城市，议会大厦与内港海鸥成群。'],
+  ['休斯敦','Houston','美国','U','skyline','dusk','航天城的天际线宽阔舒展，NASA 的火箭曾从这里走向月球。'],
+  ['拉斯维加斯','Las Vegas','美国','U','skyline','night','沙漠中的不夜城，霓虹、喷泉与巨型酒店堆叠出极致戏剧感。'],
+  ['新奥尔良','New Orleans','美国','U','coast','dusk','密西西比河口的法式街巷，爵士乐与铁艺阳台在夜色里摇摆。'],
+  ['凤凰城','Phoenix','美国','U','desert','gold','索诺兰沙漠里的阳光之城，仙人掌与峡谷环抱宽阔街区。'],
+  ['危地马拉城','Guatemala City','危地马拉','U','alpine','dawn','高原谷地中的中美洲大城，玛雅 textile 色彩在市集里流淌。'],
+  ['贝尔莫潘','Belmopan','伯利兹','U','alpine','azure','雨林环绕的规划小首都，玛雅遗迹与加勒比海都不算远。'],
+  ['特古西加尔巴','Tegucigalpa','洪都拉斯','U','alpine','dawn','群山夹出的首都，白色教堂与红瓦屋舍沿山坡铺开。'],
+  ['圣萨尔瓦多','San Salvador','萨尔瓦多','U','alpine','azure','火山脚下的中美洲城市，公园与彩绘墙点缀着老街。'],
+  ['马那瓜','Managua','尼加拉瓜','U','coast','gold','尼加拉瓜湖畔的湖城，火山轮廓与热带云常在远处同框。'],
+  ['圣何塞','San José','哥斯达黎加','U','alpine','azure','高原上的绿色首都，咖啡、国家剧院与雨林近在咫尺。'],
+  ['金斯敦','Kingston','牙买加','U','coast','azure','蓝山脚下的加勒比港城，雷鬼节奏从街头一直传到海边。'],
+  ['太子港','Port-au-Prince','海地','U','coast','gold','加勒比海湾环绕的山城，色彩浓烈的市集充满生活力。'],
+  ['圣多明各','Santo Domingo','多米尼加','U','coast','gold','加勒比海最古老的殖民城，石砌城墙与老教堂仍在。'],
+  ['拿骚','Nassau','巴哈马','U','island','azure','粉色沙滩与碧蓝浅海之外，老城的彩色街屋很上镜。'],
+  ['布里奇顿','Bridgetown','巴巴多斯','U','island','azure','加勒比海东缘的珊瑚岛首府，朗姆酒与板球是城市名片。'],
+  ['西班牙港','Port of Spain','特立尼达和多巴哥','U','coast','azure','北部山脉作背景，狂欢节的羽毛与钢鼓响彻港湾。'],
+  ['加拉加斯','Caracas','委内瑞拉','U','alpine','azure','安第斯海岸山脉间的谷地首都，山势陡峭、气候常年如春。'],
+  ['苏克雷','Sucre','玻利维亚','U','ancient','gold','白色殖民古城，被称作“美洲最白的城市”，历史中心完整。'],
+  ['亚松森','Asunción','巴拉圭','U','coast','dawn','巴拉圭河湾边的慢城，橘子树与老式总统府透出旧日气息。'],
+  ['乔治敦','Georgetown','圭亚那','U','coast','azure','大西洋畔的木质殖民建筑之城，背后是亚马逊雨林的入口。'],
+  ['帕拉马里博','Paramaribo','苏里南','U','coast','azure','荷兰殖民时期的木屋街区沿河铺展，森林与多元文化交融。'],
+  ['堪培拉','Canberra','澳大利亚','U','modern','azure','规划首都以国会三角与人工湖组织城市，安静得像一座花园。'],
+  ['阿德莱德','Adelaide','澳大利亚','U','coast','azure','阿德莱德山与托伦斯河夹着葡萄园之城，节日与美酒齐名。'],
+  ['苏瓦','Suva','斐济','U','island','azure','南太平洋岛国首府，热带雨常来，殖民老建筑与港湾相映。'],
+  ['莫尔兹比港','Port Moresby','巴布亚新几内亚','U','coast','gold','珊瑚海边的首都，背后是陡峭山脊与狂野热带地貌。'],
+  ['阿皮亚','Apia','萨摩亚','U','island','azure','乌波卢岛北岸的小城，教堂、市集与礁湖都在步行范围内。'],
+  ['努库阿洛法','Nuku\'alofa','汤加','U','island','azure','南太平洋王国首府，海港与王宫小城慢得让人忘记时间。'],
+  ['维拉港','Port Vila','瓦努阿图','U','island','azure','埃法特岛上的港湾城，火山、蓝湖与珊瑚礁环绕四周。'],
+  ['霍尼亚拉','Honiara','所罗门群岛','U','island','azure','瓜达尔卡纳尔岛北岸，二战遗迹与热带海岛并肩。'],
+  ['塔拉瓦','Tarawa','基里巴斯','U','island','azure','珊瑚环礁上的太平洋首府，绿松石泻湖一望无际。'],
+
+  /* ---- C · 小众而有趣的特色城 ---- */
+  ['因特拉肯','Interlaken','瑞士','C','alpine','azure','夹在图恩湖与布里恩茨湖之间，少女峰的雪线每天挂在窗前。'],
+  ['卢塞恩','Lucerne','瑞士','C','bridge','dawn','木桥、廊桥与皮拉图斯山，把湖光山色收进一座小巧老城。'],
+  ['哈尔施塔特','Hallstatt','奥地利','C','alpine','dawn','阿尔卑斯湖畔的盐矿小镇，尖顶教堂倒映在碧绿湖水里。'],
+  ['布拉诺','Burano','意大利','C','coast','azure','威尼斯外岛的彩色渔村，每栋房子都涂成糖果般明亮。'],
+  ['圣托里尼','Santorini','希腊','C','coast','azure','火山口悬崖上的蓝白小城，爱琴海日落被誉为最经典的一幕。'],
+  ['米科诺斯','Mykonos','希腊','C','coast','azure','风车、白墙与迷宫小巷，把基克拉泽群岛的明亮摊开在海风里。'],
+  ['罗滕堡','Rothenburg','德国','C','castle','gold','陶伯河上的中世纪小城，城墙与半木结构房屋保存得一丝不苟。'],
+  ['海德堡','Heidelberg','德国','C','bridge','dawn','内卡河畔的大学城，哲学家小径与古桥最适合慢慢散步。'],
+  ['布鲁日','Bruges','比利时','C','bridge','dawn','运河、钟楼与天鹅，被称作“北方威尼斯”的温柔水城。'],
+  ['辛特拉','Sintra','葡萄牙','C','castle','dawn','山丘上的彩宫与摩尔城堡藏在密林里，雾气一来便像梦境。'],
+  ['波尔图','Porto','葡萄牙','C','bridge','gold','杜罗河两岸的酒窖与路易一世大桥，波特酒的故乡厚重而温暖。'],
+  ['约克','York','英国','C','cathedral','dusk','罗马城墙与约克大教堂夹着肉铺街，雾气里像走回中世纪。'],
+  ['爱丁堡','Edinburgh','英国','C','castle','dusk','城堡岩与皇家英里大道，风笛与石墙一起把苏格兰气质拉满。'],
+  ['因弗内斯','Inverness','英国','C','aurora','dawn','尼斯河畔的苏格兰高地首府，往北便是苍茫荒原与湖光。'],
+  ['卑尔根','Bergen','挪威','C','coast','dawn','峡湾与布吕根彩色木屋，山坡缆车上来便是北海的辽阔。'],
+  ['特罗姆瑟','Tromsø','挪威','C','aurora','night','北极圈内的极光之都，峡湾、雪山与夜空绿带同时入画。'],
+  ['罗瓦涅米','Rovaniemi','芬兰','C','aurora','night','北极圈上的圣诞老人故乡，冬夜的雪与极光像童话布景。'],
+  ['阿坝·九寨沟','Jiuzhaigou','中国','C','alpine','azure','高原钙华海子层层叠蓝，彩林与雪山把山谷调成一幅画。'],
+  ['丽江','Lijiang','中国','C','ancient','dawn','雪山脚下的纳西古城，石板路、小桥与玉龙雪山遥遥相对。'],
+  ['敦煌','Dunhuang','中国','C','desert','gold','鸣沙山与月牙泉相守千年，莫高窟的壁画在戈壁深处发光。'],
+  ['喀什','Kashgar','中国','C','domes','gold','老城土墙与手工铜器铺交织，丝路集市的喧闹延续至今。'],
+  ['凤凰','Fenghuang','中国','C','bridge','dawn','沱江吊脚楼与晨雾里的跳岩，把湘西的灵秀写在水面。'],
+  ['奈良·宇治','Uji','日本','C','temples','dawn','抹茶之乡与平等院凤凰堂，宇治川的水声陪着古寺安静。'],
+  ['金泽','Kanazawa','日本','C','temples','dawn','兼六园、金箔工艺与忍者寺，北陆古城四季都有不同颜色。'],
+  ['箱根','Hakone','日本','C','alpine','dawn','富士山脚的温泉山谷，芦之湖上海盗船划过雾气。'],
+  ['庆州','Gyeongju','韩国','C','ancient','gold','新罗古都的王陵与佛寺散落田间，被称作“没有屋顶的博物馆”。'],
+  ['会安','Hoi An','越南','C','coast','gold','灯笼铺满的古镇与秋盆河，黄墙老屋在夜里格外温柔。'],
+  ['琅勃拉邦','Luang Prabang','老挝','C','temples','dawn','湄公河与南康河之间的佛寺小城，清晨布施安静而庄重。'],
+  ['蒲甘','Bagan','缅甸','C','ancient','gold','平原上数千座佛塔在晨雾中错落，热气球掠过塔尖。'],
+  ['巴厘岛·乌布','Ubud','印度尼西亚','C','temples','azure','梯田、猴林与手作村落，把巴厘岛最柔软的部分留在山谷里。'],
+  ['下降·公主港','Puerto Princesa','菲律宾','C','island','azure','巴拉望的地下河国家公园入口，石灰岩洞与碧海相邻。'],
+  ['薄荷岛','Bohol','菲律宾','C','island','azure','巧克力山与眼镜猴，让这座岛国小城带着奇妙地貌。'],
+  ['瓦纳卡','Wanaka','新西兰','C','alpine','azure','南岛湖畔的安静小镇，那棵孤独的树站在湖边成了地标。'],
+  ['皇后镇','Queenstown','新西兰','C','alpine','azure','瓦卡蒂普湖与卓越山脉围出的冒险之都，四季都适合抬头看山。'],
+  ['塔斯马尼亚·霍巴特','Hobart','澳大利亚','C','coast','dawn','南半球最南的首府，萨拉曼卡集市与惠灵顿山俯瞰德文特河。'],
+  ['拜伦湾','Byron Bay','澳大利亚','C','coast','azure','东海岸灯塔与海豚出没的湾区，冲浪板与背包客构成日常。'],
+  ['圣米格尔·德阿连德','San Miguel de Allende','墨西哥','C','ancient','gold','高原上的粉红石城，教堂尖顶与彩色街区满是艺术气息。'],
+  ['瓦哈卡','Oaxaca','墨西哥','C','ancient','gold','萨波特克遗迹与非洲裔、原住民风味交汇，是墨西哥的味道之都。'],
+  ['安提瓜','Antigua','危地马拉','C','ancient','dawn','三座火山环抱的殖民古城，鹅卵石街与拱廊在火山灰里更显旧。'],
+  ['库斯科','Cusco','秘鲁','C','ancient','gold','印加帝国的旧都，石墙缝隙严丝合缝，往东便是马丘比丘。'],
+  ['乌尤尼','Uyuni','玻利维亚','C','desert','dusk','雨季的盐沼把天空完整倒映在地面，步行如同走在云上。'],
+  ['瓦尔帕莱索','Valparaíso','智利','C','coast','dusk','陡坡上的彩色铁皮屋与缆车，诗人聂鲁达曾在此眺望太平洋。'],
+  ['巴塔哥尼亚·埃尔查尔滕','El Chaltén','阿根廷','C','alpine','dawn','菲茨罗伊峰脚下的徒步小镇，晨光把花岗岩染成炽红。'],
+  ['马丘比丘·热水镇','Aguas Calientes','秘鲁','C','alpine','dawn','安第斯山谷里的温泉小镇，是通往印加古城的最后一段路。'],
+  ['斯皮茨伯根·朗伊尔城','Longyearbyen','挪威','C','aurora','night','世界最北的常住小镇之一，极夜里有极光，夏天有午夜太阳。'],
+  ['法罗群岛·托尔斯港','Tórshavn','法罗群岛','C','coast','dawn','北大西洋草顶屋与陡峭海岛，云低得仿佛伸手可触。'],
+  ['戈雷岛','Gorée','塞内加尔','C','coast','azure','达喀尔外海的小岛，彩色老屋与历史纪念馆安静并列。'],
+  ['桑给巴尔·石头城','Zanzibar City','坦桑尼亚','C','coast','gold','印度洋上的丁香之岛，雕花木门与窄巷把斯瓦希里风味留住。'],
+  ['开普敦·弗里德堡','Franschhoek','南非','C','alpine','azure','山谷里的南非酒乡小镇，法式村名与葡萄园相映成趣。']
+];
+
+/* 星球卡：全部 UR */
+var PLANET_DATA = [
+  ['太阳','Sun','恒星 · G2V','sun','#fde047','太阳系的中心恒星，占全系质量 99.86%，核心氢聚变已稳定燃烧约 46 亿年。'],
+  ['水星','Mercury','类地行星','rocky','#b8b0a6','距太阳最近的行星，布满撞击坑，昼夜温差超过 600°C，几乎没有大气。'],
+  ['金星','Venus','类地行星','venus','#f5d08a','浓密二氧化碳大气造成失控温室效应，地表约 465°C，是夜空最亮的行星。'],
+  ['地球','Earth','类地行星','earth','#38bdf8','目前唯一已知孕育生命的星球，约 71% 表面被液态水覆盖，也是所有卡片的起点。'],
+  ['月球','Moon','天然卫星','moon','#e2e8f0','地球唯一的天然卫星，距地约 38.4 万公里，潮汐锁定使同一面始终朝向我们。'],
+  ['火星','Mars','类地行星','mars','#f87171','氧化铁尘埃染红整颗星球，拥有太阳系最高的奥林帕斯山与巨大水手谷。'],
+  ['木星','Jupiter','气态巨行星','gas','#e5b887','太阳系最大行星，质量超过其余七大行星总和两倍，大红斑风暴已持续数百年。'],
+  ['土星','Saturn','气态巨行星','saturn','#f3d9a4','以宽阔冰环闻名，平均密度比水还低；土卫六拥有浓密大气与甲烷湖泊。'],
+  ['天王星','Uranus','冰巨星','ice','#a5f3fc','自转轴倾斜约 98°，几乎躺着绕太阳公转，极区各有约 42 年极昼与极夜。'],
+  ['海王星','Neptune','冰巨星','ice','#60a5fa','距太阳最远的大行星，深蓝大气中刮着太阳系最快的风，时速可超 2000 公里。'],
+  ['冥王星','Pluto','矮行星','pluto','#d6c3b0','柯伊伯带著名矮行星，表面覆盖氮冰，心形「汤博区」是最醒目的标志。'],
+  ['比邻星 b','Proxima Centauri b','系外类地行星','exo','#fb7185','距地球约 4.24 光年的系外行星，位于半人马座比邻星的宜居带内。'],
+  ['TRAPPIST-1e','TRAPPIST-1e','系外类地行星','exo','#a78bfa','TRAPPIST-1 系统中的岩石行星，大小与地球接近，同样落在宜居带。'],
+  ['开普勒-186f','Kepler-186f','系外类地行星','exo','#67e8f9','约 500 光年外、首颗被确认位于宜居带内的地球尺寸系外行星。'],
+  ['HD 189733 b','HD 189733 b','系外热木星','exo','#3b82f6','距地约 64 光年的蓝色热木星，大气中硅酸盐颗粒如玻璃雨般横扫。']
+];
+
+/* ============================================================
+ * 卡牌构建
+ * ============================================================ */
+var LEVELS=['C','U','R','RR','SR','HR','UR'];
+var LEVEL_CN={C:'普通 · COMMON',U:'非凡 · UNCOMMON',R:'稀有 · RARE',RR:'双重稀有 · DOUBLE RARE',SR:'超级稀有 · SUPER RARE',HR:'超稀有 · HYPER RARE',UR:'究极稀有 · ULTRA RARE'};
+var LEVEL_STARS={C:'★',U:'★★',R:'★★★',RR:'★★★★',SR:'★★★★☆',HR:'★★★★★',UR:'★★★★★+'};
+var CARDS=[], BY_KEY={};
+CITY_DATA.forEach(function(r,i){
+  var c={id:'c'+(i+1),key:'C|'+r[0]+'|'+r[2],kind:'city',zh:r[0],en:r[1],country:r[2],level:r[3],scene:r[4],sky:r[5],desc:r[6],no:i+1};
+  CARDS.push(c); BY_KEY[c.key]=c;
+});
+PLANET_DATA.forEach(function(r,i){
+  var c={id:'p'+(i+1),key:'P|'+r[0],kind:'planet',zh:r[0],en:r[1],country:r[2],level:'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:CITY_DATA.length+i+1};
+  CARDS.push(c); BY_KEY[c.key]=c;
+});
+var BY_ID={}, BY_LEVEL={};
+CARDS.forEach(function(c){ BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c); });
+LEVELS.forEach(function(l){ if(!BY_LEVEL[l]) BY_LEVEL[l]=[]; });
+
+/* ============================================================
+ * 工具
+ * ============================================================ */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function hexRgb(h){var n=parseInt(String(h).replace('#',''),16);return[n>>16&255,n>>8&255,n&255];}
+function rgba(h,a){var v=hexRgb(h);return'rgba('+v[0]+','+v[1]+','+v[2]+','+a+')';}
+function seeded(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return function(){h+=0x6D2B79F5;var t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
+function pad(n,w){var s=String(n);while(s.length<w)s='0'+s;return s;}
+
+/* ============================================================
+ * 高分辨率卡面插画（900×600，约 3× 显示密度）
+ * ============================================================ */
+var ART_CACHE={};
+var SKIES={
+  night:['#050a1c','#101d47','#26335f','#fde68a',true],
+  dusk:['#131129','#432852','#c16a6b','#fbbf24',false],
+  dawn:['#162744','#4d6b91','#e7b48e','#fff1c1',false],
+  azure:['#0c3c6b','#2383b8','#8fd3e8','#fff7d6',false],
+  gold:['#24152b','#7c3f4a','#e49b54','#fde68a',false],
+  rose:['#251233','#7b3567','#e88aa4','#ffe4e6',false],
+  teal:['#082433','#146b78','#5cc0be','#fef3c7',false],
+  aurora:['#030b1d','#0c3452','#176b78','#a7f3d0',true],
+  sand:['#2b1f18','#8a5a3c','#dfae72','#fff0c2',false],
+  space:['#02040c','#0a1024','#1c2044','#e0f2fe',true]
+};
+function skyColors(c){return SKIES[c.sky]||SKIES.azure;}
+function paintSky(g,c,rnd){
+  var sk=skyColors(c), W=900,H=600;
+  var gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,sk[0]);gr.addColorStop(.46,sk[1]);gr.addColorStop(.82,sk[2]);gr.addColorStop(1,sk[3]);
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  if(sk[4]){
+    for(var s=0;s<190;s++){
+      var sx=rnd()*W,sy=rnd()*H*.72,sr=.4+rnd()*1.5;
+      g.fillStyle='rgba(226,240,255,'+(.18+rnd()*.72).toFixed(2)+')';
+      g.beginPath();g.arc(sx,sy,sr,0,6.283);g.fill();
+    }
+  }
+  if(c.scene==='aurora'){
+    for(var a=0;a<4;a++){
+      var ag=g.createLinearGradient(0,60+a*30,0,300+a*20);
+      ag.addColorStop(0,'rgba(52,211,153,0)');ag.addColorStop(.45,'rgba(52,211,153,'+(.16+a*.03)+')');ag.addColorStop(1,'rgba(103,232,249,0)');
+      g.fillStyle=ag;g.beginPath();
+      g.moveTo(0,80+a*34);
+      for(var x=0;x<=W;x+=30)g.lineTo(x,80+a*34+Math.sin(x*.008+a*1.3)*42+Math.cos(x*.003)*26);
+      g.lineTo(W,310+a*20);g.lineTo(0,310+a*20);g.closePath();g.fill();
+    }
+  }
+  // 日/月
+  var sunX=140+rnd()*620,sunY=95+rnd()*140,sunR=26+rnd()*22;
+  var sg=g.createRadialGradient(sunX,sunY,2,sunX,sunY,sunR*4.2);
+  sg.addColorStop(0,rgba(sk[3],.72));sg.addColorStop(.28,rgba(sk[3],.24));sg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=sg;g.beginPath();g.arc(sunX,sunY,sunR*4.2,0,6.283);g.fill();
+  g.fillStyle=sk[3];g.beginPath();g.arc(sunX,sunY,sunR,0,6.283);g.fill();
+  // 云带
+  for(var cl=0;cl<7;cl++){
+    var cy=90+rnd()*220,cx=rnd()*W,cw=90+rnd()*180,ch=10+rnd()*18;
+    g.fillStyle='rgba(255,255,255,'+(.05+rnd()*.1).toFixed(2)+')';
+    g.beginPath();g.ellipse(cx,cy,cw,ch,0,0,6.283);g.fill();
+  }
+}
+function paintBackdrop(g,c,rnd,water){
+  var W=900,H=600;
+  // 远山
+  g.fillStyle='rgba(8,14,30,.34)';g.beginPath();g.moveTo(0,410);
+  for(var x=0;x<=W;x+=45)g.lineTo(x,368-rnd()*46+Math.sin(x*.007)*18);
+  g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill();
+  g.fillStyle='rgba(6,10,22,.5)';g.beginPath();g.moveTo(0,440);
+  for(var x2=0;x2<=W;x2+=36)g.lineTo(x2,408-rnd()*30+Math.cos(x2*.01)*10);
+  g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill();
+  // 地面 / 水面
+  var gy=water?455:452;
+  var fg=g.createLinearGradient(0,gy,0,H);
+  if(water){fg.addColorStop(0,'rgba(14,60,92,.92)');fg.addColorStop(1,'rgba(4,16,34,.98)');}
+  else{fg.addColorStop(0,'rgba(16,20,38,.94)');fg.addColorStop(1,'rgba(5,7,16,.99)');}
+  g.fillStyle=fg;g.fillRect(0,gy,W,H-gy);
+  if(water){
+    for(var w=0;w<24;w++){
+      var wy=gy+8+rnd()*(H-gy-12),wx=rnd()*W,ww=20+rnd()*90;
+      g.strokeStyle='rgba(186,230,253,'+(.06+rnd()*.15).toFixed(2)+')';g.lineWidth=1+rnd()*1.4;
+      g.beginPath();g.moveTo(wx,wy);g.lineTo(wx+ww,wy);g.stroke();
+    }
+  }
+}
+function building(g,x,base,w,h,rnd,col,lit){
+  g.fillStyle=col;
+  g.fillRect(x,base-h,w,h);
+  if(rnd()>.55){
+    g.beginPath();g.moveTo(x,base-h);g.lineTo(x+w/2,base-h-w*.42);g.lineTo(x+w,base-h);g.closePath();g.fill();
+  }
+  if(lit){
+    var cols=Math.max(2,Math.floor(w/9)),rows=Math.max(2,Math.floor(h/13));
+    for(var r=0;r<rows;r++)for(var cc=0;cc<cols;cc++){
+      if(rnd()>.52)continue;
+      g.fillStyle='rgba(253,230,138,'+(.35+rnd()*.55).toFixed(2)+')';
+      g.fillRect(x+3+cc*(w-6)/cols,base-h+5+r*(h-9)/rows,Math.max(2,(w-6)/cols-3),Math.max(2,(h-9)/rows-4));
+    }
+  }
+}
+function skyline(g,c,rnd,water){
+  var base=water?468:465;
+  for(var i=0;i<26;i++){
+    var x=i*36-10+rnd()*12,w=22+rnd()*26,h=55+rnd()*175;
+    if(i>=10&&i<=16)h+=45+rnd()*130;
+    building(g,x,base,w,h,rnd,i%3===0?'#0b152c':'#101d38',true);
+  }
+  // 地标尖塔
+  var tx=430+rnd()*60;
+  g.fillStyle='#132445';g.fillRect(tx,base-340,16,340);
+  g.beginPath();g.moveTo(tx-2,base-340);g.lineTo(tx+8,base-410);g.lineTo(tx+18,base-340);g.closePath();g.fill();
+  g.strokeStyle='rgba(103,232,249,.6)';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(tx+8,base-410);g.lineTo(tx+8,base-455);g.stroke();
+}
+function spire(g,c,rnd){
+  var base=462;
+  for(var i=0;i<20;i++)building(g,i*46-8,base,30+rnd()*16,50+rnd()*120,rnd,'#0e1a34',true);
+  var x=450;
+  g.fillStyle='#16284c';g.beginPath();g.moveTo(x-30,base);g.lineTo(x-14,base-260);g.lineTo(x+14,base-260);g.lineTo(x+30,base);g.closePath();g.fill();
+  g.fillStyle='#1f3863';g.fillRect(x-48,base-255,96,18);g.fillRect(x-36,base-185,72,12);
+  g.fillStyle='#e2e8f0';g.beginPath();g.moveTo(x-9,base-260);g.lineTo(x,base-360);g.lineTo(x+9,base-260);g.closePath();g.fill();
+  g.fillStyle='rgba(253,224,71,.9)';g.beginPath();g.arc(x,base-362,3,0,6.283);g.fill();
+}
+function pyramid(g,c,rnd){
+  g.fillStyle='#b98a55';g.beginPath();g.moveTo(0,470);g.lineTo(240,470);g.lineTo(150,390);g.closePath();g.fill();
+  g.fillStyle='#e3b87d';g.beginPath();g.moveTo(250,470);g.lineTo(620,470);g.lineTo(435,215);g.closePath();g.fill();
+  g.fillStyle='#8c6239';g.beginPath();g.moveTo(435,215);g.lineTo(620,470);g.lineTo(470,470);g.closePath();g.fill();
+  g.fillStyle='#d2a46c';g.beginPath();g.moveTo(560,470);g.lineTo(865,470);g.lineTo(715,320);g.closePath();g.fill();
+  for(var i=0;i<7;i++)g.strokeStyle='rgba(92,58,30,.18)',g.lineWidth=1,g.beginPath(),g.moveTo(435-40-i*30,215+37*(i+1)),g.lineTo(620-i*30,470),g.stroke();
+}
+function ancient(g,c,rnd){
+  var base=462;
+  for(var i=0;i<6;i++){
+    var x=170+i*98;
+    g.fillStyle='#d6c3a5';g.fillRect(x,base-190,34,190);
+    g.fillStyle='#b5a083';g.fillRect(x+34,base-190,8,190);
+    g.fillStyle='#e6d6ba';g.fillRect(x-6,base-202,54,14);g.fillRect(x-4,base-8,50,10);
+  }
+  g.fillStyle='#c8b394';g.fillRect(140,base-216,660,18);
+  g.fillStyle='#e0cdae';g.beginPath();g.moveTo(130,base-216);g.lineTo(470,base-252);g.lineTo(810,base-216);g.closePath();g.fill();
+}
+function bridge(g,c,rnd,water){
+  var base=water?462:462;
+  for(var i=0;i<16;i++)building(g,i*58-10,base,34+rnd()*18,40+rnd()*110,rnd,'#0e1b33',true);
+  g.strokeStyle='#e2e8f0';g.lineWidth=7;
+  g.beginPath();g.moveTo(60,base-120);g.lineTo(240,base-120);g.moveTo(660,base-120);g.lineTo(840,base-120);g.stroke();
+  g.fillStyle='#d8dee9';g.fillRect(240,base-300,18,300);g.fillRect(642,base-300,18,300);
+  g.fillRect(220,base-300,60,14);g.fillRect(620,base-300,60,14);
+  g.strokeStyle='rgba(226,232,240,.75)';g.lineWidth=2;
+  for(var k=0;k<=16;k++){
+    var x=245+k*25,dd=Math.abs(k-8)/8;
+    g.beginPath();g.moveTo(x,base-294+dd*dd*170);g.lineTo(x,base-120);g.stroke();
+  }
+  g.fillStyle='#1b2946';g.fillRect(0,base-120,900,14);
+}
+function domes(g,c,rnd){
+  var base=462;
+  for(var i=0;i<14;i++)building(g,i*66-10,base,40+rnd()*20,40+rnd()*100,rnd,'#16233d',true);
+  g.fillStyle='#142647';g.fillRect(260,base-165,380,165);
+  g.fillStyle='#1a325c';g.beginPath();g.arc(450,base-165,140,Math.PI,0);g.fill();
+  g.fillStyle='#2b4978';g.beginPath();g.arc(450,base-165,110,Math.PI,0);g.fill();
+  g.fillStyle='#cbd5e1';g.fillRect(446,base-335,8,42);
+  g.beginPath();g.arc(450,base-335,8,0,6.283);g.fill();
+  [180,720].forEach(function(x){
+    g.fillStyle='#1b2f52';g.fillRect(x-14,base-270,28,270);
+    g.beginPath();g.arc(x,base-270,14,Math.PI,0);g.fill();
+    g.fillRect(x-3,base-320,6,52);
+  });
+}
+function temples(g,c,rnd){
+  var base=462;
+  for(var i=0;i<16;i++)building(g,i*58-8,base,32+rnd()*20,35+rnd()*90,rnd,'#132037',true);
+  for(var t=0;t<3;t++){
+    var y=base-60-t*62,w=330-t*50;
+    g.fillStyle='#8c2f34';g.fillRect(450-w/2,y-34,w,14);
+    g.beginPath();g.moveTo(450-w/2-20,y-34);g.lineTo(450-w/2,y-62);g.lineTo(450+w/2,y-62);g.lineTo(450+w/2+20,y-34);g.closePath();g.fill();
+    g.fillStyle='#d1a45a';g.fillRect(450-w/2+14,y-20,w-28,20);
+  }
+  g.fillStyle='#fde68a';g.beginPath();g.arc(450,base-274,7,0,6.283);g.fill();
+}
+function pagoda(g,c,rnd){
+  var base=462;
+  for(var i=0;i<18;i++)building(g,i*52-8,base,28+rnd()*18,35+rnd()*95,rnd,'#14223a',true);
+  for(var t=0;t<5;t++){
+    var y=base-50-t*55,w=250-t*34;
+    g.fillStyle='#b54546';g.fillRect(450-w/2,y-28,w,12);
+    g.beginPath();g.moveTo(450-w/2-18,y-28);g.lineTo(450-w/2,y-50);g.lineTo(450+w/2,y-50);g.lineTo(450+w/2+18,y-28);g.closePath();g.fill();
+    g.fillStyle='#e0c48b';g.fillRect(450-w/2+18,y-16,w-36,16);
+  }
+  g.fillStyle='#fde68a';g.fillRect(448,base-335,4,35);
+  for(var p=0;p<12;p++){
+    g.fillStyle='rgba(251,182,206,'+(.25+rnd()*.4).toFixed(2)+')';
+    g.beginPath();g.arc(80+rnd()*740,100+rnd()*300,2+rnd()*3,0,6.283);g.fill();
+  }
+}
+function coast(g,c,rnd){
+  var base=462;
+  g.fillStyle='#101d34';g.beginPath();g.moveTo(0,base);g.lineTo(0,360);
+  for(var x=0;x<=640;x+=40)g.lineTo(x,330+rnd()*30);
+  g.lineTo(640,base);g.closePath();g.fill();
+  for(var i=0;i<11;i++)building(g,20+i*56,base-20,34+rnd()*16,45+rnd()*120,rnd,'#162a4c',true);
+  // 帆船
+  g.fillStyle='#e2e8f0';g.beginPath();g.moveTo(720,455);g.lineTo(780,455);g.lineTo(768,468);g.lineTo(732,468);g.closePath();g.fill();
+  g.beginPath();g.moveTo(750,455);g.lineTo(750,375);g.lineTo(790,445);g.closePath();g.fill();
+}
+function alpine(g,c,rnd){
+  var base=462;
+  g.fillStyle='rgba(226,232,240,.92)';g.beginPath();g.moveTo(0,base);g.lineTo(180,230);g.lineTo(320,360);g.lineTo(470,160);g.lineTo(650,350);g.lineTo(790,240);g.lineTo(900,base);g.closePath();g.fill();
+  g.fillStyle='#1e3a5f';g.beginPath();g.moveTo(0,base);g.lineTo(180,230);g.lineTo(255,320);g.lineTo(190,360);g.lineTo(340,420);g.lineTo(470,160);g.lineTo(560,330);g.lineTo(650,350);g.lineTo(790,240);g.lineTo(900,base);g.closePath();g.fill();
+  for(var i=0;i<14;i++)building(g,i*66-10,base,30+rnd()*20,26+rnd()*46,rnd,'#14203a',true);
+}
+function desert(g,c,rnd){
+  g.fillStyle='#c08a58';g.beginPath();g.moveTo(0,440);g.quadraticCurveTo(240,360,470,430);g.quadraticCurveTo(700,470,900,380);g.lineTo(900,600);g.lineTo(0,600);g.fill();
+  g.fillStyle='#8d5d3a';g.beginPath();g.moveTo(0,480);g.quadraticCurveTo(300,420,600,478);g.quadraticCurveTo(780,500,900,460);g.lineTo(900,600);g.lineTo(0,600);g.fill();
+  for(var i=0;i<10;i++)building(g,80+i*76,455,38+rnd()*22,30+rnd()*65,rnd,'#b98a63',false);
+}
+function castle(g,c,rnd){
+  var base=462;
+  g.fillStyle='#17243f';g.beginPath();g.moveTo(0,base);g.lineTo(180,390);g.lineTo(720,390);g.lineTo(900,base);g.closePath();g.fill();
+  g.fillStyle='#263854';g.fillRect(280,base-140,340,140);
+  [270,395,540,620].forEach(function(x,i){
+    var h=i===1||i===2?230:170;
+    g.fillStyle='#2d4262';g.fillRect(x,base-h,52,h);
+    g.fillStyle='#16233c';g.beginPath();g.moveTo(x-6,base-h);g.lineTo(x+26,base-h-46);g.lineTo(x+58,base-h);g.closePath();g.fill();
+    g.fillStyle='#ef4444';g.fillRect(x+24,base-h-72,3,28);g.beginPath();g.moveTo(x+27,base-h-72);g.lineTo(x+46,base-h-66);g.lineTo(x+27,base-h-58);g.closePath();g.fill();
+  });
+}
+function cathedral(g,c,rnd){
+  var base=462;
+  for(var i=0;i<16;i++)building(g,i*58-8,base,32+rnd()*18,35+rnd()*90,rnd,'#13203a',true);
+  g.fillStyle='#243657';g.fillRect(330,base-195,240,195);
+  [350,450,550].forEach(function(x,i){
+    var top=base-(i===1?360:300);
+    g.fillStyle='#2b4066';g.fillRect(x-18,base-195,36,base-195-top<0?195:195);
+    g.fillStyle='#2b4066';g.fillRect(x-18,top,36,base-195-top);
+    g.beginPath();g.moveTo(x-22,top);g.lineTo(x,top-70);g.lineTo(x+22,top);g.closePath();g.fill();
+  });
+  g.fillStyle='#fbbf24';g.beginPath();g.arc(450,base-130,18,0,6.283);g.fill();
+}
+function modern(g,c,rnd){
+  var base=462;
+  for(var i=0;i<18;i++)building(g,i*52-8,base,30+rnd()*20,45+rnd()*140,rnd,'#101c35',true);
+  g.fillStyle='#20365c';g.beginPath();g.moveTo(320,base);g.lineTo(350,base-250);g.lineTo(550,base-250);g.lineTo(580,base);g.closePath();g.fill();
+  g.fillStyle='rgba(103,232,249,.55)';g.fillRect(350,base-250,200,10);
+}
+function island(g,c,rnd){
+  g.fillStyle='#1a5f6d';g.beginPath();g.ellipse(450,470,340,26,0,0,6.283);g.fill();
+  g.fillStyle='#c9a96e';g.beginPath();g.moveTo(170,470);g.quadraticCurveTo(450,380,730,470);g.closePath();g.fill();
+  g.fillStyle='#2d7a5e';g.beginPath();g.moveTo(210,470);g.quadraticCurveTo(450,370,690,470);g.closePath();g.fill();
+  // 棕榈
+  [300,600].forEach(function(x){
+    g.strokeStyle='#6b4a2f';g.lineWidth=7;g.beginPath();g.moveTo(x,470);g.quadraticCurveTo(x+8,420,x+18,390);g.stroke();
+    for(var a=0;a<6;a++){var ang=-Math.PI+a*.5;g.strokeStyle='#166534';g.lineWidth=5;g.beginPath();g.moveTo(x+18,390);g.quadraticCurveTo(x+18+Math.cos(ang)*40,380+Math.sin(ang)*20,x+18+Math.cos(ang)*66,395+Math.sin(ang)*32);g.stroke();}
+  });
+}
+function auroraTown(g,c,rnd){
+  aurora(g,c,rnd);
+  g.fillStyle='rgba(226,232,240,.88)';g.beginPath();g.moveTo(0,600);g.lineTo(0,440);g.lineTo(300,410);g.lineTo(620,445);g.lineTo(900,415);g.lineTo(900,600);g.closePath();g.fill();
+  for(var i=0;i<12;i++)building(g,40+i*70,470,32+rnd()*20,26+rnd()*40,rnd,'#263a55',true);
+}
+var SCENE={skyline:skyline,spire:spire,pyramid:pyramid,ancient:ancient,bridge:bridge,domes:domes,temples:temples,pagoda:pagoda,coast:coast,alpine:alpine,desert:desert,castle:castle,cathedral:cathedral,modern:modern,island:island,aurora:auroraTown};
+function drawCityArt(g,c,rnd){
+  var W=900,H=600;
+  paintSky(g,c,rnd);
+  var water=c.scene==='coast'||c.scene==='bridge'||c.scene==='island';
+  (SCENE[c.scene]||skyline)(g,c,rnd,water);
+  paintBackdrop(g,c,rnd,water);
+  if(water){
+    // 灯火倒影
+    for(var i=0;i<30;i++){
+      var x=rnd()*W,y=470+rnd()*110;
+      g.fillStyle='rgba(253,224,71,'+(.1+rnd()*.3).toFixed(2)+')';
+      g.fillRect(x,y,2+rnd()*12,1+rnd()*2);
+    }
+  }
+  // 前景氛围光
+  var vg=g.createRadialGradient(450,300,120,450,300,560);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(2,5,14,.46)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+}
+function drawPlanetArt(g,c,rnd){
+  var W=900,H=600,cx=450,cy=300,r=185;
+  paintSky(g,c,rnd);
+  // 星云
+  for(var n=0;n<9;n++){
+    var nx=rnd()*W,ny=rnd()*H,nr=100+rnd()*200,col=['#4f7cff','#a78bfa','#67e8f9','#f472b6'][n%4];
+    var ng=g.createRadialGradient(nx,ny,0,nx,ny,nr);
+    ng.addColorStop(0,rgba(col,.16));ng.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=ng;g.beginPath();g.arc(nx,ny,nr,0,6.283);g.fill();
+  }
+  var col=c.color||'#67e8f9';
+  // 光晕
+  var halo=g.createRadialGradient(cx,cy,r*.75,cx,cy,r*2.1);
+  halo.addColorStop(0,rgba(col,c.scene==='sun'?.65:.32));halo.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=halo;g.beginPath();g.arc(cx,cy,r*2.1,0,6.283);g.fill();
+  // 土星环后层
+  if(c.scene==='saturn'){
+    g.strokeStyle='rgba(243,217,164,.5)';g.lineWidth=32;
+    g.beginPath();g.ellipse(cx,cy,r*1.85,r*.48,-.32,0,6.283);g.stroke();
+    g.strokeStyle='rgba(255,245,220,.28)';g.lineWidth=10;
+    g.beginPath();g.ellipse(cx,cy,r*2.12,r*.55,-.32,0,6.283);g.stroke();
+  }
+  // 球体
+  var bg=g.createRadialGradient(cx-r*.32,cy-r*.34,r*.06,cx,cy,r*1.04);
+  bg.addColorStop(0,c.scene==='sun'?'#fffbeb':rgba(col,1));
+  bg.addColorStop(.5,rgba(col,.85));
+  bg.addColorStop(1,'rgba(8,12,26,.96)');
+  g.fillStyle=bg;g.beginPath();g.arc(cx,cy,r,0,6.283);g.fill();
+  g.save();g.beginPath();g.arc(cx,cy,r,0,6.283);g.clip();
+  if(c.scene==='earth'){
+    g.fillStyle='rgba(52,211,153,.66)';
+    g.beginPath();g.ellipse(cx-65,cy-50,74,42,-.4,0,6.283);g.fill();
+    g.beginPath();g.ellipse(cx+58,cy+42,52,68,.5,0,6.283);g.fill();
+    g.beginPath();g.ellipse(cx+18,cy-90,38,22,.2,0,6.283);g.fill();
+    g.fillStyle='rgba(255,255,255,.35)';
+    for(var k=0;k<5;k++)g.beginPath();g.ellipse(cx-100+k*65,cy-60+k*38,95,14,-.18,0,6.283),g.fill();
+  }else if(c.scene==='moon'||c.scene==='rocky'||c.scene==='pluto'){
+    g.fillStyle='rgba(15,23,42,.25)';
+    g.beginPath();g.ellipse(cx-56,cy-35,60,42,-.3,0,6.283);g.fill();
+    for(var q=0;q<24;q++){
+      var a=rnd()*6.283,d=Math.sqrt(rnd())*r,px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d,cr=4+rnd()*16;
+      g.fillStyle='rgba(15,23,42,.18)';g.beginPath();g.arc(px,py,cr,0,6.283);g.fill();
+      g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1.2;g.beginPath();g.arc(px,py,cr,0,6.283);g.stroke();
+    }
+    if(c.scene==='pluto'){
+      g.fillStyle='rgba(255,248,235,.7)';
+      g.beginPath();g.moveTo(cx,cy-10);g.bezierCurveTo(cx-90,cy-110,cx-120,cy+40,cx,cy+100);g.bezierCurveTo(cx+120,cy+40,cx+90,cy-110,cx,cy-10);g.fill();
+    }
+  }else if(c.scene==='gas'||c.scene==='saturn'||c.scene==='ice'){
+    for(var b=-5;b<=5;b++){
+      g.fillStyle=b%2===0?'rgba(255,246,225,.44)':'rgba(35,25,48,.34)';
+      g.beginPath();g.ellipse(cx,cy+b*r*.19,r*1.1,r*(c.scene==='gas'?.085:.055),0,0,6.283);g.fill();
+    }
+    if(c.scene==='gas'){
+      g.fillStyle='rgba(220,96,72,.85)';g.beginPath();g.ellipse(cx+70,cy+48,38,22,-.15,0,6.283);g.fill();
+    }
+  }else if(c.scene==='sun'){
+    for(var f=0;f<60;f++){
+      g.fillStyle='rgba(255,255,255,'+(.12+rnd()*.3).toFixed(2)+')';
+      g.beginPath();g.arc(cx+(rnd()-.5)*r*1.7,cy+(rnd()-.5)*r*1.7,4+rnd()*20,0,6.283);g.fill();
+    }
+  }else{
+    for(var e=0;e<7;e++){
+      g.fillStyle='rgba(255,255,255,'+(.06+rnd()*.14).toFixed(2)+')';
+      g.beginPath();g.ellipse(cx+(rnd()-.5)*r,cy+(rnd()-.5)*r,r*.5,r*.12,(rnd()-.5)*.8,0,6.283);g.fill();
+    }
+  }
+  var sh=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+  sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.55,'rgba(2,6,16,.16)');sh.addColorStop(1,'rgba(2,6,16,.78)');
+  g.fillStyle=sh;g.fillRect(cx-r,cy-r,r*2,r*2);
+  g.restore();
+  // 土星环前层
+  if(c.scene==='saturn'){
+    g.strokeStyle='rgba(250,228,188,.82)';g.lineWidth=32;
+    g.beginPath();g.ellipse(cx,cy,r*1.85,r*.48,-.32,0,Math.PI);g.stroke();
+    g.strokeStyle='rgba(255,245,220,.45)';g.lineWidth=10;
+    g.beginPath();g.ellipse(cx,cy,r*2.12,r*.55,-.32,0,Math.PI);g.stroke();
+  }
+  g.strokeStyle=rgba(col,.7);g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,r,0,6.283);g.stroke();
+  // 星芒
+  for(var st=0;st<16;st++){
+    g.fillStyle='rgba(255,255,255,'+(.35+rnd()*.6).toFixed(2)+')';
+    var sx=rnd()*W,sy=rnd()*H,sr=.5+rnd()*1.8;
+    g.beginPath();g.arc(sx,sy,sr,0,6.283);g.fill();
+  }
+}
+function makeCardArt(c){
+  if(ART_CACHE[c.id])return ART_CACHE[c.id];
+  var cv=document.createElement('canvas');cv.width=900;cv.height=600;
+  var g=cv.getContext('2d'),rnd=seeded('siyyy-card-'+c.id);
+  if(c.kind==='planet')drawPlanetArt(g,c,rnd);else drawCityArt(g,c,rnd);
+  var url=cv.toDataURL('image/png');ART_CACHE[c.id]=url;return url;
+}
+
+/* ============================================================
+ * 卡牌 HTML
+ * ============================================================ */
+function cardHTML(c,locked){
+  var meta=c.kind==='planet'?['星球卡',c.country]:['城市卡',c.country];
+  var stat2=c.kind==='planet'?'UR 星球':'CITY';
+  var img=locked?'':makeCardArt(c);
+  return '<div class="pcard r-'+c.level+(locked?' locked':'')+'">'+
+    '<div class="pcard-inner">'+
+      '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+'<em>'+esc(locked?'':c.en)+'</em></span>'+
+      '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
+      '<div class="pc-art">'+(img?'<img src="'+img+'" alt="'+esc(c.zh)+'插画">':'')+
+      '<span class="pc-atag">'+esc(meta[0])+' · '+esc(locked?'???':meta[1])+'</span>'+
+      '<span class="pc-ano">No.'+pad(c.no,3)+'</span></div>'+
+      '<div class="pc-body">'+
+        '<div class="pc-meta"><span>✦ '+esc(locked?'UNKNOWN':c.zh)+'</span><span>'+esc(locked?'???':c.en)+'</span></div>'+
+        '<p class="pc-desc">'+esc(locked?'尚未收录这张卡牌，去抽卡试试运气吧。':c.desc)+'</p>'+
+        '<div class="pc-stats"><span>类别 <b>'+(c.kind==='planet'?'星球':'城市')+'</b></span>'+
+        '<span>'+(c.kind==='planet'?'归属':'地区')+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
+        '<span>编号 <b>'+pad(c.no,3)+'</b></span></div>'+
+      '</div>'+
+      '<div class="pc-grade"><span class="g-badge">'+esc(locked?'?':c.level)+'</span>'+
+      '<span class="g-text"><b>'+esc(locked?'LOCKED':LEVEL_CN[c.level])+'</b><span>卡片等级 · CARD RANK</span></span>'+
+      '<span class="g-stars">'+esc(locked?'—':LEVEL_STARS[c.level])+'</span></div>'+
+    '</div></div>';
+}
+
+/* ============================================================
+ * 抽卡 / 收集 / 图鉴
+ * ============================================================ */
+/* 进度以「名称 + 国家/地区」稳定键保存，与卡池顺序、数量无关：
+ * 后续新增卡片、调整排序、扩充卡池都不会清空或错位已有收录；
+ * 旧数字键 cN/pN 在首次打开时自动迁移为稳定键并移除，避免新增卡片后索引错位。 */
+var STORE='siyyy_cards_v1', owned={};
+function normalizeRaw(raw){
+  var out={};
+  if(!raw) return out;
+  if(Array.isArray(raw)){ raw.forEach(function(k){ if(typeof k==='string') out[k]=1; }); return out; }
+  if(typeof raw==='object') Object.keys(raw).forEach(function(k){ if(raw[k]) out[k]=1; });
+  return out;
+}
+function readRaw(){
+  try{ return normalizeRaw(JSON.parse(localStorage.getItem(STORE)||'{}')); }catch(e){ return {}; }
+}
+(function loadOwned(){
+  var raw=readRaw();
+  Object.keys(raw).forEach(function(k){
+    if(BY_KEY[k]) owned[BY_KEY[k].key]=1;
+    else if(BY_ID[k]) owned[BY_ID[k].key]=1;
+    else if(k.indexOf('C|')===0||k.indexOf('P|')===0) owned[k]=1;
+  });
+  saveOwned();
+})();
+function saveOwned(){
+  try{ localStorage.setItem(STORE,JSON.stringify(owned)); }catch(e){}
+}
+function markOwned(c){ owned[c.key]=1; saveOwned(); }
+function isOwned(c){ return !!owned[c.key]; }
+function updateProgress(){
+  var n=CARDS.filter(isOwned).length;
+  document.getElementById('ownedCount').textContent=n;
+  document.getElementById('totalCount').textContent=CARDS.length;
+  document.getElementById('ownedBar').style.width=(n/CARDS.length*100).toFixed(1)+'%';
+}
+var WEIGHTS=[['C',28],['U',24],['R',19],['RR',13],['SR',8],['HR',5],['UR',3]];
+function pickLevel(){
+  var total=0;WEIGHTS.forEach(function(w){total+=w[1];});
+  var x=Math.random()*total;
+  for(var i=0;i<WEIGHTS.length;i++){x-=WEIGHTS[i][1];if(x<=0)return WEIGHTS[i][0];}
+  return 'C';
+}
+function drawOneCard(minLevel){
+  var lv=pickLevel();
+  if(minLevel){
+    var idx=LEVELS.indexOf(minLevel);
+    if(LEVELS.indexOf(lv)<idx)lv=minLevel;
+  }
+  var pool=BY_LEVEL[lv];
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2100);}
+var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine');
+var flipTimer=null;
+function showSingle(c){
+  clearTimeout(flipTimer);
+  stage.classList.remove('hit');
+  flip.classList.remove('flipping');
+  front.innerHTML=cardHTML(c,false);
+  var dup=isOwned(c);
+  markOwned(c);updateProgress();if(dexRendered)renderDex();
+  setTimeout(function(){
+    flip.classList.add('flipping');
+    if(c.level==='UR'||c.level==='HR')stage.classList.add('hit');
+    resultLine.innerHTML='抽到 <b>['+c.level+'] '+esc(c.zh)+'</b> · '+(dup?'重复卡，图鉴已收录':'✦ 新收录！');
+  },70);
+}
+document.getElementById('drawOne').onclick=function(){showSingle(drawOneCard());};
+document.getElementById('drawTen').onclick=function(){
+  var arr=[];
+  for(var i=0;i<10;i++)arr.push(drawOneCard(i===9?'RR':null));
+  var grid=document.getElementById('tenGrid');grid.innerHTML='';
+  var news=0,best=null;
+  arr.forEach(function(c){
+    var d=document.createElement('div');
+    d.innerHTML=cardHTML(c,false);
+    var cardEl=d.firstElementChild;
+    cardEl.style.animation='fadeIn .45s ease both';
+    cardEl.onclick=function(){openModal(c);};
+    grid.appendChild(cardEl);
+    if(!isOwned(c)){news++;markOwned(c);}
+    if(!best||LEVELS.indexOf(c.level)>LEVELS.indexOf(best.level))best=c;
+  });
+  updateProgress();if(dexRendered)renderDex();
+  flip.classList.remove('flipping');stage.classList.remove('hit');front.innerHTML='';
+  resultLine.innerHTML='十连完成 · 新收录 <b>'+news+'</b> 张 · 最高 <b>['+best.level+'] '+esc(best.zh)+'</b>';
+  grid.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+var filter='all', query='';
+function matches(c){
+  if(filter==='city'&&c.kind!=='city')return false;
+  if(filter==='planet'&&c.kind!=='planet')return false;
+  if(LEVELS.indexOf(filter)>=0&&c.level!==filter)return false;
+  if(query&&(c.zh+' '+c.en+' '+c.country+' '+c.level).toLowerCase().indexOf(query)<0)return false;
+  return true;
+}
+var dexRendered=false;
+function renderDex(){
+  dexRendered=true;
+  var list=CARDS.filter(matches),html='';
+  list.forEach(function(c){
+    var locked=!isOwned(c);
+    html+=cardHTML(c,locked);
+  });
+  var dex=document.getElementById('dex');
+  dex.innerHTML=html||'<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)">没有匹配的卡牌</div>';
+  Array.prototype.forEach.call(dex.children,function(el,i){
+    var c=list[i];if(!c)return;
+    el.onclick=function(){if(isOwned(c))openModal(c);else toast('尚未收录 · 抽到后即可查看完整卡面');};
+  });
+  document.getElementById('dexCount').textContent='显示 '+list.length+' / '+CARDS.length+' 种 · 城市 '+CITY_DATA.length+' · 星球 '+PLANET_DATA.length;
+}
+document.getElementById('filters').addEventListener('click',function(e){
+  var b=e.target.closest('.fchip');if(!b)return;
+  filter=b.getAttribute('data-f');
+  Array.prototype.forEach.call(this.querySelectorAll('.fchip'),function(x){x.classList.toggle('on',x===b);});
+  renderDex();
+});
+document.getElementById('dexSearch').addEventListener('input',function(){query=this.value.trim().toLowerCase();renderDex();});
+
+var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
+function openModal(c){
+  var kind=c.kind==='planet'?'PLANET CARD · 星球卡':'CITY CARD · 城市卡';
+  modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
+    '<div class="r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
+    '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+'</div>'+
+    '<h3>'+esc(c.zh)+'</h3><div class="en">'+esc(c.en)+'</div>'+
+    '<p>'+esc(c.desc)+'</p>'+
+    '<div class="mkv"><div><span>卡片等级</span><b style="color:var(--rc)">'+esc(c.level)+' · '+esc(LEVEL_CN[c.level])+'</b></div>'+
+    '<div><span>'+(c.kind==='planet'?'天体类别':'国家 / 地区')+'</span><b>'+esc(c.country)+'</b></div>'+
+    '<div><span>稀有星级</span><b>'+esc(LEVEL_STARS[c.level])+'</b></div>'+
+    '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(CARDS.length,3)+'</b></div></div></div>';
+  modal.classList.add('show');
+  document.getElementById('mclose').onclick=closeModal;
+}
+function closeModal(){modal.classList.remove('show');}
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+/* ============================================================
+ * 视图切换：默认抽卡，图鉴与说明按需进入
+ * ============================================================ */
+var VIEW_NAMES=['draw','dex','about'];
+function setView(v,noHash){
+  if(VIEW_NAMES.indexOf(v)<0)v='draw';
+  VIEW_NAMES.forEach(function(n){
+    var el=document.getElementById('view-'+n);
+    if(el)el.classList.toggle('on',n===v);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#viewTabs .vtab'),function(b){
+    var on=b.getAttribute('data-v')===v;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',on?'true':'false');
+  });
+  if(v==='dex'&&!dexRendered)renderDex();
+  if(!noHash){
+    try{ history.replaceState(null,'','#'+v); }catch(e){ location.hash=v; }
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+}
+document.getElementById('viewTabs').addEventListener('click',function(e){
+  var b=e.target.closest('.vtab');if(b)setView(b.getAttribute('data-v'));
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){
+  b.onclick=function(){setView(b.getAttribute('data-go'));};
+});
+window.addEventListener('hashchange',function(){setView(location.hash.slice(1),true);});
+
+/* 进度码备份 / 合并恢复 */
+function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
+function b64dec(s){return decodeURIComponent(escape(atob(s)));}
+var backupMsg=document.getElementById('backupMsg'),backupCode=document.getElementById('backupCode');
+document.getElementById('exportBtn').onclick=function(){
+  var keys=Object.keys(owned).filter(function(k){return k.indexOf('C|')===0||k.indexOf('P|')===0;});
+  backupCode.value=b64enc(keys.join('\n'));
+  backupMsg.textContent='已生成 '+keys.length+' 张收录记录，请复制保存。';
+};
+document.getElementById('importBtn').onclick=function(){
+  var txt=backupCode.value.trim(), added=0;
+  if(!txt){ backupMsg.textContent='请先粘贴进度码。'; return; }
+  try{
+    var lines=b64dec(txt).split('\n');
+    lines.forEach(function(k){
+      k=k.trim();if(!k)return;
+      if(BY_KEY[k]&&!owned[k]){owned[k]=1;added++;}
+    });
+    saveOwned();updateProgress();if(dexRendered)renderDex();
+    backupMsg.textContent='导入完成 · 新增收录 '+added+' 张，原有进度已保留。';
+  }catch(e){ backupMsg.textContent='进度码无效，请检查是否完整复制。'; }
+};
+
+/* 背景星点 */
+(function(){
+  var cv=document.getElementById('stars'),g=cv.getContext('2d'),W,H,pts=[];
+  function rs(){
+    W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+    cv.style.width=W+'px';cv.style.height=H+'px';
+    pts=[];var n=Math.min(200,Math.max(70,Math.round(W*H/9000)));
+    for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:.3+Math.random()*1.1,a:.15+Math.random()*.55,p:Math.random()*6.283});
+  }
+  function loop(){
+    g.clearRect(0,0,W,H);var t=performance.now()/1000;
+    pts.forEach(function(s){g.fillStyle='rgba(210,228,255,'+(s.a*(.65+.35*Math.sin(t+s.p))).toFixed(2)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();});
+    requestAnimationFrame(loop);
+  }
+  rs();window.addEventListener('resize',rs,{passive:true});requestAnimationFrame(loop);
+})();
+
+updateProgress();
+setView(location.hash.slice(1)||'draw',true);
+})();
+</script>
+</body>
+</html>
