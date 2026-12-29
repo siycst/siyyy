@@ -207,7 +207,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <input class="wf-search" id="wsearch" type="search" placeholder="搜索城市…" autocomplete="off">
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
+  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片，点击可看大图；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -218,6 +218,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <button class="ctrl on" type="button" id="baseBtn">◈ 影像</button>
   <button class="ctrl on sep" type="button" id="spinBtn">⟳ 自转</button>
   <button class="ctrl on sep" type="button" id="nebulaBtn">✦ 星云</button>
+  <button class="ctrl on sep" type="button" id="cardsBtn">▣ 卡册</button>
   <button class="ctrl" type="button" id="resetBtn">⌖ 复位</button>
 </div>
 
@@ -266,13 +267,13 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     {id:'s4',name:'Sentinel-2A',type:'地球观测卫星',inc:98.6,alt:'786 km',speed:'7.45 km/s',period:100,color:'#f472b6',phase:5.1,h:1800000}
   ];
 
-  var layers = {flights:true,weather:true,news:true,satellites:true};
+  var layers = {flights:true,weather:true,news:true,satellites:true,cards:true};
   var activeLayer = 'flights';
   var selected = {type:'flight',id:'f1'};
   var baseMode = 'surface'; // surface | satellite | vector
   var spin = true, speedIdx = 0, speeds = [1,5,20];
   var viewer = null, Cesium = null, userDragging = false, pauseUntil = 0;
-  var entByLayer = {flights:[],weather:[],news:[],satellites:[]};
+  var entByLayer = {flights:[],weather:[],news:[],satellites:[],cards:[]};
   var planeEnt = {}, satEnt = {}, satOrbit = {};
 
   var feedEl = document.getElementById('feed');
@@ -610,7 +611,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   }
 
   function findObj(type,id){
-    var arr = {flight:FLIGHTS,weather:WEATHER,news:NEWS,satellite:SATS}[type] || [];
+    var arr = {flight:FLIGHTS,weather:WEATHER,news:NEWS,satellite:SATS,card:CARD_ITEMS}[type] || [];
     for (var i=0;i<arr.length;i++) if (arr[i].id===id) return arr[i];
     return null;
   }
@@ -723,6 +724,20 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         '<div class="cfact"><b>城市特色 · </b>'+esc(info.feat.join(' / '))+'</div>'+
         '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cclose2">关闭</button></div>'+
         '<div class="sub" style="margin-top:10px">气象为 Open-Meteo 实时观测；配图按天气与城市意象程序生成，仅作展示示意。</div></div>';
+    } else if (selected.type==='card'){
+      var cd = findObj('card', selected.id);
+      html = '<img id="cardBigImg" src="'+drawPhotoThumb(cd,null)+'" alt="'+esc(cd.zh)+'城市卡">'+
+        '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭卡片">✕</button>'+
+        '<div class="kicker">COLLECTED CARD · '+esc(cd.no)+'</div>'+
+        '<div class="ctitle">✦ '+esc(cd.zh)+'</div>'+
+        '<div class="cen">'+esc(cd.country)+' · '+cd.lat.toFixed(2)+'°N, '+cd.lng.toFixed(2)+'°E</div>'+
+        '<p class="cintro">这张城市卡已收录到你的世界卡册，按城市真实坐标固定在地球上。转动地球或拉近，可以看到其它已抽到的城市卡。</p>'+
+        '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cdex">打开集卡页</button></div></div>';
+      if (cd.realUrl){
+        var bi = new Image(); bi.crossOrigin='anonymous';
+        bi.onload = function(){ var el=document.getElementById('cardBigImg'); if(el)el.src=cd.realUrl; };
+        bi.src = cd.realUrl;
+      }
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
       html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
@@ -736,7 +751,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         '<div class="sub" style="margin-top:12px">轨道半径已按视觉比例放大，仅用于信息演示，不作为精密星历或定位依据。</div>';
     }
     detailEl.innerHTML = html;
-    var isCity = selected.type==='weather';
+    var isCity = selected.type==='weather' || selected.type==='card';
     detailEl.classList.toggle('city-card', isCity);
     if (isCity && !cityCardOpen && window.innerWidth <= 1080){
       cityCardOpen = true;
@@ -751,29 +766,29 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       if (c2) c2.onclick = closeCityCard;
       var cf = document.getElementById('cfly');
       if (cf) cf.onclick = function(){
-        var cur = findObj('weather', selected.id);
+        var cur = findObj(selected.type, selected.id);
         if (cur && viewer && typeof cur.lng==='number' && typeof cur.lat==='number'){
           if (window.innerWidth <= 1080) closeCityCard();
           flyToCity(cur.lng, cur.lat);
-          toast('已飞向 ' + cityName(cur.city, cur.name));
+          toast('已飞向 ' + (selected.type==='card' ? cur.zh : cityName(cur.city, cur.name)));
         }
       };
+      var cd = document.getElementById('cdex');
+      if (cd) cd.onclick = function(){ location.href = '../cards/'; };
     }
   }
   function select(type,id){
     selected = {type:type,id:id};
     var o = findObj(type,id);
     if (o && viewer && type!=='satellite'){
-      if (type==='flight' && typeof o.lng==='number' && typeof o.lat==='number'){
-        flyToCity(o.lng,o.lat);
-      } else if (type==='weather' && typeof o.lng==='number' && typeof o.lat==='number'){
+      if ((type==='flight'||type==='weather'||type==='card') && typeof o.lng==='number' && typeof o.lat==='number'){
         flyToCity(o.lng,o.lat);
       } else if (type!=='flight'){
         var c = CITIES[o.city];
         if (c) flyToCity(c.lng,c.lat);
       }
     }
-    activeLayer = {flight:'flights',weather:'weather',news:'news',satellite:'satellites'}[type] || 'flights';
+    activeLayer = {flight:'flights',weather:'weather',news:'news',satellite:'satellites',card:'weather'}[type] || 'flights';
     renderTabs(); renderFeed(); renderDetail();
   }
   function flyToCity(lng,lat){
@@ -910,17 +925,149 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       var far = info.major ? 28000000 : 5500000; // 远处只显示主要城市，拉近后全部显现
       var e = viewer.entities.add({
         id: 'weather:'+w.id,
-        position: C.Cartesian3.fromDegrees(lng,lat,360000),
+        position: C.Cartesian3.fromDegrees(lng,lat),
         billboard: {
           image: makeWeatherIcon(w.icon||'☀', w.t||''),
+          heightReference: C.HeightReference.CLAMP_TO_GROUND,
           scaleByDistance: new C.NearFarScalar(200000, 1.05, 18000000, 0.18),
           translucencyByDistance: new C.NearFarScalar(300000, 1.0, 18000000, 0.72),
           horizontalOrigin: C.HorizontalOrigin.CENTER,
-          verticalOrigin: C.VerticalOrigin.CENTER,
+          verticalOrigin: C.VerticalOrigin.BOTTOM,
+          pixelOffset: new C.Cartesian2(0, 4),
           distanceDisplayCondition: new C.DistanceDisplayCondition(0, far)
         }
       });
       entByLayer.weather.push(e);
+    });
+    applyLayerVisibility();
+  }
+  /* ===== 已抽到的城市卡：按城市坐标固定在地球上（仿苹果照片地图） ===== */
+  var CARD_COORDS = {
+    '北京':[39.90,116.41],'天津':[39.08,117.20],'上海':[31.23,121.47],'重庆':[29.56,106.55],
+    '广州':[23.13,113.26],'深圳':[22.54,114.06],'成都':[30.57,104.07],'杭州':[30.27,120.15],
+    '南京':[32.06,118.80],'武汉':[30.59,114.31],'西安':[34.34,108.94],'苏州':[31.30,120.59],
+    '青岛':[36.07,120.38],'厦门':[24.48,118.09],'长沙':[28.23,112.94],'郑州':[34.75,113.62],
+    '济南':[36.65,117.12],'合肥':[31.82,117.20],'福州':[26.07,119.30],'南昌':[28.68,115.86],
+    '昆明':[25.04,102.71],'贵阳':[26.65,106.63],'南宁':[22.82,108.37],'海口':[20.03,110.35],
+    '沈阳':[41.80,123.43],'大连':[38.91,121.61],'哈尔滨':[45.80,126.53],'长春':[43.82,125.32],
+    '石家庄':[38.04,114.51],'太原':[37.87,112.55],'呼和浩特':[40.84,111.75],'兰州':[36.06,103.83],
+    '西宁':[36.62,101.78],'银川':[38.49,106.23],'乌鲁木齐':[43.83,87.62],'拉萨':[29.65,91.13],
+    '中国香港':[22.32,114.17],'中国澳门':[22.20,113.54],'中国台北':[25.03,121.57],
+    '珠海':[22.27,113.58],'东莞':[23.02,113.75],'佛山':[23.02,113.12],'汕头':[23.35,116.68],
+    '温州':[27.99,120.70],'宁波':[29.87,121.55],'无锡':[31.49,120.31],'扬州':[32.39,119.41],
+    '绍兴':[30.00,120.58],'嘉兴':[30.75,120.75],'泉州':[24.87,118.68],'烟台':[37.46,121.45],
+    '洛阳':[34.62,112.45],'襄阳':[32.01,112.12],'桂林':[25.27,110.29],'张家界':[29.12,110.48],
+    '京都':[35.01,135.77],'大阪':[34.69,135.50],'名古屋':[35.18,136.91],'札幌':[43.06,141.35],
+    '横滨':[35.44,139.64],'神户':[34.69,135.20],'奈良':[34.68,135.83],'广岛':[34.39,132.46],
+    '福冈':[33.59,130.40],'仙台':[38.27,140.87],'仁川':[37.46,126.70],'光州':[35.16,126.85],
+    '釜山':[35.18,129.08],'济州':[33.50,126.53],'丹佛':[39.74,-104.99],'亚特兰大':[33.75,-84.39],
+    '休斯敦':[29.76,-95.37],'波士顿':[42.36,-71.06],'迈阿密':[25.76,-80.19],'西雅图':[47.61,-122.33],
+    '芝加哥':[41.88,-87.63],'旧金山':[37.77,-122.42],'洛杉矶':[34.05,-118.24],'费城':[39.95,-75.17],
+    '华盛顿':[38.91,-77.04],'纽约':[40.71,-74.01],'拉斯维加斯':[36.17,-115.14],'檀香山':[21.31,-157.86],
+    '多伦多':[43.65,-79.38],'温哥华':[49.28,-123.12],'蒙特利尔':[45.50,-73.57],'墨西哥城':[19.43,-99.13],
+    '坎昆':[21.16,-86.85],'哈瓦那':[23.11,-82.37],'里约热内卢':[-22.91,-43.17],'圣保罗':[-23.55,-46.63],
+    '利马':[-12.05,-77.04],'波哥大':[4.71,-74.07],'布宜诺斯艾利斯':[-34.60,-58.38],'圣地亚哥':[-33.45,-70.67],
+    '伦敦':[51.51,-0.13],'曼彻斯特':[53.48,-2.24],'利物浦':[53.41,-2.99],'伯明翰':[52.49,-1.89],
+    '爱丁堡':[55.95,-3.19],'巴黎':[48.86,2.35],'尼斯':[43.71,7.26],'马赛':[43.30,5.37],
+    '里昂':[45.76,4.84],'凡尔赛':[48.80,2.13],'柏林':[52.52,13.40],'慕尼黑':[48.14,11.58],
+    '汉堡':[53.55,9.99],'科隆':[50.94,6.96],'法兰克福':[50.11,8.68],'罗马':[41.90,12.50],
+    '米兰':[45.46,9.19],'佛罗伦萨':[43.77,11.26],'威尼斯':[45.44,12.32],'那不勒斯':[40.85,14.27],
+    '巴塞罗那':[41.39,2.17],'马德里':[40.42,-3.70],'塞维利亚':[37.39,-5.98],'里斯本':[38.72,-9.14],
+    '阿姆斯特丹':[52.37,4.90],'鹿特丹':[51.92,4.48],'布鲁塞尔':[50.85,4.35],'苏黎世':[47.38,8.54],
+    '日内瓦':[46.20,6.14],'维也纳':[48.21,16.37],'布拉格':[50.08,14.44],'华沙':[52.23,21.01],
+    '克拉科夫':[50.06,19.94],'布达佩斯':[47.50,19.04],'斯德哥尔摩':[59.33,18.07],'奥斯陆':[59.91,10.75],
+    '哥本哈根':[55.68,12.57],'赫尔辛基':[60.17,24.94],'雷克雅未克':[64.15,-21.94],'雅典':[37.98,23.73],
+    '伊斯坦布尔':[41.01,28.98],'圣彼得堡':[59.93,30.34],'莫斯科':[55.76,37.62],'基辅':[50.45,30.52],
+    '开罗':[30.04,31.24],'亚历山大':[31.20,29.92],'开普敦':[-33.92,18.42],'德班':[-29.86,31.02],
+    '内罗毕':[-1.29,36.82],'拉各斯':[6.52,3.38],'卡萨布兰卡':[33.57,-7.59],'马拉喀什':[31.63,-7.98],
+    '迪拜':[25.20,55.27],'阿布扎比':[24.45,54.38],'多哈':[25.29,51.53],'利雅得':[24.71,46.68],
+    '耶路撒冷':[31.77,35.21],'特拉维夫':[32.08,34.78],'安曼':[31.95,35.93],'大马士革':[33.51,36.29],
+    '孟买':[19.08,72.88],'新德里':[28.61,77.21],'班加罗尔':[12.97,77.59],'加尔各答':[22.57,88.36],
+    '曼谷':[13.76,100.50],'清迈':[18.79,98.99],'普吉':[7.88,98.39],'新加坡':[1.35,103.82],
+    '吉隆坡':[3.14,101.69],'槟城':[5.41,100.33],'雅加达':[-6.21,106.85],'巴厘岛登巴萨':[-8.67,115.22],
+    '马尼拉':[14.60,120.98],'河内':[21.03,105.85],'胡志明市':[10.82,106.63],'会安':[15.88,108.34],
+    '岘港':[16.05,108.20],'金边':[11.56,104.92],'仰光':[16.84,96.17],'加德满都':[27.72,85.32],
+    '悉尼':[-33.87,151.21],'墨尔本':[-37.81,144.96],'布里斯班':[-27.47,153.03],'珀斯':[-31.95,115.86],
+    '奥克兰':[-36.85,174.76],'惠灵顿':[-41.29,174.78],'凤凰':[27.95,109.60],'乌镇':[30.74,120.49],
+    '敦煌':[40.14,94.66],'喀什':[39.47,75.99],'九寨沟':[33.26,103.92],'张家界':[29.12,110.48],
+    '桂林':[25.27,110.29],'丽江':[26.87,100.23],'大理':[25.59,100.23],'三亚':[18.25,109.51],
+    '五渔村':[44.11,9.73],'关岛':[13.44,144.79]
+  };
+  var CARD_ITEMS = [];
+  function cardHash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  function roundRectPath(g,x,y,w,h,r){
+    g.beginPath(); g.moveTo(x+r,y);
+    g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+    g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+  }
+  function drawPhotoThumb(item, img){
+    var c=document.createElement('canvas'); c.width=160; c.height=212;
+    var g=c.getContext('2d');
+    g.fillStyle='#ffffff'; roundRectPath(g,6,4,148,184,16); g.fill();
+    g.save(); roundRectPath(g,12,10,136,152,11); g.clip();
+    if (img){
+      try{ g.drawImage(img,12,10,136,152); }catch(e){ img=null; }
+    }
+    if (!img){
+      var h=cardHash(item.key), pal=[['#0f2947','#f9a875'],['#132e4a','#67e8f9'],['#2b1a42','#f472b6'],['#0b3430','#fde68a']][h%4];
+      var gr=g.createLinearGradient(12,10,12,162); gr.addColorStop(0,pal[0]); gr.addColorStop(1,pal[1]);
+      g.fillStyle=gr; g.fillRect(12,10,136,152);
+      g.fillStyle='rgba(255,248,220,.85)'; g.beginPath(); g.arc(36+(h%80),54,12,0,6.283); g.fill();
+      g.fillStyle='rgba(6,12,26,.88)';
+      for(var i=0;i<7;i++){
+        var bw=14+((h>>(i*2))%12), bh=30+((h>>(i*3))%56), bx=12+i*20;
+        g.fillRect(bx,162-bh,bw,bh);
+      }
+    }
+    g.restore();
+    g.fillStyle='#0b1220'; g.font='bold 20px ui-monospace,monospace';
+    g.textAlign='left'; g.textBaseline='middle'; g.fillText(item.no,16,180);
+    g.fillStyle='#ffffff'; g.beginPath(); g.moveTo(70,188); g.lineTo(90,188); g.lineTo(80,204); g.closePath(); g.fill();
+    return c.toDataURL('image/png');
+  }
+  function loadCardItems(){
+    var raw={}, imgs={};
+    try{ raw=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{}; }catch(e){}
+    try{ imgs=JSON.parse(localStorage.getItem('siyyy_card_imgs_v1')||'{}')||{}; }catch(e){}
+    var out=[];
+    Object.keys(raw).forEach(function(key){
+      if(!raw[key]||key.indexOf('C|')!==0)return;
+      var parts=key.split('|'), zh=parts[1]||'', country=parts[2]||'';
+      var w=WEATHER.find(function(x){return x.city===zh||x.name===zh;});
+      var lat=w?w.lat:null, lng=w?w.lng:null;
+      if(lat==null&&CARD_COORDS[zh]){ lat=CARD_COORDS[zh][0]; lng=CARD_COORDS[zh][1]; }
+      if(typeof lat!=='number'||typeof lng!=='number')return;
+      var h=cardHash(key);
+      out.push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,
+        no:'#'+String(100+(h%900)),realUrl:(imgs[key]&&imgs[key]!=='0')?imgs[key]:null});
+    });
+    out.sort(function(a,b){return a.no.localeCompare(b.no);});
+    return out.slice(0,90);
+  }
+  function buildCardEntities(){
+    var C=Cesium;
+    clearLayer('cards');
+    CARD_ITEMS=loadCardItems();
+    CARD_ITEMS.forEach(function(item){
+      var e=viewer.entities.add({
+        id:'card:'+item.key,
+        position:C.Cartesian3.fromDegrees(item.lng,item.lat),
+        billboard:{
+          image:drawPhotoThumb(item,null),
+          heightReference:C.HeightReference.CLAMP_TO_GROUND,
+          horizontalOrigin:C.HorizontalOrigin.CENTER,
+          verticalOrigin:C.VerticalOrigin.BOTTOM,
+          pixelOffset:new C.Cartesian2(0,-2),
+          scaleByDistance:new C.NearFarScalar(200000,0.95,18000000,0.32),
+          distanceDisplayCondition:new C.DistanceDisplayCondition(0,20000000)
+        }
+      });
+      entByLayer.cards.push(e);
+      if(item.realUrl){
+        var im=new Image(); im.crossOrigin='anonymous';
+        im.onload=function(){ try{ e.billboard.image=drawPhotoThumb(item,im); }catch(err){} };
+        im.src=item.realUrl;
+      }
     });
     applyLayerVisibility();
   }
@@ -930,20 +1077,23 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     Object.keys(CITIES).forEach(function(code){
       var c = CITIES[code];
       var e = viewer.entities.add({
-        position: C.Cartesian3.fromDegrees(c.lng,c.lat,80000),
+        position: C.Cartesian3.fromDegrees(c.lng,c.lat),
         point: { pixelSize:4, color:col('#67e8f9',.85), outlineColor:col('#ffffff',.75), outlineWidth:1,
+          heightReference: C.HeightReference.CLAMP_TO_GROUND,
           distanceDisplayCondition: new C.DistanceDisplayCondition(0,16000000) },
         label: { text:c.name+' '+code, font:'10px monospace', fillColor:col('#eef1ff',.9),
           outlineColor:col('#04060d',.85), outlineWidth:2, pixelOffset:new C.Cartesian2(8,-4),
+          heightReference: C.HeightReference.CLAMP_TO_GROUND,
           horizontalOrigin:C.HorizontalOrigin.LEFT, showBackground:true,
           backgroundColor:col('#09101f',.7),
           distanceDisplayCondition: new C.DistanceDisplayCondition(0,9000000) }
       });
       entByLayer.news.push(e);
     });
-    // 实时航班与天气（数据源就绪后也会增量重建）
+    // 实时航班、天气与已收集城市卡（数据源就绪后也会增量重建）
     buildFlightEntities();
     buildWeatherEntities();
+    buildCardEntities();
     // 资讯锚点
     NEWS.forEach(function(n){
       var c = CITIES[n.city];
@@ -1094,6 +1244,8 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
           select('flight', eid.slice(6));
         } else if (typeof eid === 'string' && eid.indexOf('weather:')===0){
           select('weather', eid.slice(8));
+        } else if (typeof eid === 'string' && eid.indexOf('card:')===0){
+          select('card', eid.slice(5));
         }
       }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
       var gtip = document.getElementById('gtip');
@@ -1106,6 +1258,15 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
             var info = getCityInfo(w);
             gtip.innerHTML = '<b>'+esc(w.icon)+' '+esc(info.name)+' '+esc(w.t||'')+'</b> · '+esc(w.cond||'')+
               '<small>'+esc(info.country)+' · 点击查看城市档案</small>';
+            gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
+            gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
+            gtip.classList.add('show');
+          }
+        } else if (typeof eid === 'string' && eid.indexOf('card:')===0){
+          var cd = findObj('card', eid.slice(5));
+          if (cd){
+            gtip.innerHTML = '<b>▣ '+esc(cd.zh)+' '+esc(cd.no)+'</b> · '+esc(cd.country)+
+              '<small>已收录城市卡 · 点击查看大图</small>';
             gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
             gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
             gtip.classList.add('show');
@@ -1199,7 +1360,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       if (!w || !Array.isArray(w.weather)) throw new Error('返回格式异常');
       WEATHER = w.weather;
       liveState.weather = true; liveState.weatherMsg = '';
-      if (viewer) buildWeatherEntities();
+      if (viewer){ buildWeatherEntities(); buildCardEntities(); }
     } catch(e){
       liveState.weather = false;
       liveState.weatherMsg = '实况天气暂不可用（' + esc(e.message || e) + '），请稍后自动重试。';
@@ -1240,6 +1401,11 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     showNebulaBg = !showNebulaBg; this.classList.toggle('on',showNebulaBg);
     if (nebCanvas) nebCanvas.style.display = showNebulaBg ? 'block' : 'none';
     toast(showNebulaBg ? '已开启深空星云背景' : '已隐藏星云背景');
+  });
+  document.getElementById('cardsBtn').addEventListener('click',function(){
+    layers.cards = !layers.cards; this.classList.toggle('on',layers.cards);
+    applyLayerVisibility();
+    toast(layers.cards ? '已显示已收集城市卡（'+CARD_ITEMS.length+' 张）' : '已隐藏城市卡图层');
   });
   document.getElementById('resetBtn').addEventListener('click',function(){
     if (viewer) viewer.camera.setView({
