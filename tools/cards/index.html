@@ -2289,14 +2289,14 @@ function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap
 /* 旧版直连维基失败留下的 '0' 标记全部作废，改用 Worker 代理重新尝试 */
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
-/* 旧缓存里的缩略图统一迁移到 250px 小图，加载更快且只请求一次 */
+/* 旧缓存里的缩略图统一迁移到 500px 清晰版（兼顾速度与清晰度，只请求一次） */
 var imgMig=0;
 Object.keys(imgMap).forEach(function(k){
   var v=imgMap[k];
   if(typeof v!=='string'||v.indexOf('/api/wikipic?url=')<0)return;
   try{
     var pos=v.indexOf('url=')+4, target=decodeURIComponent(v.slice(pos));
-    var small=target.replace(/\/\d+px-/,'/250px-');
+    var small=target.replace(/\/\d+px-/,'/500px-');
     if(small!==target){ imgMap[k]=v.slice(0,pos)+encodeURIComponent(small); imgMig++; }
   }catch(e){}
 });
@@ -2334,11 +2334,11 @@ function applyRealImage(c,url,fallback){
     el.src=url;
   });
 }
-/* 维基缩略图改用 250px 小图（约 15KB，较 500px 再减重 70%），失败自动回退原图 */
+/* 维基缩略图使用 500px 清晰版（细节清楚，体积仍然可控），失败自动回退原图 */
 function wikiSmallUrl(j){
   var src=j&&j.source;
   if(src&&/\/\d+px-/.test(src)){
-    var small=src.replace(/\/\d+px-/,'/250px-');
+    var small=src.replace(/\/\d+px-/,'/500px-');
     if(small!==src)return API_ORIGIN+'/api/wikipic?url='+encodeURIComponent(small);
   }
   return j&&j.url;
@@ -2348,12 +2348,12 @@ function pumpImgQueue(){
     var key=imgQueue.shift(), c=BY_KEY[key];
     if(!c) continue;
     imgActive++;
-    var api=API_ORIGIN+'/api/wikiimg?v=3&title='+encodeURIComponent(wpTitle(c));
+    var api=API_ORIGIN+'/api/wikiimg?v=4&title='+encodeURIComponent(wpTitle(c));
     var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
-    var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
     function done(){ if(timer)clearTimeout(timer); imgActive--; pumpImgQueue(); }
     function miss(){ imgFail[key]=(imgFail[key]||0)+1; if(imgFail[key]>=3){ imgMap[key]='0'; saveImgMap(); } }
-    fetch(api,ctrl?{signal:ctrl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
+    fetch(api,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
       if(!r.ok)throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(j){
