@@ -950,9 +950,10 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if (typeof lng!=='number' || typeof lat!=='number') return;
       var info = getCityInfo(w);
       var far = info.major ? 28000000 : 5500000; // 远处只显示主要城市，拉近后全部显现
+      var pos = C.Cartesian3.fromDegrees(lng,lat);
       var e = viewer.entities.add({
         id: 'weather:'+w.id,
-        position: C.Cartesian3.fromDegrees(lng,lat),
+        position: pos,
         billboard: {
           image: makeWeatherIcon(w.icon||'☀', w.t||''),
           heightReference: C.HeightReference.CLAMP_TO_GROUND,
@@ -964,9 +965,30 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           distanceDisplayCondition: new C.DistanceDisplayCondition(0, far)
         }
       });
+      e._ocPos = pos;
       entByLayer.weather.push(e);
     });
     applyLayerVisibility();
+  }
+  /* 天气图标只显示朝向相机的一面：背面（被地球挡住）的图标隐藏，避免穿球可见 */
+  var lastWeatherOccAt = 0;
+  function updateWeatherVisibility(force){
+    if(!viewer) return;
+    var list = entByLayer.weather;
+    if(!list || !list.length) return;
+    var now = performance.now();
+    if(!force && now-lastWeatherOccAt<70) return;
+    lastWeatherOccAt = now;
+    var on = !!layers.weather;
+    if(!on){ for(var z=0;z<list.length;z++) list[z].show=false; return; }
+    var C = Cesium, occ = null;
+    try{ occ = new C.EllipsoidalOccluder(viewer.scene.globe.ellipsoid, viewer.camera.positionWC); }catch(err){}
+    for(var i=0;i<list.length;i++){
+      var e = list[i], p = e._ocPos;
+      var vis = true;
+      if(occ && p){ try{ vis = occ.isPointVisible(p); }catch(err){ vis = true; } }
+      e.show = vis;
+    }
   }
   /* ===== 已抽到的城市卡：按城市坐标固定在地球上（仿苹果照片地图） ===== */
   var CARD_COORDS = {
@@ -1386,6 +1408,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       entByLayer[k].forEach(function(e){ e.show = layers[k]; });
     });
     if (typeof updateCardClusters === 'function') updateCardClusters(true);
+    if (typeof updateWeatherVisibility === 'function') updateWeatherVisibility(true);
   }
   function satPosition(s, t){
     var u = t * (24*60/s.period) * .06 + s.phase;
@@ -1568,6 +1591,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           }
         }
         try{ updateCardClusters(false); }catch(e){}
+        try{ updateWeatherVisibility(false); }catch(e){}
       });
       document.getElementById('loading').classList.add('hide');
       setTimeout(function(){ document.getElementById('loading').remove(); }, 700);
