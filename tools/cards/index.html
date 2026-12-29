@@ -6,6 +6,8 @@
 <title>世界集卡 — SIYYY.XYZ · 城市与星球图鉴</title>
 <meta name="description" content="以全球城市与星球为卡，随机抽取、收集、翻阅宝可梦式精致卡牌图鉴。">
 <meta name="theme-color" content="#05060b">
+<link rel="preconnect" href="https://api.siyyy.xyz" crossorigin>
+<link rel="dns-prefetch" href="https://api.siyyy.xyz">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060b'/%3E%3Crect x='12' y='8' width='40' height='48' rx='7' fill='none' stroke='%2367e8f9' stroke-width='3'/%3E%3Ccircle cx='32' cy='27' r='10' fill='%23a78bfa'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -15,13 +17,13 @@
   --mono:ui-monospace,"SF Mono",Consolas,monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(--ink);font-family:var(--font);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(167,139,250,.38);color:#fff}
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-track{background:#05060b}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#22d3ee,#a78bfa);border-radius:9px;border:2px solid #05060b}
-.nebula{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:radial-gradient(42% 36% at 14% 18%,rgba(56,189,248,.15),transparent 70%),radial-gradient(46% 40% at 84% 26%,rgba(167,139,250,.17),transparent 70%),radial-gradient(50% 42% at 52% 96%,rgba(244,114,182,.1),transparent 70%);filter:blur(24px);animation:drift 28s ease-in-out infinite alternate}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;clip-path:inset(0);background:radial-gradient(42% 36% at 14% 18%,rgba(56,189,248,.15),transparent 70%),radial-gradient(46% 40% at 84% 26%,rgba(167,139,250,.17),transparent 70%),radial-gradient(50% 42% at 52% 96%,rgba(244,114,182,.1),transparent 70%);filter:blur(24px);animation:drift 28s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
 #stars{position:fixed;inset:0;z-index:1;pointer-events:none}
 .wrap{position:relative;z-index:2}
@@ -103,7 +105,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 
 /* ---------- 宝可梦式卡牌 ---------- */
 .stage{position:relative;display:grid;place-items:center;min-height:520px;margin:10px auto 20px;perspective:1600px}
-.burst{position:absolute;width:660px;height:660px;max-width:150vw;max-height:150vw;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .5s,transform .8s cubic-bezier(.15,.8,.2,1);background:conic-gradient(from 0deg,transparent 0 8deg,rgba(253,224,71,.28) 9deg 11deg,transparent 12deg 24deg,rgba(103,232,249,.26) 25deg 27deg,transparent 28deg 40deg,rgba(244,114,182,.28) 41deg 43deg,transparent 44deg 60deg);-webkit-mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);animation:spin 12s linear infinite}
+.burst{position:absolute;width:min(660px,100vw);height:min(660px,100vw);max-width:100vw;max-height:100vw;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .5s,transform .8s cubic-bezier(.15,.8,.2,1);background:conic-gradient(from 0deg,transparent 0 8deg,rgba(253,224,71,.28) 9deg 11deg,transparent 12deg 24deg,rgba(103,232,249,.26) 25deg 27deg,transparent 28deg 40deg,rgba(244,114,182,.28) 41deg 43deg,transparent 44deg 60deg);-webkit-mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);animation:spin 12s linear infinite}
 .stage.hit .burst{opacity:1;transform:scale(1)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .progress-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -124,6 +126,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .rl-tip{color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em}
 .flip.charge .face.back{transform:translateY(-14px) scale(1.04)}
 .cb-pending{position:absolute;bottom:58px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#fde68a}
+.cb-pack{position:absolute;bottom:84px;left:0;right:0;padding:0 16px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cardback{animation:cbPulse 3.2s ease-in-out infinite}
 @keyframes cbPulse{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(103,232,249,.55)}}
 .cooldown{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto 0;padding:10px 18px;border-radius:999px;border:1px solid rgba(251,191,36,.32);background:rgba(251,191,36,.07);font-family:var(--mono);font-size:11px;color:#fde68a}
@@ -138,6 +141,8 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .pcard-back::after{transform:translate(8px,10px) rotate(4.4deg)}
 .pcard-back.stacked::before,.pcard-back.stacked::after{display:block}
 .pcard-back:hover{transform:translateY(-4px);box-shadow:0 10px 26px -8px rgba(103,232,249,.7)}
+.pcard-back.active{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(103,232,249,.55),0 0 26px -4px rgba(103,232,249,.75)}
+.pb-active{position:absolute;left:50%;top:-9px;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#67e8f9;color:#041018;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;white-space:nowrap;z-index:3}
 .pcard-back.gold{border-color:rgba(253,224,71,.85);background:radial-gradient(circle at 50% 42%,rgba(251,191,36,.42),transparent 58%),repeating-linear-gradient(45deg,#1c1506 0 10px,#241b08 10px 20px);box-shadow:0 0 22px -6px rgba(251,191,36,.65)}
 .pcard-back.gold::before,.pcard-back.gold::after{border-color:rgba(253,224,71,.5);background:#1c1506}
 .pcard-back.continent{border-color:rgba(74,222,128,.9);background:radial-gradient(circle at 50% 42%,rgba(34,197,94,.36),transparent 58%),repeating-linear-gradient(45deg,#061a10 0 10px,#0a2416 10px 20px);box-shadow:0 0 22px -6px rgba(74,222,128,.6)}
@@ -322,7 +327,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
       <div class="beam" aria-hidden="true"></div>
       <div class="particles" id="particles" aria-hidden="true"></div>
       <div class="flip" id="flip" role="button" tabindex="0" aria-label="点击抽卡">
-        <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">TAP TO DRAW · 点击抽卡</div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
+        <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">TAP TO DRAW · 点击抽卡</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
         <div class="face front" id="front"></div>
       </div>
       <button class="next-hit" id="nextHit" type="button" aria-label="点击卡面，继续开下一张" hidden></button>
@@ -2248,13 +2253,24 @@ function makeCardArt(c){
  * 按Card稳定键缓存，限流异步加载；不可达时保留特征建筑插画
  * ============================================================ */
 var API_ORIGIN='https://api.siyyy.xyz';
-var IMG_STORE='siyyy_card_imgs_v1', imgMap={}, imgFail={}, imgQueue=[], imgActive=0, IMG_MAX=3;
+var IMG_STORE='siyyy_card_imgs_v1', imgMap={}, imgFail={}, imgQueue=[], imgActive=0, IMG_MAX=8;
 try{ imgMap=JSON.parse(localStorage.getItem(IMG_STORE)||'{}')||{}; }catch(e){ imgMap={}; }
 function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} }
 /* 旧版直连维基失败留下的 '0' 标记全部作废，改用 Worker 代理重新尝试 */
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
-if(imgLegacy) saveImgMap();
+/* 旧缓存里 900px 代理链接迁移到 500px，返回访问也能加载更快 */
+var imgMig=0;
+Object.keys(imgMap).forEach(function(k){
+  var v=imgMap[k];
+  if(typeof v!=='string'||v.indexOf('/api/wikipic?url=')<0)return;
+  try{
+    var pos=v.indexOf('url=')+4, target=decodeURIComponent(v.slice(pos));
+    var small=target.replace(/\/\d+px-/,'/500px-');
+    if(small!==target){ imgMap[k]=v.slice(0,pos)+encodeURIComponent(small); imgMig++; }
+  }catch(e){}
+});
+if(imgLegacy||imgMig) saveImgMap();
 var WP_TITLE_FIX={
  '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
  '大阪·奈良':'Nara','大阪·神户':'Kobe','渥太华·魁北克市':'Quebec City','温哥华·维多利亚':'Victoria, British Columbia',
@@ -2269,16 +2285,33 @@ var WP_TITLE_FIX={
  '半人马座 A':'Centaurus A','黑眼星系':'Black Eye Galaxy','冥王星':'Pluto','月球':'Moon','地球':'Earth'
 };
 function wpTitle(c){ return WP_TITLE_FIX[c.zh] || c.en; }
-function applyRealImage(c,url){
+function applyRealImage(c,url,fallback){
   if(!url||url==='0')return;
   var key=c.key, sel='img[data-card="'+key.replace(/"/g,'\\"')+'"]';
   Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){
     if(el.dataset.real==='1'||el.hasAttribute('data-lazy'))return;
     var fb=makeCardArt(c);
     el.dataset.real='1';
-    el.onerror=function(){ el.onerror=null; el.src=fb; };
+    el.onerror=function(){
+      if(fallback&&el.dataset.fbTried!=='1'){
+        el.dataset.fbTried='1';
+        el.onerror=function(){ el.onerror=null; el.src=fb; };
+        el.src=fallback;
+        return;
+      }
+      el.onerror=null; el.src=fb;
+    };
     el.src=url;
   });
+}
+/* 维基缩略图 900px 体积偏大，改用 500px 版本（约减重 70%），失败自动回退原图 */
+function wikiSmallUrl(j){
+  var src=j&&j.source;
+  if(src&&/\/\d+px-/.test(src)){
+    var small=src.replace(/\/\d+px-/,'/500px-');
+    if(small!==src)return API_ORIGIN+'/api/wikipic?url='+encodeURIComponent(small);
+  }
+  return j&&j.url;
 }
 function pumpImgQueue(){
   while(imgActive<IMG_MAX && imgQueue.length){
@@ -2294,8 +2327,10 @@ function pumpImgQueue(){
       if(!r.ok)throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(j){
-      if(j&&j.url){ imgMap[key]=j.url; saveImgMap(); applyRealImage(c,j.url); }
-      else miss();
+      if(j&&j.url){
+        var small=wikiSmallUrl(j);
+        imgMap[key]=small; saveImgMap(); applyRealImage(c,small,j.url);
+      }else miss();
     }).catch(miss).then(done,done);
   }
 }
@@ -2469,6 +2504,23 @@ function pendingType(it){
   return 'normal';
 }
 function pendingGroupKey(it){ return pendingType(it)+'|'+(it.v||''); }
+/* 当前选中的待开卡包：手动点某个卡包即切换；抽空后自动替补到下一个待开卡包 */
+var activePackKey=null;
+function pendingPackName(it){
+  var t=pendingType(it);
+  return t==='gold'?'金卡'
+    :(t==='continent'?'洲际绿卡 · '+(it.v||'')
+    :(t==='country'?'国家紫卡 · '+(it.v||'')
+    :(it.bonus?'等级奖励卡':'普通卡包')));
+}
+function activePackIndex(){
+  if(activePackKey){
+    for(var i=0;i<st.pending.length;i++) if(pendingGroupKey(st.pending[i])===activePackKey) return i;
+  }
+  if(!st.pending.length){ activePackKey=null; return -1; }
+  activePackKey=pendingGroupKey(st.pending[0]);
+  return 0;
+}
 function rollSpecialCards(){
   var decay=1/(1+Math.max(0,st.level-1)*0.08);
   var pPurple=0.012*decay, pGreen=0.025*decay;
@@ -2541,6 +2593,7 @@ function openPending(index){
   if(flipBusy)return;
   var item=st.pending[index], c=item?(drawTargeted(item)||BY_KEY[item.k]):null;
   if(!c){ toast('暂无待开卡片'); return; }
+  activePackKey=pendingGroupKey(item);
   st.pending.splice(index,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
   if(item.pack&&st.packLeft===0)st.cooldownUntil=Date.now()+COOLDOWN_MS;
@@ -2556,11 +2609,13 @@ function openPending(index){
 }
 function autoOpenNext(){
   if(!st.pending.length){ autoOpenLeft=0; return; }
-  openPending(0);
+  var idx=activePackIndex();
+  if(idx>=0)openPending(idx);
 }
 function renderPending(){
   var grid=document.getElementById('pendingGrid');
   var groups={}, order=[];
+  var curIdx=activePackIndex(), curGk=curIdx>=0?pendingGroupKey(st.pending[curIdx]):null;
   st.pending.forEach(function(it,i){
     var gk=pendingGroupKey(it);
     if(!groups[gk]){ groups[gk]={it:it,list:[]}; order.push(gk); }
@@ -2575,7 +2630,8 @@ function renderPending(){
       :(t==='continent'?'洲际绿卡 · '+esc(it.v)
       :(t==='country'?'国家紫卡 · '+esc(it.v)
       :(it.bonus?'等级奖励':'点击抽取')));
-    return '<div class="pcard-back '+t+(n>1?' stacked':'')+'" data-pi="'+g.list[0]+'" role="button" tabindex="0" aria-label="抽取一张待开卡">'+
+    return '<div class="pcard-back '+t+(n>1?' stacked':'')+(gk===curGk?' active':'')+'" data-pi="'+g.list[0]+'" role="button" tabindex="0" aria-label="抽取一张待开卡">'+
+      (gk===curGk?'<span class="pb-active">当前卡包</span>':'')+
       (n>1?'<span class="pb-count">'+n+'</span>':'')+
       '<div class="pb-emblem">'+emblem+'</div>'+
       '<span class="pb-tag">'+label+'</span></div>';
@@ -2597,6 +2653,14 @@ function updateStateUI(){
   claim.disabled=left>0;
   claim.textContent=left>0?'冷却中':'领取十张';
   document.getElementById('stagePending').textContent=st.pending.length;
+  var curAi=activePackIndex(), curPack=document.getElementById('stagePack');
+  if(curPack){
+    if(curAi>=0){
+      var curIt=st.pending[curAi], curG=pendingGroupKey(curIt), curN=0;
+      st.pending.forEach(function(p){ if(pendingGroupKey(p)===curG)curN++; });
+      curPack.textContent='当前：'+pendingPackName(curIt)+(curN>1?' ×'+curN:'');
+    }else curPack.textContent='';
+  }
   document.getElementById('pendingCount').textContent=st.pending.length;
   var nGold=st.pending.filter(function(p){return p.t==='gold';}).length;
   var nGreen=st.pending.filter(function(p){return p.t==='continent';}).length;
@@ -2609,8 +2673,10 @@ function updateStateUI(){
   if(typeof syncNextHit==='function')syncNextHit();
 }
 function triggerDraw(){
+  if(flipBusy)return;
   if(!st.pending.length){ toast(cooldownLeft()>0?'本轮已抽完，请等待倒计时结束':'暂无待开卡片'); return; }
-  openPending(0);
+  var idx=activePackIndex();
+  if(idx>=0)openPending(idx);
 }
 document.getElementById('drawOne').onclick=triggerDraw;
 nextHit.onclick=triggerDraw;
@@ -2619,7 +2685,8 @@ flip.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.p
 document.getElementById('openAllBtn').onclick=function(){
   if(!st.pending.length){ toast('暂无待开卡片'); return; }
   autoOpenLeft=Math.min(st.pending.length,10)-1;
-  openPending(0);
+  var idx=activePackIndex();
+  if(idx>=0)openPending(idx);
 };
 document.getElementById('claimTen').onclick=function(){
   if(cooldownLeft()>0)return;
