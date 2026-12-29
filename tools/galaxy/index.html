@@ -173,6 +173,33 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   .chint{display:none}
   .hover-card{width:240px}
 }
+/* 手机竖屏：紧凑顶栏 + 底部图鉴面板 + 悬浮详情，避免遮挡与横向溢出 */
+@media(max-width:900px) and (orientation:portrait){
+  .topbar{padding:10px 8px;padding-top:max(10px,env(safe-area-inset-top));gap:6px}
+  .brand{font-size:10px;gap:6px;letter-spacing:.1em}
+  .brand .mark{width:16px;height:16px}
+  .tb-right{gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;justify-content:flex-start;min-width:0}
+  .tb-right::-webkit-scrollbar{display:none}
+  .tb-right a{padding:5px 7px;font-size:9px;border-radius:8px;flex:none;letter-spacing:.02em}
+  .orient{top:52px;font-size:8px;padding:4px 9px;gap:5px;max-width:calc(100vw - 16px)}
+  .panel{left:8px;right:8px;bottom:56px;height:min(42vh,250px);border-radius:14px}
+  .panel-head{padding:8px 10px 6px}
+  .panel-head h1{font-size:13px;margin:2px 0}
+  .modes{margin-top:6px;gap:4px}
+  .mode-btn{padding:6px 4px;font-size:9px}
+  .search{margin-top:5px;padding:6px 8px;font-size:11px}
+  .feed{padding:6px 8px 12px}
+  .item{margin-bottom:4px;padding:8px 9px}
+  .detail{left:8px;right:8px;top:54px;max-height:calc(100vh - 330px);border-radius:14px}
+  .detail img{height:110px}
+  .controls{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));transform:none;max-width:none;justify-content:flex-start;
+    padding:5px 7px;overflow-x:auto;scrollbar-width:none;border-radius:14px}
+  .controls::-webkit-scrollbar{display:none}
+  .cbtn{padding:6px 9px;font-size:9px;flex:none}
+  .hud{right:8px;bottom:calc(min(42vh,250px) + 62px);font-size:7.5px}
+  .toast{bottom:calc(min(42vh,250px) + 68px);max-width:calc(100vw - 24px);white-space:normal;text-align:center}
+  .hover-card{display:none}
+}
 </style>
 </head>
 <body>
@@ -1777,7 +1804,7 @@ canvas.addEventListener('pointermove',function(e){
   if (drag){
     var dx=e.clientX-lastX, dy=e.clientY-lastY;
     if (Math.hypot(e.clientX-downX,e.clientY-downY)>5) moved=true;
-    yaw-=dx*.0055; pitch=Math.max(-1.45,Math.min(1.45,pitch-dy*.0055));
+    yaw-=dx*.0055; pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.0055));
     lastX=e.clientX; lastY=e.clientY; hideHover();
   } else {
     var hit=pick(e.clientX,e.clientY);
