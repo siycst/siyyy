@@ -83,7 +83,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .kv b{display:block;margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--text)}
 /* 城市档案卡（仿星系详情页） */
 .detail.city-card{padding:0;width:320px}
-.detail.city-card img{display:block;width:100%;height:158px;object-fit:cover;background:#03050c}
+.detail.city-card img{display:block;width:100%;height:158px;object-fit:cover;background:#07101f;border-radius:15px 15px 0 0}
 .cbody{padding:14px 16px 16px}
 .cclose{float:right;margin:-2px 0 0 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
   color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;line-height:1.4}
@@ -726,18 +726,15 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         '<div class="sub" style="margin-top:10px">气象为 Open-Meteo 实时观测；配图按天气与城市意象程序生成，仅作展示示意。</div></div>';
     } else if (selected.type==='card'){
       var cd = findObj('card', selected.id);
-      html = '<img id="cardBigImg" src="'+drawPhotoThumb(cd,null)+'" alt="'+esc(cd.zh)+'城市卡">'+
+      if(!cd){ detailEl.innerHTML=''; return; }
+      if(!cd._hero) cd._hero=drawCardHero(cd,cd._img||null);
+      html = '<img id="cardBigImg" src="'+cd._hero+'" alt="'+esc(cd.zh)+'城市卡">'+
         '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭卡片">✕</button>'+
         '<div class="kicker">COLLECTED CARD · '+esc(cd.no)+'</div>'+
         '<div class="ctitle">✦ '+esc(cd.zh)+'</div>'+
         '<div class="cen">'+esc(cd.country)+' · '+cd.lat.toFixed(2)+'°N, '+cd.lng.toFixed(2)+'°E</div>'+
         '<p class="cintro">这张城市卡已收录到你的世界卡册，按城市真实坐标固定在地球上。转动地球或拉近，可以看到其它已抽到的城市卡。</p>'+
         '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cdex">打开集卡页</button></div></div>';
-      if (cd.realUrl){
-        var bi = new Image(); bi.crossOrigin='anonymous';
-        bi.onload = function(){ var el=document.getElementById('cardBigImg'); if(el)el.src=cd.realUrl; };
-        bi.src = cd.realUrl;
-      }
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
       html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
@@ -1000,30 +997,94 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
     g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
   }
-  function drawPhotoThumb(item, img){
-    var c=document.createElement('canvas'); c.width=160; c.height=212;
-    var g=c.getContext('2d');
-    g.fillStyle='#ffffff'; roundRectPath(g,6,4,148,184,16); g.fill();
-    g.save(); roundRectPath(g,12,10,136,152,11); g.clip();
-    if (img){
-      try{ g.drawImage(img,12,10,136,152); }catch(e){ img=null; }
-    }
-    if (!img){
-      var h=cardHash(item.key), pal=[['#0f2947','#f9a875'],['#132e4a','#67e8f9'],['#2b1a42','#f472b6'],['#0b3430','#fde68a']][h%4];
-      var gr=g.createLinearGradient(12,10,12,162); gr.addColorStop(0,pal[0]); gr.addColorStop(1,pal[1]);
-      g.fillStyle=gr; g.fillRect(12,10,136,152);
-      g.fillStyle='rgba(255,248,220,.85)'; g.beginPath(); g.arc(36+(h%80),54,12,0,6.283); g.fill();
-      g.fillStyle='rgba(6,12,26,.88)';
-      for(var i=0;i<7;i++){
-        var bw=14+((h>>(i*2))%12), bh=30+((h>>(i*3))%56), bx=12+i*20;
-        g.fillRect(bx,162-bh,bw,bh);
+  function drawPhotoArea(g,img,x,y,w,h,seed){
+    g.save();
+    g.beginPath(); g.rect(x,y,w,h); g.clip();
+    if(img&&(img.naturalWidth||img.width)){
+      var iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, ar=w/h;
+      if(iw&&ih){
+        var sw,sh,sx,sy;
+        if(iw/ih>ar){ sh=ih; sw=ih*ar; sx=(iw-sw)/2; sy=0; }
+        else { sw=iw; sh=iw/ar; sx=0; sy=(ih-sh)/2; }
+        try{ g.drawImage(img,sx,sy,sw,sh,x,y,w,h); g.restore(); return; }catch(e){}
       }
     }
+    var hh=seed||cardHash('x');
+    var pal=[['#0f2947','#f9a875'],['#132e4a','#67e8f9'],['#2b1a42','#f472b6'],['#0b3430','#fde68a']][hh%4];
+    var gr=g.createLinearGradient(x,y,x,y+h); gr.addColorStop(0,pal[0]); gr.addColorStop(1,pal[1]);
+    g.fillStyle=gr; g.fillRect(x,y,w,h);
+    g.fillStyle='rgba(255,248,220,.85)'; g.beginPath(); g.arc(x+w*.72,y+h*.26,Math.max(8,w*.085),0,6.283); g.fill();
+    g.fillStyle='rgba(6,12,26,.88)';
+    for(var i=0;i<8;i++){
+      var bh=h*(.16+((hh>>(i*3))%45)/100), bx=x+i*(w/8)-2, bw=w/8*1.25;
+      g.fillRect(bx,y+h-bh,bw,bh);
+    }
     g.restore();
-    g.fillStyle='#0b1220'; g.font='bold 20px ui-monospace,monospace';
-    g.textAlign='left'; g.textBaseline='middle'; g.fillText(item.no,16,180);
-    g.fillStyle='#ffffff'; g.beginPath(); g.moveTo(70,188); g.lineTo(90,188); g.lineTo(80,204); g.closePath(); g.fill();
+  }
+  var CARD_IMG_CACHE={};
+  function drawPhotoThumb(item, img){
+    var W=176, H=236;
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var g=c.getContext('2d');
+    var px=12, py=10, pw=W-24, ph=158;
+    g.fillStyle='#ffffff'; roundRectPath(g,6,4,W-12,H-8,16); g.fill();
+    g.save(); roundRectPath(g,px,py,pw,ph,11); g.clip();
+    drawPhotoArea(g,img,px,py,pw,ph,cardHash(item.key));
+    g.restore();
+    /* 底部：左侧编号，右侧名称 */
+    var baseY=py+ph+32;
+    g.textBaseline='middle';
+    g.fillStyle='#0b1220';
+    g.font='bold 17px ui-monospace,SFMono-Regular,Menlo,monospace';
+    g.textAlign='left';
+    var noTxt=item.no||'';
+    g.fillText(noTxt,px+4,baseY);
+    var noW=g.measureText(noTxt).width;
+    var name=item.zh||'';
+    var maxW=Math.max(30,pw-8-noW-10);
+    var fs=15;
+    g.textAlign='right';
+    while(fs>10){
+      g.font='bold '+fs+'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      if(g.measureText(name).width<=maxW) break;
+      fs--;
+    }
+    g.fillStyle='#111827';
+    g.fillText(name,W-px-4,baseY,maxW);
     return c.toDataURL('image/png');
+  }
+  /* 详情卡用 2:1 横图：真实照片裁切铺满，无图时按城市生成占位风景 */
+  function drawCardHero(item, img){
+    var W=640, H=320;
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var g=c.getContext('2d');
+    g.fillStyle='#07101f'; g.fillRect(0,0,W,H);
+    drawPhotoArea(g,img,0,0,W,H,cardHash(item.key||item.zh||'card'));
+    var gr=g.createLinearGradient(0,150,0,H);
+    gr.addColorStop(0,'rgba(5,9,20,0)'); gr.addColorStop(1,'rgba(5,9,20,.82)');
+    g.fillStyle=gr; g.fillRect(0,150,W,H-150);
+    g.textBaseline='middle'; g.textAlign='right';
+    g.fillStyle='rgba(255,255,255,.94)';
+    g.font='bold 30px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    g.fillText(item.zh||'',W-30,H-46,W-160);
+    return c.toDataURL('image/jpeg',0.86);
+  }
+  function withCardImage(item, cb){
+    if(!item.realUrl) return;
+    var rec=CARD_IMG_CACHE[item.realUrl];
+    if(rec){
+      if(rec.ok){ cb(rec.img); } else rec.cbs.push(cb);
+      return;
+    }
+    rec=CARD_IMG_CACHE[item.realUrl]={ok:false,img:new Image(),cbs:[cb]};
+    rec.img.crossOrigin='anonymous';
+    rec.img.onload=function(){
+      rec.ok=true;
+      var list=rec.cbs; rec.cbs=[];
+      list.forEach(function(fn){ try{ fn(rec.img); }catch(e){} });
+    };
+    rec.img.onerror=function(){ rec.cbs=[]; };
+    rec.img.src=item.realUrl;
   }
   function loadCardItems(){
     var raw={}, imgs={};
@@ -1053,7 +1114,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         id:'card:'+item.key,
         position:C.Cartesian3.fromDegrees(item.lng,item.lat),
         billboard:{
-          image:drawPhotoThumb(item,null),
+          image:drawPhotoThumb(item,item._img||null),
           heightReference:C.HeightReference.CLAMP_TO_GROUND,
           horizontalOrigin:C.HorizontalOrigin.CENTER,
           verticalOrigin:C.VerticalOrigin.BOTTOM,
@@ -1063,11 +1124,14 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         }
       });
       entByLayer.cards.push(e);
-      if(item.realUrl){
-        var im=new Image(); im.crossOrigin='anonymous';
-        im.onload=function(){ try{ e.billboard.image=drawPhotoThumb(item,im); }catch(err){} };
-        im.src=item.realUrl;
-      }
+      withCardImage(item,function(im){
+        item._img=im;
+        item._hero=drawCardHero(item,im);
+        try{ e.billboard.image=drawPhotoThumb(item,im); }catch(err){}
+        if(selected.type==='card'&&selected.id===item.id){
+          var el=document.getElementById('cardBigImg'); if(el)el.src=item._hero;
+        }
+      });
     });
     applyLayerVisibility();
   }
