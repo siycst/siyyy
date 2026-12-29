@@ -163,6 +163,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .detail.city-open img{height:132px}
   .toast{top:54px}
 }
+/* 手机竖屏精简：顶栏横滑、详情/控件贴边留安全区、底部面板不超出屏幕 */
+@media(max-width:720px) and (orientation:portrait){
+  .topbar{padding:9px 8px;padding-top:max(9px,env(safe-area-inset-top))}
+  .tb-right{gap:4px;flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0;justify-content:flex-start;scrollbar-width:none}
+  .tb-right::-webkit-scrollbar{display:none}
+  .tb-right a{padding:5px 7px;font-size:9px;border-radius:8px;flex:none}
+  .live{padding:4px 7px;font-size:8px;flex:none}
+  .panel{max-height:46vh}
+  .tabs{padding:2px 6px 5px}
+  .tab{padding:6px 0;font-size:10.5px}
+  .detail.city-open{left:8px;right:8px;top:52px;bottom:8px;border-radius:14px}
+  .detail.city-open .cbody{padding:12px 14px 14px}
+  .detail.city-open .ctitle{font-size:18px}
+  .controls{left:8px;right:8px;border-radius:14px;padding:6px 7px}
+  .ctrl{padding:6px 8px;font-size:9px}
+  .gtip{max-width:calc(100vw - 24px);font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -991,6 +1008,137 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     '五渔村':[44.11,9.73],'关岛':[13.44,144.79]
   };
   var CARD_ITEMS = [];
+  var CARD_ENTS = [], CARD_CLUSTER_ENTS = [], CARD_CLUSTER_INFO = {}, CLUSTER_THUMB_CACHE = {};
+  function drawClusterThumb(n){
+    n=Math.max(2,n|0);
+    if(CLUSTER_THUMB_CACHE[n]) return CLUSTER_THUMB_CACHE[n];
+    var W=176,H=236;
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var g=c.getContext('2d');
+    // 叠放的两层卡背阴影
+    g.fillStyle='rgba(10,18,38,.85)';
+    roundRectPath(g,12,2,W-16,H-12,16); g.fill();
+    g.fillStyle='rgba(12,22,46,.92)';
+    roundRectPath(g,9,3,W-14,H-10,16); g.fill();
+    // 主卡面
+    g.fillStyle='#0a1428';
+    roundRectPath(g,6,4,W-12,H-8,16); g.fill();
+    g.lineWidth=3; g.strokeStyle='rgba(103,232,249,.85)';
+    roundRectPath(g,6,4,W-12,H-8,16); g.stroke();
+    // 顶部微缩四格，暗示多张照片合并
+    var cols=['#1b3a5c','#2b1a42','#123c36','#3a2a12'];
+    for(var i=0;i<4;i++){
+      var cx=20+(i%2)*70, cy=20+((i/2)|0)*34;
+      g.fillStyle=cols[i];
+      roundRectPath(g,cx,cy,66,28,7); g.fill();
+      g.fillStyle='rgba(255,255,255,.22)';
+      g.beginPath(); g.arc(cx+50,cy+9,5,0,6.283); g.fill();
+    }
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle='#e6faff';
+    g.font='bold 66px ui-monospace,SFMono-Regular,Menlo,monospace';
+    g.fillText((n>99?'99+':String(n)),W/2,126);
+    g.fillStyle='#9fdcf5';
+    g.font='bold 15px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('张城市卡',W/2,180);
+    g.fillStyle='rgba(103,232,249,.78)';
+    g.font='bold 11px ui-monospace,monospace';
+    g.fillText('点击放大查看',W/2,206);
+    var url=c.toDataURL('image/png');
+    CLUSTER_THUMB_CACHE[n]=url;
+    return url;
+  }
+  function ensureClusterEnt(idx){
+    var C=Cesium;
+    while(CARD_CLUSTER_ENTS.length<=idx){
+      var i=CARD_CLUSTER_ENTS.length;
+      var ce=viewer.entities.add({
+        id:'cardcluster:'+i,
+        position:C.Cartesian3.fromDegrees(0,0),
+        billboard:{
+          image:drawClusterThumb(2),
+          heightReference:C.HeightReference.CLAMP_TO_GROUND,
+          horizontalOrigin:C.HorizontalOrigin.CENTER,
+          verticalOrigin:C.VerticalOrigin.BOTTOM,
+          pixelOffset:new C.Cartesian2(0,-2),
+          scaleByDistance:new C.NearFarScalar(200000,0.95,18000000,0.36),
+          distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
+        }
+      });
+      ce.show=false;
+      CARD_CLUSTER_ENTS.push(ce);
+      entByLayer.cards.push(ce);
+    }
+  }
+  /* 按屏幕像素聚合：缩小时多张卡合并为数字气泡，放大后自动拆分为具体城市 */
+  var lastClusterAt=0;
+  function updateCardClusters(force){
+    if(!viewer) return;
+    if(!layers.cards){
+      CARD_ENTS.forEach(function(r){ r.e.show=false; });
+      CARD_CLUSTER_ENTS.forEach(function(ce){ ce.show=false; });
+      return;
+    }
+    var now=performance.now();
+    if(!force && now-lastClusterAt<120) return;
+    lastClusterAt=now;
+    var C=Cesium, scene=viewer.scene, camera=viewer.camera;
+    var w=scene.canvas.clientWidth||window.innerWidth, h=scene.canvas.clientHeight||window.innerHeight;
+    var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
+    var pts=[];
+    CARD_ENTS.forEach(function(rec){
+      var pos=C.Cartesian3.fromDegrees(rec.item.lng,rec.item.lat,0);
+      var win=null;
+      try{ if(occluder.isPointVisible(pos)) win=C.SceneTransforms.worldToWindowCoordinates(scene,pos); }catch(e){}
+      if(win && win.x>-90 && win.x<w+90 && win.y>-90 && win.y<h+90) pts.push({rec:rec,x:win.x,y:win.y});
+    });
+    var TH=54, used=[], groups=[];
+    for(var i=0;i<pts.length;i++){
+      if(used[i]) continue;
+      used[i]=1;
+      var g=[pts[i]];
+      for(var j=i+1;j<pts.length;j++){
+        if(used[j]) continue;
+        if(Math.hypot(pts[j].x-pts[i].x,pts[j].y-pts[i].y)<=TH){ used[j]=1; g.push(pts[j]); }
+      }
+      groups.push(g);
+    }
+    CARD_ENTS.forEach(function(r){ r.single=false; });
+    CARD_CLUSTER_INFO={};
+    var ci=0;
+    groups.forEach(function(g){
+      if(g.length===1){ g[0].rec.single=true; return; }
+      ensureClusterEnt(ci);
+      var ce=CARD_CLUSTER_ENTS[ci++];
+      var lng=0, lat=0;
+      g.forEach(function(p){ lng+=p.rec.item.lng; lat+=p.rec.item.lat; });
+      lng/=g.length; lat/=g.length;
+      var key=lng.toFixed(3)+','+lat.toFixed(3);
+      if(ce._ck!==key){ ce._ck=key; ce.position=C.Cartesian3.fromDegrees(lng,lat); }
+      if(ce._cn!==g.length){ ce._cn=g.length; ce.billboard.image=drawClusterThumb(g.length); }
+      ce.show=true;
+      CARD_CLUSTER_INFO[ce.id]={lng:lng,lat:lat,count:g.length};
+    });
+    for(var k=ci;k<CARD_CLUSTER_ENTS.length;k++){
+      CARD_CLUSTER_ENTS[k].show=false;
+      CARD_CLUSTER_ENTS[k]._ck='';
+    }
+    CARD_ENTS.forEach(function(rec){ rec.e.show=!!rec.single; });
+  }
+  function zoomIntoCluster(info){
+    if(!viewer||!info) return;
+    var C=Cesium;
+    var pos=C.Cartesian3.fromDegrees(info.lng,info.lat,0);
+    var carto=C.Cartographic.fromCartesian(viewer.camera.positionWC);
+    var curH=carto?carto.height:6000000;
+    var nextH=Math.max(900000,Math.min(curH*0.42,4000000));
+    viewer.camera.flyTo({
+      destination:C.Cartesian3.fromDegrees(info.lng,info.lat,nextH),
+      orientation:{ heading:viewer.camera.heading, pitch:viewer.camera.pitch, roll:0 },
+      duration:1.1
+    });
+    toast('已放大 · '+info.count+' 张城市卡');
+  }
   function cardHash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
   function roundRectPath(g,x,y,w,h,r){
     g.beginPath(); g.moveTo(x+r,y);
@@ -1108,6 +1256,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   function buildCardEntities(){
     var C=Cesium;
     clearLayer('cards');
+    CARD_ENTS=[]; CARD_CLUSTER_ENTS=[]; CARD_CLUSTER_INFO={};
     CARD_ITEMS=loadCardItems();
     CARD_ITEMS.forEach(function(item){
       var e=viewer.entities.add({
@@ -1120,10 +1269,11 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
           verticalOrigin:C.VerticalOrigin.BOTTOM,
           pixelOffset:new C.Cartesian2(0,-2),
           scaleByDistance:new C.NearFarScalar(200000,0.95,18000000,0.32),
-          distanceDisplayCondition:new C.DistanceDisplayCondition(0,20000000)
+          distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
         }
       });
       entByLayer.cards.push(e);
+      CARD_ENTS.push({item:item,e:e,single:false});
       withCardImage(item,function(im){
         item._img=im;
         item._hero=drawCardHero(item,im);
@@ -1134,6 +1284,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       });
     });
     applyLayerVisibility();
+    updateCardClusters(true);
   }
   function buildEntities(){
     var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
@@ -1201,6 +1352,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     Object.keys(entByLayer).forEach(function(k){
       entByLayer[k].forEach(function(e){ e.show = layers[k]; });
     });
+    if (typeof updateCardClusters === 'function') updateCardClusters(true);
   }
   function satPosition(s, t){
     var u = t * (24*60/s.period) * .06 + s.phase;
@@ -1310,6 +1462,8 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
           select('weather', eid.slice(8));
         } else if (typeof eid === 'string' && eid.indexOf('card:')===0){
           select('card', eid.slice(5));
+        } else if (typeof eid === 'string' && eid.indexOf('cardcluster:')===0){
+          zoomIntoCluster(CARD_CLUSTER_INFO[eid]);
         }
       }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
       var gtip = document.getElementById('gtip');
@@ -1331,6 +1485,15 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
           if (cd){
             gtip.innerHTML = '<b>▣ '+esc(cd.zh)+' '+esc(cd.no)+'</b> · '+esc(cd.country)+
               '<small>已收录城市卡 · 点击查看大图</small>';
+            gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
+            gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
+            gtip.classList.add('show');
+          }
+        } else if (typeof eid === 'string' && eid.indexOf('cardcluster:')===0){
+          var cinfo = CARD_CLUSTER_INFO[eid];
+          if (cinfo){
+            gtip.innerHTML = '<b>▣ '+cinfo.count+' 张城市卡</b>'+
+              '<small>该区域卡片已合并 · 点击放大查看具体城市</small>';
             gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
             gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
             gtip.classList.add('show');
@@ -1371,6 +1534,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
             });
           }
         }
+        try{ updateCardClusters(false); }catch(e){}
       });
       document.getElementById('loading').classList.add('hide');
       setTimeout(function(){ document.getElementById('loading').remove(); }, 700);
