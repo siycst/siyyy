@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星系图鉴 — SIYYY.XYZ · 以地球为原点的天文星图</title>
+<meta name="description" content="以地球为观测原点，探索真实恒星、星座、星系与深空天体；悬停查看已知信息与示意图。">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367e8f9'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M32 10l4.6 17.4L54 32l-17.4 4.6L32 54l-4.6-17.4L10 32l17.4-4.6z' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#04060d; --ink:#eef2ff; --muted:#9aa6c4; --cyan:#67e8f9; --violet:#a78bfa; --pink:#f472b6;
+  --line:rgba(103,232,249,.16); --panel:rgba(7,11,22,.84);
+  --font:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#sky{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
+#sky.drag{cursor:grabbing}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(70% 65% at 50% 50%,transparent 45%,rgba(2,4,10,.72) 100%)}
+
+/* 统一固定顶栏：首页第一项 */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px clamp(12px,3vw,28px);background:rgba(4,6,13,.82);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.16em;white-space:nowrap}
+.brand .mark{width:20px;height:20px;border-radius:50%;border:1px solid var(--cyan);position:relative;box-shadow:0 0 12px rgba(103,232,249,.45)}
+.brand .mark::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:5px;border:1px solid var(--violet);border-radius:50%;transform:rotate(-24deg)}
+.brand small{color:var(--muted);font-weight:400;letter-spacing:.08em}
+.tb-right{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;justify-content:flex-end}
+.tb-right a{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;color:#e2ecff;text-decoration:none;
+  padding:7px 12px;border:1px solid rgba(103,232,249,.34);border-radius:10px;background:rgba(11,19,38,.82);
+  box-shadow:0 4px 18px rgba(0,0,0,.35);transition:.2s;white-space:nowrap}
+.tb-right a:hover,.tb-right a.active{color:#fff;border-color:var(--cyan);background:rgba(103,232,249,.16);box-shadow:0 0 18px rgba(103,232,249,.22)}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(103,232,249,.35);
+  border-radius:999px;padding:5px 9px;background:rgba(103,232,249,.08);white-space:nowrap}
+
+/* 左侧图鉴面板 */
+.panel{position:fixed;left:18px;top:72px;bottom:18px;width:302px;z-index:10;display:flex;flex-direction:column;
+  border:1px solid var(--line);border-radius:16px;background:var(--panel);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 48px rgba(0,0,0,.5);overflow:hidden}
+.panel-head{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--cyan)}
+.panel-head h1{margin:6px 0 5px;font-size:19px;letter-spacing:.02em}
+.panel-head p{margin:0;font-size:11px;line-height:1.6;color:var(--muted)}
+.modes{display:flex;gap:6px;margin-top:12px}
+.mode-btn{flex:1;padding:7px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);
+  color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em;cursor:pointer;transition:.2s}
+.mode-btn.on{color:#fff;border-color:var(--cyan);background:rgba(103,232,249,.15);box-shadow:0 0 14px rgba(103,232,249,.18)}
+.search{width:100%;margin-top:10px;padding:8px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);color:var(--ink);font-family:var(--font);font-size:12px;outline:none}
+.search::placeholder{color:#6d7898}
+.search:focus{border-color:var(--cyan);background:rgba(103,232,249,.06)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.chip{padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);
+  color:var(--muted);font-size:10px;cursor:pointer;transition:.2s}
+.chip.on{color:#fff;border-color:var(--violet);background:rgba(167,139,250,.18)}
+.feed{flex:1;overflow-y:auto;padding:8px 10px 14px;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.3) transparent}
+.grp{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:#6f7c9f;padding:10px 6px 6px;display:flex;justify-content:space-between}
+.item{width:100%;display:block;text-align:left;margin:0 0 5px;padding:9px 10px;border-radius:10px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:var(--ink);transition:.2s}
+.item:hover,.item.active{border-color:rgba(103,232,249,.48);background:rgba(103,232,249,.09)}
+.itop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.iname{font-size:12px;font-weight:600}
+.isub{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap}
+.idesc{margin-top:3px;font-size:10px;color:#8c98b8;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+.panel-foot{padding:9px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:10px;line-height:1.55;color:#7c88a8}
+
+/* 底部控制条 */
+.controls{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:11;display:flex;align-items:center;gap:6px;
+  padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(7,11,22,.86);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 36px rgba(0,0,0,.45);max-width:calc(100vw - 24px);overflow-x:auto}
+.cbtn{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+  color:#d7e0f7;font-family:var(--mono);font-size:10px;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:.2s}
+.cbtn:hover{border-color:var(--cyan);color:#fff}
+.cbtn.on{border-color:var(--cyan);color:#fff;background:rgba(103,232,249,.16)}
+.chint{font-family:var(--mono);font-size:9px;color:#7c88a8;padding:0 6px;white-space:nowrap}
+
+/* 悬停信息卡 */
+.hover-card{position:fixed;z-index:30;width:274px;pointer-events:none;opacity:0;transform:translateY(6px);
+  transition:opacity .14s,transform .14s;border:1px solid rgba(103,232,249,.38);border-radius:13px;overflow:hidden;
+  background:rgba(7,11,22,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 16px 44px rgba(0,0,0,.65),0 0 24px rgba(103,232,249,.12)}
+.hover-card.show{opacity:1;transform:translateY(0)}
+.hover-card img{display:block;width:100%;height:118px;object-fit:cover;background:#03050c}
+.hc-body{padding:10px 12px 11px}
+.hc-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hc-name{font-size:13px;font-weight:700}
+.hc-type{font-family:var(--mono);font-size:9px;color:var(--cyan);border:1px solid rgba(103,232,249,.3);padding:2px 6px;border-radius:999px;white-space:nowrap}
+.hc-en{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#7e8cae;margin-top:2px}
+.hc-kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hc-kv span{font-size:10px;color:#cbd5f2;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:3px 7px;border-radius:6px}
+.hc-desc{margin-top:8px;font-size:10.5px;line-height:1.55;color:#a7b3d0}
+.hc-tip{margin-top:7px;font-family:var(--mono);font-size:9px;color:var(--violet)}
+
+/* 右侧详情卡 */
+.detail{position:fixed;right:18px;top:72px;width:326px;max-height:calc(100vh - 128px);z-index:14;overflow-y:auto;
+  border:1px solid rgba(103,232,249,.28);border-radius:16px;background:rgba(7,11,22,.94);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.6);
+  display:none;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.3) transparent}
+.detail.show{display:block;animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.detail img{display:block;width:100%;height:172px;object-fit:cover;background:#03050c}
+.dbody{padding:14px 16px 16px}
+.dclose{float:right;margin-top:-2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;line-height:1.4}
+.dclose:hover{color:#fff;border-color:var(--cyan)}
+.dtitle{font-size:20px;font-weight:700;margin:2px 0 2px}
+.den{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--cyan)}
+.dintro{margin:10px 0 12px;font-size:11.5px;line-height:1.7;color:#c2cce6}
+.dkv{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.dkv>div{padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.dkv span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#7f8cad}
+.dkv b{display:block;margin-top:3px;font-size:11.5px;color:#eef2ff;font-weight:600}
+.dfact{margin-top:12px;padding:10px 12px;border-radius:10px;border-left:2px solid var(--violet);
+  background:rgba(167,139,250,.08);font-size:11px;line-height:1.7;color:#d5dcf5}
+.dact{margin-top:12px;display:flex;gap:7px}
+.dact button{flex:1;padding:8px;border-radius:9px;border:1px solid rgba(103,232,249,.34);background:rgba(103,232,249,.1);
+  color:#e8f9ff;font-size:11px;cursor:pointer;transition:.2s}
+.dact button:hover{background:rgba(103,232,249,.2);border-color:var(--cyan)}
+
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(8px);z-index:40;opacity:0;pointer-events:none;
+  padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(7,11,22,.94);
+  font-family:var(--mono);font-size:10px;color:var(--cyan);transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:1180px){.detail{width:285px}.panel{width:270px}}
+@media(max-width:900px){
+  .brand small{display:none}
+  .panel{left:10px;right:10px;width:auto;top:auto;bottom:64px;height:198px}
+  .panel-head{padding:10px 12px 8px}
+  .panel-head h1{font-size:14px;margin:3px 0 2px}
+  .panel-head p,.panel-foot,.chips{display:none}
+  .modes{margin-top:7px}
+  .mode-btn{padding:5px}
+  .search{margin-top:6px;padding:6px 9px}
+  .grp{padding:4px 6px}
+  .detail{left:10px;right:10px;width:auto;top:58px;max-height:calc(100vh - 290px)}
+  .detail img{height:120px}
+  .tb-right{gap:4px;overflow-x:auto}
+  .tb-right a{padding:6px 7px;font-size:10px;letter-spacing:.02em}
+  .tag{display:none}
+  .controls{bottom:12px;padding:5px 7px}
+  .chint{display:none}
+  .hover-card{width:240px}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="以地球为原点的交互式天文星图"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>SIYYY GALAXY <small>· 天文图鉴</small></div>
+  <div class="tb-right">
+    <a href="../../">首页</a>
+    <a href="../">星灯</a>
+    <a href="../ref/">速查</a>
+    <a href="../kit/">工具箱</a>
+    <a href="../globe/">地球</a>
+    <a href="./" class="active">星系</a>
+    <span class="tag">EARTH-CENTERED</span>
+  </div>
+</header>
+
+<aside class="panel" aria-label="天体目录">
+  <div class="panel-head">
+    <div class="kicker">ATLAS FROM EARTH · 天文图鉴</div>
+    <h1>以地球为原点看宇宙</h1>
+    <p>地球位于画面中心，所有恒星、星座与星系按真实赤经赤纬排布。悬停看简介与图像，点击看完整档案。</p>
+    <div class="modes">
+      <button class="mode-btn on" type="button" data-mode="sky">天球方位</button>
+      <button class="mode-btn" type="button" data-mode="dist">真实距离</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="搜索恒星、星座、星系…" aria-label="搜索天体">
+    <div class="chips" id="chips" role="group" aria-label="天体分类">
+      <button class="chip on" type="button" data-cat="all">全部</button>
+      <button class="chip" type="button" data-cat="star">恒星</button>
+      <button class="chip" type="button" data-cat="galaxy">星系</button>
+      <button class="chip" type="button" data-cat="deep">星云 / 星团</button>
+    </div>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="panel-foot">数据为公开天文参数近似值（J2000）；示意图按光谱与形态程序生成，仅供科普认知。</div>
+</aside>
+
+<div class="controls" role="toolbar" aria-label="星图控制">
+  <button class="cbtn" id="resetBtn" type="button">复位视角</button>
+  <button class="cbtn on" id="lineBtn" type="button">星座连线</button>
+  <button class="cbtn on" id="labelBtn" type="button">名称标签</button>
+  <button class="cbtn" id="spinBtn" type="button">缓慢自转</button>
+  <button class="cbtn" id="zoomOut" type="button">－</button>
+  <button class="cbtn" id="zoomIn" type="button">＋</button>
+  <span class="chint">拖拽旋转 · 滚轮缩放</span>
+</div>
+
+<div class="hover-card" id="hoverCard" aria-hidden="true">
+  <img id="hcImg" alt="天体示意图">
+  <div class="hc-body">
+    <div class="hc-top"><span class="hc-name" id="hcName"></span><span class="hc-type" id="hcType"></span></div>
+    <div class="hc-en" id="hcEn"></div>
+    <div class="hc-kv" id="hcKv"></div>
+    <div class="hc-desc" id="hcDesc"></div>
+    <div class="hc-tip">点击查看完整档案 →</div>
+  </div>
+</div>
+
+<aside class="detail" id="detail" aria-label="天体详情"></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== 真实天文参数（J2000 近似）=====
+ * 恒星：[id, 中文名, 英文名, 赤经(h), 赤纬(°), 距离(光年), 视星等, 光谱型, 星座, 表面温度(K), 半径(太阳), 简介, 冷知识]
+ */
+var STAR_DATA = [
+  ['sirius','天狼星','Sirius',6.752,-16.716,8.60,-1.46,'A1V','大犬座',9940,1.71,'全天最亮的恒星，距离仅 8.6 光年，是一对双星：主星天狼星 A 与白矮星伴星天狼星 B。','古埃及人用天狼星偕日升预测尼罗河泛滥；它是冬季大三角中最亮的一角。'],
+  ['canopus','老人星','Canopus',6.399,-52.696,310,-0.74,'A9II','船底座',7350,71,'银河系内视亮度第二的恒星，亮度约为太阳的上万倍，是南半球夜空的重要定标星。','航天器常用老人星与太阳的夹角做星敏感器导航，因为它在南天稳定且明亮。'],
+  ['rigilkent','南门二','Rigil Kentaurus',14.660,-60.834,4.37,-0.27,'G2V','半人马座',5790,1.22,'距太阳系最近的恒星系统，实际是三合星：南门二 A、B 与 4.24 光年外的比邻星。','它与太阳的物理性质非常接近，因此常被视为「另一个太阳」的样板。'],
+  ['arcturus','大角星','Arcturus',14.261,19.182,36.7,-0.05,'K1.5III','牧夫座',4286,25.4,'北天最亮的恒星，一颗橙色巨星，正以约 122 km/s 的速度相对太阳运动。','它的光谱曾用来校准哈勃太空望远镜的灵敏度；春季沿北斗斗柄弧线可找到它。'],
+  ['vega','织女星','Vega',18.616,38.784,25.0,0.03,'A0V','天琴座',9602,2.36,'夏季大三角之一，曾长期作为星等零点标准，周围有尘埃盘与行星系统候选。','约 1.2 万年前它曾是北极星；因岁差，未来约 1.4 万年后将再次成为北极星。'],
+  ['capella','五车二','Capella',5.279,45.998,42.9,0.08,'G8III','御夫座',4970,12.9,'两对双星组成的四合星系统，肉眼看似一颗明亮的黄色恒星。','冬季夜空中它几乎正对北天极与天狼星之间，是辨认御夫座的锚点。'],
+  ['rigel','参宿七','Rigel',5.242,-8.202,863,0.13,'B8Ia','猎户座',12100,78.9,'猎户座最亮的蓝超巨星，光度约为太阳的 12 万倍，正处于演化晚期。','它照亮了附近的女巫头星云；最终可能以超新星爆发结束一生。'],
+  ['procyon','南河三','Procyon',7.655,5.225,11.46,0.34,'F5IV','小犬座',6530,2.05,'冬季大三角成员，距太阳仅 11.5 光年，伴星是一颗致密的白矮星。','名字源自希腊语「在犬星之前」，因它总比天狼星先升起。'],
+  ['achernar','水委一','Achernar',1.629,-57.237,139,0.46,'B6Vep','波江座',15000,7.5,'自转速度接近解体极限的蓝白色恒星，赤道明显鼓起，呈扁球状。','它的赤道半径比极半径大约一半，是恒星离心变形的经典案例。'],
+  ['betelgeuse','参宿四','Betelgeuse',5.919,7.407,548,0.50,'M1-2Ia','猎户座',3600,764,'红超巨星，若放在太阳位置，其表面可延伸到火星轨道以外。','2019—2020 年异常变暗曾引发「要爆了」的猜测，实为尘埃遮挡；预计数十万年内可能爆发为超新星。'],
+  ['hadar','马腹一','Hadar',14.064,-60.373,390,0.61,'B1III','半人马座',25000,12,'明亮的蓝白色巨星，实为密近双星，位于南十字座西北方向。','与中国星官「马腹」对应，是南天定位半人马座的重要亮星。'],
+  ['altair','牛郎星','Altair',19.846,8.868,16.7,0.77,'A7V','天鹰座',7550,1.79,'夏季大三角之一，自转极快，赤道隆起并拥有尘埃环。','与织女星隔银河相望，是中国「牛郎织女」传说中的牛郎星，距离仅 16.7 光年。'],
+  ['acrux','十字架二','Acrux',12.443,-63.099,321,0.76,'B0.5IV','南十字座',28000,8,'南十字座最亮的蓝白色主星，是多星系统，也是南半球方向指示星。','将十字架二与十字架三连线延长约 4.5 倍，可大致指向南天极。'],
+  ['aldebaran','毕宿五','Aldebaran',4.599,16.509,65.3,0.85,'K5III','金牛座',3910,44.1,'橙色巨星，位于毕星团的前景方向，视觉上像牛眼但并非星团成员。','它离地球比背后的毕星团近约 5 倍，是「视线重叠」的经典例子。'],
+  ['antares','心宿二','Antares',16.490,-26.432,550,0.96,'M1.5Iab','天蝎座',3660,680,'红超巨星，直径约为太阳的 680 倍，天蝎座心脏位置的红色亮星。','英文名意为「火星的对手」，因颜色与火星相似；中国古称「大火」，用于授时。'],
+  ['spica','角宿一','Spica',13.420,-11.161,250,0.97,'B1III-IV','室女座',25300,7.4,'密近双星，两颗蓝巨星彼此引力扭曲成椭球，周期约 4 天。','它离黄道很近，常被月球、行星掩食，是古代历法与航海定标星。'],
+  ['pollux','北河三','Pollux',7.755,28.026,33.8,1.14,'K0III','双子座',4666,9.1,'橙色巨星，与北河二组成双子座「双胞胎」，已知拥有一颗系外行星。','北河三是离太阳最近的大型橙色巨星之一，行星 Pollux b 质量约为木星的 2.3 倍。'],
+  ['fomalhaut','北落师门','Fomalhaut',22.961,-29.622,25.1,1.16,'A3V','南鱼座',8590,1.84,'被宽阔碎屑环环绕的年轻 A 型星，哈勃望远镜曾直接拍到其尘埃环。','它是秋季南天几乎唯一的亮星，因此有「孤独的秋星」之称。'],
+  ['deneb','天津四','Deneb',20.690,45.280,2615,1.25,'A2Ia','天鹅座',8525,203,'夏季大三角中距离最远的一颗，光度约太阳的 20 万倍，属高光度蓝白超巨星。','看似与织女、牛郎同亮，实际距离远约百倍，说明它本身极其明亮。'],
+  ['regulus','轩辕十四','Regulus',10.140,11.967,79.3,1.35,'B8IVn','狮子座',12460,3.1,'狮子座主星，自转速度接近解体临界，被甩成明显扁球形。','它几乎正好位于黄道上，因此行星与月亮经常从它附近经过。'],
+  ['polaris','北极星','Polaris',2.530,89.264,433,1.98,'F7Ib','小熊座',6015,46,'当前最靠近北天极的亮星，是三合星系统，也是一颗脉动变星。','它距北天极不到 0.7°，看似不动，其实也在以约 750 年周期微微摆动。'],
+  ['proxima','比邻星','Proxima Centauri',14.496,-62.680,4.246,11.13,'M5.5Ve','半人马座',3042,0.154,'距离太阳最近的恒星，一颗暗弱红矮星，肉眼不可见。','2016 年确认其宜居带内有类地行星「比邻星 b」；从地球发出的光要 4.24 年才抵达。'],
+  ['barnard','巴纳德星',"Barnard's Star",17.948,4.693,5.96,9.54,'M4Ve','蛇夫座',3134,0.19,'距太阳第二近的恒星系统，拥有已知最大的恒星自行速度。','它每年在天空中移动约 10 角秒（约一个月亮直径），故被称为「逃亡星」。'],
+  ['alnitak','参宿一','Alnitak',5.679,-1.943,1260,1.77,'O9.5Ib','猎户座',29500,20,'猎户腰带最东端的蓝超巨星，强烈的紫外辐射照亮附近的马头星云与火焰星云。','它是一个三合星系统，也是猎户座腰带三颗星中最亮的一颗。'],
+  ['alnilam','参宿二','Alnilam',5.604,-1.202,2000,1.69,'B0Ia','猎户座',27000,37.5,'猎户腰带中央的蓝超巨星，距离约 2000 光年，光度极高。','它发出的光出发时，地球上正值西汉末年。'],
+  ['mintaka','参宿三','Mintaka',5.533,-0.299,1200,2.23,'O9.5II','猎户座',29500,16.5,'猎户腰带最西端，几乎正好位于天赤道上，也是多星系统。','因位于天赤道，南北半球都能看到它升起在正东方。'],
+  ['bellatrix','参宿五','Bellatrix',5.418,6.350,250,1.64,'B2III','猎户座',22000,5.9,'猎户座左肩的蓝白色巨星，与参宿四构成猎户的双肩。','名字源自拉丁语「女战士」，与参宿四的红色形成鲜明对比。'],
+  ['saiph','参宿六','Saiph',5.796,-9.670,650,2.09,'B0.5Ia','猎户座',26500,14.5,'猎户座右膝的蓝超巨星，表面温度极高，辐射大量紫外线。','其实它距离我们比参宿七近得多，只是看起来较暗。'],
+  ['dubhe','天枢','Dubhe',11.062,61.751,123,1.79,'K0III','大熊座',4660,31.4,'北斗七星斗口外侧的橙色巨星，与天璇连线指向北极星。','「指极星」之一；它和北斗其他成员并非同一星团，只是视线方向相近。'],
+  ['merak','天璇','Merak',11.031,56.382,79.7,2.37,'A1V','大熊座',9377,2.7,'北斗七星斗口内侧的白星，与天枢相距约 5.4°。','从天璇穿过天枢延长约 5 倍距离，即可找到北极星。'],
+  ['phecda','天玑','Phecda',11.897,53.695,83.2,2.44,'A0Ve','大熊座',9355,3.0,'北斗七星斗底左下角的白星，周围有尘埃盘。','它与天璇、天枢、天权共同组成北斗的「斗」四边形。'],
+  ['megrez','天权','Megrez',12.257,57.033,80.5,3.31,'A3V','大熊座',9480,1.8,'北斗七星中亮度最暗的一颗，位于斗柄与斗身的连接处。','虽然最暗，却是辨认北斗形状的关键转折点。'],
+  ['alioth','玉衡','Alioth',12.900,55.960,82.6,1.77,'A1III-IVp','大熊座',9020,4.1,'北斗七星斗柄第一星，也是北斗中最亮的一颗，具特殊化学丰度。','它的磁场与 异常分布的元素使其成为 Ap 型特殊恒星的研究对象。'],
+  ['mizar','开阳','Mizar',13.399,54.925,82.9,2.23,'A2V','大熊座',9000,2.2,'北斗斗柄第二星，与辅星 Alcor 组成著名的肉眼双星，本身又是双星。','古人用「开阳辅以辅」测试视力：能分辨两者被视为眼力极佳。'],
+  ['alkaid','摇光','Alkaid',13.792,49.313,103.9,1.86,'B3V','大熊座',15540,6.3,'北斗斗柄末端最东端的蓝白色主序星，自转很快。','英文名来自阿拉伯语「首领」，指斗柄末端的领头位置。'],
+  ['caph','王良一','Caph',0.153,59.150,54.7,2.27,'F2III','仙后座',7080,3.6,'仙后座 W 形右端的黄白色巨星，是变星。','仙后座与北斗隔北极星相对，二者常一起用来寻找北天极。'],
+  ['schedar','王良四','Schedar',0.675,56.537,228,2.23,'K0IIIa','仙后座',4580,42,'仙后座 W 形中央偏左的橙色巨星。','它的名字源于阿拉伯语「胸口」，对应仙后坐姿的胸部位置。'],
+  ['gammacas','阁道三','Gamma Cassiopeiae',0.945,60.717,550,2.47,'B0.5IVe','仙后座',25000,10,'高速自转的 Be 型变星，赤道抛出气体形成圆盘，亮度不规则变化。','它是第一颗被发现有发射线的 Be 星，原型即以其命名。'],
+  ['ruchbah','阁道二','Ruchbah',1.430,60.235,99.4,2.66,'A5IV','仙后座',8400,2.5,'仙后座 W 形的下折点，是食双星系统。','与王良一、王良四等共同勾勒出秋季北天的 W 形。'],
+  ['segin','阁道一','Segin',1.907,63.670,410,3.35,'B3III','仙后座',15000,6.8,'仙后座 W 形左端的蓝白色巨星。','虽在 W 形一隅，实际距离比邻近几颗更远。'],
+  ['castor','北河二','Castor',7.577,31.888,51,1.58,'A1V','双子座',10300,2.4,'肉眼看似单星，实际是由三对双星组成的六合星系统。','这是天文学史上第一个被确认的「物理多星系统」，而非视线巧合。'],
+  ['adhafera','轩辕十一','Adhafera',10.278,23.417,274,3.44,'F0III','狮子座',7000,6.0,'狮子座镰刀形星链上的巨星，位于轩辕十四北侧。','镰刀与轩辕十四构成狮子的头部，是春季星空的标志。'],
+  ['algieba','轩辕十二','Algieba',10.333,19.842,130,2.08,'K1III','狮子座',4470,31.9,'橙黄色巨星双星系统，狮子座第二亮星。','在望远镜中可分解为两颗紧密相伴的金色巨星。'],
+  ['rasalas','轩辕九','Rasalas',9.879,26.007,124,3.88,'K3III','狮子座',4300,31,'狮子座头部的橙色巨星，约 25 亿年后将演化为红巨星。','英文名意为「狮子的头」。'],
+  ['mimosa','十字架三','Mimosa',12.795,-59.689,280,1.25,'B0.5III','南十字座',27000,9,'南十字座第二亮星，蓝白色 β 仙后座型变星。','它是南半球航海最常使用的指向星之一，也是澳大利亚国旗上的四角星之一。'],
+  ['gacrux','十字架一','Gacrux',12.519,-57.113,88.6,1.63,'M3.5III','南十字座',3400,84,'南十字座顶端的红色巨星，距地球不足 90 光年。','与十字架二的蓝白形成红蓝对比，是肉眼分辨色彩的经典双星色差示例。'],
+  ['dcru','十字架四','Imai',12.252,-58.749,345,2.79,'B2IV','南十字座',21000,7.2,'南十字座西臂的蓝白色亚巨星，实为双星。','与其余三星共同构成南天最醒目的十字形。'],
+  ['shaula','尾宿八','Shaula',17.560,-37.104,570,1.62,'B2IV','天蝎座',25000,6.8,'天蝎尾端毒针上的亮星，意为「毒刺」，是多星系统。','与尾宿九（Sargas）一起标记天蝎的弯钩尾部。'],
+  ['sargas','尾宿五','Sargas',17.622,-42.998,270,1.86,'F1II','天蝎座',7200,30,'天蝎尾部明亮黄白色巨星，光度约太阳的 1700 倍。','在南半球夏夜低空常与心宿二一同出现。'],
+  ['sadr','天津一','Sadr',20.370,40.257,1800,2.23,'F8Iab','天鹅座',6000,150,'天鹅座中心的黄白色超巨星，位于「北十字」交叉点。','被巨大的尘埃云包围，红外波段异常明亮。'],
+  ['albireo','辇道增七','Albireo',19.512,27.960,430,3.08,'K3II+B8V','天鹅座',4400,60,'天鹅头部著名的双色双星：一颗金色巨星配一颗蓝星。','被许多天文爱好者称为「天空中最美的双星」，小望远镜即可轻易分开。'],
+  ['gienah','天津九','Gienah',20.770,33.970,72.7,2.46,'K0III','天鹅座',4710,12,'天鹅座右翼的橙色巨星，距太阳约 73 光年。','与天津一、天津四共同勾勒出天鹅展翅的形态。'],
+  ['deltacyg','天津二','Delta Cygni',19.750,45.131,165,2.87,'B9.5III','天鹅座',10500,4.0,'天鹅座左翼的三合星系统，肉眼可见。','与天津四、天津一、天津九构成「北十字」。'],
+  ['elnath','五车五','Elnath',5.438,28.608,134,1.65,'B7III','金牛座',13800,4.8,'金牛座右角尖端的蓝白色巨星，与毕宿五组成「V」字牛头。','它原本属于御夫座，后被划归金牛座，是两星座共享的边界亮星。'],
+  ['ain','毕宿一','Ain',4.477,19.180,146,3.53,'K0III','金牛座',4900,13,'毕星团中的橙色巨星，与毕宿五共同组成金牛之眼区域。','毕星团是一个约 6 亿年历史的疏散星团，肉眼可见 V 形。']
+];
+
+/* 星系与深空：[id, 中文名, 英文名, RA, Dec, 距离(光年), 视星等, 类型key, 星座, 简介, 冷知识] */
+var DSO_DATA = [
+  ['m31','仙女座星系','Andromeda Galaxy (M31)',0.712,41.269,2540000,3.44,'galaxy','仙女座','距银河系最近的大型旋涡星系，直径约 22 万光年，是肉眼可见的最遥远天体之一。','约 40 亿年后将与银河系并合，形成一个更大的椭圆星系；光走到地球用了 254 万年。'],
+  ['m33','三角座星系','Triangulum Galaxy (M33)',1.564,30.660,2730000,5.72,'galaxy','三角座','本星系群第三大成员， 正面朝向地球的旋涡星系，拥有剧烈的恒星形成区 NGC 604。','在极暗的晴夜可用肉眼隐约看见，是双筒望远镜最容易看到的旋涡星系之一。'],
+  ['lmc','大麦哲伦云','Large Magellanic Cloud',5.392,-69.756,163000,0.9,'irregular','剑鱼座','银河系最大的卫星星系，不规则形态，包含本星系群最活跃的恒星育婴室「蜘蛛星云」。','麦哲伦环球航行时将其记录；它在南半球肉眼宛如一小片脱离银河的云。'],
+  ['smc','小麦哲伦云','Small Magellanic Cloud',0.877,-72.829,203000,2.7,'irregular','杜鹃座','银河系的另一座不规则卫星星系，与大麦哲伦云之间有漫长的中性氢「气流桥」相连。','两座麦哲伦云最终可能在约 20 亿年后被银河系吞噬。'],
+  ['milkyway','银河系中心','Galactic Center (Sgr A*)',17.761,-29.008,26000,null,'galaxy','人马座','我们身处的棒旋星系，直径约 10 万光年，包含数千亿颗恒星；中心为人马座 A* 超大质量黑洞。','黑洞质量约太阳的 430 万倍；2022 年事件视界望远镜公布了它的首张影像。'],
+  ['m51','涡状星系','Whirlpool Galaxy (M51)',13.498,47.195,23000000,8.4,'galaxy','猎犬座','最早被辨认出螺旋结构的星系，正与伴星系 NGC 5195 发生强烈引力相互作用。','潮汐力压缩气体，催生出格外清晰的旋臂与粉红色恒星形成区。'],
+  ['m104','草帽星系','Sombrero Galaxy (M104)',12.666,-11.623,29000000,8.0,'galaxy','室女座','明亮核球与一条横贯中心的暗尘带让它形似墨西哥草帽，中心藏有约 10 亿倍太阳质量黑洞。','侧视角度约 6°，使尘埃环几乎正对我们，成为最上镜的星系之一。'],
+  ['m101','风车星系','Pinwheel Galaxy (M101)',14.053,54.349,21000000,7.9,'galaxy','大熊座','几乎正面朝向地球的大型旋涡星系，直径约 17 万光年，布满明亮的 HII 区。','2006 年曾在其中发现一颗极亮超新星 SN 2006gy，瞬间亮度超过整个星系。'],
+  ['cenA','半人马座 A','Centaurus A (NGC 5128)',13.424,-43.019,13000000,6.84,'elliptical','半人马座','最近的活动星系核之一，椭圆星系被一条尘埃带撕裂，中心黑洞喷射出强大射电喷流。','它是天空中第五亮的星系，射电波段的视亮度仅次于太阳。'],
+  ['m87','室女座 A','Messier 87 (M87)',12.514,12.391,54000000,8.6,'elliptical','室女座','室女座星系团中最巨大的椭圆星系，中心黑洞约 65 亿倍太阳质量。','2019 年人类首张黑洞照片正是 M87 中心黑洞；其喷流长达数千光年。'],
+  ['m81','波德星系','Bode\'s Galaxy (M81)',9.926,69.065,11800000,6.94,'galaxy','大熊座','距离较近的大型旋涡星系，与旁边的星爆星系 M82 有明显引力潮汐作用。','在双筒望远镜里，M81 与 M82 常能同框出现，是北天春季的观测名场面。'],
+  ['m42','猎户座大星云','Orion Nebula (M42)',5.588,-5.391,1344,4.0,'nebula','猎户座','距地球最近的大质量恒星形成区，肉眼可见，中央「四边形星团」用紫外线照亮整片云气。','哈勃望远镜在此发现大量原行星盘，是观察恒星诞生的天然实验室。'],
+  ['m45','昴星团','Pleiades (M45)',3.783,24.117,444,1.6,'open','金牛座','著名的「七姊妹」疏散星团，年轻炽热的蓝白恒星浸在蓝色反射星云之中。','肉眼通常能看到六七颗；中国古称「昴宿」，是二十八宿之一。'],
+  ['omegacen','半人马座 ω','Omega Centauri (NGC 5139)',13.447,-47.479,17000,3.9,'globular','半人马座','银河系最大最亮的球状星团，聚集约一千万颗年龄超过百亿年的恒星。','它可能是被银河系吞并的矮星系核心，内部甚至存在多种不同年龄的星族。'],
+  ['m13','武仙座球状星团','Hercules Cluster (M13)',16.695,36.461,22200,5.8,'globular','武仙座','北天最亮的球状星团，数十万颗恒星紧密聚集在约 145 光年的球体里。','1974 年阿雷西博射电望远镜曾向它发送人类文明的「阿雷西博信息」，信号需约 2.5 万年抵达。'],
+  ['m1','蟹状星云','Crab Nebula (M1)',5.575,22.015,6500,8.4,'remnant','金牛座','公元 1054 年超新星爆发的遗迹，中心是一颗每秒自转约 30 圈的脉冲星。','中国宋代《宋会要》详细记录了这颗「天关客星」，是历史最悠久的超新星观测记录之一。'],
+  ['ic434','马头星云','Horsehead Nebula (IC 434)',5.680,-2.458,1375,6.8,'nebula','猎户座','浓密尘埃柱遮挡背后红色发射星云，形成酷似马头的剪影，由参宿一的紫外线照亮。','需要长时间曝光才能看见；尘埃柱顶端正被辐射慢慢侵蚀。'],
+  ['ngc7293','螺旋星云','Helix Nebula (NGC 7293)',22.490,-20.837,655,7.6,'nebula','宝瓶座','距地球较近的行星状星云，形似一只巨大的眼睛，是类太阳恒星死亡后抛出的气壳。','中心留下一颗白矮星；外缘可见许多彗星状的气体结节。']
+];
+
+/* 星座连线（引用恒星 id） */
+var CONSTELLATIONS = [
+  {name:'猎户座', links:[['betelgeuse','bellatrix'],['bellatrix','mintaka'],['betelgeuse','alnitak'],['mintaka','alnilam'],['alnilam','alnitak'],['alnitak','saiph'],['mintaka','rigel'],['saiph','rigel']]},
+  {name:'北斗七星', links:[['dubhe','merak'],['merak','phecda'],['phecda','megrez'],['megrez','dubhe'],['megrez','alioth'],['alioth','mizar'],['mizar','alkaid']]},
+  {name:'仙后座', links:[['caph','schedar'],['schedar','gammacas'],['gammacas','ruchbah'],['ruchbah','segin']]},
+  {name:'夏季大三角', links:[['vega','altair'],['altair','deneb'],['deneb','vega']]},
+  {name:'冬季大三角', links:[['sirius','procyon'],['procyon','betelgeuse'],['betelgeuse','sirius']]},
+  {name:'南十字座', links:[['acrux','mimosa'],['gacrux','dcru'],['acrux','gacrux'],['mimosa','dcru']]},
+  {name:'天鹅座北十字', links:[['deneb','sadr'],['sadr','albireo'],['gienah','sadr'],['sadr','deltacyg']]},
+  {name:'狮子座镰刀', links:[['regulus','algieba'],['algieba','adhafera'],['adhafera','rasalas'],['rasalas','regulus']]},
+  {name:'金牛座', links:[['ain','aldebaran'],['aldebaran','elnath'],['aldebaran','ain']]}
+];
+
+/* ===== 工具函数 ===== */
+function raDecVec(raH, decD){
+  var ra = raH * Math.PI / 12, dec = decD * Math.PI / 180;
+  return { x: Math.cos(dec)*Math.cos(ra), y: Math.sin(dec), z: Math.cos(dec)*Math.sin(ra) };
+}
+function specColor(spec){
+  var c = (spec || 'A')[0];
+  return ({O:'#9bb8ff',B:'#b9d2ff',A:'#eaf2ff',F:'#fff4e2',G:'#ffe08a',K:'#ffb56b',M:'#ff7b5e'})[c] || '#dfe9ff';
+}
+function fmtDist(ly){
+  if (ly == null) return '—';
+  if (ly < 100) return ly.toFixed(ly < 10 ? 2 : 1) + ' 光年';
+  if (ly < 10000) return Math.round(ly).toLocaleString('zh-CN') + ' 光年';
+  if (ly < 1e6) return (ly/1000).toFixed(ly < 1e5 ? 1 : 0) + ' 千光年';
+  return (ly/1e6).toFixed(2) + ' 百万光年';
+}
+function fmtRA(raH){
+  var h = Math.floor(raH), m = Math.floor((raH-h)*60), s = Math.round(((raH-h)*60-m)*60);
+  if (s===60){s=0;m++;} if (m===60){m=0;h++;}
+  return (h<10?'0':'')+h+'h '+(m<10?'0':'')+m+'m '+(s<10?'0':'')+s+'s';
+}
+function fmtDec(d){
+  return (d>=0?'+':'−')+Math.abs(d).toFixed(2)+'°';
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+function hexToRgb(h){ var n=parseInt(String(h).slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+function rgba(hex,a){ var v=hexToRgb(hex); return 'rgba('+v[0]+','+v[1]+','+v[2]+','+a+')'; }
+function seeded(seed){
+  var h = 2166136261;
+  for (var i=0;i<seed.length;i++){ h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function(){ h += 0x6D2B79F5; var t=Math.imul(h^h>>>15,1|h); t^=t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; };
+}
+
+/* ===== 构建天体对象 ===== */
+var OBJS = [], BY_ID = {};
+STAR_DATA.forEach(function(r){
+  var o = { id:r[0], zh:r[1], en:r[2], ra:r[3], dec:r[4], dist:r[5], mag:r[6], spec:r[7],
+    con:r[8], temp:r[9], radius:r[10], desc:r[11], fact:r[12], kind:'star',
+    color:specColor(r[7]), vec:raDecVec(r[3],r[4]) };
+  OBJS.push(o); BY_ID[o.id]=o;
+});
+DSO_DATA.forEach(function(r){
+  var col = ({galaxy:'#c4b5fd',elliptical:'#fcd9a2',irregular:'#f0abfc',nebula:'#fb7185',open:'#93c5fd',globular:'#fde68a',remnant:'#67e8f9'})[r[7]] || '#c4b5fd';
+  var kind = (r[7]==='galaxy'||r[7]==='elliptical'||r[7]==='irregular') ? 'galaxy' : 'deep';
+  var o = { id:r[0], zh:r[1], en:r[2], ra:r[3], dec:r[4], dist:r[5], mag:r[6], dsoType:r[7],
+    con:r[8], desc:r[9], fact:r[10], kind:kind, color:col, vec:raDecVec(r[3],r[4]) };
+  OBJS.push(o); BY_ID[o.id]=o;
+});
+
+/* ===== 程序化天体示意图（离线可用、按光谱/形态生成） ===== */
+var IMG_CACHE = {};
+function makeImage(o){
+  if (IMG_CACHE[o.id]) return IMG_CACHE[o.id];
+  var W=360,H=200,c=document.createElement('canvas'); c.width=W; c.height=H;
+  var g=c.getContext('2d'), rnd=seeded(o.id), cx=W/2, cy=H/2;
+  var bg=g.createRadialGradient(cx,cy,10,cx,cy,240);
+  bg.addColorStop(0,'#0b1224'); bg.addColorStop(1,'#03050c');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  for (var i=0;i<110;i++){
+    var x=rnd()*W,y=rnd()*H,a=.15+rnd()*.55,r=.35+rnd()*1.0;
+    g.fillStyle='rgba(220,235,255,'+a.toFixed(2)+')'; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill();
+  }
+  function glow(x,y,r,col,a){
+    var hex=col, alpha=a;
+    if (String(col).indexOf('rgba(')===0){
+      var parts=col.slice(5,-1).split(',');
+      hex='#'+[+parts[0],+parts[1],+parts[2]].map(function(v){return ('0'+v.toString(16)).slice(-2);}).join('');
+      alpha=parseFloat(parts[3]);
+    }
+    var gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,rgba(hex,alpha)); gr.addColorStop(.35,rgba(hex,alpha*.45)); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill();
+  }
+  var col = o.color;
+  if (o.kind==='star'){
+    glow(cx,cy,88,col,.55);
+    glow(cx,cy,42,col,.95);
+    g.save(); g.translate(cx,cy);
+    for (var k=0;k<4;k++){
+      g.rotate(Math.PI/2);
+      var sg=g.createLinearGradient(0,0,0,-92);
+      sg.addColorStop(0,rgba(col,.85)); sg.addColorStop(1,rgba(col,0));
+      g.fillStyle=sg; g.beginPath(); g.moveTo(-1.8,0); g.lineTo(0,-92); g.lineTo(1.8,0); g.closePath(); g.fill();
+    }
+    g.restore();
+    var core=g.createRadialGradient(cx,cy,0,cx,cy,15);
+    core.addColorStop(0,'#ffffff'); core.addColorStop(.42,rgba(col,1)); core.addColorStop(1,rgba(col,0));
+    g.fillStyle=core; g.beginPath(); g.arc(cx,cy,15,0,6.283); g.fill();
+    if (o.spec && o.spec.length>7){ // 双星示意
+      glow(cx+58,cy-30,26,rgba('#9bb8ff',.8),.7);
+      g.fillStyle='#e8f2ff'; g.beginPath(); g.arc(cx+58,cy-30,4,0,6.283); g.fill();
+    }
+  } else if (o.dsoType==='galaxy' || o.dsoType==='elliptical' || o.dsoType==='irregular'){
+    if (o.dsoType==='elliptical'){
+      g.save(); g.translate(cx,cy); g.rotate(-.38); g.scale(1.9,.85);
+      glow(0,0,72,rgba('#ffe4b5',.75),.75); glow(0,0,26,rgba('#fff6df',.95),.95);
+      g.restore();
+    } else if (o.dsoType==='irregular'){
+      for (var j=0;j<9;j++){
+        var px=cx+(rnd()-.5)*150, py=cy+(rnd()-.5)*95;
+        glow(px,py,16+rnd()*28,rgba(j%3===0?'#f9a8d4':'#a5b4fc',.45),.55);
+      }
+      for (var j=0;j<26;j++){
+        var px=cx+(rnd()-.5)*160, py=cy+(rnd()-.5)*100;
+        g.fillStyle='rgba(255,255,255,'+(.25+rnd()*.5)+')'; g.beginPath(); g.arc(px,py,.6+rnd()*1.2,0,6.283); g.fill();
+      }
+    } else {
+      g.save(); g.translate(cx,cy); g.rotate(-.32); g.scale(1,.52);
+      var tilt = (o.id==='m104') ? .18 : 1;
+      g.scale(1,tilt);
+      for (var arm=0;arm<2;arm++){
+        for (var t=0;t<240;t++){
+          var f=t/240, ang=arm*Math.PI + f*5.2, rad=8+f*92;
+          var px=Math.cos(ang)*rad+(rnd()-.5)*10*(1-f*.4), py=Math.sin(ang)*rad+(rnd()-.5)*10*(1-f*.4);
+          g.fillStyle=rgba(t%4===0?'#c7d2fe':'#93c5fd',(.16+rnd()*.36)*(1-f*.45));
+          g.beginPath(); g.arc(px,py,.7+rnd()*1.5,0,6.283); g.fill();
+        }
+      }
+      glow(0,0,46,rgba('#fde68a',.7),.7); glow(0,0,16,rgba('#fff7d6',.95),.95);
+      if (o.id==='m104'){
+        g.strokeStyle='rgba(18,10,26,.85)'; g.lineWidth=7;
+        g.beginPath(); g.ellipse(0,0,96,26,0,0,6.283); g.stroke();
+      }
+      g.restore();
+    }
+  } else if (o.dsoType==='globular' || o.dsoType==='open'){
+    var n = o.dsoType==='globular'?420:95, spread = o.dsoType==='globular'?58:80;
+    glow(cx,cy,spread*1.6,rgba('#fde68a',.22),.3);
+    for (var s=0;s<n;s++){
+      var a=rnd()*6.283, rr=Math.pow(rnd(),o.dsoType==='globular'?1.8:.65)*spread;
+      var px=cx+Math.cos(a)*rr, py=cy+Math.sin(a)*rr*.72;
+      g.fillStyle=rgba(s%7===0?'#bae6fd':'#fff3d6',.28+rnd()*.65);
+      g.beginPath(); g.arc(px,py,.4+rnd()*1.5,0,6.283); g.fill();
+    }
+  } else if (o.dsoType==='remnant'){
+    for (var f=0;f<3;f++){
+      g.strokeStyle=rgba(f===0?'#67e8f9':'#a78bfa',.35);
+      g.lineWidth=2.5;
+      g.beginPath(); g.ellipse(cx,cy,32+f*20,22+f*14,rnd()*3,0,6.283); g.stroke();
+    }
+    glow(cx,cy,34,rgba('#67e8f9',.8),.7);
+  } else { // nebula
+    var pal = o.id==='m45' ? ['#93c5fd','#bfdbfe','#a78bfa'] : ['#fb7185','#f472b6','#7dd3fc'];
+    for (var b=0;b<16;b++){
+      var px=cx+(rnd()-.5)*145, py=cy+(rnd()-.5)*95;
+      glow(px,py,22+rnd()*38,rgba(pal[b%pal.length],.32),.4);
+    }
+    if (o.id==='m42'||o.id==='m45'){
+      for (var st=0;st<(o.id==='m45'?7:4);st++){
+        var px=cx+(rnd()-.5)*60, py=cy+(rnd()-.5)*40;
+        glow(px,py,12,rgba('#e0f2fe',.9),.8);
+        g.fillStyle='#fff'; g.beginPath(); g.arc(px,py,1.8,0,6.283); g.fill();
+      }
+    }
+  }
+  var url = c.toDataURL('image/jpeg',.86);
+  IMG_CACHE[o.id]=url;
+  return url;
+}
+
+/* ===== 状态与画布 ===== */
+var canvas=document.getElementById('sky'), ctx=canvas.getContext('2d');
+var W=0,H=0,DPR=1,cx=0,cy=0;
+var yaw=-.35, pitch=.22, zoom=1, mode='sky';
+var showLines=true, showLabels=true, autoSpin=false;
+var hovered=null, selected=null, listCat='all', listQuery='';
+var drag=false, moved=false, downX=0, downY=0, lastX=0, lastY=0;
+var flyTarget=null;
+var bgStars = (function(){ var r=seeded('background-sky'), a=[]; for(var i=0;i<240;i++) a.push({x:r(),y:r(),s:.25+r()*1.1,a:.12+r()*.55}); return a; })();
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  cx=W/2; cy=H/2;
+}
+window.addEventListener('resize',resize); resize();
+
+function rot(v){
+  var cyaw=Math.cos(yaw), syaw=Math.sin(yaw);
+  var x1=v.x*cyaw - v.z*syaw, z1=v.x*syaw + v.z*cyaw;
+  var cp=Math.cos(pitch), sp=Math.sin(pitch);
+  return { x:x1, y:v.y*cp - z1*sp, z:v.y*sp + z1*cp };
+}
+function objRadius(o){
+  if (mode==='sky') return 320*zoom;
+  var d=Math.max(1,o.dist||1);
+  var r = 92 + (Math.log10(d)+1)*76;
+  return Math.max(62,Math.min(760,r))*zoom;
+}
+function project(o){
+  var R=objRadius(o), v=rot(o.vec);
+  var p=1600/(1600 - v.z*R);
+  var sx=cx + v.x*R*p, sy=cy - v.y*R*p;
+  return { x:sx, y:sy, z:v.z, p:p, R:R, vis:p>0 && sx>-80 && sx<W+80 && sy>-80 && sy<H+80 };
+}
+function earthRadius(){ return Math.max(22,Math.min(38,30*zoom)); }
+function occluded(pr){
+  if (pr.z>=0) return false;
+  return Math.hypot(pr.x-cx,pr.y-cy) < earthRadius()*1.25;
+}
+function screenPosOf(o){ return project(o); }
+
+/* ===== 绘制 ===== */
+function drawGrid(){
+  ctx.save();
+  if (mode==='sky'){
+    var R=320*zoom, p=1600/1600;
+    ctx.strokeStyle='rgba(103,232,249,.075)'; ctx.lineWidth=1;
+    for (var dec=-60;dec<=60;dec+=30){
+      ctx.beginPath();
+      for (var ra=0;ra<=360;ra+=6){
+        var v=rot(raDecVec(ra/15,dec));
+        var px=cx+v.x*R*(1600/(1600-v.z*R)), py=cy-v.y*R*(1600/(1600-v.z*R));
+        if (ra===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+    for (var rah=0;rah<24;rah+=3){
+      ctx.beginPath();
+      for (var d=-90;d<=90;d+=6){
+        var v2=rot(raDecVec(rah,d));
+        var px2=cx+v2.x*R*(1600/(1600-v2.z*R)), py2=cy-v2.y*R*(1600/(1600-v2.z*R));
+        if (d===-90) ctx.moveTo(px2,py2); else ctx.lineTo(px2,py2);
+      }
+      ctx.stroke();
+    }
+    ctx.font='9px ui-monospace,monospace'; ctx.fillStyle='rgba(103,232,249,.34)';
+    ctx.fillText('赤经 / 赤纬网格 · J2000', cx-58, cy+R*1.03> H-70 ? cy-earthRadius()-20 : cy+R*.99);
+  } else {
+    var rings=[[10,'10 光年'],[100,'100 光年'],[1000,'1 千光年'],[10000,'1 万光年'],[1000000,'100 万光年'],[30000000,'3000 万光年']];
+    ctx.font='9px ui-monospace,monospace';
+    rings.forEach(function(rg){
+      var r=(92+(Math.log10(rg[0])+1)*76)*zoom;
+      if (r>H*1.4) return;
+      ctx.setLineDash([4,7]); ctx.strokeStyle='rgba(103,232,249,.13)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,6.283); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle='rgba(103,232,249,.38)';
+      ctx.fillText(rg[1],cx+r+4,cy-3);
+    });
+  }
+  ctx.restore();
+}
+function drawConstellations(){
+  if (!showLines) return;
+  ctx.save(); ctx.lineWidth=1;
+  CONSTELLATIONS.forEach(function(c){
+    c.links.forEach(function(l){
+      var a=BY_ID[l[0]], b=BY_ID[l[1]];
+      if (!a||!b) return;
+      var pa=project(a), pb=project(b);
+      if (occluded(pa)||occluded(pb)) return;
+      var front=(pa.z+pb.z)/2>0;
+      ctx.strokeStyle=front?'rgba(103,232,249,.24)':'rgba(167,139,250,.10)';
+      ctx.beginPath();
+      if (mode==='sky'){
+        // 沿大圆插值，避免直线穿进球体
+        var va=a.vec, vb=b.vec, dot=Math.max(-1,Math.min(1,va.x*vb.x+va.y*vb.y+va.z*vb.z));
+        var omega=Math.acos(dot), steps=Math.max(2,Math.ceil(omega/0.09));
+        for (var i=0;i<=steps;i++){
+          var f=i/steps, s1=Math.sin((1-f)*omega)/Math.sin(omega), s2=Math.sin(f*omega)/Math.sin(omega);
+          var v={x:va.x*s1+vb.x*s2,y:va.y*s1+vb.y*s2,z:va.z*s1+vb.z*s2};
+          var len=Math.hypot(v.x,v.y,v.z); v.x/=len;v.y/=len;v.z/=len;
+          var rv=rot(v), R=320*zoom, pp=1600/(1600-rv.z*R);
+          var px=cx+rv.x*R*pp, py=cy-rv.y*R*pp;
+          if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+      } else {
+        ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y);
+      }
+      ctx.stroke();
+    });
+  });
+  ctx.restore();
+}
+function drawEarth(){
+  var r=earthRadius();
+  ctx.save();
+  var atm=ctx.createRadialGradient(cx,cy,r*.6,cx,cy,r*2.6);
+  atm.addColorStop(0,'rgba(56,189,248,.34)'); atm.addColorStop(.5,'rgba(103,232,249,.11)'); atm.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=atm; ctx.beginPath(); ctx.arc(cx,cy,r*2.6,0,6.283); ctx.fill();
+  var g=ctx.createRadialGradient(cx-r*.35,cy-r*.35,r*.1,cx,cy,r);
+  g.addColorStop(0,'#67e8f9'); g.addColorStop(.45,'#0ea5e9'); g.addColorStop(.85,'#0c4a6e'); g.addColorStop(1,'#082f49');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.283); ctx.fill();
+  // 抽象陆地轮廓
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,6.283); ctx.clip();
+  ctx.fillStyle='rgba(52,211,153,.42)';
+  ctx.beginPath(); ctx.ellipse(cx-r*.25,cy-r*.18,r*.34,r*.22,-.4,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+r*.28,cy+r*.18,r*.26,r*.34,.5,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+r*.1,cy-r*.42,r*.20,r*.12,.2,0,6.283); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='rgba(186,230,253,.6)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,6.283); ctx.stroke();
+  ctx.font='bold 10px ui-monospace,monospace'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(224,242,254,.92)';
+  ctx.fillText('地球 · 观测原点', cx, cy+r+18);
+  ctx.font='9px ui-monospace,monospace'; ctx.fillStyle='rgba(148,163,184,.8)';
+  ctx.fillText(mode==='sky'?'ALL DIRECTIONS FROM EARTH':'LOG-SCALE DISTANCE FROM EARTH',cx,cy+r+31);
+  ctx.restore();
+}
+function drawObject(o,pr){
+  if (occluded(pr)) return;
+  var front=pr.z>=0, depth=.42+.58*(pr.z+1)/2;
+  var base = o.kind==='star' ? Math.max(1.6, (5.2-o.mag)*.95) : Math.max(3, (9.5-(o.mag||5))*1.1);
+  if (o.kind==='deep') base*=1.18;
+  var size = Math.max(1.5, Math.min(11, base * pr.p * zoom * .85));
+  if (o.kind!=='star' && o.dist>1e6) size=Math.max(2.2,Math.min(9,size*1.15));
+  var a = front ? Math.min(1,.45+depth*.55) : .28;
+  if (hovered===o || selected===o) a=1;
+  ctx.save();
+  if (o.kind!=='star' || o.mag<1.2 || hovered===o || selected===o){
+    var halo=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,size*4.2);
+    halo.addColorStop(0,rgba(o.color,.9)); halo.addColorStop(.28,rgba(o.color,.32));
+    halo.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=a*.55; ctx.fillStyle=halo;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,size*4.2,0,6.283); ctx.fill();
+  }
+  ctx.globalAlpha=a;
+  // 星系/星云用扁椭圆或光斑表示，恒星用圆点
+  if (o.kind==='galaxy' && (o.dsoType==='galaxy'||o.dsoType==='elliptical')){
+    ctx.fillStyle=o.color;
+    ctx.beginPath(); ctx.ellipse(pr.x,pr.y,size*1.5,size*.75,-.45,0,6.283); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(1,size*.38),0,6.283); ctx.fill();
+  } else {
+    ctx.fillStyle=o.color; ctx.beginPath(); ctx.arc(pr.x,pr.y,size,0,6.283); ctx.fill();
+    if (o.kind==='star' && size>2.5){ ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(pr.x,pr.y,size*.42,0,6.283); ctx.fill(); }
+  }
+  if (hovered===o || selected===o){
+    ctx.globalAlpha=1; ctx.strokeStyle='#67e8f9'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(9,size+7),0,6.283); ctx.stroke();
+  }
+  if (showLabels && (front || hovered===o || selected===o) && (o.mag<=1.6 || o.dist>1e6 || hovered===o || selected===o)){
+    ctx.globalAlpha=front?(hovered===o?1:.82):.5;
+    ctx.font=(hovered===o?'bold ':'')+'10px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='left';
+    ctx.fillStyle='rgba(4,6,13,.8)'; (ctx.shadowColor='rgba(4,6,13,.95)',ctx.shadowBlur=4);
+    ctx.fillText(o.zh, pr.x+Math.max(7,size+5), pr.y+3);
+    ctx.shadowBlur=0;
+  }
+  ctx.restore();
+}
+var projected=[];
+function render(){
+  ctx.clearRect(0,0,W,H);
+  var bg=ctx.createRadialGradient(cx,cy,20,cx,cy,Math.max(W,H)*.75);
+  bg.addColorStop(0,'#0a1226'); bg.addColorStop(.55,'#050914'); bg.addColorStop(1,'#020309');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  bgStars.forEach(function(s){
+    ctx.fillStyle='rgba(210,228,255,'+s.a.toFixed(2)+')';
+    ctx.fillRect(s.x*W,s.y*H,s.s,s.s);
+  });
+  drawGrid(); drawConstellations();
+  projected=OBJS.map(function(o){ return {o:o,pr:project(o)}; });
+  projected.sort(function(a,b){ return a.pr.z-b.pr.z; });
+  projected.forEach(function(it){ drawObject(it.o,it.pr); });
+  drawEarth();
+}
+
+/* ===== 悬停与详情 ===== */
+var hc=document.getElementById('hoverCard'), detail=document.getElementById('detail');
+function typeLabel(o){
+  if (o.kind==='star') return '恒星 · '+o.spec;
+  return ({galaxy:'旋涡星系',elliptical:'椭圆星系',irregular:'不规则星系',nebula:'星云',open:'疏散星团',globular:'球状星团',remnant:'超新星遗迹'})[o.dsoType] || '深空天体';
+}
+function showHover(o,x,y){
+  if (hovered!==o){
+    hovered=o;
+    document.getElementById('hcImg').src=makeImage(o);
+    document.getElementById('hcName').textContent=o.zh;
+    document.getElementById('hcType').textContent=typeLabel(o);
+    document.getElementById('hcEn').textContent=o.en;
+    var items=[];
+    if (o.dist!=null) items.push('距离 '+fmtDist(o.dist));
+    if (o.mag!=null) items.push('视星等 '+o.mag);
+    if (o.con) items.push(o.con);
+    if (o.temp) items.push(o.temp.toLocaleString('zh-CN')+' K');
+    document.getElementById('hcKv').innerHTML=items.map(function(t){return '<span>'+esc(t)+'</span>';}).join('');
+    document.getElementById('hcDesc').textContent=o.desc;
+  }
+  var cw=274, ch=hc.offsetHeight||280;
+  var left=Math.min(W-cw-12, x+18); if (left<12) left=x-cw-18;
+  var top=Math.min(H-ch-12, y+14); if (top<64) top=Math.min(H-ch-12,y+24);
+  hc.style.left=Math.max(10,left)+'px'; hc.style.top=Math.max(64,top)+'px';
+  hc.classList.add('show');
+}
+function hideHover(){ hovered=null; hc.classList.remove('show'); }
+
+function openDetail(o){
+  selected=o;
+  var kv=[
+    ['赤经 (J2000)',fmtRA(o.ra)],['赤纬 (J2000)',fmtDec(o.dec)],
+    ['距离地球',fmtDist(o.dist)],['视星等',o.mag==null?'—':o.mag],
+    [o.kind==='star'?'光谱型':'天体类型',o.kind==='star'?o.spec:typeLabel(o)],
+    ['所属星座',o.con||'—']
+  ];
+  if (o.temp) kv.push(['表面温度',o.temp.toLocaleString('zh-CN')+' K']);
+  if (o.radius) kv.push(['半径',o.radius+' 倍太阳']);
+  var html='<img src="'+makeImage(o)+'" alt="'+esc(o.zh)+'示意图">'+
+    '<div class="dbody"><button class="dclose" type="button" id="dclose">✕</button>'+
+    '<div class="kicker">'+(o.kind==='star'?'STAR PROFILE':'DEEP SKY PROFILE')+'</div>'+
+    '<div class="dtitle">'+esc(o.zh)+'</div><div class="den">'+esc(o.en)+'</div>'+
+    '<p class="dintro">'+esc(o.desc)+'</p>'+
+    '<div class="dkv">'+kv.map(function(p){return '<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>';}).join('')+'</div>'+
+    '<div class="dfact"><b>冷知识 · </b>'+esc(o.fact)+'</div>'+
+    '<div class="dact"><button type="button" id="flyTo">飞向这个天体</button><button type="button" id="dclose2">关闭</button></div></div>';
+  detail.innerHTML=html; detail.classList.add('show');
+  document.getElementById('dclose').onclick=closeDetail;
+  document.getElementById('dclose2').onclick=closeDetail;
+  document.getElementById('flyTo').onclick=function(){ flyToObj(o); };
+  renderFeed();
+}
+function closeDetail(){ selected=null; detail.classList.remove('show'); renderFeed(); }
+function flyToObj(o){
+  var v=o.vec;
+  var ty=Math.atan2(v.x,v.z), tp=Math.atan2(v.y,Math.hypot(v.x,v.z));
+  var dy=ty-yaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2;
+  flyTarget={yaw:yaw+dy,pitch:tp};
+  toast('已转向 '+o.zh+' · '+fmtDist(o.dist));
+}
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');},2200);
+}
+
+/* ===== 左侧列表 ===== */
+var feed=document.getElementById('feed');
+function matches(o){
+  if (listCat!=='all' && o.kind!==listCat) return false;
+  if (!listQuery) return true;
+  var q=listQuery.toLowerCase();
+  return (o.zh+' '+o.en+' '+o.con+' '+o.spec+' '+(o.dsoType||'')).toLowerCase().indexOf(q)>=0;
+}
+function renderFeed(){
+  var groups=[['star','恒星 · STARS'],['galaxy','星系 · GALAXIES'],['deep','星云与星团 · DEEP SKY']];
+  var html='', total=0;
+  groups.forEach(function(g){
+    var arr=OBJS.filter(function(o){return o.kind===g[0] && matches(o);});
+    if (!arr.length) return;
+    total+=arr.length;
+    html+='<div class="grp"><span>'+g[1]+'</span><span>'+arr.length+'</span></div>';
+    arr.forEach(function(o){
+      html+='<button class="item'+(selected===o?' active':'')+'" type="button" data-id="'+o.id+'">'+
+        '<div class="itop"><span class="iname"><i class="dot" style="color:'+o.color+';background:'+o.color+'"></i>'+esc(o.zh)+'</span>'+
+        '<span class="isub">'+esc(o.con||'')+'</span></div>'+
+        '<div class="idesc">'+esc(o.en)+' · '+esc(fmtDist(o.dist))+(o.mag!=null?' · '+o.mag+' mag':'')+'</div></button>';
+    });
+  });
+  if (!total) html='<div style="padding:20px 10px;font-size:11px;color:var(--muted);text-align:center">没有匹配的天体</div>';
+  feed.innerHTML=html;
+  feed.querySelectorAll('.item').forEach(function(b){
+    b.onclick=function(){ var o=BY_ID[b.dataset.id]; if(o){openDetail(o); flyToObj(o);} };
+  });
+}
+document.getElementById('search').addEventListener('input',function(){ listQuery=this.value.trim(); renderFeed(); });
+document.getElementById('chips').querySelectorAll('.chip').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#chips .chip').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); listCat=b.dataset.cat; renderFeed();
+  };
+});
+document.querySelectorAll('.mode-btn').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.mode-btn').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); mode=b.dataset.mode;
+    toast(mode==='sky'?'天球方位：按真实赤经赤纬从地球看':'真实距离：按光年对数尺度从地球向外');
+  };
+});
+
+/* ===== 交互控制 ===== */
+document.getElementById('resetBtn').onclick=function(){ yaw=-.35; pitch=.22; zoom=1; flyTarget=null; autoSpin=false; document.getElementById('spinBtn').classList.remove('on'); toast('视角已复位'); };
+document.getElementById('lineBtn').onclick=function(){ showLines=!showLines; this.classList.toggle('on',showLines); };
+document.getElementById('labelBtn').onclick=function(){ showLabels=!showLabels; this.classList.toggle('on',showLabels); };
+document.getElementById('spinBtn').onclick=function(){ autoSpin=!autoSpin; this.classList.toggle('on',autoSpin); };
+document.getElementById('zoomIn').onclick=function(){ zoom=Math.min(2.4,zoom*1.18); };
+document.getElementById('zoomOut').onclick=function(){ zoom=Math.max(.45,zoom/1.18); };
+
+function pick(x,y){
+  var best=null, bd=24;
+  for (var i=projected.length-1;i>=0;i--){
+    var it=projected[i];
+    if (occluded(it.pr)) continue;
+    var d=Math.hypot(it.pr.x-x,it.pr.y-y);
+    if (d<bd){ bd=d; best=it.o; }
+  }
+  return best;
+}
+canvas.addEventListener('pointerdown',function(e){
+  drag=true; moved=false; downX=lastX=e.clientX; downY=lastY=e.clientY;
+  canvas.classList.add('drag'); canvas.setPointerCapture(e.pointerId); flyTarget=null;
+});
+canvas.addEventListener('pointermove',function(e){
+  if (drag){
+    var dx=e.clientX-lastX, dy=e.clientY-lastY;
+    if (Math.hypot(e.clientX-downX,e.clientY-downY)>5) moved=true;
+    yaw+=dx*.0055; pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.0055));
+    lastX=e.clientX; lastY=e.clientY; hideHover();
+  } else {
+    var hit=pick(e.clientX,e.clientY);
+    if (hit) showHover(hit,e.clientX,e.clientY); else hideHover();
+  }
+});
+canvas.addEventListener('pointerup',function(e){
+  if (!drag) return;
+  drag=false; canvas.classList.remove('drag');
+  if (!moved){
+    var hit=pick(e.clientX,e.clientY);
+    if (hit) openDetail(hit); else closeDetail();
+  }
+});
+canvas.addEventListener('pointerleave',hideHover);
+canvas.addEventListener('wheel',function(e){
+  e.preventDefault();
+  zoom=Math.max(.45,Math.min(2.4,zoom*Math.exp(-e.deltaY*.0011)));
+},{passive:false});
+
+/* ===== 动画循环 ===== */
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000); last=now;
+  if (flyTarget){
+    var k=Math.min(1,dt*4.5);
+    yaw+=(flyTarget.yaw-yaw)*k; pitch+=(flyTarget.pitch-pitch)*k;
+    if (Math.abs(flyTarget.yaw-yaw)<.002 && Math.abs(flyTarget.pitch-pitch)<.002) flyTarget=null;
+  } else if (autoSpin) yaw+=dt*.09;
+  render();
+  requestAnimationFrame(frame);
+}
+renderFeed(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
