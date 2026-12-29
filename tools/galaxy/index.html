@@ -1539,10 +1539,10 @@ function drawObject(o,pr){
   }
   var prominent = o.id==='earth' || (o.mag!=null && o.mag<=1.6) || (o.dist!=null && o.dist>1e6) || hovered===o || selected===o || mode==='dist';
   if (showLabels && prominent){
-    ctx.globalAlpha=hovered===o?1:.82;
+    ctx.globalAlpha=hovered===o?1:.92;
     ctx.font=(hovered===o?'bold ':'')+'10px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign='left';
-    ctx.fillStyle='rgba(4,6,13,.8)'; (ctx.shadowColor='rgba(4,6,13,.95)',ctx.shadowBlur=4);
+    ctx.fillStyle='rgba(255,255,255,.96)'; (ctx.shadowColor='rgba(4,6,13,.95)',ctx.shadowBlur=4);
     var txt=o.zh + (mode==='dist' ? ' · '+fmtDist(relTrueDist(o)) : '');
     ctx.fillText(txt, pr.x+Math.max(7,size+5), pr.y+3);
     ctx.shadowBlur=0;
