@@ -275,6 +275,36 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
   .search{margin-left:0;flex:1 1 100%}
   .mkv{grid-template-columns:1fr 1fr}
 }
+/* 手机竖屏精简排版：按钮不溢出、卡池网格自适应、顶部导航可横滑 */
+@media(max-width:620px){
+  .topbar{padding:10px 10px;padding-top:max(10px,env(safe-area-inset-top));flex-wrap:wrap;gap:6px}
+  .brand{font-size:10px}
+  .links{gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .links::-webkit-scrollbar{display:none}
+  .links a{padding:5px 7px;font-size:9.5px;flex:none}
+  .container{padding:14px 10px calc(48px + env(safe-area-inset-bottom))}
+  .viewtabs{margin:4px auto 0;gap:6px}
+  .vtab{padding:7px 16px;font-size:10.5px}
+  .hero.compact h1{font-size:clamp(22px,7vw,30px)}
+  .hero.compact .progress-row{gap:6px}
+  .progress-box{padding:8px 12px;font-size:10px;gap:8px;margin-top:3px}
+  .pbar{width:70px}
+  .stage{min-height:0;padding:10px 0 4px;margin:6px auto 10px}
+  .flip,.next-hit{width:min(340px,78vw)}
+  .drawbar{gap:8px;margin:8px 0 10px}
+  .drawbtn{padding:12px 20px;font-size:14px;flex:1 1 130px;max-width:190px}
+  .cooldown{gap:8px;padding:8px 12px;font-size:10px;border-radius:14px}
+  .pending-title{margin:26px 0 10px;padding-top:14px}
+  .pending-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px;padding:4px 6px 10px 2px}
+  .pb-emblem{width:34px;height:34px;font-size:17px}
+  .pb-tag{font-size:7.5px;letter-spacing:.02em}
+  .pb-count{min-width:22px;height:22px;font-size:11px;top:-6px;right:-4px}
+  .result-line{font-size:11px;line-height:1.6;padding:0 6px}
+  .dex{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .filters{gap:5px}
+  .fchip{padding:5px 9px;font-size:10px}
+  .modal-inner{padding:14px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -2259,14 +2289,14 @@ function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap
 /* 旧版直连维基失败留下的 '0' 标记全部作废，改用 Worker 代理重新尝试 */
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
-/* 旧缓存里 900px 代理链接迁移到 500px，返回访问也能加载更快 */
+/* 旧缓存里的缩略图统一迁移到 250px 小图，加载更快且只请求一次 */
 var imgMig=0;
 Object.keys(imgMap).forEach(function(k){
   var v=imgMap[k];
   if(typeof v!=='string'||v.indexOf('/api/wikipic?url=')<0)return;
   try{
     var pos=v.indexOf('url=')+4, target=decodeURIComponent(v.slice(pos));
-    var small=target.replace(/\/\d+px-/,'/500px-');
+    var small=target.replace(/\/\d+px-/,'/250px-');
     if(small!==target){ imgMap[k]=v.slice(0,pos)+encodeURIComponent(small); imgMig++; }
   }catch(e){}
 });
@@ -2304,11 +2334,11 @@ function applyRealImage(c,url,fallback){
     el.src=url;
   });
 }
-/* 维基缩略图 900px 体积偏大，改用 500px 版本（约减重 70%），失败自动回退原图 */
+/* 维基缩略图改用 250px 小图（约 15KB，较 500px 再减重 70%），失败自动回退原图 */
 function wikiSmallUrl(j){
   var src=j&&j.source;
   if(src&&/\/\d+px-/.test(src)){
-    var small=src.replace(/\/\d+px-/,'/500px-');
+    var small=src.replace(/\/\d+px-/,'/250px-');
     if(small!==src)return API_ORIGIN+'/api/wikipic?url='+encodeURIComponent(small);
   }
   return j&&j.url;
@@ -2492,6 +2522,26 @@ function pickContinent(){
 function pickCountry(){
   return pickWeighted(COUNTRY_POOL.map(function(k){return [k,BY_COUNTRY[k].length];}));
 }
+/* 仅从尚未拥有的卡片中抽取，已抽到的不会重复出现 */
+function pickUnownedFrom(pool){
+  var avail=(pool||[]).filter(function(c){ return c && !owned[c.key]; });
+  if(!avail.length) return null;
+  return avail[Math.floor(Math.random()*avail.length)];
+}
+function resolveDrawCard(item){
+  if(!item) return null;
+  if(item.t==='continent'||item.t==='country'){
+    var pool=item.t==='continent'?(BY_CONTINENT[item.v]||[]):(BY_COUNTRY[item.v]||[]);
+    return pickUnownedFrom(pool) || pickUnownedFrom(CARDS);
+  }
+  var want=BY_KEY[item.k];
+  if(want && !owned[want.key]) return want;
+  if(want){
+    var same=pickUnownedFrom((BY_LEVEL[want.level]||[]).filter(function(x){ return x.kind===want.kind; }));
+    if(same) return same;
+  }
+  return pickUnownedFrom(CARDS);
+}
 function drawTargeted(item){
   var pool=item.t==='continent'?(BY_CONTINENT[item.v]||[]):(item.t==='country'?(BY_COUNTRY[item.v]||[]):null);
   if(!pool||!pool.length)return BY_KEY[item.k]||drawOneCard();
@@ -2591,8 +2641,9 @@ function playFlip(c,item,dup){
 }
 function openPending(index){
   if(flipBusy)return;
-  var item=st.pending[index], c=item?(drawTargeted(item)||BY_KEY[item.k]):null;
-  if(!c){ toast('暂无待开卡片'); return; }
+  var item=st.pending[index], c=item?resolveDrawCard(item):null;
+  if(!item){ toast('暂无待开卡片'); return; }
+  if(!c){ toast('全部卡片已收集完成，暂无新卡可抽'); return; }
   activePackKey=pendingGroupKey(item);
   st.pending.splice(index,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
@@ -2612,6 +2663,15 @@ function autoOpenNext(){
   var idx=activePackIndex();
   if(idx>=0)openPending(idx);
 }
+/* 点击下方卡包只切换当前卡池，不直接抽卡；需再点上方卡面或「抽取一张」 */
+function selectPack(gk){
+  if(!gk)return;
+  activePackKey=gk;
+  renderPending(); updateStateUI();
+  var nm='';
+  for(var i=0;i<st.pending.length;i++) if(pendingGroupKey(st.pending[i])===gk){ nm=pendingPackName(st.pending[i]); break; }
+  toast('已切换到「'+nm+'」· 点击卡面或「抽取一张」开卡');
+}
 function renderPending(){
   var grid=document.getElementById('pendingGrid');
   var groups={}, order=[];
@@ -2630,17 +2690,17 @@ function renderPending(){
       :(t==='continent'?'洲际绿卡 · '+esc(it.v)
       :(t==='country'?'国家紫卡 · '+esc(it.v)
       :(it.bonus?'等级奖励':'点击抽取')));
-    return '<div class="pcard-back '+t+(n>1?' stacked':'')+(gk===curGk?' active':'')+'" data-pi="'+g.list[0]+'" role="button" tabindex="0" aria-label="抽取一张待开卡">'+
+    return '<div class="pcard-back '+t+(n>1?' stacked':'')+(gk===curGk?' active':'')+'" data-pi="'+g.list[0]+'" data-gk="'+esc(gk)+'" role="button" tabindex="0" aria-label="切换到该卡包">'+
       (gk===curGk?'<span class="pb-active">当前卡包</span>':'')+
       (n>1?'<span class="pb-count">'+n+'</span>':'')+
       '<div class="pb-emblem">'+emblem+'</div>'+
       '<span class="pb-tag">'+label+'</span></div>';
   }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 倒计时结束后可再领十张</div>';
   Array.prototype.forEach.call(grid.children,function(el){
-    var i=Number(el.getAttribute('data-pi'));
-    if(isNaN(i))return;
-    el.onclick=function(){openPending(i);};
-    el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openPending(i);}};
+    var gk=el.getAttribute('data-gk');
+    if(!gk)return;
+    el.onclick=function(){selectPack(gk);};
+    el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPack(gk);}};
   });
 }
 function updateStateUI(){
@@ -2667,7 +2727,7 @@ function updateStateUI(){
   var nPurple=st.pending.filter(function(p){return p.t==='country';}).length;
   var sp=(nGold||nGreen||nPurple)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple):'';
   document.getElementById('pendingSub').textContent=st.pending.length
-    ?('点击任意卡背即可抽取'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
+    ?('点击卡包切换卡池 · 点击上方卡片或「抽取一张」开卡'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'本轮已抽完';
   document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
   if(typeof syncNextHit==='function')syncNextHit();
