@@ -125,14 +125,31 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .cooldown b{font-size:14px;color:#fff}
 .pending-title{margin:44px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
 .pending-title h2 b{color:var(--cyan)}
-.pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.pcard-back{position:relative;aspect-ratio:340/476;border-radius:12px;cursor:pointer;border:1px solid rgba(103,232,249,.42);background:radial-gradient(circle at 50% 42%,rgba(167,139,250,.32),transparent 58%),repeating-linear-gradient(45deg,#0a1022 0 10px,#0d1429 10px 20px);display:grid;place-items:center;transition:transform .22s,box-shadow .22s;overflow:hidden}
+.pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;padding:2px 10px 12px 2px}
+.pcard-back{position:relative;isolation:isolate;aspect-ratio:340/476;border-radius:12px;cursor:pointer;border:1px solid rgba(103,232,249,.42);background:radial-gradient(circle at 50% 42%,rgba(167,139,250,.32),transparent 58%),repeating-linear-gradient(45deg,#0a1022 0 10px,#0d1429 10px 20px);display:grid;place-items:center;transition:transform .22s,box-shadow .22s;overflow:visible}
+.pcard-back::before,.pcard-back::after{content:'';position:absolute;inset:0;border-radius:12px;border:1px solid rgba(103,232,249,.32);background:#0a1022;z-index:-1;pointer-events:none;display:none}
+.pcard-back::before{transform:translate(4px,5px) rotate(2.2deg)}
+.pcard-back::after{transform:translate(8px,10px) rotate(4.4deg)}
+.pcard-back.stacked::before,.pcard-back.stacked::after{display:block}
 .pcard-back:hover{transform:translateY(-4px);box-shadow:0 10px 26px -8px rgba(103,232,249,.7)}
 .pcard-back.gold{border-color:rgba(253,224,71,.85);background:radial-gradient(circle at 50% 42%,rgba(251,191,36,.42),transparent 58%),repeating-linear-gradient(45deg,#1c1506 0 10px,#241b08 10px 20px);box-shadow:0 0 22px -6px rgba(251,191,36,.65)}
+.pcard-back.gold::before,.pcard-back.gold::after{border-color:rgba(253,224,71,.5);background:#1c1506}
+.pcard-back.continent{border-color:rgba(74,222,128,.9);background:radial-gradient(circle at 50% 42%,rgba(34,197,94,.36),transparent 58%),repeating-linear-gradient(45deg,#061a10 0 10px,#0a2416 10px 20px);box-shadow:0 0 22px -6px rgba(74,222,128,.6)}
+.pcard-back.continent::before,.pcard-back.continent::after{border-color:rgba(74,222,128,.5);background:#061a10}
+.pcard-back.country{border-color:rgba(192,132,252,.9);background:radial-gradient(circle at 50% 42%,rgba(168,85,247,.38),transparent 58%),repeating-linear-gradient(45deg,#160a24 0 10px,#1f0f30 10px 20px);box-shadow:0 0 22px -6px rgba(192,132,252,.6)}
+.pcard-back.country::before,.pcard-back.country::after{border-color:rgba(192,132,252,.5);background:#160a24}
 .pb-emblem{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(103,232,249,.65);display:grid;place-items:center;font-size:20px;color:#e0f2fe}
 .pcard-back.gold .pb-emblem{border-color:#fde68a;color:#fde68a}
+.pcard-back.continent .pb-emblem{border-color:#86efac;color:#86efac}
+.pcard-back.country .pb-emblem{border-color:#d8b4fe;color:#d8b4fe}
 .pb-tag{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:rgba(186,230,253,.75)}
 .pcard-back.gold .pb-tag{color:#fde68a}
+.pcard-back.continent .pb-tag{color:#86efac}
+.pcard-back.country .pb-tag{color:#d8b4fe}
+.pb-count{position:absolute;top:-7px;right:-7px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;color:#041018;background:#67e8f9;box-shadow:0 3px 10px rgba(0,0,0,.6);z-index:2}
+.pcard-back.gold .pb-count{background:#fde047}
+.pcard-back.continent .pb-count{background:#4ade80}
+.pcard-back.country .pb-count{background:#c084fc}
 .pcard.gold{border-color:rgba(253,224,71,.95)!important;box-shadow:0 0 0 1px rgba(251,191,36,.5),0 20px 60px -18px rgba(251,191,36,.75)!important}
 .pcard.gold .pc-grade{background:linear-gradient(90deg,rgba(251,191,36,.32),rgba(253,224,71,.14),rgba(251,191,36,.28))}
 
@@ -382,7 +399,8 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
           <h3><i>03 /</i> 金卡与卡面图像</h3>
           <ul>
             <li><b>金卡</b>：每升 10 级领取 1 张，至少开出知名城市（SR / HR），有机会开出 UR 星球，最高可开出 <b>UR 星系卡</b>（银河系、仙女座星系等）。</li>
-            <li>卡面优先加载对应城市/天体的<b>真实地标宣传图</b>（Wikipedia 公共图源，免 Key 并本地缓存）；若网络不可达，自动回退到为该城市定制的<b>特征建筑高分辨率插画</b>，不出现空白。</li>
+            <li><b>洲际绿卡 / 国家紫卡</b>：抽卡时低概率随机掉落，<b>等级越高爆率越低</b>；绿卡仅能开出对应大洲（亚洲、欧洲、非洲、北美洲、南美洲、大洋洲）的城市，紫卡仅能开出对应国家的城市。待开区同类卡会叠加显示，右上角为张数。</li>
+            <li>卡面优先加载对应城市/天体的<b>真实地标宣传图</b>（Worker 代理维基公共图源并缓存）；若网络不可达，自动回退到为该城市定制的<b>特征建筑高分辨率插画</b>，不出现空白。</li>
             <li>重复卡不会扣除，同样累加等级进度。</li>
           </ul>
         </div>
@@ -1488,6 +1506,36 @@ var BY_ID={}, BY_LEVEL={};
 CARDS.forEach(function(c){ BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c); });
 LEVELS.forEach(function(l){ if(!BY_LEVEL[l]) BY_LEVEL[l]=[]; });
 
+/* 按洲 / 按国家定向卡池（仅城市卡；卡片稳定键与编号均不变） */
+var CONTINENTS=['亚洲','欧洲','非洲','北美洲','南美洲','大洋洲'];
+var CONTINENT_OF=(function(){
+  var m={}, g={
+    '亚洲':'东帝汶 中国 中国台湾 中国香港 中国澳门 乌兹别克斯坦 亚美尼亚 以色列 伊拉克 伊朗 塔吉克斯坦 吉尔吉斯斯坦 哈萨克斯坦 土库曼斯坦 土耳其 印尼 印度 印度尼西亚 叙利亚 孟加拉国 尼泊尔 巴基斯坦 巴林 日本 朝鲜 柬埔寨 格鲁吉亚 文莱 新加坡 斯里兰卡 泰国 蒙古 沙特阿拉伯 老挝 缅甸 菲律宾 越南 阿塞拜疆 阿联酋 韩国 马尔代夫 马来西亚 黎巴嫩 约旦 科威特 阿曼 卡塔尔 塞浦路斯 也门 巴勒斯坦 阿富汗',
+    '欧洲':'丹麦 乌克兰 俄罗斯 保加利亚 克罗地亚 冰岛 匈牙利 北马其顿 卢森堡 塞尔维亚 圣马力诺 希腊 德国 意大利 拉脱维亚 挪威 捷克 摩尔多瓦 摩纳哥 法罗群岛 波兰 波黑 爱沙尼亚 瑞典 瑞士 白俄罗斯 立陶宛 罗马尼亚 芬兰 英国 荷兰 葡萄牙 西班牙 阿尔巴尼亚 安道尔 马耳他 黑山 斯洛伐克 斯洛文尼亚 比利时 奥地利 法国',
+    '非洲':'几内亚 刚果（布） 刚果（金） 利比亚 利比里亚 南非 博茨瓦纳 卢旺达 加纳 加蓬 喀麦隆 坦桑尼亚 埃及 埃塞俄比亚 塞内加尔 塞拉利昂 塞舌尔 多哥 安哥拉 尼日利亚 尼日尔 毛里塔尼亚 毛里求斯 摩洛哥 斯威士兰 津巴布韦 突尼斯 索马里 苏丹 莫桑比克 莱索托 贝宁 赞比亚 阿尔及利亚 肯尼亚 马拉维 马达加斯加 马里 留尼汪 布基纳法索 布隆迪 吉布提 乌干达 纳米比亚 科特迪瓦 乍得 厄立特里亚',
+    '北美洲':'加拿大 美国 墨西哥 古巴 危地马拉 伯利兹 洪都拉斯 萨尔瓦多 尼加拉瓜 哥斯达黎加 巴拿马 巴哈马 巴巴多斯 牙买加 海地 多米尼加 特立尼达和多巴哥 格陵兰 波多黎各',
+    '南美洲':'乌拉圭 厄瓜多尔 哥伦比亚 圭亚那 巴西 委内瑞拉 玻利维亚 巴拉圭 秘鲁 智利 阿根廷 苏里南',
+    '大洋洲':'澳大利亚 新西兰 巴布亚新几内亚 所罗门群岛 斐济 瓦努阿图 萨摩亚 基里巴斯 新喀里多尼亚 法属波利尼西亚 关岛 北马里亚纳群岛 汤加'
+  };
+  Object.keys(g).forEach(function(ct){ g[ct].split(/\s+/).forEach(function(k){ if(k)m[k]=ct; }); });
+  return m;
+})();
+function countryNorm(s){
+  s=String(s||'').trim();
+  var a={'中国台湾':'中国','中国香港':'中国','中国澳门':'中国','印尼':'印度尼西亚'};
+  return a[s]||s;
+}
+var BY_CONTINENT={}, BY_COUNTRY={};
+CARDS.forEach(function(c){
+  if(c.kind!=='city')return;
+  var cn=countryNorm(c.country);
+  (BY_COUNTRY[cn]=BY_COUNTRY[cn]||[]).push(c);
+  var ct=CONTINENT_OF[cn]||CONTINENT_OF[c.country];
+  if(ct)(BY_CONTINENT[ct]=BY_CONTINENT[ct]||[]).push(c);
+});
+var CONTINENT_POOL=CONTINENTS.filter(function(k){return BY_CONTINENT[k]&&BY_CONTINENT[k].length;});
+var COUNTRY_POOL=Object.keys(BY_COUNTRY).filter(function(k){return BY_COUNTRY[k].length>=3;});
+
 /* ============================================================
  * 工具
  * ============================================================ */
@@ -2190,9 +2238,14 @@ function makeCardArt(c){
  * 真实城市宣传图 / 星球影像：Wikipedia pageimages（免 Key、CORS）
  * 按Card稳定键缓存，限流异步加载；不可达时保留特征建筑插画
  * ============================================================ */
-var IMG_STORE='siyyy_card_imgs_v1', imgMap={}, imgQueue=[], imgActive=0, IMG_MAX=3;
+var API_ORIGIN='https://api.siyyy.xyz';
+var IMG_STORE='siyyy_card_imgs_v1', imgMap={}, imgFail={}, imgQueue=[], imgActive=0, IMG_MAX=3;
 try{ imgMap=JSON.parse(localStorage.getItem(IMG_STORE)||'{}')||{}; }catch(e){ imgMap={}; }
 function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} }
+/* 旧版直连维基失败留下的 '0' 标记全部作废，改用 Worker 代理重新尝试 */
+var imgLegacy=0;
+Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
+if(imgLegacy) saveImgMap();
 var WP_TITLE_FIX={
  '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
  '大阪·奈良':'Nara','大阪·神户':'Kobe','渥太华·魁北克市':'Quebec City','温哥华·维多利亚':'Victoria, British Columbia',
@@ -2200,7 +2253,7 @@ var WP_TITLE_FIX={
  '奈良·宇治':'Uji','突尼斯城':'Tunis','吉布提市':'Djibouti City','维多利亚':'Victoria, Seychelles',
  '圣地亚哥':'Santiago','华盛顿':'Washington, D.C.','科威特城':'Kuwait City','卢森堡市':'Luxembourg City',
  '凤凰':'Fenghuang County','喀什':'Kashgar','塔那那利佛':'Antananarivo','斯皮茨伯根·朗伊尔城':'Longyearbyen',
- '法罗群岛·托尔斯港':'Tórshavn','日喀则·珠峰':'Mount Everest',' Sahara':'Sahara',
+ '法罗群岛·托尔斯港':'Tórshavn','日喀则·珠峰':'Mount Everest','撒哈拉':'Sahara',
  '圣保罗':'São Paulo','中国':'China','银河系':'Milky Way','仙女座星系':'Andromeda Galaxy',
  '三角座星系':'Triangulum Galaxy','大麦哲伦云':'Large Magellanic Cloud','小麦哲伦云':'Small Magellanic Cloud',
  '涡状星系':'Whirlpool Galaxy','波德星系':'Bode\'s Galaxy','室女座 A':'Virgo A',
@@ -2223,18 +2276,23 @@ function pumpImgQueue(){
     var key=imgQueue.shift(), c=BY_KEY[key];
     if(!c) continue;
     imgActive++;
-    var api='https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=900&redirects=1&origin=*&titles='+encodeURIComponent(wpTitle(c));
-    fetch(api).then(function(r){return r.json();}).then(function(j){
-      var pages=j.query&&j.query.pages, url='0';
-      if(pages){ for(var k in pages){ if(pages[k]&&pages[k].thumbnail&&pages[k].thumbnail.source){url=pages[k].thumbnail.source;break;} } }
-      imgMap[key]=url; saveImgMap();
-      applyRealImage(c,url);
-    }).catch(function(){ imgMap[key]='0'; }).then(function(){ imgActive--; pumpImgQueue(); });
+    var api=API_ORIGIN+'/api/wikiimg?title='+encodeURIComponent(wpTitle(c));
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):null;
+    function done(){ if(timer)clearTimeout(timer); imgActive--; pumpImgQueue(); }
+    function miss(){ imgFail[key]=(imgFail[key]||0)+1; if(imgFail[key]>=3){ imgMap[key]='0'; saveImgMap(); } }
+    fetch(api,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(j&&j.url){ imgMap[key]=j.url; saveImgMap(); applyRealImage(c,j.url); }
+      else miss();
+    }).catch(miss).then(done,done);
   }
 }
 function requestRealImage(c){
   if(!c)return;
-  if(imgMap[c.key]){ applyRealImage(c,imgMap[c.key]); return; }
+  if(imgMap[c.key]){ if(imgMap[c.key]!=='0')applyRealImage(c,imgMap[c.key]); return; }
   if(imgQueue.indexOf(c.key)<0){ imgQueue.push(c.key); pumpImgQueue(); }
 }
 
@@ -2308,12 +2366,18 @@ function updateProgress(){
 /* 玩法状态：首次赠十张、3 分钟冷却、等级进度、金卡 */
 var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=180000;
 var st={gifted:false,pending:[],packLeft:0,cooldownUntil:0,xp:0,level:1,goldClaimed:0};
+function isSpecialItem(p){
+  if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
+  return p.t==='continent'?!!(BY_CONTINENT[p.v]&&BY_CONTINENT[p.v].length):!!(BY_COUNTRY[p.v]&&BY_COUNTRY[p.v].length);
+}
 function loadState(){
   try{
     var raw=JSON.parse(localStorage.getItem(STATE_STORE)||'{}');
     if(raw&&typeof raw==='object'){
       st.gifted=!!raw.gifted;
-      st.pending=Array.isArray(raw.pending)?raw.pending.filter(function(p){return p&&BY_KEY[p.k];}):[];
+      st.pending=Array.isArray(raw.pending)?raw.pending.filter(function(p){
+        return p&&(BY_KEY[p.k]||isSpecialItem(p));
+      }).map(function(p){ if(p.gold&&!p.t)p.t='gold'; return p; }):[];
       st.packLeft=Number(raw.packLeft)||0;
       st.cooldownUntil=Number(raw.cooldownUntil)||0;
       st.xp=Number(raw.xp)||0;
@@ -2371,6 +2435,47 @@ function grantLevelRewards(){
     toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获赠 '+gifts.length+' 张卡'+(gold?'（含 '+gold+' 张金卡）':''));
   }
 }
+/* 定向待开卡：洲际绿卡 / 国家紫卡，随机掉落、爆率低且随等级升高而衰减 */
+function pickWeighted(pairs){
+  var total=0;pairs.forEach(function(p){total+=p[1];});
+  var x=Math.random()*total;
+  for(var i=0;i<pairs.length;i++){x-=pairs[i][1];if(x<=0)return pairs[i][0];}
+  return pairs[pairs.length-1][0];
+}
+function pickContinent(){
+  return pickWeighted(CONTINENT_POOL.map(function(k){return [k,BY_CONTINENT[k].length];}));
+}
+function pickCountry(){
+  return pickWeighted(COUNTRY_POOL.map(function(k){return [k,BY_COUNTRY[k].length];}));
+}
+function drawTargeted(item){
+  var pool=item.t==='continent'?(BY_CONTINENT[item.v]||[]):(item.t==='country'?(BY_COUNTRY[item.v]||[]):null);
+  if(!pool||!pool.length)return BY_KEY[item.k]||drawOneCard();
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function pendingType(it){
+  if(it.t==='continent')return 'continent';
+  if(it.t==='country')return 'country';
+  if(it.gold)return 'gold';
+  return 'normal';
+}
+function pendingGroupKey(it){ return pendingType(it)+'|'+(it.v||''); }
+function rollSpecialCards(){
+  var decay=1/(1+Math.max(0,st.level-1)*0.08);
+  var pPurple=0.012*decay, pGreen=0.025*decay;
+  var x=Math.random();
+  if(x<pPurple){
+    var country=pickCountry();
+    st.pending.push({t:'country',v:country,bonus:true});
+    saveState();
+    toast('✦ 获得国家紫卡 · '+country+'（仅可开出'+country+'城市）');
+  }else if(x<pPurple+pGreen){
+    var continent=pickContinent();
+    st.pending.push({t:'continent',v:continent,bonus:true});
+    saveState();
+    toast('✦ 获得洲际绿卡 · '+continent+'（仅可开出'+continent+'城市）');
+  }
+}
 function cooldownLeft(){ return Math.max(0,st.cooldownUntil-Date.now()); }
 function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'+pad(s%60,2); }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
@@ -2406,7 +2511,10 @@ function playFlip(c,item,dup){
     flip.classList.add('flipping');
     if(item.gold||c.level==='UR'||c.level==='HR')stage.classList.add('hit');
     burstParticles(!!item.gold,c.level);
-    resultLine.innerHTML=(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ '))+
+    var lead=item.t==='continent'?('<b>◆ 洲际绿卡 · '+esc(item.v)+'</b> · ')
+      :(item.t==='country'?('<b>✦ 国家紫卡 · '+esc(item.v)+'</b> · ')
+      :(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
+    resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
       ' · 进度 +'+(XP_GAIN[c.level]||1);
     requestRealImage(c);
@@ -2416,7 +2524,7 @@ function playFlip(c,item,dup){
 }
 function openPending(index){
   if(flipBusy)return;
-  var item=st.pending[index], c=item&&BY_KEY[item.k];
+  var item=st.pending[index], c=item?(drawTargeted(item)||BY_KEY[item.k]):null;
   if(!c){ toast('暂无待开卡片'); return; }
   st.pending.splice(index,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
@@ -2426,6 +2534,7 @@ function openPending(index){
   st.xp+=XP_GAIN[c.level]||1;
   saveState();
   grantLevelRewards();
+  rollSpecialCards();
   updateProgress();updateStateUI();renderPending();
   if(dexRendered)renderDex();
   playFlip(c,item,dup);
@@ -2436,10 +2545,25 @@ function autoOpenNext(){
 }
 function renderPending(){
   var grid=document.getElementById('pendingGrid');
-  grid.innerHTML=st.pending.map(function(it,i){
-    return '<div class="pcard-back'+(it.gold?' gold':'')+'" data-pi="'+i+'" role="button" tabindex="0" aria-label="抽取一张待开卡">'+
-      '<div class="pb-emblem">'+(it.gold?'★':'✦')+'</div>'+
-      '<span class="pb-tag">'+(it.gold?'GOLD · 金卡':(it.bonus?'等级奖励':'点击抽取'))+'</span></div>';
+  var groups={}, order=[];
+  st.pending.forEach(function(it,i){
+    var gk=pendingGroupKey(it);
+    if(!groups[gk]){ groups[gk]={it:it,list:[]}; order.push(gk); }
+    groups[gk].list.push(i);
+  });
+  var rank={gold:0,continent:1,country:2,normal:3};
+  order.sort(function(a,b){ return rank[pendingType(groups[a].it)]-rank[pendingType(groups[b].it)]; });
+  grid.innerHTML=order.map(function(gk){
+    var g=groups[gk], it=g.it, t=pendingType(it), n=g.list.length;
+    var emblem=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
+    var label=t==='gold'?'GOLD · 金卡'
+      :(t==='continent'?'洲际绿卡 · '+esc(it.v)
+      :(t==='country'?'国家紫卡 · '+esc(it.v)
+      :(it.bonus?'等级奖励':'点击抽取')));
+    return '<div class="pcard-back '+t+(n>1?' stacked':'')+'" data-pi="'+g.list[0]+'" role="button" tabindex="0" aria-label="抽取一张待开卡">'+
+      (n>1?'<span class="pb-count">'+n+'</span>':'')+
+      '<div class="pb-emblem">'+emblem+'</div>'+
+      '<span class="pb-tag">'+label+'</span></div>';
   }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 倒计时结束后可再领十张</div>';
   Array.prototype.forEach.call(grid.children,function(el){
     var i=Number(el.getAttribute('data-pi'));
@@ -2459,8 +2583,12 @@ function updateStateUI(){
   claim.textContent=left>0?'冷却中':'领取十张';
   document.getElementById('stagePending').textContent=st.pending.length;
   document.getElementById('pendingCount').textContent=st.pending.length;
+  var nGold=st.pending.filter(function(p){return p.t==='gold';}).length;
+  var nGreen=st.pending.filter(function(p){return p.t==='continent';}).length;
+  var nPurple=st.pending.filter(function(p){return p.t==='country';}).length;
+  var sp=(nGold||nGreen||nPurple)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple):'';
   document.getElementById('pendingSub').textContent=st.pending.length
-    ?('点击任意卡背即可抽取'+(st.goldClaimed?' · 已获金卡 '+st.goldClaimed+' 张':''))
+    ?('点击任意卡背即可抽取'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'本轮已抽完';
   document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
 }
