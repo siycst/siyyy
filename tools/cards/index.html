@@ -106,7 +106,36 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .burst{position:absolute;width:660px;height:660px;max-width:150vw;max-height:150vw;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .5s,transform .8s cubic-bezier(.15,.8,.2,1);background:conic-gradient(from 0deg,transparent 0 8deg,rgba(253,224,71,.28) 9deg 11deg,transparent 12deg 24deg,rgba(103,232,249,.26) 25deg 27deg,transparent 28deg 40deg,rgba(244,114,182,.28) 41deg 43deg,transparent 44deg 60deg);-webkit-mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);mask-image:radial-gradient(circle,transparent 14%,#000 22%,transparent 70%);animation:spin 12s linear infinite}
 .stage.hit .burst{opacity:1;transform:scale(1)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.flip{position:relative;width:min(340px,86vw);aspect-ratio:340/476;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.72,.2,1)}
+.progress-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.progress-box.lv{border-color:rgba(251,191,36,.32)}
+.progress-box.lv b{color:#fde68a}
+.beam{position:absolute;left:50%;top:-60px;width:4px;height:0;transform:translateX(-50%);pointer-events:none;z-index:4;background:linear-gradient(180deg,rgba(253,224,71,0),rgba(253,224,71,.9),rgba(103,232,249,.9));filter:blur(2px);transition:height .55s ease-out,opacity .5s;opacity:0}
+.stage.hit .beam{height:760px;opacity:.85}
+.particles{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.pt{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;box-shadow:0 0 12px currentColor;animation:ptFly .95s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes ptFly{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.1)}}
+.flip{position:relative;width:min(340px,86vw);aspect-ratio:340/476;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.72,.2,1);cursor:pointer}
+.flip:hover .cardback{box-shadow:0 0 54px -12px rgba(167,139,250,.85)}
+.flip.charge .face.back{transform:translateY(-14px) scale(1.04)}
+.cb-pending{position:absolute;bottom:58px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#fde68a}
+.cardback{animation:cbPulse 3.2s ease-in-out infinite}
+@keyframes cbPulse{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(103,232,249,.55)}}
+.cooldown{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto 0;padding:10px 18px;border-radius:999px;border:1px solid rgba(251,191,36,.32);background:rgba(251,191,36,.07);font-family:var(--mono);font-size:11px;color:#fde68a}
+.cooldown[hidden]{display:none}
+.cooldown b{font-size:14px;color:#fff}
+.pending-title{margin:44px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
+.pending-title h2 b{color:var(--cyan)}
+.pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pcard-back{position:relative;aspect-ratio:340/476;border-radius:12px;cursor:pointer;border:1px solid rgba(103,232,249,.42);background:radial-gradient(circle at 50% 42%,rgba(167,139,250,.32),transparent 58%),repeating-linear-gradient(45deg,#0a1022 0 10px,#0d1429 10px 20px);display:grid;place-items:center;transition:transform .22s,box-shadow .22s;overflow:hidden}
+.pcard-back:hover{transform:translateY(-4px);box-shadow:0 10px 26px -8px rgba(103,232,249,.7)}
+.pcard-back.gold{border-color:rgba(253,224,71,.85);background:radial-gradient(circle at 50% 42%,rgba(251,191,36,.42),transparent 58%),repeating-linear-gradient(45deg,#1c1506 0 10px,#241b08 10px 20px);box-shadow:0 0 22px -6px rgba(251,191,36,.65)}
+.pb-emblem{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(103,232,249,.65);display:grid;place-items:center;font-size:20px;color:#e0f2fe}
+.pcard-back.gold .pb-emblem{border-color:#fde68a;color:#fde68a}
+.pb-tag{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:rgba(186,230,253,.75)}
+.pcard-back.gold .pb-tag{color:#fde68a}
+.pcard.gold{border-color:rgba(253,224,71,.95)!important;box-shadow:0 0 0 1px rgba(251,191,36,.5),0 20px 60px -18px rgba(251,191,36,.75)!important}
+.pcard.gold .pc-grade{background:linear-gradient(90deg,rgba(251,191,36,.32),rgba(253,224,71,.14),rgba(251,191,36,.28))}
+
 .flip.flipping{transform:rotateY(180deg)}
 .flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip .front{transform:rotateY(180deg)}
@@ -244,27 +273,46 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 
   <section class="view on" id="view-draw" role="tabpanel">
     <div class="hero compact">
-      <div class="kicker">WORLD &amp; COSMOS CARD ATLAS</div>
+      <div class="kicker">WORLD &amp; COSMOS CARD ATLAS · 1000+ CARDS</div>
       <h1>把世界与星海，收进一册卡</h1>
-      <div class="progress-box">
-        <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
-        <span class="pbar"><i id="ownedBar"></i></span>
+      <div class="progress-row">
+        <div class="progress-box">
+          <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
+          <span class="pbar"><i id="ownedBar"></i></span>
+        </div>
+        <div class="progress-box lv">
+          <span>等级 <b>Lv.<span id="lvNum">1</span></b></span>
+          <span class="pbar"><i id="xpBar"></i></span>
+          <span><b id="xpNum">0</b> / 10</span>
+        </div>
       </div>
       <div class="drawbar">
-        <button class="drawbtn" id="drawOne" type="button">✦ 随机抽一张</button>
-        <button class="drawbtn alt" id="drawTen" type="button">十连抽 · 保底 RR+</button>
+        <button class="drawbtn" id="drawOne" type="button">✦ 抽取一张</button>
+        <button class="drawbtn alt" id="openAllBtn" type="button">⚡ 一键全开</button>
+      </div>
+      <div class="cooldown" id="cooldownBox" hidden>
+        <span>本轮十张已抽完 · <b id="cdText">03:00</b> 后可再领十张</span>
+        <button class="abtn" id="claimTen" type="button" disabled>领取十张</button>
       </div>
     </div>
 
     <section class="stage" id="stage" aria-live="polite">
       <div class="burst" aria-hidden="true"></div>
-      <div class="flip" id="flip">
-        <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">SIYYY CARD</div></div></div>
+      <div class="beam" aria-hidden="true"></div>
+      <div class="particles" id="particles" aria-hidden="true"></div>
+      <div class="flip" id="flip" role="button" tabindex="0" aria-label="点击抽卡">
+        <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">TAP TO DRAW · 点击抽卡</div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
         <div class="face front" id="front"></div>
       </div>
     </section>
-    <div class="result-line" id="resultLine">按下「随机抽一张」，翻开第一张卡。</div>
+    <div class="result-line" id="resultLine">点击卡片，翻开第一张。</div>
     <div class="ten-grid" id="tenGrid"></div>
+
+    <div class="section-title pending-title">
+      <h2>待开卡片 <b id="pendingCount">0</b> 张</h2>
+      <span id="pendingSub">点击任意卡背即可抽取</span>
+    </div>
+    <div class="pending-grid" id="pendingGrid"></div>
   </section>
 
   <section class="view" id="view-dex" role="tabpanel">
@@ -293,27 +341,32 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
       <div class="ahead">
         <div class="kicker">ABOUT · 集卡说明</div>
         <h2>把世界与星海，收进一册卡</h2>
-        <p class="alead">以地球上各国的城市为城市卡、以星球为 UR 卡。城市按知名度分为 C → U → R → RR → SR → HR，星球皆为最高稀有度 UR。点一次抽取，翻开属于你的那一张。</p>
+        <p class="alead">收录全球一千余座城市与太阳系、星系天体。城市卡按知名度分为 C → U → R → RR → SR → HR（不分 UR），星球与星系皆为 UR。首次进入即赠十张待开卡，点击卡片翻开属于你的那一张。</p>
       </div>
 
       <div class="acards">
         <div class="acard wide">
-          <h3><i>01 /</i> 卡片等级</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球卡全部为最高等级 UR。卡面下部为等级栏，HR 与 UR 带虹彩光效。</p>
+          <h3><i>01 /</i> 卡片等级与进度点</h3>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 2 / R 3 / RR 5 / SR 8 / HR 12 / UR 20</b>。每累计 10 点升 1 级并获赠 1 张卡；每 10 级额外获赠 1 张金卡。</p>
           <div class="aranks">
-            <span class="arank r-C"><b>C</b><span>普通</span></span>
-            <span class="arank r-U"><b>U</b><span>非凡</span></span>
-            <span class="arank r-R"><b>R</b><span>稀有</span></span>
-            <span class="arank r-RR"><b>RR</b><span>双重稀有</span></span>
-            <span class="arank r-SR"><b>SR</b><span>超级稀有</span></span>
-            <span class="arank r-HR"><b>HR</b><span>超稀有 · 城市上限</span></span>
-            <span class="arank r-UR"><b>UR</b><span>究极稀有 · 星球专属</span></span>
+            <span class="arank r-C"><b>C</b><span>普通 · +1</span></span>
+            <span class="arank r-U"><b>U</b><span>非凡 · +2</span></span>
+            <span class="arank r-R"><b>R</b><span>稀有 · +3</span></span>
+            <span class="arank r-RR"><b>RR</b><span>双重稀有 · +5</span></span>
+            <span class="arank r-SR"><b>SR</b><span>超级稀有 · +8</span></span>
+            <span class="arank r-HR"><b>HR</b><span>超稀有 · 城市上限 · +12</span></span>
+            <span class="arank r-UR"><b>UR</b><span>究极稀有 · 星球/星系 · +20</span></span>
           </div>
         </div>
 
         <div class="acard">
-          <h3><i>02 /</i> 抽取概率</h3>
-          <table class="atable">
+          <h3><i>02 /</i> 领取与抽卡节奏</h3>
+          <ul>
+            <li>首次进入赠送 <b>10 张待开卡</b>，显示在抽卡页下方「待开卡片」区，点卡背或大卡即可抽取，也能一键全开。</li>
+            <li>本轮十张抽完后进入 <b>3 分钟倒计时</b>，倒计时按本机时间保存，刷新页面不会重置；结束后点「领取十张」开启新一轮。</li>
+            <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数。</li>
+          </ul>
+          <table class="atable" style="margin-top:12px">
             <tr><th>等级</th><th>概率</th><th>范围</th></tr>
             <tr><td>C</td><td>28%</td><td>城市</td></tr>
             <tr><td>U</td><td>24%</td><td>城市</td></tr>
@@ -321,22 +374,30 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
             <tr><td>RR</td><td>13%</td><td>城市</td></tr>
             <tr><td>SR</td><td>8%</td><td>城市</td></tr>
             <tr><td>HR</td><td>5%</td><td>城市</td></tr>
-            <tr><td>UR</td><td>3%</td><td>星球</td></tr>
+            <tr><td>UR</td><td>3%</td><td>星球 / 星系</td></tr>
           </table>
-          <p style="margin-top:10px">十连抽第 10 张保底 RR 及以上；重复卡不会扣除，只累加收录进度。</p>
         </div>
 
         <div class="acard">
-          <h3><i>03 /</i> 进度保存</h3>
+          <h3><i>03 /</i> 金卡与卡面图像</h3>
           <ul>
-            <li>收录进度保存在<b>当前浏览器本地</b>，只要不换浏览器、不清除该站点数据就不会被清空。</li>
+            <li><b>金卡</b>：每升 10 级领取 1 张，至少开出知名城市（SR / HR），有机会开出 UR 星球，最高可开出 <b>UR 星系卡</b>（银河系、仙女座星系等）。</li>
+            <li>卡面优先加载对应城市/天体的<b>真实地标宣传图</b>（Wikipedia 公共图源，免 Key 并本地缓存）；若网络不可达，自动回退到为该城市定制的<b>特征建筑高分辨率插画</b>，不出现空白。</li>
+            <li>重复卡不会扣除，同样累加等级进度。</li>
+          </ul>
+        </div>
+
+        <div class="acard">
+          <h3><i>04 /</i> 进度保存</h3>
+          <ul>
+            <li>收录与等级进度保存在<b>当前浏览器本地</b>，只要不换浏览器、不清除该站点数据就不会被清空。</li>
             <li>卡片以「名称 + 国家/地区」为稳定标识，<b>后续新增卡片、调整顺序或扩充卡池都不会重置已有进度</b>。</li>
             <li>本地进度不会跨设备自动同步；可用下方进度码手动备份与恢复。</li>
           </ul>
         </div>
 
         <div class="acard wide">
-          <h3><i>04 /</i> 进度备份与恢复</h3>
+          <h3><i>05 /</i> 进度备份与恢复</h3>
           <p>换机或误清缓存前，可导出进度码保存；在另一台设备的同一页面粘贴并导入，进度会合并而非覆盖。</p>
           <div class="abackup">
             <button class="abtn" id="exportBtn" type="button">导出进度码</button>
@@ -659,6 +720,731 @@ var CITY_DATA = [
   ['开普敦·弗里德堡','Franschhoek','南非','C','alpine','azure','山谷里的南非酒乡小镇，法式村名与葡萄园相映成趣。']
 ];
 
+
+/* 扩展城市卡：全球知名城市与中国非省会城市，稳定键与卡池顺序无关 */
+var EXTRA_CITY_DATA = [
+  ['苏州','Suzhou','中国','RR','garden','dawn','拙政园与平江路水巷把江南园林写进日常'],
+  ['无锡','Wuxi','中国','R','garden','azure','太湖鼋头渚的樱花与灵山大佛相映成画'],
+  ['宁波','Ningbo','中国','R','harbor','dusk','天一阁藏书楼与宁波港共同诉说着海丝往事'],
+  ['温州','Wenzhou','中国','U','coast','azure','瓯江两岸与雁荡山奇峰勾勒出浙南山水'],
+  ['绍兴','Shaoxing','中国','R','canal','dawn','乌篷船穿过鲁迅故里与兰亭的墨香'],
+  ['嘉兴','Jiaxing','中国','U','canal','gold','南湖红船与乌镇水乡同载一段近现代记忆'],
+  ['湖州','Huzhou','中国','U','garden','dawn','南浔古镇的百间楼与太湖竹影相映'],
+  ['台州','Taizhou','中国','U','coast','azure','天台山国清寺与神仙居奇峰并立'],
+  ['金华','Jinhua','中国','U','ancient','gold','双龙洞与横店影视城让古城有了多重身份'],
+  ['衢州','Quzhou','中国','C','ancient','dawn','孔氏南宗家庙与江郎山丹霞同在浙西'],
+  ['丽水','Lishui','中国','C','mountain','dawn','古堰画乡与云和梯田藏着浙江最亮的绿意'],
+  ['舟山','Zhoushan','中国','U','island','azure','普陀山香火与千岛渔港在东海相遇'],
+  ['常州','Changzhou','中国','U','garden','dusk','恐龙园与青果巷让古运河多了几分童趣'],
+  ['南通','Nantong','中国','U','river','dawn','濠河环绕的近代城与狼山江景相望'],
+  ['徐州','Xuzhou','中国','U','ancient','dusk','汉兵马俑与云龙湖把两汉风骨留在彭城'],
+  ['扬州','Yangzhou','中国','R','garden','dawn','瘦西湖与早茶把运河时代的闲适留到今天'],
+  ['镇江','Zhenjiang','中国','U','river','gold','金山寺与西津渡古街俯瞰长江奔流'],
+  ['泰州','Taizhou, Jiangsu','中国','C','garden','dawn','溱湖湿地与梅兰芳纪念馆透着水乡文气'],
+  ['盐城','Yancheng','中国','C','coast','azure','丹顶鹤与麋鹿在黄海滩涂自由栖息'],
+  ['淮安','Huaian','中国','U','canal','dusk','里运河与周恩来纪念馆相伴而立'],
+  ['连云港','Lianyungang','中国','U','coast','azure','花果山与连岛把神话和海风连在一起'],
+  ['宿迁','Suqian','中国','C','river','dawn','骆马湖畔的项王故里带着楚风余韵'],
+  ['烟台','Yantai','中国','R','coast','azure','蓬莱阁与张裕酒窖让海岸线有了仙气与醇香'],
+  ['威海','Weihai','中国','R','coast','azure','刘公岛与幸福门把最干净的海湾留给旅人'],
+  ['潍坊','Weifang','中国','U','market','gold','世界风筝都的春天总在天空开花'],
+  ['淄博','Zibo','中国','U','market','dusk','齐国故城与烧烤烟火一同点亮夜市'],
+  ['临沂','Linyi','中国','U','river','dawn','沂河穿城与王羲之故里相映'],
+  ['济宁','Jining','中国','U','canal','gold','曲阜三孔与微山湖把儒家文脉延入水乡'],
+  ['泰安','Tai\'an','中国','R','mountain','dawn','五岳之首泰山自岱庙一路升至玉皇顶'],
+  ['德州','Dezhou','中国','C','market','dusk','运河边的扒鸡与董子园是这座城的味觉名片'],
+  ['聊城','Liaocheng','中国','C','canal','dawn','光岳楼与东昌湖重现江北水城风貌'],
+  ['滨州','Binzhou','中国','C','river','azure','黄河入海前的滩涂与魏集古村安静并列'],
+  ['菏泽','Heze','中国','C','garden','gold','牡丹花会时整座城都被国色天香点燃'],
+  ['枣庄','Zaozhuang','中国','C','canal','dusk','台儿庄古城的运河灯火照亮鲁南'],
+  ['东营','Dongying','中国','C','coast','dawn','黄河三角洲的芦苇与湿地连成一片'],
+  ['日照','Rizhao','中国','U','coast','azure','万平口沙滩与日出东方确实名副其实'],
+  ['洛阳','Luoyang','中国','RR','ancient','gold','龙门石窟与牡丹花会共写十三朝神都'],
+  ['开封','Kaifeng','中国','R','ancient','dusk','清明上河园复刻了汴京的市井与虹桥'],
+  ['南阳','Nanyang','中国','U','ancient','dawn','武侯祠与汉画馆留住中原的汉风'],
+  ['新乡','Xinxiang','中国','C','mountain','dawn','万仙山与郭亮洞挂壁公路凿在太行崖壁'],
+  ['许昌','Xuchang','中国','U','ancient','gold','曹魏古城与春秋楼讲述三国往事'],
+  ['焦作','Jiaozuo','中国','U','mountain','azure','云台山红石峡把太行山水收进峡谷'],
+  ['安阳','Anyang','中国','R','ancient','dusk','殷墟甲骨文与红旗渠一古一今震撼人心'],
+  ['商丘','Shangqiu','中国','C','ancient','gold','商丘古城与应天书院见证北宋文脉'],
+  ['周口','Zhoukou','中国','C','river','dawn','太昊陵与沙颍河滋养着豫东平原'],
+  ['驻马店','Zhumadian','中国','C','mountain','dawn','嵖岈山奇石与皇家驿站相映'],
+  ['平顶山','Pingdingshan','中国','C','mountain','azure','尧山与中原大佛立于伏牛山麓'],
+  ['信阳','Xinyang','中国','U','mountain','dawn','鸡公山与信阳毛尖茶山自带清朗气息'],
+  ['漯河','Luohe','中国','C','river','dusk','沙澧河穿城与许慎故里飘着书香'],
+  ['濮阳','Puyang','中国','C','ancient','gold','戚城文物与东北庄杂技源自上古'],
+  ['鹤壁','Hebi','中国','C','ancient','dawn','浚县古城与大伾山摩崖大佛静立淇河'],
+  ['三门峡','Sanmenxia','中国','C','river','gold','天鹅湖与陕州地坑院是黄河边的奇景'],
+  ['宜昌','Yichang','中国','R','river','azure','三峡大坝与西陵峡把长江最壮阔的一段锁住'],
+  ['襄阳','Xiangyang','中国','R','ancient','dusk','古城墙与唐城再现金庸笔下的侠义江湖'],
+  ['荆州','Jingzhou','中国','U','ancient','gold','纪南城与荆州博物馆藏着楚文化精华'],
+  ['黄石','Huangshi','中国','C','river','dusk','铜绿山古矿冶遗址与西塞山并列江畔'],
+  ['十堰','Shiyan','中国','U','mountain','dawn','武当山金顶与丹江口水库一道一水'],
+  ['孝感','Xiaogan','中国','C','river','dawn','董永公园与双峰山在江汉平原相望'],
+  ['荆门','Jingmen','中国','C','ancient','gold','明显陵与漳河水库留住楚塞风物'],
+  ['黄冈','Huanggang','中国','U','ancient','dawn','东坡赤壁与黄梅禅宗祖庭文脉绵长'],
+  ['咸宁','Xianning','中国','C','mountain','dawn','赤壁古战场与温泉桂花沁香'],
+  ['随州','Suizhou','中国','C','ancient','gold','炎帝故里与大洪山编钟余韵未绝'],
+  ['恩施','Enshi','中国','R','mountain','azure','恩施大峡谷与屏山绝壁堪称地质奇观'],
+  ['株洲','Zhuzhou','中国','U','modern','dusk','神农城与轨道交通工业点亮湘东'],
+  ['湘潭','Xiangtan','中国','U','ancient','gold','韶山与橘子洲头的红色记忆相连'],
+  ['衡阳','Hengyang','中国','U','mountain','dawn','南岳衡山祝融峰与回雁阁并立'],
+  ['岳阳','Yueyang','中国','R','river','dusk','岳阳楼俯瞰八百里洞庭与君山岛'],
+  ['常德','Changde','中国','U','river','dawn','柳叶湖与桃花源记的原型在此相遇'],
+  ['郴州','Chenzhou','中国','U','mountain','azure','高椅岭丹霞与东江湖晨雾如画'],
+  ['邵阳','Shaoyang','中国','C','mountain','dawn','崀山丹霞与南山牧场铺展湘西南'],
+  ['益阳','Yiyang','中国','C','river','dawn','洞庭湖南岸的竹乡与资水码头'],
+  ['永州','Yongzhou','中国','C','ancient','dawn','柳子庙与潇湘山水留住唐宋诗文'],
+  ['怀化','Huaihua','中国','C','ancient','dusk','洪江古商城与黔阳古城封存湘西商脉'],
+  ['娄底','Loudi','中国','C','mountain','azure','紫鹊界梯田与梅山龙宫藏于雪峰山间'],
+  ['张家界','Zhangjiajie','中国','RR','mountain','dawn','石英砂岩峰林与天门山把仙境落到实处'],
+  ['吉首','Jishou','中国','C','ancient','dusk','德夯苗寨与矮寨大桥横跨湘西峡谷'],
+  ['赣州','Ganzhou','中国','U','ancient','gold','宋代古城墙与郁孤台俯瞰章贡合流'],
+  ['九江','Jiujiang','中国','U','river','azure','庐山云雾与浔阳楼共守长江门户'],
+  ['上饶','Shangrao','中国','R','mountain','dawn','三清山与婺源晒秋把徽派山水推到极致'],
+  ['宜春','Yichun','中国','C','mountain','dawn','明月山温汤与禅宗祖庭相映'],
+  ['吉安','Ji\'an','中国','U','ancient','gold','井冈山与庐陵文化古村一红一古'],
+  ['抚州','Fuzhou, Jiangxi','中国','C','ancient','dawn','汤显祖故里与文昌里老街飘着戏曲余韵'],
+  ['景德镇','Jingdezhen','中国','R','ancient','dusk','千年窑火与陶溪川让瓷都 始终年轻'],
+  ['萍乡','Pingxiang','中国','C','mountain','dusk','安源路矿与武功山草甸并列赣西'],
+  ['新余','Xinyu','中国','C','river','azure','仙女湖与抱石公园映着赣西柔光'],
+  ['鹰潭','Yingtan','中国','C','mountain','dawn','龙虎山丹霞与道教祖庭静立泸溪河畔'],
+  ['泉州','Quanzhou','中国','RR','temples','gold','开元寺东西塔与洛阳桥见证宋元海丝第一港'],
+  ['漳州','Zhangzhou','中国','U','coast','azure','土楼古堡与东山岛把闽南风味铺到海边'],
+  ['莆田','Putian','中国','U','temples','gold','妈祖祖庙与湄洲岛是海上传说的原点'],
+  ['三明','Sanming','中国','C','mountain','dawn','泰宁丹霞与沙溪水色清朗'],
+  ['南平','Nanping','中国','U','mountain','dawn','武夷山九曲溪与大红袍茶香绕山而行'],
+  ['龙岩','Longyan','中国','U','ancient','gold','永定土楼与古田会议旧址同载闽西记忆'],
+  ['宁德','Ningde','中国','U','island','azure','霞浦滩涂与太姥山把闽东拍成大片'],
+  ['佛山','Foshan','中国','RR','pagoda','gold','祖庙醒狮与岭南陶艺把功夫和烟火揉在一起'],
+  ['东莞','Dongguan','中国','R','modern','night','松山湖与虎门炮台并列制造名城'],
+  ['珠海','Zhuhai','中国','R','coast','azure','情侣路日月贝与港珠澳大桥在南海相望'],
+  ['中山','Zhongshan','中国','U','garden','dawn','孙中山故里与岐江公园带着岭南温情'],
+  ['惠州','Huizhou','中国','U','coast','azure','惠州西湖与双月湾一淡一阔'],
+  ['汕头','Shantou','中国','R','coast','dusk','小公园骑楼与潮汕牛肉火锅共同构成城市灵魂'],
+  ['湛江','Zhanjiang','中国','U','coast','azure','硇洲岛灯塔与金沙湾映着北部湾'],
+  ['江门','Jiangmen','中国','U','ancient','dawn','开平碉楼与侨乡骑楼藏着百年侨史'],
+  ['肇庆','Zhaoqing','中国','U','mountain','azure','七星岩与鼎湖山把端州写成山水城'],
+  ['茂名','Maoming','中国','C','coast','gold','中国第一滩与荔枝林带着南国甜香'],
+  ['揭阳','Jieyang','中国','C','temples','gold','揭阳楼与进贤门守住潮汕古韵'],
+  ['梅州','Meizhou','中国','U','ancient','dawn','客家围龙屋与雁南飞茶田留着中原迁徙史'],
+  ['清远','Qingyuan','中国','U','mountain','azure','连州地下河与北江三峡清幽奇绝'],
+  ['韶关','Shaoguan','中国','U','mountain','dawn','丹霞山与南华禅寺同在粤北'],
+  ['河源','Heyuan','中国','C','river','azure','万绿湖与客家古邑共守一湖清碧'],
+  ['阳江','Yangjiang','中国','C','coast','azure','海陵岛与南海一号把海上丝路捞出水面'],
+  ['潮州','Chaozhou','中国','R','ancient','gold','广济桥、牌坊街与工夫茶是潮文化的浓缩'],
+  ['云浮','Yunfu','中国','C','mountain','dawn','国恩寺与天露山藏着粤西禅意'],
+  ['桂林','Guilin','中国','RR','mountain','dawn','漓江竹筏与象鼻山把喀斯特山水画成国票'],
+  ['柳州','Liuzhou','中国','R','river','dusk','螺蛳粉香气与柳江夜色一起升腾'],
+  ['北海','Beihai','中国','U','island','azure','银滩与涠洲岛火山海蚀地貌相映'],
+  ['梧州','Wuzhou','中国','C','river','gold','骑楼城与龟苓膏留住西江老商埠味道'],
+  ['玉林','Yulin','中国','C','market','dusk','云天文化城与岭南药市热闹非常'],
+  ['百色','Baise','中国','U','mountain','azure','鹅泉与通灵大峡谷藏着桂西秘境'],
+  ['河池','Hechi','中国','C','mountain','dawn','巴马长寿乡与刘三姐故里山水清幽'],
+  ['钦州','Qinzhou','中国','C','coast','azure','三娘湾中华白海豚跃出北部湾'],
+  ['防城港','Fangchenggang','中国','C','coast','dawn','白浪滩与东兴口岸连接山海与边境'],
+  ['贺州','Hezhou','中国','C','ancient','dawn','黄姚古镇与姑婆山把慢时光留在桂东'],
+  ['贵港','Guigang','中国','C','river','azure','西山古刹与郁江荷城相映'],
+  ['来宾','Laibin','中国','C','mountain','dawn','大藤峡与瑶族风情点缀红水河'],
+  ['崇左','Chongzuo','中国','U','ancient','gold','德天跨国瀑布与花山岩画同在左江'],
+  ['三亚','Sanya','中国','RR','coast','azure','亚龙湾、蜈支洲与鹿回头把热带海岛写到极致'],
+  ['儋州','Danzhou','中国','C','coast','azure','东坡书院与洋浦港一古一今'],
+  ['琼海','Qionghai','中国','C','coast','dawn','博鳌亚洲论坛与万泉河相映'],
+  ['万宁','Wanning','中国','C','coast','azure','日月湾冲浪与兴隆咖啡香满南海'],
+  ['文昌','Wenchang','中国','C','coast','gold','航天发射场与东郊椰林把未来和椰风并置'],
+  ['绵阳','Mianyang','中国','U','modern','dusk','中国科技城与越王楼同立涪江畔'],
+  ['德阳','Deyang','中国','U','ancient','gold','三星堆青铜面具让古蜀文明惊艳世界'],
+  ['宜宾','Yibin','中国','U','river','dusk','五粮液酒窖与蜀南竹海一醇一翠'],
+  ['泸州','Luzhou','中国','U','river','gold','老窖池与尧坝古镇把酒香铺满沱江'],
+  ['乐山','Leshan','中国','RR','ancient','dawn','乐山大佛与峨眉山金顶同列世界遗产'],
+  ['南充','Nanchong','中国','U','ancient','dawn','阆中古城与嘉陵江把三国风物留住'],
+  ['自贡','Zigong','中国','U','market','night','恐龙博物馆与灯会彩灯点亮盐都夜空'],
+  ['攀枝花','Panzhihua','中国','U','mountain','gold','金沙江干热河谷的阳光与芒果香'],
+  ['眉山','Meishan','中国','U','ancient','dawn','三苏祠与瓦屋山共守东坡故里'],
+  ['广元','Guangyuan','中国','U','ancient','dusk','剑门关与皇泽寺把蜀道之险写进山崖'],
+  ['遂宁','Suining','中国','C','garden','dawn','灵泉寺与观音湖在川中铺开柔和水色'],
+  ['内江','Neijiang','中国','C','garden','gold','张大千故里与隆昌石牌坊相映'],
+  ['广安','Guang\'an','中国','C','river','dawn','邓小平故里与华蓥山在川东相望'],
+  ['达州','Dazhou','中国','C','mountain','azure','巴山大峡谷与賨人谷藏着川东北奇峰'],
+  ['雅安','Ya\'an','中国','U','mountain','dawn','碧峰峡熊猫家园与蒙顶山茶香并重'],
+  ['巴中','Bazhong','中国','C','mountain','dawn','光雾山红叶与南龛石窟同在秦巴'],
+  ['资阳','Ziyang','中国','C','ancient','dawn','安岳石刻与柠檬之乡并存'],
+  ['阿坝','Aba','中国','R','alpine','azure','九寨沟五花海与四姑娘雪山比邻'],
+  ['甘孜','Ganzi','中国','R','alpine','dawn','贡嘎雪山与色达红房子铺展在高原'],
+  ['凉山','Liangshan','中国','U','mountain','dawn','邛海月色与火把节点亮大凉山'],
+  ['遵义','Zunyi','中国','R','ancient','dusk','遵义会议会址与赤水丹霞同载转折记忆'],
+  ['六盘水','Liupanshui','中国','C','mountain','azure','中国凉都的乌蒙草原与妥乐古银杏'],
+  ['安顺','Anshun','中国','U','mountain','azure','黄果树瀑布与龙宫溶洞同属喀斯特杰作'],
+  ['毕节','Bijie','中国','C','mountain','dawn','百里杜鹃与织金洞藏在黔西北'],
+  ['铜仁','Tongren','中国','C','mountain','dawn','梵净山红云金顶与乌江寨相映'],
+  ['黔东南','Qiandongnan','中国','U','ancient','dawn','西江千户苗寨与镇远古城灯火满山谷'],
+  ['黔南','Qiannan','中国','C','mountain','azure','荔波小七孔与平塘天眼同在黔南'],
+  ['黔西南','Qianxinan','中国','C','mountain','gold','万峰林与马岭河峡谷铺成山水长卷'],
+  ['大理','Dali','中国','RR','mountain','azure','苍山洱海与崇圣寺三塔把风花雪月具象化'],
+  ['曲靖','Qujing','中国','U','mountain','dawn','罗平油菜花海与珠江源在滇东铺开'],
+  ['玉溪','Yuxi','中国','U','river','azure','抚仙湖清澈见底与聂耳故里相映'],
+  ['保山','Baoshan','中国','C','mountain','dawn','腾冲热海与和顺古镇藏在极边之地'],
+  ['昭通','Zhaotong','中国','C','mountain','dawn','大山包黑颈鹤与豆沙关古道并列'],
+  ['普洱','Pu\'er','中国','U','mountain','dawn','万亩茶山与太阳河把茶香写进空气'],
+  ['临沧','Lincang','中国','C','mountain','dawn','沧源崖画与翁丁古寨留住佤山风情'],
+  ['红河','Honghe','中国','U','ancient','gold','元阳哈尼梯田与建水古城层层叠叠'],
+  ['文山','Wenshan','中国','C','mountain','azure','普者黑喀斯特湖泊与三七之乡并称'],
+  ['楚雄','Chuxiong','中国','C','ancient','gold','彝人古镇与恐龙谷共存于滇中'],
+  ['德宏','Dehong','中国','C','temples','gold','瑞丽口岸与勐焕大金塔闪耀边地'],
+  ['西双版纳','Xishuangbanna','中国','R','temples','gold','告庄西双景与热带雨林把傣族风情点燃'],
+  ['宝鸡','Baoji','中国','U','ancient','gold','法门寺与青铜器博物院承载周秦礼乐'],
+  ['咸阳','Xianyang','中国','U','ancient','dusk','秦陵兵马俑与乾陵把大秦气象留在渭北'],
+  ['渭南','Weinan','中国','C','ancient','gold','华山险道与韩城党家村同在关中东端'],
+  ['延安','Yan\'an','中国','R','ancient','dusk','宝塔山与窑洞灯火是红色岁月的坐标'],
+  ['榆林','Yulin','中国','U','desert','gold','统万城与红碱淖在毛乌素边缘交错'],
+  ['汉中','Hanzhong','中国','U','mountain','dawn','汉中盆地油菜花与古汉台诉说汉家发祥'],
+  ['安康','Ankang','中国','C','river','azure','瀛湖与汉江画廊把陕南染成青绿'],
+  ['商洛','Shangluo','中国','C','mountain','dawn','金丝峡与秦岭山峦叠出陕南秘境'],
+  ['铜川','Tongchuan','中国','C','ancient','dawn','药王山与耀州窑遗址静立关中'],
+  ['天水','Tianshui','中国','R','ancient','gold','麦积山石窟与伏羲庙同在陇上江南'],
+  ['嘉峪关','Jiayuguan','中国','U','desert','dusk','天下第一雄关与悬壁长城守望祁连'],
+  ['酒泉','Jiuquan','中国','U','desert','gold','卫星发射中心与肃州古城同写飞天梦想'],
+  ['张掖','Zhangye','中国','R','desert','gold','七彩丹霞与大佛寺把河西走廊染成彩虹'],
+  ['武威','Wuwei','中国','U','desert','dusk','铜奔马与雷台汉墓让凉州名扬天下'],
+  ['平凉','Pingliang','中国','C','mountain','dawn','崆峒山道观与泾河相望'],
+  ['庆阳','Qingyang','中国','C','ancient','gold','周祖陵与陇东窑洞留住黄土风情'],
+  ['定西','Dingxi','中国','C','mountain','dawn','贵清山与马铃薯之乡在陇中相映'],
+  ['陇南','Longnan','中国','C','mountain','azure','官鹅沟与白龙江把甘肃南端染成江南'],
+  ['临夏','Linxia','中国','C','ancient','gold','八坊十三巷与炳灵寺石窟同在河州'],
+  ['甘南','Gannan','中国','R','alpine','dawn','扎尕那石城与拉卜楞寺在高原铺展'],
+  ['海东','Haidong','中国','C','mountain','dawn','互助土族风情与孟达天池静卧河湟'],
+  ['格尔木','Golmud','中国','U','desert','azure','察尔汗盐湖与昆仑山口把青藏线写得辽阔'],
+  ['德令哈','Delingha','中国','C','desert','night','巴音河与诗歌里的戈壁小城安静明亮'],
+  ['石嘴山','Shizuishan','中国','C','desert','dusk','沙湖鸟岛与贺兰山岩画相邻'],
+  ['吴忠','Wuzhong','中国','C','desert','gold','青铜峡黄河大峡谷与八宝茶香'],
+  ['固原','Guyuan','中国','C','mountain','dawn','须弥山石窟与六盘山红叶并立'],
+  ['中卫','Zhongwei','中国','U','desert','gold','沙坡头把黄河、沙漠与绿洲缝在一起'],
+  ['包头','Baotou','中国','U','steppe','dusk','赛汗塔拉城中草原与五当召同在塞上'],
+  ['鄂尔多斯','Ordos','中国','U','desert','gold','成吉思汗陵与响沙湾展现草原与沙海'],
+  ['赤峰','Chifeng','中国','U','steppe','azure','红山文化发源地与乌兰布统草原相接'],
+  ['通辽','Tongliao','中国','C','steppe','gold','大青沟与科尔沁沙地交错'],
+  ['呼伦贝尔','Hulunbuir','中国','R','steppe','dawn','莫日格勒河与额尔古纳湿地铺成绿色海洋'],
+  ['乌兰察布','Ulanqab','中国','C','steppe','dawn','辉腾锡勒风车草原与火山群并存'],
+  ['巴彦淖尔','Bayannur','中国','C','desert','gold','乌梁素海与河套平原滋养塞上粮仓'],
+  ['乌海','Wuhai','中国','C','desert','gold','乌海湖与甘德尔山把沙水连成一线'],
+  ['兴安盟','Xing\'an','中国','C','steppe','dawn','阿尔山天池与乌兰毛都草原清朗开阔'],
+  ['锡林郭勒','Xilingol','中国','U','steppe','dawn','锡林九曲与元上都遗址在草原上延展'],
+  ['阿拉善','Alxa','中国','U','desert','gold','巴丹吉林沙漠与胡杨林把西北写成史诗'],
+  ['大连','Dalian','中国','R','coast','azure','星海广场与老虎滩把渤海湾装点得洋气'],
+  ['鞍山','Anshan','中国','C','mountain','dusk','千山奇峰与钢都工业记忆并存'],
+  ['抚顺','Fushun','中国','C','mountain','dawn','雷锋纪念馆与萨尔浒风景区相邻'],
+  ['本溪','Benxi','中国','U','mountain','dawn','本溪水洞与本桓公路红叶驰名辽东'],
+  ['丹东','Dandong','中国','U','river','dusk','鸭绿江断桥与虎山长城守望国境'],
+  ['锦州','Jinzhou','中国','C','coast','gold','辽沈战役纪念馆与笔架山天桥并列'],
+  ['营口','Yingkou','中国','C','coast','azure','辽河口湿地与鲅鱼圈海港相邻'],
+  ['阜新','Fuxin','中国','C','steppe','dawn','查海遗址与海棠山摩崖造像'],
+  ['辽阳','Liaoyang','中国','C','ancient','gold','辽代白塔与汉魏壁画墓群'],
+  ['盘锦','Panjin','中国','U','coast','dawn','红海滩碱蓬草与辽河稻田相映成画'],
+  ['铁岭','Tieling','中国','C','steppe','dusk','象牙山与二人转笑声一起热闹'],
+  ['朝阳','Chaoyang','中国','C','ancient','dawn','牛河梁红山文化遗址与凤凰山'],
+  ['葫芦岛','Huludao','中国','C','coast','azure','兴城古城与龙回头海岸线相接'],
+  ['吉林','Jilin','中国','U','river','night','松花江雾凇把冬日清晨变成水晶世界'],
+  ['延边','Yanbian','中国','U','mountain','dawn','长白山天池与朝鲜族风情同在边境'],
+  ['四平','Siping','中国','C','steppe','dusk','叶赫古城与黑土地上的战役记忆'],
+  ['通化','Tonghua','中国','C','mountain','dawn','高句丽王城与葡萄酒窖并存'],
+  ['白山','Baishan','中国','C','mountain','azure','长白山北坡与松花湖雪色清亮'],
+  ['松原','Songyuan','中国','C','river','dawn','查干湖冬捕把冰面变成热闹集市'],
+  ['白城','Baicheng','中国','C','steppe','dawn','向海湿地与鹤乡芦苇铺向天边'],
+  ['辽源','Liaoyuan','中国','C','mountain','dusk','鴜鹭湖与东北老城烟火'],
+  ['齐齐哈尔','Qiqihar','中国','U','park','dawn','扎龙丹顶鹤湿地与烤肉香气齐名'],
+  ['牡丹江','Mudanjiang','中国','U','mountain','azure','镜泊湖吊水楼瀑布与雪乡同在黑东'],
+  ['佳木斯','Jiamusi','中国','C','river','dawn','松花江畔与知青广场承载北大荒记忆'],
+  ['大庆','Daqing','中国','U','park','dusk','铁人王进喜纪念馆与龙凤湿地并存'],
+  ['绥化','Suihua','中国','C','steppe','dawn','黑土地田野与呼兰河畔的平原小城'],
+  ['鸡西','Jixi','中国','C','mountain','dawn','兴凯湖与网格纹岩画相映'],
+  ['鹤岗','Hegang','中国','C','mountain','dusk','小兴安岭与鹤岗煤矿城市记忆'],
+  ['双鸭山','Shuangyashan','中国','C','mountain','dawn','七星河湿地与完达山余脉'],
+  ['伊春','Yichun','中国','U','mountain','dawn','小兴安岭林海与五花山秋色闻名'],
+  ['七台河','Qitaihe','中国','C','mountain','dusk','短道速滑冠军之乡与煤城转型'],
+  ['黑河','Heihe','中国','U','river','dusk','黑龙江畔与布拉戈维申斯克隔江相望'],
+  ['大兴安岭','Daxing\'anling','中国','C','alpine','dawn','北极村漠河与林海雪原守着最北坐标'],
+  ['唐山','Tangshan','中国','U','coast','dusk','南湖公园与抗震纪念碑记录重生'],
+  ['秦皇岛','Qinhuangdao','中国','R','coast','azure','山海关、老龙头与北戴河把长城接入大海'],
+  ['邯郸','Handan','中国','U','ancient','gold','丛台与响堂山石窟承载赵都成语典故'],
+  ['保定','Baoding','中国','U','ancient','dawn','直隶总督署与白洋淀荷香并立'],
+  ['张家口','Zhangjiakou','中国','U','mountain','dawn','崇礼雪场与万里长城大境门同在冬奥之城'],
+  ['承德','Chengde','中国','R','pagoda','gold','避暑山庄与外八庙把皇家园林推到极致'],
+  ['沧州','Cangzhou','中国','C','ancient','dusk','铁狮子与运河武术之乡豪气犹存'],
+  ['廊坊','Langfang','中国','C','modern','dusk','京津走廊上的园林小城与会展新城'],
+  ['衡水','Hengshui','中国','C','river','dawn','衡水湖湿地与湖畔学府书声相和'],
+  ['邢台','Xingtai','中国','C','ancient','dawn','崆山白云洞与邢台古城同在太行东麓'],
+  ['运城','Yuncheng','中国','U','ancient','gold','关帝庙与盐湖把河东文明写进历史'],
+  ['临汾','Linfen','中国','U','ancient','gold','尧庙与壶口瀑布一古一壮'],
+  ['大同','Datong','中国','R','ancient','dusk','云冈石窟与悬空寺让北魏风华凝固'],
+  ['长治','Changzhi','中国','C','mountain','dawn','太行山大峡谷与上党古潞州'],
+  ['晋城','Jincheng','中国','C','ancient','dawn','皇城相府与王莽岭共写晋东南'],
+  ['朔州','Shuozhou','中国','C','desert','dusk','应县木塔与杀虎口守望边塞'],
+  ['晋中','Jinzhong','中国','R','ancient','gold','平遥古城与乔家大院把晋商票号留住'],
+  ['忻州','Xinzhou','中国','U','mountain','dawn','五台山与雁门关一佛一关并峙'],
+  ['吕梁','Lüliang','中国','C','mountain','dusk','碛口古镇与杏花村酒香相随'],
+  ['阳泉','Yangquan','中国','C','mountain','dawn','娘子关瀑布与藏山忠义故事'],
+  ['高雄','Kaohsiung','中国台湾','R','coast','azure','爱河驳二艺术区与寿山港湾相映'],
+  ['台中','Taichung','中国台湾','R','modern','dusk','高美湿地与宫原眼科把 南国慢生活写亮'],
+  ['台南','Tainan','中国台湾','R','temples','gold','赤崁楼与安平古堡满是府城古早味'],
+  ['花莲','Hualien','中国台湾','U','coast','azure','太鲁阁峡谷与七星潭海浪相撞'],
+  ['基隆','Keelung','中国台湾','C','harbor','night','庙口夜市与雨港灯火温暖热闹'],
+  ['新竹','Hsinchu','中国台湾','U','modern','dusk','科技园区与东门迎曦门并立'],
+  ['嘉义','Chiayi','中国台湾','C','mountain','dawn','阿里山小火车与云海日出驰名'],
+  ['宜兰','Yilan','中国台湾','C','coast','dawn','礁溪温泉与兰阳平原稻田相依'],
+  ['垦丁','Kenting','中国台湾','C','coast','azure','鹅銮鼻灯塔与恒春古城把太平洋蓝到极致'],
+  ['横滨','Yokohama','日本','R','harbor','night','中华街、红砖仓库与未来港同映海湾'],
+  ['名古屋','Nagoya','日本','R','castle','gold','名古屋城金鯱与热田神宫守护尾张'],
+  ['福冈','Fukuoka','日本','R','coast','night','博多屋台与太宰府天满宫烟火气十足'],
+  ['神户','Kobe','日本','R','harbor','night','北野异人馆与神户牛让港口自带洋气'],
+  ['广岛','Hiroshima','日本','U','park','dawn','和平纪念公园与宫岛严岛神社同载历史'],
+  ['奈良','Nara','日本','U','temples','gold','东大寺大佛与春日大社的鹿群漫步神域'],
+  ['镰仓','Kamakura','日本','U','coast','azure','灌篮高手平交道与鹤冈八幡宫靠着湘南海岸'],
+  ['仙台','Sendai','日本','U','modern','dusk','青叶城迹与松岛湾串联东北风物'],
+  ['那霸','Naha','日本','U','coast','azure','首里城与国际通把琉球风情铺满冲绳'],
+  ['长崎','Nagasaki','日本','U','harbor','dusk','长崎荷兰村与军舰岛诉说幕末开国'],
+  ['轻井泽','Karuizawa','日本','C','alpine','dawn','白桦林与旧轻井泽银座是避暑胜地'],
+  ['富山','Toyama','日本','C','mountain','azure','立山黑部雪壁与富山湾海鲜相映'],
+  ['静冈','Shizuoka','日本','U','mountain','azure','富士山麓与骏河湾鱼市相望'],
+  ['冈山','Okayama','日本','C','garden','gold','后乐园与仓敷美观地区保留江户风情'],
+  ['熊本','Kumamoto','日本','U','castle','gold','熊本城与阿苏火山共守九州中枢'],
+  ['鹿儿岛','Kagoshima','日本','U','volcano','dusk','樱岛活火山与萨摩湾灯火同框'],
+  ['松山','Matsuyama','日本','C','castle','dawn','松山城与道后温泉是四国古风代表'],
+  ['高松','Takamatsu','日本','C','island','azure','栗林公园与濑户内海跳岛艺术'],
+  ['新潟','Niigata','日本','C','coast','dawn','佐渡岛与越后汤泽雪国相连'],
+  ['岐阜','Gifu','日本','C','river','dusk','飞驒高山古街与长良川鸬鹚捕鱼'],
+  ['千叶','Chiba','日本','C','coast','azure','成田山新胜寺与房总半岛海线'],
+  ['川崎','Kawasaki','日本','C','modern','night','工业港湾与等身大高达模型吸引四方'],
+  ['堺','Sakai','日本','C','ancient','gold','仁德天皇陵与堺刃物传承千年工艺'],
+  ['仁川','Incheon','韩国','R','harbor','night','松岛新城与月尾岛串起西海门户'],
+  ['大邱','Daegu','韩国','U','modern','dusk','东城路 时尚街与八公山相映'],
+  ['光州','Gwangju','韩国','U','ancient','dawn','光州双年展与无等山同在湖南'],
+  ['大田','Daejeon','韩国','U','modern','night','科学城与儒城温泉并存'],
+  ['蔚山','Ulsan','韩国','U','harbor','dusk','现代重工造船厂与太和江国家花园'],
+  ['济州','Jeju','韩国','R','volcano','azure','汉拿山、城山日出峰与海女文化同在岛上'],
+  ['江陵','Gangneung','韩国','C','coast','dawn','正东津日出与镜浦海边咖啡香'],
+  ['全州','Jeonju','韩国','U','ancient','gold','全州韩屋村与拌饭把朝鲜风物留住'],
+  ['水原','Suwon','韩国','U','castle','dusk','华城行宫与射门庆典相映'],
+  ['昌原','Changwon','韩国','C','coast','azure','镇海樱花路与马山湾海景'],
+  ['胡志明市','Ho Chi Minh City','越南','R','modern','night','西贡圣母大教堂与湄公河夜游交织法式余韵'],
+  ['岘港','Da Nang','越南','R','coast','azure','美溪沙滩与巴拿山金桥俯瞰海云关'],
+  ['芽庄','Nha Trang','越南','U','island','azure','占婆塔与四岛游把南海染成碧蓝'],
+  ['富国岛','Phu Quoc','越南','U','island','gold','跨文化索道与长滩日落享誉东南亚'],
+  ['暹粒','Siem Reap','柬埔寨','R','ancient','gold','吴哥窟日出与高棉微笑震撼人心'],
+  ['曼德勒','Mandalay','缅甸','U','ancient','gold','皇城与乌本桥日落留住缅甸古都'],
+  ['槟城','Penang','马来西亚','R','coast','gold','乔治市壁画与娘惹文化在海峡沉淀'],
+  ['马六甲','Malacca','马来西亚','U','river','dusk','荷兰红屋与鸡场街见证马六甲海峡兴衰'],
+  ['柔佛巴鲁','Johor Bahru','马来西亚','U','modern','night','新柔长堤与樂高乐园连接南马'],
+  ['亚庇','Kota Kinabalu','马来西亚','U','island','azure','京那巴鲁山与东姑阿都拉曼群岛相映'],
+  ['古晋','Kuching','马来西亚','C','river','dawn','砂拉越河与猫城博物馆展现婆罗洲风情'],
+  ['兰卡威','Langkawi','马来西亚','U','island','azure','天空之桥与瓜埠老码头铺开安达曼海'],
+  ['清迈','Chiang Mai','泰国','R','temples','gold','古城双龙寺与周日夜市把兰纳慢生活留住'],
+  ['普吉','Phuket','泰国','R','island','azure','皮皮岛与查龙寺让安达曼海终年热闹'],
+  ['芭提雅','Pattaya','泰国','U','coast','night','真理寺木雕与格兰岛夜色'],
+  ['苏梅岛','Koh Samui','泰国','U','island','azure','大佛寺与椰子园在暹罗湾安静舒展'],
+  ['甲米','Krabi','泰国','U','coast','azure','莱雷攀岩与宏岛石灰岩峰林'],
+  ['大城','Ayutthaya','泰国','C','ancient','gold','古都佛塔与树抱佛头定格暹罗旧梦'],
+  ['万隆','Bandung','印尼','U','mountain','dusk','覆舟山火山与亚非会议纪念馆'],
+  ['泗水','Surabaya','印尼','U','harbor','night','英雄纪念碑与爪哇海港繁忙如昔'],
+  ['巴厘岛登巴萨','Denpasar','印尼','R','island','gold','乌布梯田、海神庙与巴厘岛日落'],
+  ['日惹','Yogyakarta','印尼','U','ancient','gold','婆罗浮屠与普兰巴南神庙比邻'],
+  ['棉兰','Medan','印尼','U','market','gold','苏门答腊表情与火山湖多巴相映'],
+  ['宿务','Cebu','菲律宾','U','island','azure','麦哲伦十字架与薄荷岛海豚同行'],
+  ['长滩岛','Boracay','菲律宾','U','island','azure','白沙滩与风帆船把日落写成明信片'],
+  ['达沃','Davao','菲律宾','C','coast','azure','阿波火山与榴莲之乡并称'],
+  ['斯里巴加湾','Bandar Seri Begawan','文莱','U','domes','gold','奥马尔阿里赛福丁清真寺与水上村落'],
+  ['帝力','Dili','东帝汶','C','coast','azure','帝汶海岸与独立纪念碑静立南洋'],
+  ['德里','Delhi','印度','R','ancient','gold','红堡、印度门与老城香料巷层层叠叠'],
+  ['加尔各答','Kolkata','印度','R','river','dusk','豪拉大桥与泰戈尔故居飘着奶茶香'],
+  ['班加罗尔','Bengaluru','印度','R','modern','dusk','科技园区与拉巴格 植物园并存'],
+  ['金奈','Chennai','印度','U','coast','gold','滨海沙滩与卡帕莱什瓦拉神庙'],
+  ['海得拉巴','Hyderabad','印度','U','domes','night','查尔米纳尔与戈尔康达城堡映着夜色'],
+  ['浦那','Pune','印度','U','garden','dawn','沙尼瓦瓦达宫与剧院文化活跃'],
+  ['艾哈迈达巴德','Ahmedabad','印度','U','ancient','gold','阶梯井与甘地静修所 承载现代印度史'],
+  ['斋浦尔','Jaipur','印度','R','ancient','gold','粉红之城的琥珀堡与简塔曼塔天文台'],
+  ['阿格拉','Agra','印度','R','ancient','gold','泰姬陵在亚穆纳河畔凝固了永恒'],
+  ['瓦拉纳西','Varanasi','印度','U','river','dusk','恒河夜祭与千年河坛石阶'],
+  ['果阿','Panaji','印度','U','coast','azure','葡式教堂与棕榈海滩保留果阿慢调'],
+  ['科钦','Kochi','印度','U','harbor','azure','中国渔网与犹太老街见证香料之路'],
+  ['博卡拉','Pokhara','尼泊尔','U','mountain','dawn','费瓦湖与安纳普尔纳雪山倒影清晰'],
+  ['帕坦','Patan','尼泊尔','C','temples','gold','纽瓦丽古城与黄金庙工艺精美'],
+  ['吉大港','Chittagong','孟加拉国','U','harbor','azure','孟加拉湾港口与帕坦加山'],
+  ['康提','Kandy','斯里兰卡','U','temples','gold','佛牙寺与康提湖守护锡兰信仰'],
+  ['加勒','Galle','斯里兰卡','U','coast','gold','荷兰堡城墙与印度洋浪花相拥'],
+  ['马累','Malé','马尔代夫','R','island','azure','珊瑚岛首都与环礁蓝洞相接'],
+  ['阿拉木图','Almaty','哈萨克斯坦','R','mountain','dawn','天山雪峰与绿色大巴扎映着苹果之城'],
+  ['撒马尔罕','Samarkand','乌兹别克斯坦','R','ancient','gold','雷吉斯坦广场蓝瓷砖把丝路写进天空'],
+  ['布哈拉','Bukhara','乌兹别克斯坦','U','ancient','gold','千座穹顶与宣礼塔留住中世纪商道'],
+  ['比什凯克','Bishkek','吉尔吉斯斯坦','U','mountain','dawn','天山北麓与阿拉套公园清朗开阔'],
+  ['杜尚别','Dushanbe','塔吉克斯坦','U','modern','dusk','瓦尔佐布山谷与努罗夫宫'],
+  ['阿什哈巴德','Ashgabat','土库曼斯坦','U','desert','gold','白色大理石新城与卡拉库姆沙漠相邻'],
+  ['设拉子','Shiraz','伊朗','R','ancient','gold','波斯波利斯与粉红清真寺飘着诗与玫瑰'],
+  ['伊斯法罕','Isfahan','伊朗','R','domes','gold','伊玛目广场与三十三孔桥是波斯建筑巅峰'],
+  ['大不里士','Tabriz','伊朗','U','bazaar','dusk','世界最大室内巴扎与蓝色清真寺'],
+  ['巴士拉','Basra','伊拉克','C','river','dusk','阿拉伯河与椰枣林滋养南部重镇'],
+  ['吉达','Jeddah','沙特阿拉伯','R','coast','azure','红海海岸与法赫德喷泉广场连接圣地'],
+  ['麦加','Mecca','沙特阿拉伯','R','ancient','night','克尔白与禁寺灯火是亿万信徒的方向'],
+  ['麦地那','Medina','沙特阿拉伯','U','domes','gold','先知寺绿穹顶与光山静默庄严'],
+  ['达曼','Dammam','沙特阿拉伯','U','coast','azure','波斯湾海滨与法赫德国王公园'],
+  ['沙迦','Sharjah','阿联酋','U','ancient','gold','考古博物馆与蓝色老市集 保留老城'],
+  ['佩特拉','Petra','约旦','R','desert','gold','玫瑰红砂岩峡谷中凿出的纳巴泰古城'],
+  ['海法','Haifa','以色列','U','coast','azure','巴哈伊空中花园沿卡梅尔山铺向地中海'],
+  ['阿勒颇','Aleppo','叙利亚','C','ancient','gold','古堡与老城集市承载千年丝路记忆'],
+  ['伊兹密尔','Izmir','土耳其','U','coast','azure','爱琴海滨与以弗所古城遗址相邻'],
+  ['安塔利亚','Antalya','土耳其','R','coast','azure','杜登瀑布与卡什海岸把地中海晒得发亮'],
+  ['布尔萨','Bursa','土耳其','U','garden','dawn','绿色清真寺与乌鲁达雪山相映'],
+  ['卡帕多奇亚','Göreme','土耳其','R','volcano','dawn','精灵烟囱与热气球在日出时升满山谷'],
+  ['曼彻斯特','Manchester','英国','R','modern','dusk','工业革命发源地与红魔球场同载城市脉搏'],
+  ['伯明翰','Birmingham','英国','R','modern','night','运河网络与宝石街把英国第二城写得鲜活'],
+  ['利物浦','Liverpool','英国','R','harbor','dusk','皇家阿尔伯特码头与披头士故里共鸣'],
+  ['格拉斯哥','Glasgow','英国','R','modern','dusk','格拉斯哥艺术学院与克莱德河船坞'],
+  ['牛津','Oxford','英国','R','ancient','gold','博德利图书馆与学院尖塔沉淀八百年书香'],
+  ['剑桥','Cambridge','英国','R','garden','dawn','国王学院与康河撑篙把学术写成诗意'],
+  ['巴斯','Bath','英国','U','ancient','gold','罗马浴场与乔治亚新月楼列成世界遗产'],
+  ['布莱顿','Brighton','英国','U','coast','azure','英式海上栈桥 与海滩小屋透着海派轻快'],
+  ['布里斯托','Bristol','英国','U','harbor','dawn','大不列颠号蒸汽船 与克利夫顿吊桥跨过埃文峡谷'],
+  ['纽卡斯尔','Newcastle upon Tyne','英国','U','bridge','dusk','泰恩桥与古堡见证英格兰东北工业史'],
+  ['卡迪夫','Cardiff','英国','U','castle','dusk','威尔士城堡与海湾新港相映'],
+  ['贝尔法斯特','Belfast','英国','U','harbor','dusk','泰坦尼克纪念馆与巨人堤道同在北爱'],
+  ['马赛','Marseille','法国','R','harbor','azure','旧港与圣母加德大教堂俯瞰地中海'],
+  ['里昂','Lyon','法国','R','river','night','富维耶圣母院与老城丝织小巷并重'],
+  ['尼斯','Nice','法国','R','coast','azure','天使湾与老城彩色屋把蔚蓝海岸点亮'],
+  ['图卢兹','Toulouse','法国','U','ancient','gold','粉红砖城与空客总部一古一今'],
+  ['波尔多','Bordeaux','法国','R','vineyard','gold','加龙河与左岸酒庄把葡萄酒写进城市'],
+  ['斯特拉斯堡','Strasbourg','法国','R','cathedral','dusk','大教堂与欧洲议会共处莱茵河畔'],
+  ['里尔','Lille','法国','U','ancient','gold','老城大广场与北方工业风相融'],
+  ['南特','Nantes','法国','U','river','azure','机械大象与卢瓦尔河口带来奇幻气质'],
+  ['蒙彼利埃','Montpellier','法国','U','modern','azure','南法阳光与喜剧广场热闹非常'],
+  ['鲁昂','Rouen','法国','U','cathedral','dawn','大教堂与圣女贞德广场收藏诺曼底记忆'],
+  ['兰斯','Reims','法国','U','cathedral','gold','加冕大教堂与香槟酒窖同载法兰西王史'],
+  ['阿维尼翁','Avignon','法国','U','ancient','gold','教皇宫与断桥把中世纪留在罗讷河畔'],
+  ['戛纳','Cannes','法国','U','coast','azure','电影宫与十字大道让海滨小城变成红毯'],
+  ['圣米歇尔山','Mont-Saint-Michel','法国','U','island','dawn','潮汐孤岛上的修道院直插海湾天际'],
+  ['凡尔赛','Versailles','法国','R','garden','gold','镜厅与花园把绝对王权写成园林艺术'],
+  ['汉堡','Hamburg','德国','R','harbor','dusk','仓库城与易北爱乐厅奏响港口交响'],
+  ['科隆','Cologne','德国','R','cathedral','dusk','双尖塔大教堂与莱茵河夜景相望'],
+  ['斯图加特','Stuttgart','德国','R','modern','dusk','保时捷博物馆与葡萄园环绕汽车名城'],
+  ['杜塞尔多夫','Düsseldorf','德国','R','river','night','国王大道与莱茵河媒体港并存'],
+  ['莱比锡','Leipzig','德国','U','modern','dusk','巴赫纪念馆与工业包豪斯风骨'],
+  ['德累斯顿','Dresden','德国','R','cathedral','gold','茨温格宫与易北河岸边 重建的巴洛克'],
+  ['纽伦堡','Nuremberg','德国','U','ancient','gold','皇帝堡与圣诞市场留存中世纪风貌'],
+  ['不来梅','Bremen','德国','U','harbor','dusk','不来梅城市乐手雕像与威悉河'],
+  ['汉诺威','Hannover','德国','U','garden','azure','海伦豪森花园与工业博览会'],
+  ['波恩','Bonn','德国','U','river','dawn','贝多芬故居与莱茵河畔的联邦旧都'],
+  ['弗赖堡','Freiburg','德国','U','ancient','dawn','黑森林入口的 明斯特大教堂与太阳能城'],
+  ['吕贝克','Lübeck','德国','U','harbor','gold','汉萨同盟旧都的砖砌山墙与玛利亚教堂'],
+  ['黑森林','Black Forest','德国','C','mountain','dawn','冷杉林、木屋与滴滴湖把童话落到地面'],
+  ['那不勒斯','Naples','意大利','R','coast','gold','维苏威火山与披萨香气在湾区升腾'],
+  ['都灵','Turin','意大利','R','ancient','dusk','埃及博物馆与菲亚特工业同载萨伏依王都'],
+  ['博洛尼亚','Bologna','意大利','R','ancient','gold','双塔与拱廊下藏着意大利最浓的厨房'],
+  ['热那亚','Genoa','意大利','U','harbor','azure','老港灯笼与热那亚湾见证航海共和国'],
+  ['比萨','Pisa','意大利','U','cathedral','azure','奇迹广场斜塔与伽利略故里同行'],
+  ['维罗纳','Verona','意大利','U','ancient','gold','圆形竞技场与朱丽叶阳台演绎罗密欧传说'],
+  ['巴勒莫','Palermo','意大利','U','ancient','gold','西西里诺曼宫与老城市场色彩浓烈'],
+  ['锡拉库萨','Syracuse','意大利','C','island','azure','奥提伽岛古希腊剧场与阿基米德故里'],
+  ['阿马尔菲','Amalfi','意大利','U','coast','azure','悬崖彩色屋与柠檬香沿第勒尼安海铺展'],
+  ['五渔村','Cinque Terre','意大利','U','coast','gold','五座悬崖渔村用彩色房子连成海岸线'],
+  ['里米尼','Rimini','意大利','C','coast','azure','亚得里亚海滩与古罗马拱门相邻'],
+  ['瓦伦西亚','Valencia','西班牙','R','coast','azure','艺术科学城与海鲜饭发源地同在地中海'],
+  ['毕尔巴鄂','Bilbao','西班牙','R','modern','dusk','古根海姆钛合金曲面点亮内尔维翁河'],
+  ['格拉纳达','Granada','西班牙','R','ancient','gold','阿尔罕布拉宫把摩尔式庭院留给雪峰'],
+  ['科尔多瓦','Córdoba','西班牙','U','ancient','gold','大清真寺-主教座堂与百花巷叠印文明'],
+  ['萨拉戈萨','Zaragoza','西班牙','U','river','gold','埃布罗河与皮拉尔圣母大教堂'],
+  ['马拉加','Málaga','西班牙','U','coast','azure','毕加索故居与太阳海岸相连'],
+  ['圣塞巴斯蒂安','San Sebastián','西班牙','U','coast','azure','贝壳湾与美食 小食 齐名'],
+  ['托莱多','Toledo','西班牙','U','ancient','dusk','三教共存的古城墙俯瞰塔霍河'],
+  ['法鲁','Faro','葡萄牙','C','coast','azure','阿尔加维老城与里亚福尔摩沙湿地'],
+  ['布拉加','Braga','葡萄牙','C','temples','gold','山上仁慈耶稣朝圣所与老城大教堂'],
+  ['马德拉丰沙尔','Funchal','葡萄牙','U','island','azure','火山海岛与月度花节常青'],
+  ['亚速尔蓬塔德尔加达','Ponta Delgada','葡萄牙','C','island','azure','大西洋火山群岛与鲸鱼迁徙路线'],
+  ['鹿特丹','Rotterdam','荷兰','R','modern','night','立方体房子与马斯河天际线实验未来'],
+  ['海牙','The Hague','荷兰','R','coast','azure','和平宫与北海海岸并列国际法之城'],
+  ['乌得勒支','Utrecht','荷兰','U','canal','dawn','运河旁的教堂塔楼与大麻咖啡馆并存'],
+  ['代尔夫特','Delft','荷兰','U','canal','gold','蓝陶工艺与代尔夫特蓝在老城流淌'],
+  ['埃因霍温','Eindhoven','荷兰','U','modern','night','飞利浦光城与范阿贝博物馆点亮脑力'],
+  ['安特卫普','Antwerp','比利时','R','harbor','night','钻石街区与时尚学院 交汇于斯海尔德河'],
+  ['根特','Ghent','比利时','U','canal','dawn','根特祭坛画与中世纪运河静立'],
+  ['伯尔尼','Bern','瑞士','R','ancient','gold','钟楼与拱廊老城被阿勒河环抱'],
+  ['洛桑','Lausanne','瑞士','U','coast','azure','奥林匹克总部与拉沃葡萄园俯瞰日内瓦湖'],
+  ['巴塞尔','Basel','瑞士','U','river','dusk','莱茵河转弯处的艺术馆群与化工名城'],
+  ['采尔马特','Zermatt','瑞士','R','alpine','dawn','马特洪峰下的无车山村与冰川列车'],
+  ['萨尔茨堡','Salzburg','奥地利','R','castle','gold','莫扎特故乡与要塞俯瞰萨尔察赫河'],
+  ['因斯布鲁克','Innsbruck','奥地利','U','alpine','dawn','黄金屋顶与阿尔卑斯雪峰近在咫尺'],
+  ['格拉茨','Graz','奥地利','U','ancient','dusk','城堡山与穆尔河艺术岛并列'],
+  ['哥德堡','Gothenburg','瑞典','U','harbor','azure','约塔运河与鱼市教堂'],
+  ['马尔默','Malmö','瑞典','U','modern','dusk','厄勒斯海峡大桥与旋转 扭转摩天楼'],
+  ['乌普萨拉','Uppsala','瑞典','C','ancient','dawn','北欧最古老大学与大教堂静立'],
+  ['基律纳','Kiruna','瑞典','C','aurora','night','北极圈内的极光与冰酒店'],
+  ['斯塔万格','Stavanger','挪威','U','fjord','azure','布道石与吕瑟峡湾近在眼前'],
+  ['特隆赫姆','Trondheim','挪威','C','fjord','dawn','尼达罗斯大教堂与老城木屋'],
+  ['奥胡斯','Aarhus','丹麦','U','modern','dawn','奥胡斯艺术馆与老城露天博物馆'],
+  ['坦佩雷','Tampere','芬兰','U','modern','dusk','赛于奈察洛红砖建筑与电车街景'],
+  ['图尔库','Turku','芬兰','C','harbor','dawn','奥拉河城堡与中世纪大教堂'],
+  ['阿克雷里','Akureyri','冰岛','C','fjord','dawn','北极圈边缘的峡湾小镇与植物园'],
+  ['克拉科夫','Kraków','波兰','R','ancient','gold','中央集市广场与瓦维尔城堡留存波兰黄金时代'],
+  ['格但斯克','Gdańsk','波兰','U','harbor','gold','波罗的海汉萨老城与琥珀街'],
+  ['弗罗茨瓦夫','Wrocław','波兰','U','river','dusk','矮人雕像与奥得河百座小桥'],
+  ['布尔诺','Brno','捷克','U','modern','dusk','施皮尔贝克城堡与功能主义别墅'],
+  ['德布勒森','Debrecen','匈牙利','C','ancient','gold','大教堂与匈牙利平原上的大学城'],
+  ['杜布罗夫尼克','Dubrovnik','克罗地亚','R','coast','gold','城墙环绕的亚得里亚明珠与橙红屋顶'],
+  ['斯普利特','Split','克罗地亚','U','coast','azure','戴克里先宫叠在罗马海滨古城之上'],
+  ['诺维萨德','Novi Sad','塞尔维亚','C','river','gold','彼得罗瓦拉丁要塞与 多瑙河音乐节'],
+  ['普罗夫迪夫','Plovdiv','保加利亚','U','ancient','dusk','老城石街与罗马剧场并存欧洲文化之都'],
+  ['克卢日','Cluj-Napoca','罗马尼亚','U','modern','dawn','中世纪老城与特兰西瓦尼亚大学城'],
+  ['基希讷乌','Chișinău','摩尔多瓦','U','vineyard','gold','德涅斯特河与地下酒窖'],
+  ['利沃夫','Lviv','乌克兰','U','ancient','dusk','咖啡馆与老城广场留存奥匈风韵'],
+  ['敖德萨','Odesa','乌克兰','U','coast','azure','黑海 石阶与波将金阶梯'],
+  ['圣彼得堡','Saint Petersburg','俄罗斯','RR','river','night','冬宫、涅瓦河与白夜把帝国气象留在北方'],
+  ['喀山','Kazan','俄罗斯','R','domes','gold','克里姆林宫与鞑靼老城并存伏尔加河畔'],
+  ['索契','Sochi','俄罗斯','R','coast','azure','黑海棕榈与高加索雪山同框'],
+  ['叶卡捷琳堡','Yekaterinburg','俄罗斯','U','modern','dusk','乌拉尔工业与欧亚分界碑'],
+  ['新西伯利亚','Novosibirsk','俄罗斯','U','modern','dawn','鄂毕河与西伯利亚科学城'],
+  ['符拉迪沃斯托克','Vladivostok','俄罗斯','U','harbor','night','金角湾大桥与太平洋舰队港口'],
+  ['加里宁格勒','Kaliningrad','俄罗斯','U','coast','dusk','琥珀海岸与柯尼斯堡大教堂遗迹'],
+  ['摩尔曼斯克','Murmansk','俄罗斯','C','aurora','night','北极圈不冻港与极光、雪原'],
+  ['塞萨洛尼基','Thessaloniki','希腊','U','harbor','dusk','白塔与拜占庭教堂并列爱琴海北岸'],
+  ['帕特雷','Patras','希腊','C','harbor','azure','伯罗奔尼撒门户与狂欢节'],
+  ['伊拉克利翁','Heraklion','希腊','U','island','gold','克诺索斯迷宫与克里特海港'],
+  ['达拉斯','Dallas','美国','R','modern','dusk','肯尼迪纪念广场与六层旗博物馆'],
+  ['亚特兰大','Atlanta','美国','R','modern','dusk','马丁·路德·金纪念馆与桃树街'],
+  ['丹佛','Denver','美国','R','mountain','dawn','落基山脚的一英里高城与红岩公园'],
+  ['菲尼克斯','Phoenix','美国','R','desert','gold','索诺兰沙漠与仙人掌、日落同在'],
+  ['费城','Philadelphia','美国','R','ancient','gold','独立宫与自由钟敲响美国建国史'],
+  ['圣迭戈','San Diego','美国','R','coast','azure','巴尔博亚公园与科罗纳多岛海桥'],
+  ['波特兰','Portland','美国','U','mountain','dusk','玫瑰城、威拉米特河与胡德雪山'],
+  ['奥斯汀','Austin','美国','R','modern','night','现场音乐之都与国会山、美食车'],
+  ['纳什维尔','Nashville','美国','R','modern','night','乡村音乐之都的百老汇霓虹与录音棚'],
+  ['明尼阿波利斯','Minneapolis','美国','U','river','dusk','密西西比河畔的桥梁与湖链公园'],
+  ['底特律','Detroit','美国','U','modern','dusk','汽车城复兴与底特律美术馆'],
+  ['克利夫兰','Cleveland','美国','U','harbor','dusk','伊利湖滨与摇滚名人堂'],
+  ['圣路易斯','St. Louis','美国','U','river','gold','大拱门立于密西西比河畔'],
+  ['堪萨斯城','Kansas City','美国','U','modern','night','爵士、烧烤与喷泉之城'],
+  ['盐湖城','Salt Lake City','美国','U','mountain','dawn','大盐湖与 瓦萨奇雪山夹着圣殿广场'],
+  ['圣安东尼奥','San Antonio','美国','U','ancient','gold','阿拉莫遗迹与河畔步行街'],
+  ['坦帕','Tampa','美国','U','coast','azure','墨西哥湾与 伊博尔老城雪茄街'],
+  ['奥兰多','Orlando','美国','R','modern','gold','主题乐园群与湖畔度假城'],
+  ['夏洛特','Charlotte','美国','U','modern','dusk','银行天际线与赛车名人堂'],
+  ['匹兹堡','Pittsburgh','美国','U','river','dusk','三河交汇处的桥梁与钢铁记忆'],
+  ['巴尔的摩','Baltimore','美国','U','harbor','night','内港与切萨皮克湾蓝蟹'],
+  ['布法罗','Buffalo','美国','C','river','dusk','尼亚加拉瀑布门户与历史建筑'],
+  ['火奴鲁鲁','Honolulu','美国','R','island','azure','钻石头山、威基基与珍珠港'],
+  ['安克雷奇','Anchorage','美国','C','alpine','dawn','阿拉斯加雪山与极光门户'],
+  ['圣胡安','San Juan','美国','U','coast','gold','波多黎各老城彩色屋与堡垒'],
+  ['萨克拉门托','Sacramento','美国','U','river','gold','加州首府与旧城老街'],
+  ['里诺','Reno','美国','C','mountain','night','内华达湖畔与太浩山麓'],
+  ['阿尔伯克基','Albuquerque','美国','C','desert','gold','桑迪亚山与热气球节'],
+  ['蒙特利尔','Montreal','加拿大','R','modern','night','老港、圣母大教堂与法式街巷'],
+  ['卡尔加里','Calgary','加拿大','R','mountain','dawn','落基山门户与牛仔节'],
+  ['埃德蒙顿','Edmonton','加拿大','U','river','dawn','北萨斯喀彻温河谷与西埃德蒙顿'],
+  ['魁北克市','Quebec City','加拿大','R','fortress','gold','芳堤娜城堡与北美唯一古城墙'],
+  ['维多利亚','Victoria, Canada','加拿大','U','coast','azure','内港、议会山与布查特花园'],
+  ['哈利法克斯','Halifax','加拿大','U','harbor','dusk','大西洋港口与海盗博物馆'],
+  ['温尼伯','Winnipeg','加拿大','C','river','dusk','人类权利博物馆与红河交汇'],
+  ['萨斯卡通','Saskatoon','加拿大','C','steppe','gold','南萨斯喀彻温河与草原小镇'],
+  ['班夫','Banff','加拿大','R','alpine','azure','露易丝湖与冰川雪山构成落基山名片'],
+  ['惠斯勒','Whistler','加拿大','U','alpine','dawn','北美顶级雪场与黑梳山'],
+  ['黄刀镇','Yellowknife','加拿大','C','aurora','night','大奴湖畔的极光之都'],
+  ['瓜达拉哈拉','Guadalajara','墨西哥','R','ancient','gold','龙舌兰酒乡与查波尔特佩克文化宫'],
+  ['蒙特雷','Monterrey','墨西哥','R','mountain','dusk','马德雷山与工业都会并肩'],
+  ['坎昆','Cancún','墨西哥','R','island','azure','加勒比白沙与玛雅遗址图卢姆'],
+  ['梅里达','Mérida','墨西哥','U','ancient','gold','尤卡坦玛雅古城与彩色殖民街'],
+  ['普拉亚德尔卡曼','Playa del Carmen','墨西哥','U','coast','azure','第五大道与加勒比潜水'],
+  ['蒂华纳','Tijuana','墨西哥','U','coast','dusk','美墨边境的霓虹与美食'],
+  ['圣地亚哥-德古巴','Santiago de Cuba','古巴','U','coast','gold','加勒比海港与古巴音乐摇篮'],
+  ['科尔多瓦','Córdoba, Argentina','阿根廷','U','ancient','gold','耶稣会传教区与老城街巷'],
+  ['门多萨','Mendoza','阿根廷','U','vineyard','dawn','安第斯山麓的马尔贝克酒庄'],
+  ['乌斯怀亚','Ushuaia','阿根廷','R','alpine','night','世界最南端城市与火地岛雪山'],
+  ['安托法加斯塔','Antofagasta','智利','U','desert','azure','阿塔卡马边缘的铜矿与月球谷'],
+  ['阿雷基帕','Arequipa','秘鲁','U','ancient','gold','白色火山石城与米斯蒂火山'],
+  ['特鲁希略','Trujillo','秘鲁','C','ancient','gold','太阳神庙与奇穆古都'],
+  ['麦德林','Medellín','哥伦比亚','U','mountain','dusk','安蒂奥基亚山谷的缆车与花园城'],
+  ['卡塔赫纳','Cartagena','哥伦比亚','R','coast','gold','加勒比城墙古城与彩色阳台'],
+  ['瓜亚基尔','Guayaquil','厄瓜多尔','U','river','dusk','瓜亚斯河滨与拉斯佩尼亚斯彩屋'],
+  ['加拉帕戈斯','Galápagos','厄瓜多尔','R','island','azure','达尔文进化论的活体实验室'],
+  ['马拉开波','Maracaibo','委内瑞拉','U','coast','night','委内瑞拉湾与拉古纳湖石油城'],
+  ['拉巴斯','La Paz','玻利维亚','U','mountain','dawn','世界最高首都与女巫市场'],
+  ['圣克鲁斯','Santa Cruz','玻利维亚','U','market','gold','亚马逊门户与热带低地都会'],
+  ['玛瑙斯','Manaus','巴西','U','river','dusk','亚马逊河与橡胶时代歌剧院'],
+  ['福塔莱萨','Fortaleza','巴西','U','coast','azure','巴西东北海岸与贝拉马尔海滩'],
+  ['累西腓','Recife','巴西','U','coast','gold','殖民老城与波尔图迪加斯彩色屋'],
+  ['萨尔瓦多','Salvador, Brazil','巴西','R','coast','gold','佩洛里尼奥彩色老城与非洲文化'],
+  ['贝伦','Belém','巴西','C','river','azure','亚马逊河口与 韦鲁佩苏市场'],
+  ['伊瓜苏','Foz do Iguaçu','巴西','R','mountain','azure','世界最宽瀑布与三国交界'],
+  ['亚历山大','Alexandria','埃及','R','coast','azure','地中海海滨与古埃及灯塔遗址'],
+  ['卢克索','Luxor','埃及','R','ancient','gold','帝王谷与尼罗河东岸神庙群'],
+  ['阿斯旺','Aswan','埃及','U','river','gold','菲莱神庙与尼罗河帆船'],
+  ['沙姆沙伊赫','Sharm el-Sheikh','埃及','U','coast','azure','红海珊瑚礁与西奈山麓'],
+  ['马拉喀什','Marrakesh','摩洛哥','R','desert','gold','德吉玛广场与马若雷勒花园'],
+  ['非斯','Fez','摩洛哥','U','ancient','gold','世界最大中世纪迷宫老城与皮革染坊'],
+  ['丹吉尔','Tangier','摩洛哥','U','coast','azure','直布罗陀海峡与卡斯巴老城'],
+  ['梅尔祖卡','Merzouga','摩洛哥','C','desert','gold','撒哈拉 谢比沙丘与骆驼日落'],
+  ['西迪布赛义德','Sidi Bou Said','突尼斯','C','coast','azure','蓝白小镇俯瞰突尼斯湾'],
+  ['班加西','Benghazi','利比亚','C','coast','azure','昔兰尼加古城与地中海港'],
+  ['蒙巴萨','Mombasa','肯尼亚','U','coast','azure','印度洋珊瑚城与耶稣堡'],
+  ['马赛马拉','Maasai Mara','肯尼亚','U','savanna','gold','东非大迁徙与草原落日'],
+  ['阿鲁沙','Arusha','坦桑尼亚','C','mountain','dawn','乞力马扎罗门户与恩戈罗恩戈罗'],
+  ['拉利贝拉','Lalibela','埃塞俄比亚','U','ancient','gold','整块岩石凿出的十一座教堂'],
+  ['库马西','Kumasi','加纳','C','ancient','gold','阿散蒂王国古都与黄金凳传说'],
+  ['卡诺','Kano','尼日利亚','C','ancient','gold','豪萨古城墙与百年染坊'],
+  ['杜阿拉','Douala','喀麦隆','U','harbor','dusk','武里河港与中非商贸门户'],
+  ['维多利亚瀑布','Victoria Falls','津巴布韦','R','river','azure','赞比西河惊雷般的彩虹瀑布'],
+  ['德班','Durban','南非','U','coast','azure','印度洋黄金英里与祖鲁文化'],
+  ['比勒陀利亚','Pretoria','南非','U','garden','dawn','蓝花楹大道与联合大厦'],
+  ['内斯普鲁伊特','Nelspruit','南非','C','mountain','azure','克鲁格国家公园门户'],
+  ['圣丹尼斯','Saint-Denis','留尼汪','C','island','azure','印度洋火山岛与法式克里奥尔风情'],
+  ['马埃岛','Mahé','塞舌尔','C','island','azure','花岗岩巨石海滩与绿色雨林'],
+  ['安塔那那利佛','Antananarivo','马达加斯加','U','mountain','dusk','高地皇城与猴面包树之路'],
+  ['达尔文','Darwin','澳大利亚','U','coast','dawn','北领地热带海港与卡卡杜门户'],
+  ['凯恩斯','Cairns','澳大利亚','U','coast','azure','大堡礁潜水与热带雨林缆车'],
+  ['黄金海岸','Gold Coast','澳大利亚','U','coast','gold','长滩冲浪与主题乐园天际线'],
+  ['蓝山','Blue Mountains','澳大利亚','C','mountain','dawn','桉树蓝雾与三姐妹峰'],
+  ['基督城','Christchurch','新西兰','R','garden','dawn','雅芳河与南阿尔卑斯门户'],
+  ['但尼丁','Dunedin','新西兰','U','ancient','dusk','苏格兰风格老城与奥塔哥半岛'],
+  ['罗托鲁瓦','Rotorua','新西兰','U','volcano','dawn','地热间歇泉与毛利文化村'],
+  ['蒂阿瑙','Te Anau','新西兰','C','mountain','dawn','米尔福德峡湾门户与萤火虫洞'],
+  ['努美阿','Nouméa','新喀里多尼亚','C','island','azure','南太平洋法属潟湖与松树岛'],
+  ['帕皮提','Papeete','法属波利尼西亚','U','island','azure','塔希提岛黑珍珠与火山山海'],
+  ['关岛','Hagåtña','关岛','C','island','azure','西太平洋海岛与二战纪念地'],
+  ['塞班','Saipan','北马里亚纳群岛','C','island','azure','蓝洞潜水与马里亚纳海沟门户'],
+  ['合肥','Hefei','中国','R','modern','dusk','科学岛与包公园并行，科创之名越来越亮'],
+  ['福州','Fuzhou, Fujian','中国','R','river','gold','三坊七巷与闽江、鼓山共同守住有福之州'],
+  ['南昌','Nanchang','中国','R','river','dusk','滕王阁与八一广场一古一今映着赣江'],
+  ['济南','Jinan','中国','RR','garden','azure','趵突泉与大明湖让泉城名不虚传'],
+  ['郑州','Zhengzhou','中国','RR','ancient','gold','河南博物院与黄河文化公园承载中原腹地'],
+  ['长沙','Changsha','中国','RR','river','night','橘子洲头与五一广场的烟火气彻夜不熄'],
+  ['海口','Haikou','中国','R','coast','azure','骑楼老街与假日海滩把椰城铺在琼州海峡'],
+  ['贵阳','Guiyang','中国','R','mountain','dawn','黔灵山与甲秀楼让林城凉爽清朗'],
+  ['昆明','Kunming','中国','RR','garden','azure','滇池海鸥与石林把春城四季写成花事'],
+  ['拉萨','Lhasa','中国','RR','temples','dawn','布达拉宫与大昭寺在高原阳光下庄严灼目'],
+  ['兰州','Lanzhou','中国','R','river','dusk','黄河穿城、中山桥与牛肉面组成金城味道'],
+  ['西宁','Xining','中国','R','mountain','dawn','塔尔寺与青海湖门户把夏都写得清凉'],
+  ['银川','Yinchuan','中国','R','desert','gold','西夏王陵与沙湖在塞上江南并列'],
+  ['乌鲁木齐','Ürümqi','中国','RR','mountain','dusk','天山雪峰与大巴扎交汇亚欧风情'],
+  ['呼和浩特','Hohhot','中国','R','steppe','azure','大召寺与敕勒川草原映着塞上青城'],
+  ['沈阳','Shenyang','中国','RR','ancient','dusk','故宫与张氏帅府承载清初与近代风云'],
+  ['长春','Changchun','中国','R','park','dawn','伪满建筑群与净月潭把北国春城写清朗'],
+  ['哈尔滨','Harbin','中国','RR','river','night','圣索菲亚教堂与冰雪大世界点亮东方莫斯科'],
+  ['石家庄','Shijiazhuang','中国','R','modern','dusk','正定古城与华北平原新城并肩'],
+  ['太原','Taiyuan','中国','R','ancient','gold','晋祠与双塔寺把龙城文脉留住'],
+  ['芜湖','Wuhu','中国','U','river','azure','赭山与方特把江城写得灵动'],
+  ['马鞍山','Ma\'anshan','中国','U','river','dawn','采石矶与李白诗篇相映长江东岸'],
+  ['安庆','Anqing','中国','U','river','dawn','迎江寺振风塔与黄梅戏故乡'],
+  ['滁州','Chuzhou','中国','C','garden','dawn','琅琊山醉翁亭把欧阳修的山水留下'],
+  ['阜阳','Fuyang','中国','C','river','dusk','颍河与八里河风景区在皖北舒展'],
+  ['蚌埠','Bengbu','中国','U','river','azure','淮河与龙子湖畔的铁路重镇'],
+  ['淮南','Huainan','中国','C','river','dusk','八公山与淮南王传说相映'],
+  ['淮北','Huaibei','中国','C','mountain','dawn','相山公园与隋唐运河古镇'],
+  ['铜陵','Tongling','中国','C','river','gold','青铜文化与水天一色的天井湖'],
+  ['池州','Chizhou','中国','U','mountain','dawn','九华山云海与杏花村诗意相邻'],
+  ['宣城','Xuancheng','中国','U','garden','dawn','敬亭山与徽派古村落留着宣纸墨香'],
+  ['亳州','Bozhou','中国','U','ancient','gold','曹操故里与中药材市场同载千年'],
+  ['宿州','Suzhou, Anhui','中国','C','ancient','dusk','积雪草堂与皇藏峪在皖北相望'],
+  ['黄山','Huangshan','中国','RR','mountain','dawn','迎客松、云海与徽州古村把山水写成国画'],
+  ['昆山','Kunshan','中国','U','garden','dusk','周庄水乡与阳澄湖大闸蟹闻名江南'],
+  ['江阴','Jiangyin','中国','U','river','gold','鹅鼻嘴公园与江阴大桥守望长江'],
+  ['张家港','Zhangjiagang','中国','U','harbor','azure','沙洲湖与长江港口并列'],
+  ['常熟','Changshu','中国','U','garden','dawn','虞山尚湖与沙家浜把江南写透'],
+  ['太仓','Taicang','中国','C','river','azure','娄东画派与郑和公园留存江海记忆'],
+  ['宜兴','Yixing','中国','U','garden','dawn','紫砂陶都、竹海与善卷洞同在太湖西岸'],
+  ['溧阳','Liyang','中国','C','garden','azure','天目湖鱼头与南山竹海清鲜宜人'],
+  ['义乌','Yiwu','中国','R','market','night','世界小商品之都的灯火通明到深夜'],
+  ['东阳','Dongyang','中国','U','ancient','gold','横店影视城与卢宅古建筑群同框'],
+  ['诸暨','Zhuji','中国','U','ancient','gold','西施故里与五泄瀑布并立'],
+  ['余姚','Yuyao','中国','U','ancient','dawn','河姆渡遗址与四明山把七千年文明留住'],
+  ['慈溪','Cixi','中国','U','coast','azure','杭州湾跨海大桥与鸣鹤古镇'],
+  ['乐清','Yueqing','中国','U','mountain','azure','雁荡山灵峰与楠溪江山水相邻'],
+  ['瑞安','Ruian','中国','C','river','dawn','玉海楼与飞云江畔的浙南老城'],
+  ['温岭','Wenling','中国','U','coast','gold','石塘七彩小箬村与东海日出'],
+  ['临海','Linhai','中国','U','ancient','dusk','台州府城墙与紫阳街留存江南长城'],
+  ['乌镇','Wuzhen','中国','R','canal','night','枕水人家与戏剧节把古镇点亮成舞台'],
+  ['西塘','Xitang','中国','U','canal','dusk','烟雨长廊与摇橹船在夜色里缓慢穿行'],
+  ['周庄','Zhouzhuang','中国','U','canal','dawn','双桥与沈厅把中国第一水乡写进水里'],
+  ['同里','Tongli','中国','C','garden','dawn','退思园与三桥串起明清江南慢生活'],
+  ['南浔','Nanxun','中国','U','canal','dawn','百间楼与小莲庄藏富而不露的湖州'],
+  ['西递','Xidi','中国','C','ancient','dawn','徽州牌坊与明清民居列成世界遗产'],
+  ['宏村','Hongcun','中国','R','ancient','dawn','月沼南湖与马头墙倒影如水墨画'],
+  ['婺源','Wuyuan','中国','R','garden','gold','春季油菜花与晒秋徽派古村轮番上场'],
+  ['千岛湖','Qiandao Lake','中国','U','island','azure','一千零七座岛屿把新安江染成碧蓝'],
+  ['莫干山','Moganshan','中国','U','mountain','dawn','竹海民宿与民国别墅是避暑山居代表'],
+  ['曲阜','Qufu','中国','RR','ancient','gold','孔庙、孔府与孔林把儒家礼乐凝固在城心'],
+  ['邹城','Zoucheng','中国','C','ancient','gold','孟庙孟府与峄山奇石相邻'],
+  ['青州','Qingzhou','中国','U','ancient','gold','青州博物馆与云门山石窟藏着古齐风华'],
+  ['蓬莱','Penglai','中国','U','coast','azure','蓬莱阁与八仙过海的传说共望渤海'],
+  ['长岛','Changdao','中国','C','island','azure','庙岛群岛与黄渤海分界线'],
+  ['满洲里','Manzhouli','中国','U','desert','night','中俄边境套娃广场与国门灯火'],
+  ['额尔古纳','Ergun','中国','C','steppe','dawn','根河湿地与俄罗斯族民族乡'],
+  ['根河','Genhe','中国','C','alpine','dawn','中国冷极与大兴安岭驯鹿部落'],
+  ['二连浩特','Erenhot','中国','C','desert','gold','中蒙口岸与恐龙化石产地'],
+  ['漠河','Mohe','中国','U','aurora','night','中国最北端与北极村极光、雪夜'],
+  ['抚远','Fuyuan','中国','C','river','dawn','中国最东端的第一缕阳光与鲟鳇鱼'],
+  ['绥芬河','Suifenhe','中国','C','coast','dusk','中俄铁路口岸与百年中东铁路记忆'],
+  ['珲春','Hunchun','中国','C','coast','dawn','图们江口一眼望三国的边境城'],
+  ['兴城','Xingcheng','中国','C','coast','gold','明代宁远古城与兴海栈道相邻'],
+  ['顺德','Shunde','中国','R','garden','gold','清晖园与双皮奶、鱼生把粤菜推到极致'],
+  ['开平','Kaiping','中国','U','ancient','dawn','碉楼与骑楼把侨乡故事筑进田野'],
+  ['台山','Taishan, Guangdong','中国','C','coast','azure','上下川岛与华侨文化并重'],
+  ['南澳','Nan\'ao','中国','C','island','azure','南澳大桥与总兵府把海岛接入汕头'],
+  ['阳朔','Yangshuo','中国','RR','mountain','dawn','漓江山水与西街把喀斯特峰林变成画'],
+  ['凭祥','Pingxiang, Guangxi','中国','C','ancient','gold','友谊关与中越边贸老街'],
+  ['东兴','Dongxing','中国','C','coast','dusk','中越界河与京族三岛海风'],
+  ['五指山','Wuzhishan','中国','C','mountain','dawn','海南中部雨林与黎苗族山歌'],
+  ['陵水','Lingshui','中国','C','coast','azure','清水湾与疍家渔排'],
+  ['香格里拉','Shangri-La','中国','R','alpine','dawn','松赞林寺与普达措把梅里雪山下的秘境具象化'],
+  ['腾冲','Tengchong','中国','R','volcano','gold','和顺古镇、热海温泉与银杏村'],
+  ['瑞丽','Ruili','中国','U','temples','gold','姐告口岸与勐焕大金塔闪耀边城'],
+  ['建水','Jianshui','中国','U','ancient','gold','朱家花园与朝阳楼留住滇南儒风'],
+  ['元阳','Yuanyang','中国','R','mountain','dawn','哈尼梯田把云海与晨光切成千层镜面'],
+  ['弥勒','Mile','中国','C','garden','gold','东风韵红砖艺术村与温泉湖'],
+  ['平遥','Pingyao','中国','R','ancient','gold','明清古城墙与日升昌票号定格晋商时代'],
+  ['韩城','Hancheng','中国','U','ancient','gold','党家村与司马迁祠凝聚史记风骨'],
+  ['华阴','Huayin','中国','U','mountain','dawn','西岳华山以险峻立于渭南平原'],
+  ['神木','Shenmu','中国','C','desert','gold','红碱淖与石峁古城遗址'],
+  ['都江堰','Dujiangyan','中国','R','river','azure','两千两百年无坝引水工程润泽天府'],
+  ['青城山','Qingchengshan','中国','U','mountain','dawn','道教发祥地的幽深林观'],
+  ['阆中','Langzhong','中国','U','ancient','gold','嘉陵江畔的风水古城与张飞庙'],
+  ['峨眉山','Emeishan','中国','R','mountain','dawn','金顶云海与灵猴、禅院同在秀甲天下'],
+  ['江油','Jiangyou','中国','C','river','dawn','李白故里与窦圌山铁索飞渡'],
+  ['广汉','Guanghan','中国','U','ancient','gold','三星堆博物馆与新石器古城'],
+  ['稻城','Daocheng','中国','R','alpine','dawn','亚丁三神山与牛奶海在高原发光'],
+  ['康定','Kangding','中国','U','mountain','dawn','跑马山与折多河奏响情歌之城'],
+  ['理塘','Litang','中国','C','alpine','dawn','世界高城、仓央嘉措诗意与格聂雪山'],
+  ['色达','Seda','中国','U','temples','dusk','红房子佛学院在高原山谷层层铺开'],
+  ['若尔盖','Zoigê','中国','C','steppe','azure','黄河九曲第一湾与花湖湿地'],
+  ['夏河','Xiahe','中国','U','temples','gold','拉卜楞寺转经长廊与桑科草原'],
+  ['同仁','Tongren, Qinghai','中国','C','ancient','gold','热贡唐卡艺术之乡与隆务寺'],
+  ['茶卡','Chaka','中国','C','desert','azure','天空壹号盐湖把云天倒映成镜'],
+  ['祁连','Qilian','中国','C','alpine','dawn','卓尔山与祁连雪山、草原并列'],
+  ['吐鲁番','Turpan','中国','R','desert','gold','火焰山、坎儿井与葡萄沟在盆地交汇'],
+  ['伊宁','Yining','中国','U','river','azure','喀赞其蓝色老城与伊犁河谷花海'],
+  ['喀纳斯','Kanas','中国','R','alpine','dawn','月亮湾与白哈巴图瓦村落'],
+  ['阿勒泰','Altay','中国','U','alpine','dawn','雪都的桦林与将军山滑雪场'],
+  ['阿克苏','Aksu','中国','U','desert','gold','多浪河与冰糖心苹果之乡'],
+  ['库车','Kuqa','中国','U','ancient','gold','克孜尔石窟与龟兹古国乐舞'],
+  ['和田','Hotan','中国','U','desert','gold','玉龙喀什河玉石与艾德莱斯绸'],
+  ['石河子','Shihezi','中国','C','modern','dawn','军垦新城与天山北坡绿洲'],
+  ['克拉玛依','Karamay','中国','U','desert','dusk','世界魔鬼城与黑油山'],
+  ['哈密','Hami','中国','U','desert','gold','哈密瓜与大海道雅丹'],
+  ['库尔勒','Korla','中国','U','desert','azure','孔雀河与博斯腾湖、香梨之城'],
+  ['日喀则','Shigatse','中国','U','temples','dawn','扎什伦布寺与珠峰北麓门户'],
+  ['林芝','Nyingchi','中国','U','alpine','dawn','桃花沟与南迦巴瓦峰在雅鲁藏布江畔'],
+  ['山南','Shannan','中国','C','temples','gold','雍布拉康与羊卓雍措蓝湖'],
+  ['昌都','Chamdo','中国','C','mountain','dawn','澜沧江源与强巴林寺'],
+  ['日喀则·珠峰','Everest Region','中国','R','alpine','dawn','世界之巅珠穆朗玛与绒布寺']
+];
+
+/* 星系 UR 卡：金卡最高奖 */
+var GALAXY_DATA = [
+  ['银河系','Milky Way','星系 · 棒旋星系','galaxy','#fde68a','我们所在的棒旋星系，约一千亿颗恒星沿旋臂围绕银心缓缓旋转。'],
+  ['仙女座星系','Andromeda Galaxy','星系 · 旋涡星系','galaxy','#c4b5fd','距地约 254 万光年，是肉眼可见最遥远的天体，正朝银河系缓慢靠近。'],
+  ['三角座星系','Triangulum Galaxy','星系 · 旋涡星系','galaxy','#93c5fd','本星系群第三大星系，约 300 万光年外，恒星形成活动依然活跃。'],
+  ['大麦哲伦云','Large Magellanic Cloud','星系 · 不规则星系','galaxy','#f0abfc','银河系最大卫星星系，拥有壮丽的蜘蛛星云与超新星遗迹。'],
+  ['小麦哲伦云','Small Magellanic Cloud','星系 · 不规则星系','galaxy','#a5b4fc','南天夜空中的矮星系，与麦哲伦船队的远航一同被记入星图。'],
+  ['涡状星系','Whirlpool Galaxy','星系 · 旋涡星系','galaxy','#fbcfe8','M51 以清晰的螺旋臂和伴星系引力共舞闻名，是深空摄影经典。'],
+  ['波德星系','Bode\'s Galaxy','星系 · 旋涡星系','galaxy','#fcd9a2','M81 位于大熊座，约 1200 万光年外，与 M82 构成著名星系对。'],
+  ['室女座 A','Virgo A','星系 · 椭圆星系','galaxy','#67e8f9','M87 中心黑洞是人类首张黑洞照片的主角，喷流绵延数千光年。'],
+  ['半人马座 A','Centaurus A','星系 · 特殊星系','galaxy','#fca5a5','南天射电源，尘埃带横贯星系核心，隐藏着一个超大质量黑洞。'],
+  ['黑眼星系','Black Eye Galaxy','星系 · 旋涡星系','galaxy','#fde047','M64 以核心前方暗黑尘埃带得名，内外气体竟朝相反方向旋转。']
+];
+
 /* 星球卡：全部 UR */
 var PLANET_DATA = [
   ['太阳','Sun','恒星 · G2V','sun','#fde047','太阳系的中心恒星，占全系质量 99.86%，核心氢聚变已稳定燃烧约 46 亿年。'],
@@ -685,12 +1471,17 @@ var LEVELS=['C','U','R','RR','SR','HR','UR'];
 var LEVEL_CN={C:'普通 · COMMON',U:'非凡 · UNCOMMON',R:'稀有 · RARE',RR:'双重稀有 · DOUBLE RARE',SR:'超级稀有 · SUPER RARE',HR:'超稀有 · HYPER RARE',UR:'究极稀有 · ULTRA RARE'};
 var LEVEL_STARS={C:'★',U:'★★',R:'★★★',RR:'★★★★',SR:'★★★★☆',HR:'★★★★★',UR:'★★★★★+'};
 var CARDS=[], BY_KEY={};
-CITY_DATA.forEach(function(r,i){
+var ALL_CITY_DATA=CITY_DATA.concat(EXTRA_CITY_DATA);
+ALL_CITY_DATA.forEach(function(r,i){
   var c={id:'c'+(i+1),key:'C|'+r[0]+'|'+r[2],kind:'city',zh:r[0],en:r[1],country:r[2],level:r[3],scene:r[4],sky:r[5],desc:r[6],no:i+1};
   CARDS.push(c); BY_KEY[c.key]=c;
 });
 PLANET_DATA.forEach(function(r,i){
-  var c={id:'p'+(i+1),key:'P|'+r[0],kind:'planet',zh:r[0],en:r[1],country:r[2],level:'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:CITY_DATA.length+i+1};
+  var c={id:'p'+(i+1),key:'P|'+r[0],kind:'planet',zh:r[0],en:r[1],country:r[2],level:'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:ALL_CITY_DATA.length+i+1};
+  CARDS.push(c); BY_KEY[c.key]=c;
+});
+GALAXY_DATA.forEach(function(r,i){
+  var c={id:'g'+(i+1),key:'G|'+r[0],kind:'planet',galaxy:true,zh:r[0],en:r[1],country:r[2],level:'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:ALL_CITY_DATA.length+PLANET_DATA.length+i+1};
   CARDS.push(c); BY_KEY[c.key]=c;
 });
 var BY_ID={}, BY_LEVEL={};
@@ -956,13 +1747,318 @@ function auroraTown(g,c,rnd){
   g.fillStyle='rgba(226,232,240,.88)';g.beginPath();g.moveTo(0,600);g.lineTo(0,440);g.lineTo(300,410);g.lineTo(620,445);g.lineTo(900,415);g.lineTo(900,600);g.closePath();g.fill();
   for(var i=0;i<12;i++)building(g,40+i*70,470,32+rnd()*20,26+rnd()*40,rnd,'#263a55',true);
 }
-var SCENE={skyline:skyline,spire:spire,pyramid:pyramid,ancient:ancient,bridge:bridge,domes:domes,temples:temples,pagoda:pagoda,coast:coast,alpine:alpine,desert:desert,castle:castle,cathedral:cathedral,modern:modern,island:island,aurora:auroraTown};
+function garden(g,c,rnd){
+  g.fillStyle='rgba(245,240,228,.92)';g.fillRect(0,250,900,230);
+  g.fillStyle='#1e293b';g.beginPath();g.moveTo(0,250);g.lineTo(120,205);g.lineTo(260,250);g.lineTo(420,198);g.lineTo(600,250);g.lineTo(760,210);g.lineTo(900,250);g.closePath();g.fill();
+  // 月洞门
+  g.fillStyle='rgba(14,30,46,.9)';g.beginPath();g.arc(450,370,62,Math.PI,0);g.lineTo(512,480);g.lineTo(388,480);g.closePath();g.fill();
+  g.strokeStyle='rgba(250,248,240,.9)';g.lineWidth=7;g.beginPath();g.arc(450,370,62,Math.PI,0);g.stroke();
+  g.fillStyle='rgba(52,211,153,.28)';g.beginPath();g.ellipse(450,520,340,60,0,0,6.283);g.fill();
+  for(var i=0;i<6;i++){
+    var x=80+i*150,y=420+rnd()*30;
+    g.strokeStyle='#3f6212';g.lineWidth=4;g.beginPath();g.moveTo(x,y+60);g.quadraticCurveTo(x+12,y,x+30,y-30);g.stroke();
+    for(var k=0;k<4;k++){g.fillStyle='rgba(74,222,128,.55)';g.beginPath();g.ellipse(x+25+k*7,y-25-k*8,14,5,-.4,0,6.283);g.fill();}
+  }
+}
+function canal(g,c,rnd,water){
+  g.fillStyle='rgba(236,230,216,.92)';g.fillRect(0,200,340,270);g.fillRect(560,200,340,270);
+  g.fillStyle='#1e293b';g.beginPath();g.moveTo(0,200);g.lineTo(130,160);g.lineTo(340,200);g.lineTo(560,200);g.lineTo(760,160);g.lineTo(900,200);g.closePath();g.fill();
+  for(var i=0;i<7;i++)building(g,i<4?20+i*78:565+(i-4)*78,470,56,120+rnd()*90,rnd,'#e2e8f0',true);
+  g.fillStyle='rgba(14,116,144,.45)';g.fillRect(340,440,220,160);
+  g.strokeStyle='rgba(226,232,240,.9)';g.lineWidth=12;g.beginPath();g.arc(450,470,110,Math.PI,0);g.stroke();
+  g.fillStyle='#1e1b4b';g.beginPath();g.moveTo(390,540);g.quadraticCurveTo(450,505,510,540);g.lineTo(495,556);g.lineTo(405,556);g.closePath();g.fill();
+}
+function harbor(g,c,rnd,water){
+  g.fillStyle='rgba(30,41,59,.9)';g.fillRect(0,430,900,170);
+  for(var i=0;i<4;i++){
+    var x=60+i*220,h=180+rnd()*140;
+    g.strokeStyle='#94a3b8';g.lineWidth=8;g.beginPath();g.moveTo(x,430);g.lineTo(x,430-h);g.lineTo(x+90,430-h+20);g.stroke();
+    g.strokeStyle='rgba(148,163,184,.7)';g.lineWidth=4;g.beginPath();g.moveTo(x+14,430-h+16);g.lineTo(x+14,400);g.stroke();
+  }
+  g.fillStyle='#0f172a';g.beginPath();g.moveTo(180,470);g.lineTo(660,470);g.lineTo(620,510);g.lineTo(220,510);g.closePath();g.fill();
+  g.fillStyle='rgba(248,250,252,.85)';g.fillRect(420,410,120,60);
+  g.fillStyle='#fbbf24';g.beginPath();g.arc(680,360,12,0,6.283);g.fill();
+}
+function river(g,c,rnd,water){
+  g.fillStyle='rgba(20,110,150,.55)';g.beginPath();g.moveTo(0,440);g.quadraticCurveTo(450,380,900,450);g.lineTo(900,600);g.lineTo(0,600);g.closePath();g.fill();
+  for(var i=0;i<14;i++)building(g,i*68,430,44,60+rnd()*130,rnd,'#334155',true);
+  g.strokeStyle='rgba(226,232,240,.88)';g.lineWidth=10;g.beginPath();g.moveTo(0,460);g.quadraticCurveTo(450,340,900,470);g.stroke();
+  for(var k=0;k<3;k++){var x=120+k*280;g.strokeStyle='rgba(226,232,240,.7)';g.lineWidth=4;g.beginPath();g.moveTo(x,430);g.lineTo(x,250);g.stroke();}
+  g.fillStyle='rgba(255,255,255,.65)';g.beginPath();g.moveTo(620,490);g.lineTo(700,490);g.lineTo(685,510);g.lineTo(635,510);g.closePath();g.fill();
+}
+function vineyard(g,c,rnd){
+  var hill=g.createLinearGradient(0,260,0,600);hill.addColorStop(0,'#4d7c0f');hill.addColorStop(1,'#1a2e05');
+  for(var r=0;r<5;r++){
+    g.fillStyle=r%2===0?'rgba(77,124,15,.85)':'rgba(101,163,13,.72)';
+    g.beginPath();g.moveTo(0,320+r*45);g.quadraticCurveTo(450,250+r*50,900,330+r*45);g.lineTo(900,600);g.lineTo(0,600);g.closePath();g.fill();
+    g.strokeStyle='rgba(217,249,157,.35)';g.lineWidth=2;
+    for(var i=0;i<18;i++){var x=i*52+rnd()*20,y=330+r*45-Math.sin(i/18*Math.PI)*35;g.beginPath();g.moveTo(x,y);g.lineTo(x+3,y+22);g.stroke();}
+  }
+  g.fillStyle='#e7d3a8';g.fillRect(640,260,130,110);
+  g.fillStyle='#7f1d1d';g.beginPath();g.moveTo(630,260);g.lineTo(705,215);g.lineTo(780,260);g.closePath();g.fill();
+}
+function bazaar(g,c,rnd){
+  g.fillStyle='#7c2d12';g.fillRect(0,300,900,300);
+  var cols=['#f59e0b','#ef4444','#0ea5e9','#a855f7','#10b981'];
+  for(var i=0;i<8;i++){
+    var x=i*115+10,y=330+rnd()*50;
+    g.fillStyle=cols[i%cols.length];g.beginPath();g.moveTo(x,y);g.lineTo(x+100,y);g.lineTo(x+86,y-65);g.lineTo(x+14,y-65);g.closePath();g.fill();
+    g.fillStyle='rgba(15,23,42,.6)';g.fillRect(x+12,y,76,20);
+  }
+  g.fillStyle='rgba(253,230,200,.85)';g.beginPath();g.arc(450,230,62,Math.PI,0);g.lineTo(512,300);g.lineTo(388,300);g.closePath();g.fill();
+  g.fillStyle='#fcd34d';g.beginPath();g.arc(450,175,10,0,6.283);g.fill();
+}
+function mountain(g,c,rnd){
+  for(var l=0;l<3;l++){
+    var base=370+l*80,amp=170-l*35;
+    g.fillStyle=['rgba(71,85,105,.75)','rgba(51,65,85,.9)','#1e293b'][l];
+    g.beginPath();g.moveTo(0,600);g.lineTo(0,base);
+    for(var x=0;x<=900;x+=90)g.lineTo(x,base-Math.abs(Math.sin(x/170+l*1.3))*amp-rnd()*30);
+    g.lineTo(900,600);g.closePath();g.fill();
+  }
+  g.fillStyle='rgba(255,255,255,.75)';
+  for(var k=0;k<4;k++){var px=110+k*220,py=270+rnd()*60;g.beginPath();g.moveTo(px-50,py+35);g.lineTo(px,py-25);g.lineTo(px+55,py+35);g.closePath();g.fill();}
+}
+function fjord(g,c,rnd){
+  g.fillStyle='#0f2c44';g.beginPath();g.moveTo(0,0);g.lineTo(240,0);g.lineTo(360,330);g.lineTo(180,470);g.lineTo(0,430);g.closePath();g.fill();
+  g.beginPath();g.moveTo(900,0);g.lineTo(640,0);g.lineTo(540,340);g.lineTo(720,470);g.lineTo(900,420);g.closePath();g.fill();
+  g.fillStyle='rgba(14,116,144,.7)';g.beginPath();g.moveTo(180,470);g.lineTo(720,470);g.lineTo(900,600);g.lineTo(0,600);g.closePath();g.fill();
+  for(var i=0;i<5;i++)building(g,200+i*105,455,36,28+rnd()*22,rnd,'#f8d8b0',true);
+  g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(410,520);g.lineTo(490,520);g.lineTo(478,534);g.lineTo(422,534);g.closePath();g.fill();
+}
+function palace(g,c,rnd){
+  g.fillStyle='rgba(240,228,196,.92)';g.fillRect(80,390,740,180);
+  g.fillStyle='#b45309';g.beginPath();g.moveTo(70,390);g.lineTo(450,250);g.lineTo(830,390);g.closePath();g.fill();
+  g.fillStyle='#fcd34d';g.fillRect(420,210,60,60);
+  for(var i=0;i<6;i++){g.fillStyle='#78350f';g.fillRect(120+i*120,420,32,110);}
+  g.fillStyle='rgba(125,211,252,.45)';g.beginPath();g.ellipse(450,560,320,30,0,0,6.283);g.fill();
+}
+function fortress(g,c,rnd){
+  g.fillStyle='#475569';g.beginPath();g.moveTo(0,600);g.lineTo(0,380);g.lineTo(180,330);g.lineTo(360,360);g.lineTo(540,315);g.lineTo(720,350);g.lineTo(900,320);g.lineTo(900,600);g.closePath();g.fill();
+  g.fillStyle='#94a3b8';g.fillRect(120,330,660,160);
+  for(var i=0;i<14;i++){g.fillRect(120+i*48,310,28,22);}
+  g.fillStyle='#cbd5e1';g.beginPath();g.arc(210,330,44,Math.PI,0);g.lineTo(254,490);g.lineTo(166,490);g.closePath();g.fill();
+  g.fillStyle='rgba(15,23,42,.75)';g.fillRect(430,420,70,70);
+}
+function savanna(g,c,rnd){
+  g.fillStyle='rgba(180,130,50,.75)';g.fillRect(0,400,900,200);
+  for(var i=0;i<5;i++){
+    var x=90+i*185,y=370+rnd()*70;
+    g.strokeStyle='#422006';g.lineWidth=9;g.beginPath();g.moveTo(x,y+90);g.lineTo(x,y);g.stroke();
+    g.fillStyle='#365314';g.beginPath();g.ellipse(x,y,55,18,0,0,6.283);g.fill();g.beginPath();g.ellipse(x,y-20,38,14,0,0,6.283);g.fill();
+  }
+  g.fillStyle='rgba(30,20,10,.8)';
+  for(var k=0;k<3;k++){var ax=260+k*160;g.beginPath();g.ellipse(ax,510,34,15,0,0,6.283);g.fill();g.fillRect(ax+26,492,6,26);}
+}
+function oasis(g,c,rnd){
+  desert(g,c,rnd,false);
+  g.fillStyle='rgba(14,165,233,.65)';g.beginPath();g.ellipse(450,520,210,42,0,0,6.283);g.fill();
+  for(var i=0;i<5;i++){
+    var x=280+i*85,y=470+rnd()*30;
+    g.strokeStyle='#78350f';g.lineWidth=8;g.beginPath();g.moveTo(x,y+60);g.quadraticCurveTo(x+10,y,x+18,y-70);g.stroke();
+    for(var k=0;k<5;k++){g.fillStyle='#15803d';g.beginPath();g.ellipse(x+18+Math.cos(k)*42,y-70+Math.sin(k)*18,32,7,Math.sin(k)*.7,0,6.283);g.fill();}
+  }
+}
+function park(g,c,rnd){
+  for(var i=0;i<10;i++)building(g,i*95,380,58,80+rnd()*160,rnd,'#334155',true);
+  g.fillStyle='#166534';g.beginPath();g.ellipse(450,530,440,90,0,0,6.283);g.fill();
+  g.fillStyle='rgba(56,189,248,.6)';g.beginPath();g.ellipse(450,525,240,48,0,0,6.283);g.fill();
+  g.fillStyle='#f8fafc';g.beginPath();g.moveTo(410,450);g.lineTo(490,450);g.lineTo(450,420);g.closePath();g.fill();
+}
+function market(g,c,rnd){
+  for(var i=0;i<11;i++)building(g,i*84,470,64,90+rnd()*130,rnd,'#334155',true);
+  var cols=['#f97316','#38bdf8','#a855f7','#facc15','#fb7185'];
+  for(var k=0;k<7;k++){var x=k*130+10;g.fillStyle=cols[k%5];g.beginPath();g.moveTo(x,500);g.lineTo(x+110,500);g.lineTo(x+95,455);g.lineTo(x+15,455);g.closePath();g.fill();}
+  for(var j=0;j<8;j++){g.fillStyle='rgba(251,191,36,.9)';g.beginPath();g.arc(60+j*110,425+rnd()*30,8,0,6.283);g.fill();}
+}
+function volcano(g,c,rnd){
+  g.fillStyle='#292524';g.beginPath();g.moveTo(80,600);g.lineTo(400,220);g.lineTo(500,220);g.lineTo(820,600);g.closePath();g.fill();
+  g.fillStyle='#ef4444';g.beginPath();g.moveTo(400,220);g.lineTo(500,220);g.lineTo(480,270);g.lineTo(430,250);g.lineTo(410,280);g.closePath();g.fill();
+  for(var i=0;i<8;i++){g.fillStyle='rgba(148,163,184,'+(.25+rnd()*.25).toFixed(2)+')';g.beginPath();g.arc(400+rnd()*140,120-rnd()*90,40+rnd()*60,0,6.283);g.fill();}
+  g.fillStyle='rgba(251,146,60,.45)';g.beginPath();g.ellipse(450,560,220,35,0,0,6.283);g.fill();
+}
+function canyon(g,c,rnd){
+  for(var l=0;l<5;l++){
+    var y=280+l*65;
+    g.fillStyle=['#9a3412','#c2410c','#b45309','#9a3412','#7c2d12'][l];
+    g.beginPath();g.moveTo(0,y);g.lineTo(320,y+20);g.lineTo(360,y+60);g.lineTo(540,y+60);g.lineTo(580,y+20);g.lineTo(900,y);g.lineTo(900,y+90);g.lineTo(0,y+90);g.closePath();g.fill();
+  }
+  g.fillStyle='rgba(56,189,248,.6)';g.beginPath();g.moveTo(360,600);g.lineTo(380,540);g.lineTo(520,540);g.lineTo(540,600);g.closePath();g.fill();
+}
+function lighthouse(g,c,rnd){
+  g.fillStyle='#1e293b';g.beginPath();g.moveTo(0,560);g.lineTo(180,470);g.lineTo(360,520);g.lineTo(520,470);g.lineTo(720,540);g.lineTo(900,490);g.lineTo(900,600);g.lineTo(0,600);g.closePath();g.fill();
+  g.fillStyle='#f8fafc';g.beginPath();g.moveTo(390,490);g.lineTo(420,260);g.lineTo(480,260);g.lineTo(510,490);g.closePath();g.fill();
+  g.fillStyle='#dc2626';g.fillRect(400,360,100,26);g.fillRect(408,285,84,22);
+  g.fillStyle='#fde047';g.fillRect(425,225,50,36);
+  var beam=g.createLinearGradient(450,240,900,150);beam.addColorStop(0,'rgba(253,224,71,.7)');beam.addColorStop(1,'rgba(253,224,71,0)');
+  g.fillStyle=beam;g.beginPath();g.moveTo(450,240);g.lineTo(900,110);g.lineTo(900,280);g.closePath();g.fill();
+}
+function opera(g,c,rnd,water){
+  g.fillStyle='rgba(14,116,144,.6)';g.fillRect(0,470,900,130);
+  g.fillStyle='#f8fafc';
+  for(var i=0;i<3;i++){g.beginPath();g.moveTo(240+i*130,470);g.quadraticCurveTo(290+i*130,300-i*15,390+i*130,470);g.closePath();g.fill();}
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;
+  for(var k=0;k<3;k++){g.beginPath();g.moveTo(240+k*130,470);g.quadraticCurveTo(290+k*130,300-k*15,390+k*130,470);g.stroke();}
+  g.fillStyle='#334155';g.fillRect(180,470,540,32);
+}
+function reef(g,c,rnd){
+  g.fillStyle='rgba(14,165,233,.55)';g.fillRect(0,350,900,250);
+  g.fillStyle='rgba(34,197,94,.45)';g.beginPath();g.ellipse(450,410,330,45,0,0,6.283);g.fill();
+  g.fillStyle='#fef3c7';g.beginPath();g.ellipse(450,430,260,32,0,0,6.283);g.fill();
+  for(var i=0;i<7;i++){
+    var x=90+i*120;g.strokeStyle='#78350f';g.lineWidth=7;g.beginPath();g.moveTo(x,420);g.quadraticCurveTo(x+16,350,x+28,280);g.stroke();
+    for(var k=0;k<4;k++){g.fillStyle='#15803d';g.beginPath();g.ellipse(x+28+Math.cos(k)*34,280+Math.sin(k)*16,28,6,Math.sin(k)*.6,0,6.283);g.fill();}
+  }
+  g.fillStyle='rgba(244,114,182,.6)';g.beginPath();g.ellipse(320,540,60,26,0,0,6.283);g.fill();
+}
+function steppe(g,c,rnd){
+  g.fillStyle='#65a30d';g.fillRect(0,380,900,220);
+  for(var i=0;i<4;i++){
+    var x=110+i*220,y=420+rnd()*45;
+    g.fillStyle='#f5f5f4';g.beginPath();g.moveTo(x-48,y+50);g.quadraticCurveTo(x,y-45,x+48,y+50);g.closePath();g.fill();
+    g.fillStyle='rgba(120,53,15,.7)';g.fillRect(x-16,y+24,32,26);
+  }
+  g.fillStyle='rgba(255,255,255,.85)';for(var k=0;k<8;k++){g.beginPath();g.arc(60+k*110,520+rnd()*40,4+rnd()*4,0,6.283);g.fill();}
+}
+function glacier(g,c,rnd){
+  for(var l=0;l<3;l++){
+    g.fillStyle=['rgba(186,230,253,.7)','rgba(125,211,252,.85)','#e0f2fe'][l];
+    g.beginPath();g.moveTo(0,600);g.lineTo(0,420-l*45);
+    for(var x=0;x<=900;x+=100)g.lineTo(x,400-l*45-Math.abs(Math.sin(x/140+l))*130);
+    g.lineTo(900,600);g.closePath();g.fill();
+  }
+  g.fillStyle='rgba(14,165,233,.75)';g.beginPath();g.ellipse(450,555,330,45,0,0,6.283);g.fill();
+}
+var SCENE={skyline:skyline,spire:spire,pyramid:pyramid,ancient:ancient,bridge:bridge,domes:domes,temples:temples,pagoda:pagoda,coast:coast,alpine:alpine,desert:desert,castle:castle,cathedral:cathedral,modern:modern,island:island,aurora:auroraTown,garden:garden,canal:canal,harbor:harbor,river:river,vineyard:vineyard,bazaar:bazaar,mountain:mountain,fjord:fjord,palace:palace,fortress:fortress,savanna:savanna,oasis:oasis,park:park,market:market,volcano:volcano,canyon:canyon,lighthouse:lighthouse,opera:opera,reef:reef,steppe:steppe,glacier:glacier};
+/* 特征建筑：按城市名绘制可辨识地标剪影，显著降低卡面相似度 */
+var LANDMARKS={
+ '北京':['temple',620,470,210,150,'#c2410c'],'上海':['needle',600,470,120,300,'#38bdf8'],
+ '中国香港':['towers',610,470,190,250,'#60a5fa'],'东京':['tower',630,470,110,250,'#ef4444'],
+ '纽约':['statue',620,470,110,270,'#93c5fd'],'伦敦':['clock',590,470,90,250,'#cbd5e1'],
+ '巴黎':['etower',620,470,170,300,'#d6b98c'],'新加坡':['sail',610,470,200,220,'#67e8f9'],
+ '迪拜':['needle',610,470,90,320,'#e2e8f0'],'中国台湾·台北':['tower',610,470,95,290,'#f472b6'],
+ '首尔':['tower',640,470,80,230,'#f59e0b'],'京都':['pagoda',620,470,120,230,'#b45309'],
+ '大阪':['castle',610,470,180,200,'#e2e8f0'],'曼谷':['domes',610,470,210,190,'#fbbf24'],
+ '伊斯坦布尔':['domes',600,470,220,230,'#7dd3fc'],'罗马':['colosseum',610,470,210,150,'#d6c3a5'],
+ '巴塞罗那':['spires',610,470,170,260,'#d8b4fe'],'柏林':['gate',610,470,190,140,'#d4d4d8'],
+ '洛杉矶':['sign',600,420,230,70,'#f8fafc'],'旧金山':['bridge',560,470,300,170,'#ef4444'],
+ '悉尼':['opera',590,470,240,130,'#f8fafc'],'开罗':['pyramid',600,470,230,170,'#e6c689'],
+ '里约热内卢':['statue',630,470,120,250,'#e2e8f0'],'莫斯科':['domes',610,470,200,220,'#f87171'],
+ '多伦多':['needle',620,470,80,290,'#cbd5e1'],'广州':['needle',610,470,85,290,'#f472b6'],
+ '深圳':['towers',610,470,180,290,'#38bdf8'],'成都':['panda',620,470,140,160,'#fbbf24'],
+ '杭州':['pagoda',630,470,110,210,'#c084fc'],'中国澳门':['gate',610,470,170,150,'#fde68a'],
+ '釜山':['bridge',560,470,300,140,'#f8fafc'],'吉隆坡':['twin',610,470,170,290,'#e2e8f0'],
+ '雅典':['temple',610,470,210,150,'#f5f0e6'],'马德里':['gate',610,470,180,150,'#e7c896'],
+ '米兰':['spires',610,470,190,230,'#e2e8f0'],'维也纳':['palace',600,470,220,180,'#fde68a'],
+ '阿姆斯特丹':['windmill',620,470,130,210,'#d6b98c'],'布拉格':['bridge',560,470,300,130,'#cbd5e1'],
+ '里斯本':['tower',620,470,90,210,'#e2e8f0'],'芝加哥':['towers',610,470,170,310,'#67e8f9'],
+ '墨西哥城':['statue',620,470,110,240,'#e2e8f0'],'布宜诺斯艾利斯':['needle',630,470,60,270,'#f8fafc'],
+ '开普敦':['table',580,470,260,180,'#94a3b8'],'墨尔本':['towers',610,470,180,220,'#93c5fd'],
+ '奥克兰':['needle',620,470,80,260,'#cbd5e1'],'布达佩斯':['palace',600,470,230,200,'#fde68a'],
+ '西安':['pagoda',620,470,120,220,'#c2410c'],'南京':['temple',610,470,210,160,'#b91c1c'],
+ '武汉':['pagoda',620,470,130,210,'#facc15'],'厦门':['twin',610,470,160,240,'#67e8f9'],
+ '青岛':['pagoda',620,470,100,150,'#dc2626'],'重庆':['towers',600,470,210,270,'#fb7185'],
+ '苏州':['gate',610,470,200,150,'#e2e8f0'],'拉萨':['pot',580,470,260,240,'#f8fafc'],
+ '敦煌':['pagoda',620,470,130,200,'#f59e0b'],'丽江':['pagoda',620,470,110,180,'#c084fc'],
+ '桂林':['elephant',600,470,170,190,'#94a3b8'],'三亚':['lighthouse',630,470,90,210,'#fde68a'],
+ '哈尔滨':['domes',610,470,180,200,'#93c5fd'],'张家界':['mountain',600,470,220,250,'#64748b'],
+ '泉州':['pagoda',600,470,120,190,'#c2410c'],'洛阳':['statue',620,470,120,210,'#d6b98c'],
+ '济南':['spring',620,470,160,140,'#67e8f9'],'长沙':['statue',620,470,110,220,'#f472b6'],
+'巴厘岛登巴萨':['gate',620,470,160,170,'#c2410c']
+};
+function drawLandmark(g,c,rnd){
+  var L=LANDMARKS[c.zh];if(!L)return;
+  var type=L[0],x=L[1],y=L[2],w=L[3],h=L[4],col=L[5];
+  g.save();
+  var glow=g.createRadialGradient(x,y-h*.4,10,x,y-h*.4,h*.85);
+  glow.addColorStop(0,'rgba(253,224,71,.22)');glow.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=glow;g.beginPath();g.arc(x,y-h*.4,h*.85,0,6.283);g.fill();
+  g.fillStyle=col;g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.2;
+  if(type==='etower'){
+    g.beginPath();g.moveTo(x-w*.5,y);g.quadraticCurveTo(x-w*.08,y-h*.45,x-w*.04,y-h);g.lineTo(x+w*.04,y-h);
+    g.quadraticCurveTo(x+w*.08,y-h*.45,x+w*.5,y);g.closePath();g.fill();
+    g.fillRect(x-w*.35,y-h*.42,w*.7,h*.07);g.fillRect(x-w*.2,y-h*.68,w*.4,h*.05);
+  }else if(type==='tower'||type==='needle'){
+    g.beginPath();g.moveTo(x-w*.42,y);g.quadraticCurveTo(x-w*.12,y-h*.55,x,y-h);
+    g.quadraticCurveTo(x+w*.12,y-h*.55,x+w*.42,y);g.closePath();g.fill();
+    g.fillRect(x-w*.22,y-h*.5,w*.44,h*.06);
+    if(type==='needle'){g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(x,y-h);g.lineTo(x,y-h-34);g.stroke();}
+  }else if(type==='twin'||type==='towers'){
+    var n=type==='twin'?2:3,bw=w/(n+1);
+    for(var i=0;i<n;i++){var bx=x-w/2+i*bw*1.05;g.fillRect(bx,y-h*(.75+(i%2)*.25),bw,h*(.75+(i%2)*.25));}
+  }else if(type==='pagoda'){
+    for(var k=0;k<5;k++){var py=y-h+k*h/5,pw=w*(.3+k*.14);g.fillRect(x-pw/2,py-h/6,pw,h/7);g.beginPath();g.moveTo(x-pw*.7,py-h/6);g.lineTo(x,py-h/6-22);g.lineTo(x+pw*.7,py-h/6);g.closePath();g.fill();}
+  }else if(type==='domes'){
+    g.fillRect(x-w/2,y-h*.45,w,h*.45);
+    g.beginPath();g.arc(x,y-h*.45,h*.38,Math.PI,0);g.closePath();g.fill();
+    g.beginPath();g.arc(x-w*.32,y-h*.45,h*.2,Math.PI,0);g.closePath();g.fill();
+    g.beginPath();g.arc(x+w*.32,y-h*.45,h*.2,Math.PI,0);g.closePath();g.fill();
+    g.fillRect(x-2,y-h*.95,4,28);
+  }else if(type==='colosseum'){
+    g.beginPath();g.ellipse(x,y-h*.45,w*.5,h*.45,0,Math.PI,0);g.lineTo(x+w*.5,y);g.lineTo(x-w*.5,y);g.closePath();g.fill();
+    g.fillStyle='rgba(15,23,42,.55)';for(var a=0;a<7;a++)g.fillRect(x-w*.4+a*w*.13,y-h*.25,10,26);
+  }else if(type==='temple'||type==='acropolis'){
+    g.fillRect(x-w*.46,y-h*.32,w*.92,h*.32);
+    g.beginPath();g.moveTo(x-w*.54,y-h*.32);g.lineTo(x,y-h*.85);g.lineTo(x+w*.54,y-h*.32);g.closePath();g.fill();
+    g.fillStyle='rgba(15,23,42,.35)';for(var c2=0;c2<6;c2++)g.fillRect(x-w*.4+c2*w*.14,y-h*.28,7,h*.25);
+  }else if(type==='statue'){
+    g.beginPath();g.arc(x,y-h*.9,h*.09,0,6.283);g.fill();
+    g.fillRect(x-h*.06,y-h*.8,h*.12,h*.42);
+    g.fillRect(x-w*.36,y-h*.72,w*.72,h*.06);
+    g.fillRect(x-w*.12,y-h*.38,h*.24,h*.38);
+  }else if(type==='opera'||type==='sail'){
+    for(var s=0;s<3;s++){g.beginPath();g.moveTo(x-w*.5+s*w*.28,y);g.quadraticCurveTo(x-w*.2+s*w*.28,y-h*(1-s*.12),x+w*.05+s*w*.28,y);g.closePath();g.fill();}
+  }else if(type==='pyramid'){
+    g.beginPath();g.moveTo(x-w*.5,y);g.lineTo(x,y-h);g.lineTo(x+w*.5,y);g.closePath();g.fill();
+    g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(x,y-h);g.lineTo(x+w*.5,y);g.lineTo(x,y);g.closePath();g.fill();
+  }else if(type==='bridge'){
+    g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x+w/2,y);g.stroke();
+    g.lineWidth=5;g.beginPath();g.moveTo(x-w*.35,y);g.lineTo(x-w*.35,y-h*.8);g.moveTo(x+w*.35,y);g.lineTo(x+w*.35,y-h*.8);g.stroke();
+    g.lineWidth=3;g.beginPath();g.moveTo(x-w*.35,y-h*.8);g.quadraticCurveTo(x,y+h*.1,x+w*.35,y-h*.8);g.stroke();
+  }else if(type==='gate'){
+    g.fillRect(x-w*.45,y-h*.75,w*.9,h*.75);
+    g.fillStyle='rgba(15,23,42,.55)';g.beginPath();g.arc(x,y-h*.3,h*.24,Math.PI,0);g.lineTo(x+h*.24,y);g.lineTo(x-h*.24,y);g.closePath();g.fill();
+  }else if(type==='pot'){
+    g.fillRect(x-w*.45,y-h*.7,w*.9,h*.7);
+    for(var p=0;p<3;p++){g.fillRect(x-w*.4+p*w*.28,y-h*(.95-p*.08),w*.22,h*.3);}
+    g.fillStyle='#b91c1c';g.fillRect(x-w*.35,y-h*.86,w*.7,h*.14);
+  }else if(type==='clock'){
+    g.fillRect(x-w*.35,y-h,w*.7,h);g.fillStyle='#0f172a';g.beginPath();g.arc(x,y-h*.8,h*.13,0,6.283);g.fill();
+    g.fillStyle='#fde047';g.beginPath();g.arc(x,y-h*.8,h*.1,0,6.283);g.fill();
+  }else if(type==='spires'){
+    g.fillRect(x-w*.35,y-h*.6,w*.7,h*.6);
+    for(var sp=0;sp<5;sp++){g.beginPath();g.moveTo(x-w*.35+sp*w*.17,y-h*.6);g.lineTo(x-w*.27+sp*w*.17,y-h);g.lineTo(x-w*.19+sp*w*.17,y-h*.6);g.closePath();g.fill();}
+  }else if(type==='windmill'){
+    g.beginPath();g.moveTo(x-w*.16,y);g.lineTo(x-w*.1,y-h*.7);g.lineTo(x+w*.1,y-h*.7);g.lineTo(x+w*.16,y);g.closePath();g.fill();
+    g.strokeStyle=col;g.lineWidth=6;var wy=y-h*.7;
+    for(var bl=0;bl<4;bl++){var ba=bl*Math.PI/2+.4;g.beginPath();g.moveTo(x,wy);g.lineTo(x+Math.cos(ba)*h*.42,wy+Math.sin(ba)*h*.42);g.stroke();}
+  }else if(type==='palace'){
+    g.fillRect(x-w*.5,y-h*.55,w,h*.55);g.fillRect(x-w*.3,y-h*.8,w*.6,h*.26);
+    g.beginPath();g.moveTo(x-w*.34,y-h*.8);g.lineTo(x,y-h);g.lineTo(x+w*.34,y-h*.8);g.closePath();g.fill();
+  }else if(type==='sign'){
+    for(var si=0;si<8;si++)g.fillRect(x-w*.45+si*w*.12,y-h*.8,w*.09,h*(si%3===0?.9:.7));
+  }else if(type==='table'){
+    g.fillRect(x-w*.5,y-h*.55,w,h*.55);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x-w*.5,y-h*.58,w,h*.08);
+  }else if(type==='mountain'){
+    g.beginPath();g.moveTo(x-w*.5,y);g.lineTo(x,y-h);g.lineTo(x+w*.5,y);g.closePath();g.fill();
+  }else if(type==='elephant'){
+    g.beginPath();g.arc(x,y-h*.45,w*.3,Math.PI,0);g.lineTo(x+w*.3,y);g.lineTo(x+w*.06,y);g.quadraticCurveTo(x+w*.06,y-h*.3,x-w*.06,y-h*.3);g.lineTo(x-w*.06,y);g.closePath();g.fill();
+  }else if(type==='spring'){
+    g.beginPath();g.ellipse(x,y,w*.35,h*.18,0,0,6.283);g.fill();
+    g.fillStyle='rgba(255,255,255,.7)';for(var sp2=0;sp2<3;sp2++){g.beginPath();g.arc(x+(sp2-1)*w*.2,y-h*.35,h*(.3+sp2*.08),0,6.283);g.fill();}
+  }else if(type==='lighthouse'){
+    g.beginPath();g.moveTo(x-w*.14,y);g.lineTo(x-w*.08,y-h*.8);g.lineTo(x+w*.08,y-h*.8);g.lineTo(x+w*.14,y);g.closePath();g.fill();
+    g.fillStyle='#fde047';g.fillRect(x-w*.09,y-h*.92,w*.18,h*.12);
+  }
+  g.restore();
+}
 function drawCityArt(g,c,rnd){
   var W=900,H=600;
   paintSky(g,c,rnd);
-  var water=c.scene==='coast'||c.scene==='bridge'||c.scene==='island';
+  var water=c.scene==='coast'||c.scene==='bridge'||c.scene==='island'||c.scene==='harbor'||c.scene==='river'||c.scene==='fjord'||c.scene==='opera';
   (SCENE[c.scene]||skyline)(g,c,rnd,water);
   paintBackdrop(g,c,rnd,water);
+  drawLandmark(g,c,rnd);
   if(water){
     // 灯火倒影
     for(var i=0;i<30;i++){
@@ -976,7 +2072,27 @@ function drawCityArt(g,c,rnd){
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(2,5,14,.46)');
   g.fillStyle=vg;g.fillRect(0,0,W,H);
 }
+function drawGalaxyArt(g,c,rnd){
+  var W=900,H=600,cx=450,cy=300,col=c.color||'#c4b5fd';
+  g.save();g.translate(cx,cy);g.rotate(-.38);
+  var halo=g.createRadialGradient(0,0,20,0,0,360);
+  halo.addColorStop(0,rgba(col,.5));halo.addColorStop(.4,rgba('#67e8f9',.14));halo.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=halo;g.beginPath();g.ellipse(0,0,380,155,0,0,6.283);g.fill();
+  for(var a=0;a<2600;a++){
+    var arm=a%2, t=rnd()*6.4, rad=18+t*46+(rnd()-.5)*(22+t*6);
+    var ang=t+arm*Math.PI+(rnd()-.5)*.42;
+    var px=Math.cos(ang)*rad, py=Math.sin(ang)*rad*.46;
+    g.fillStyle=rgba(a%3===0?'#fef08a':col,(.12+rnd()*.55)*(1-t/7));
+    g.fillRect(px,py,1+rnd()*2.4,1+rnd()*2.4);
+  }
+  var core=g.createRadialGradient(0,0,0,0,0,86);
+  core.addColorStop(0,'#fffbeb');core.addColorStop(.35,rgba('#fde68a',.8));core.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=core;g.beginPath();g.arc(0,0,86,0,6.283);g.fill();
+  g.restore();
+  for(var s=0;s<90;s++){g.fillStyle='rgba(255,255,255,'+(.25+rnd()*.7).toFixed(2)+')';g.beginPath();g.arc(rnd()*W,rnd()*H,.5+rnd()*1.6,0,6.283);g.fill();}
+}
 function drawPlanetArt(g,c,rnd){
+  if(c.scene==='galaxy'){ drawGalaxyArt(g,c,rnd); return; }
   var W=900,H=600,cx=450,cy=300,r=185;
   paintSky(g,c,rnd);
   // 星云
@@ -1071,18 +2187,72 @@ function makeCardArt(c){
 }
 
 /* ============================================================
+ * 真实城市宣传图 / 星球影像：Wikipedia pageimages（免 Key、CORS）
+ * 按Card稳定键缓存，限流异步加载；不可达时保留特征建筑插画
+ * ============================================================ */
+var IMG_STORE='siyyy_card_imgs_v1', imgMap={}, imgQueue=[], imgActive=0, IMG_MAX=3;
+try{ imgMap=JSON.parse(localStorage.getItem(IMG_STORE)||'{}')||{}; }catch(e){ imgMap={}; }
+function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} }
+var WP_TITLE_FIX={
+ '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
+ '大阪·奈良':'Nara','大阪·神户':'Kobe','渥太华·魁北克市':'Quebec City','温哥华·维多利亚':'Victoria, British Columbia',
+ '下降·公主港':'Puerto Princesa','开普敦·弗里德堡':'Franschhoek','阿坝·九寨沟':'Jiuzhaigou',
+ '奈良·宇治':'Uji','突尼斯城':'Tunis','吉布提市':'Djibouti City','维多利亚':'Victoria, Seychelles',
+ '圣地亚哥':'Santiago','华盛顿':'Washington, D.C.','科威特城':'Kuwait City','卢森堡市':'Luxembourg City',
+ '凤凰':'Fenghuang County','喀什':'Kashgar','塔那那利佛':'Antananarivo','斯皮茨伯根·朗伊尔城':'Longyearbyen',
+ '法罗群岛·托尔斯港':'Tórshavn','日喀则·珠峰':'Mount Everest',' Sahara':'Sahara',
+ '圣保罗':'São Paulo','中国':'China','银河系':'Milky Way','仙女座星系':'Andromeda Galaxy',
+ '三角座星系':'Triangulum Galaxy','大麦哲伦云':'Large Magellanic Cloud','小麦哲伦云':'Small Magellanic Cloud',
+ '涡状星系':'Whirlpool Galaxy','波德星系':'Bode\'s Galaxy','室女座 A':'Virgo A',
+ '半人马座 A':'Centaurus A','黑眼星系':'Black Eye Galaxy','冥王星':'Pluto','月球':'Moon','地球':'Earth'
+};
+function wpTitle(c){ return WP_TITLE_FIX[c.zh] || c.en; }
+function applyRealImage(c,url){
+  if(!url||url==='0')return;
+  var key=c.key, sel='img[data-card="'+key.replace(/"/g,'\\"')+'"]';
+  Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){
+    if(el.dataset.real==='1'||el.hasAttribute('data-lazy'))return;
+    var fb=makeCardArt(c);
+    el.dataset.real='1';
+    el.onerror=function(){ el.onerror=null; el.src=fb; };
+    el.src=url;
+  });
+}
+function pumpImgQueue(){
+  while(imgActive<IMG_MAX && imgQueue.length){
+    var key=imgQueue.shift(), c=BY_KEY[key];
+    if(!c) continue;
+    imgActive++;
+    var api='https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=900&redirects=1&origin=*&titles='+encodeURIComponent(wpTitle(c));
+    fetch(api).then(function(r){return r.json();}).then(function(j){
+      var pages=j.query&&j.query.pages, url='0';
+      if(pages){ for(var k in pages){ if(pages[k]&&pages[k].thumbnail&&pages[k].thumbnail.source){url=pages[k].thumbnail.source;break;} } }
+      imgMap[key]=url; saveImgMap();
+      applyRealImage(c,url);
+    }).catch(function(){ imgMap[key]='0'; }).then(function(){ imgActive--; pumpImgQueue(); });
+  }
+}
+function requestRealImage(c){
+  if(!c)return;
+  if(imgMap[c.key]){ applyRealImage(c,imgMap[c.key]); return; }
+  if(imgQueue.indexOf(c.key)<0){ imgQueue.push(c.key); pumpImgQueue(); }
+}
+
+/* ============================================================
  * 卡牌 HTML
  * ============================================================ */
-function cardHTML(c,locked){
-  var meta=c.kind==='planet'?['星球卡',c.country]:['城市卡',c.country];
-  var stat2=c.kind==='planet'?'UR 星球':'CITY';
-  var img=locked?'':makeCardArt(c);
-  return '<div class="pcard r-'+c.level+(locked?' locked':'')+'">'+
+var ART_PLACEHOLDER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function cardHTML(c,locked,gold,lazy){
+  var meta=c.galaxy?['星系卡',c.country]:(c.kind==='planet'?['星球卡',c.country]:['城市卡',c.country]);
+  var stat2=c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY');
+  var img=locked?'':(lazy?ART_PLACEHOLDER:makeCardArt(c));
+  var lazyAttr=(lazy&&!locked)?' data-lazy="'+esc(c.key)+'"':'';
+  return '<div class="pcard r-'+c.level+(locked?' locked':'')+(gold?' gold':'')+'">'+
     '<div class="pcard-inner">'+
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
-      '<div class="pc-art">'+(img?'<img src="'+img+'" alt="'+esc(c.zh)+'插画">':'')+
-      '<span class="pc-atag">'+esc(meta[0])+' · '+esc(locked?'???':meta[1])+'</span>'+
+      '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(c.key)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
+      '<span class="pc-atag">'+(gold?'★ GOLD · ':'')+esc(meta[0])+' · '+esc(locked?'???':meta[1])+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span></div>'+
       '<div class="pc-body">'+
         '<div class="pc-meta"><span>✦ '+esc(locked?'UNKNOWN':c.zh)+'</span><span>'+esc(locked?'???':c.en)+'</span></div>'+
@@ -1098,11 +2268,11 @@ function cardHTML(c,locked){
 }
 
 /* ============================================================
- * 抽卡 / 收集 / 图鉴
+ * 抽卡 / 收集 / 等级 / 冷却 / 图鉴
  * ============================================================ */
-/* 进度以「名称 + 国家/地区」稳定键保存，与卡池顺序、数量无关：
+/* 收录以「名称 + 国家/地区」稳定键保存，与卡池顺序、数量无关：
  * 后续新增卡片、调整排序、扩充卡池都不会清空或错位已有收录；
- * 旧数字键 cN/pN 在首次打开时自动迁移为稳定键并移除，避免新增卡片后索引错位。 */
+ * 旧数字键 cN/pN 在首次打开时自动迁移为稳定键并移除。 */
 var STORE='siyyy_cards_v1', owned={};
 function normalizeRaw(raw){
   var out={};
@@ -1119,7 +2289,7 @@ function readRaw(){
   Object.keys(raw).forEach(function(k){
     if(BY_KEY[k]) owned[BY_KEY[k].key]=1;
     else if(BY_ID[k]) owned[BY_ID[k].key]=1;
-    else if(k.indexOf('C|')===0||k.indexOf('P|')===0) owned[k]=1;
+    else if(k.indexOf('C|')===0||k.indexOf('P|')===0||k.indexOf('G|')===0) owned[k]=1;
   });
   saveOwned();
 })();
@@ -1134,6 +2304,25 @@ function updateProgress(){
   document.getElementById('totalCount').textContent=CARDS.length;
   document.getElementById('ownedBar').style.width=(n/CARDS.length*100).toFixed(1)+'%';
 }
+
+/* 玩法状态：首次赠十张、3 分钟冷却、等级进度、金卡 */
+var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=180000;
+var st={gifted:false,pending:[],packLeft:0,cooldownUntil:0,xp:0,level:1,goldClaimed:0};
+function loadState(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(STATE_STORE)||'{}');
+    if(raw&&typeof raw==='object'){
+      st.gifted=!!raw.gifted;
+      st.pending=Array.isArray(raw.pending)?raw.pending.filter(function(p){return p&&BY_KEY[p.k];}):[];
+      st.packLeft=Number(raw.packLeft)||0;
+      st.cooldownUntil=Number(raw.cooldownUntil)||0;
+      st.xp=Number(raw.xp)||0;
+      st.level=Math.max(1,Number(raw.level)||1);
+      st.goldClaimed=Number(raw.goldClaimed)||0;
+    }
+  }catch(e){}
+}
+function saveState(){ try{ localStorage.setItem(STATE_STORE,JSON.stringify(st)); }catch(e){} }
 var WEIGHTS=[['C',28],['U',24],['R',19],['RR',13],['SR',8],['HR',5],['UR',3]];
 function pickLevel(){
   var total=0;WEIGHTS.forEach(function(w){total+=w[1];});
@@ -1150,42 +2339,149 @@ function drawOneCard(minLevel){
   var pool=BY_LEVEL[lv];
   return pool[Math.floor(Math.random()*pool.length)];
 }
-function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2100);}
-var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine');
-var flipTimer=null;
-function showSingle(c){
-  clearTimeout(flipTimer);
-  stage.classList.remove('hit');
-  flip.classList.remove('flipping');
-  front.innerHTML=cardHTML(c,false);
-  var dup=isOwned(c);
-  markOwned(c);updateProgress();if(dexRendered)renderDex();
-  setTimeout(function(){
-    flip.classList.add('flipping');
-    if(c.level==='UR'||c.level==='HR')stage.classList.add('hit');
-    resultLine.innerHTML='抽到 <b>['+c.level+'] '+esc(c.zh)+'</b> · '+(dup?'重复卡，图鉴已收录':'✦ 新收录！');
-  },70);
-}
-document.getElementById('drawOne').onclick=function(){showSingle(drawOneCard());};
-document.getElementById('drawTen').onclick=function(){
+function makePack(n){
   var arr=[];
-  for(var i=0;i<10;i++)arr.push(drawOneCard(i===9?'RR':null));
-  var grid=document.getElementById('tenGrid');grid.innerHTML='';
-  var news=0,best=null;
-  arr.forEach(function(c){
-    var d=document.createElement('div');
-    d.innerHTML=cardHTML(c,false);
-    var cardEl=d.firstElementChild;
-    cardEl.style.animation='fadeIn .45s ease both';
-    cardEl.onclick=function(){openModal(c);};
-    grid.appendChild(cardEl);
-    if(!isOwned(c)){news++;markOwned(c);}
-    if(!best||LEVELS.indexOf(c.level)>LEVELS.indexOf(best.level))best=c;
+  for(var i=0;i<n;i++) arr.push({k:drawOneCard(i===n-1?'RR':null).key,pack:true});
+  return arr;
+}
+(function initState(){
+  loadState();
+  if(!st.gifted){ st.gifted=true; st.pending=makePack(10); st.packLeft=10; saveState(); }
+})();
+
+var XP_GAIN={C:1,U:2,R:3,RR:5,SR:8,HR:12,UR:20};
+var GOLD_CITY=CARDS.filter(function(c){return c.kind==='city'&&(c.level==='SR'||c.level==='HR');});
+var GOLD_PLANET=CARDS.filter(function(c){return c.kind==='planet'&&!c.galaxy;});
+var GOLD_GALAXY=CARDS.filter(function(c){return !!c.galaxy;});
+function drawGoldCard(){
+  var x=Math.random(), pool=x<0.08?GOLD_GALAXY:(x<0.32?GOLD_PLANET:GOLD_CITY);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function grantLevelRewards(){
+  var gifts=[], up=0, gold=0;
+  while(st.xp>=10){
+    st.xp-=10; st.level++; up++;
+    gifts.push({k:drawOneCard().key,bonus:true});
+    var want=Math.floor(st.level/10);
+    while(st.goldClaimed<want){ st.goldClaimed++; gold++; gifts.push({k:drawGoldCard().key,gold:true,bonus:true}); }
+  }
+  if(gifts.length){
+    st.pending=st.pending.concat(gifts);
+    saveState();
+    toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获赠 '+gifts.length+' 张卡'+(gold?'（含 '+gold+' 张金卡）':''));
+  }
+}
+function cooldownLeft(){ return Math.max(0,st.cooldownUntil-Date.now()); }
+function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'+pad(s%60,2); }
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
+
+var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine');
+var flipTimer=null, flipBusy=false, autoOpenLeft=0;
+var PT_COLORS=['#67e8f9','#a78bfa','#f472b6','#fde047','#ffffff'];
+function burstParticles(isGold,level){
+  var box=document.getElementById('particles');box.innerHTML='';
+  var n=isGold?46:(level==='UR'||level==='HR'?34:22);
+  var cols=isGold?['#fde047','#fbbf24','#fff7ed','#fef08a']:PT_COLORS;
+  for(var i=0;i<n;i++){
+    var p=document.createElement('i');p.className='pt';
+    var a=Math.random()*6.283,d=80+Math.random()*270;
+    p.style.setProperty('--dx',Math.cos(a)*d+'px');
+    p.style.setProperty('--dy',Math.sin(a)*d+'px');
+    p.style.background=cols[i%cols.length];p.style.color=cols[i%cols.length];
+    p.style.animationDelay=(Math.random()*.14).toFixed(2)+'s';
+    box.appendChild(p);
+  }
+  clearTimeout(burstParticles._t);
+  burstParticles._t=setTimeout(function(){box.innerHTML='';},1300);
+}
+function playFlip(c,item,dup){
+  flipBusy=true;
+  clearTimeout(flipTimer);
+  stage.classList.remove('hit','charge');
+  flip.classList.remove('flipping','charge');
+  front.innerHTML=cardHTML(c,false,!!item.gold);
+  flip.classList.add('charge');
+  flipTimer=setTimeout(function(){
+    flip.classList.remove('charge');
+    flip.classList.add('flipping');
+    if(item.gold||c.level==='UR'||c.level==='HR')stage.classList.add('hit');
+    burstParticles(!!item.gold,c.level);
+    resultLine.innerHTML=(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ '))+
+      '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
+      ' · 进度 +'+(XP_GAIN[c.level]||1);
+    requestRealImage(c);
+    flipBusy=false;
+    if(autoOpenLeft>0){ autoOpenLeft--; setTimeout(autoOpenNext,160); }
+  },270);
+}
+function openPending(index){
+  if(flipBusy)return;
+  var item=st.pending[index], c=item&&BY_KEY[item.k];
+  if(!c){ toast('暂无待开卡片'); return; }
+  st.pending.splice(index,1);
+  if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
+  if(item.pack&&st.packLeft===0)st.cooldownUntil=Date.now()+COOLDOWN_MS;
+  var dup=isOwned(c);
+  markOwned(c);
+  st.xp+=XP_GAIN[c.level]||1;
+  saveState();
+  grantLevelRewards();
+  updateProgress();updateStateUI();renderPending();
+  if(dexRendered)renderDex();
+  playFlip(c,item,dup);
+}
+function autoOpenNext(){
+  if(!st.pending.length){ autoOpenLeft=0; return; }
+  openPending(0);
+}
+function renderPending(){
+  var grid=document.getElementById('pendingGrid');
+  grid.innerHTML=st.pending.map(function(it,i){
+    return '<div class="pcard-back'+(it.gold?' gold':'')+'" data-pi="'+i+'" role="button" tabindex="0" aria-label="抽取一张待开卡">'+
+      '<div class="pb-emblem">'+(it.gold?'★':'✦')+'</div>'+
+      '<span class="pb-tag">'+(it.gold?'GOLD · 金卡':(it.bonus?'等级奖励':'点击抽取'))+'</span></div>';
+  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 倒计时结束后可再领十张</div>';
+  Array.prototype.forEach.call(grid.children,function(el){
+    var i=Number(el.getAttribute('data-pi'));
+    if(isNaN(i))return;
+    el.onclick=function(){openPending(i);};
+    el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openPending(i);}};
   });
-  updateProgress();if(dexRendered)renderDex();
-  flip.classList.remove('flipping');stage.classList.remove('hit');front.innerHTML='';
-  resultLine.innerHTML='十连完成 · 新收录 <b>'+news+'</b> 张 · 最高 <b>['+best.level+'] '+esc(best.zh)+'</b>';
-  grid.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function updateStateUI(){
+  document.getElementById('lvNum').textContent=st.level;
+  document.getElementById('xpNum').textContent=st.xp;
+  document.getElementById('xpBar').style.width=(Math.min(10,st.xp)/10*100).toFixed(1)+'%';
+  var left=cooldownLeft(), box=document.getElementById('cooldownBox'), claim=document.getElementById('claimTen');
+  document.getElementById('cdText').textContent=left>0?fmtCd(left):'可以领取十张';
+  box.hidden=!(left>0||(!st.pending.length&&st.packLeft===0&&st.gifted));
+  claim.disabled=left>0;
+  claim.textContent=left>0?'冷却中':'领取十张';
+  document.getElementById('stagePending').textContent=st.pending.length;
+  document.getElementById('pendingCount').textContent=st.pending.length;
+  document.getElementById('pendingSub').textContent=st.pending.length
+    ?('点击任意卡背即可抽取'+(st.goldClaimed?' · 已获金卡 '+st.goldClaimed+' 张':''))
+    :'本轮已抽完';
+  document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
+}
+function triggerDraw(){
+  if(!st.pending.length){ toast(cooldownLeft()>0?'本轮已抽完，请等待倒计时结束':'暂无待开卡片'); return; }
+  openPending(0);
+}
+document.getElementById('drawOne').onclick=triggerDraw;
+flip.addEventListener('click',triggerDraw);
+flip.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();triggerDraw();}});
+document.getElementById('openAllBtn').onclick=function(){
+  if(!st.pending.length){ toast('暂无待开卡片'); return; }
+  autoOpenLeft=Math.min(st.pending.length,10)-1;
+  openPending(0);
+};
+document.getElementById('claimTen').onclick=function(){
+  if(cooldownLeft()>0)return;
+  st.pending=st.pending.concat(makePack(10));
+  st.packLeft=10; st.cooldownUntil=0;
+  saveState();updateStateUI();renderPending();
+  toast('已领取十张新卡 · 点击卡片开始抽取');
 };
 
 var filter='all', query='';
@@ -1202,7 +2498,7 @@ function renderDex(){
   var list=CARDS.filter(matches),html='';
   list.forEach(function(c){
     var locked=!isOwned(c);
-    html+=cardHTML(c,locked);
+    html+=cardHTML(c,locked,false,true);
   });
   var dex=document.getElementById('dex');
   dex.innerHTML=html||'<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)">没有匹配的卡牌</div>';
@@ -1210,8 +2506,24 @@ function renderDex(){
     var c=list[i];if(!c)return;
     el.onclick=function(){if(isOwned(c))openModal(c);else toast('尚未收录 · 抽到后即可查看完整卡面');};
   });
-  document.getElementById('dexCount').textContent='显示 '+list.length+' / '+CARDS.length+' 种 · 城市 '+CITY_DATA.length+' · 星球 '+PLANET_DATA.length;
+  document.getElementById('dexCount').textContent='显示 '+list.length+' / '+CARDS.length+' 种 · 城市 '+ALL_CITY_DATA.length+' · 星球 '+PLANET_DATA.length+' · 星系 '+GALAXY_DATA.length;
+  hydrateLazyImages();
 }
+function hydrateLazyImages(){
+  var imgs=document.querySelectorAll('img[data-lazy]');
+  Array.prototype.forEach.call(imgs,function(el){
+    var r=el.getBoundingClientRect?el.getBoundingClientRect():{top:0,bottom:100};
+    if(r.top>window.innerHeight*1.8||r.bottom<-240)return;
+    var c=BY_KEY[el.getAttribute('data-lazy')];
+    if(c){ el.src=makeCardArt(c); requestRealImage(c); }
+    el.removeAttribute('data-lazy');
+  });
+}
+var hydrateTimer=null;
+window.addEventListener('scroll',function(){
+  if(hydrateTimer)return;
+  hydrateTimer=setTimeout(function(){ hydrateTimer=null; hydrateLazyImages(); },120);
+},{passive:true});
 document.getElementById('filters').addEventListener('click',function(e){
   var b=e.target.closest('.fchip');if(!b)return;
   filter=b.getAttribute('data-f');
@@ -1222,7 +2534,8 @@ document.getElementById('dexSearch').addEventListener('input',function(){query=t
 
 var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
 function openModal(c){
-  var kind=c.kind==='planet'?'PLANET CARD · 星球卡':'CITY CARD · 城市卡';
+  requestRealImage(c);
+  var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':'CITY CARD · 城市卡');
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
     '<div class="r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+'</div>'+
@@ -1273,7 +2586,7 @@ function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
 function b64dec(s){return decodeURIComponent(escape(atob(s)));}
 var backupMsg=document.getElementById('backupMsg'),backupCode=document.getElementById('backupCode');
 document.getElementById('exportBtn').onclick=function(){
-  var keys=Object.keys(owned).filter(function(k){return k.indexOf('C|')===0||k.indexOf('P|')===0;});
+  var keys=Object.keys(owned).filter(function(k){return k.indexOf('C|')===0||k.indexOf('P|')===0||k.indexOf('G|')===0;});
   backupCode.value=b64enc(keys.join('\n'));
   backupMsg.textContent='已生成 '+keys.length+' 张收录记录，请复制保存。';
 };
@@ -1309,6 +2622,9 @@ document.getElementById('importBtn').onclick=function(){
 })();
 
 updateProgress();
+updateStateUI();
+renderPending();
+setInterval(updateStateUI,500);
 setView(location.hash.slice(1)||'draw',true);
 })();
 </script>
