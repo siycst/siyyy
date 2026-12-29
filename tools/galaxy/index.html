@@ -227,6 +227,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   <button class="cbtn on" id="lineBtn" type="button">星座连线</button>
   <button class="cbtn on" id="labelBtn" type="button">名称标签</button>
   <button class="cbtn on" id="nebulaBtn" type="button">星云</button>
+  <button class="cbtn on" id="earthBtn" type="button">地球</button>
   <button class="cbtn on" id="debrisBtn" type="button">残留物</button>
   <button class="cbtn on" id="stationBtn" type="button">空间站</button>
   <button class="cbtn" id="spinBtn" type="button">缓慢自转</button>
@@ -728,7 +729,7 @@ var W=0,H=0,DPR=1,cx=0,cy=0;
 var yaw=-.35, pitch=.22, zoom=1, mode='sky';
 var observer=BY_ID['earth'];            /* 当前观测原点：默认地球 */
 var showLines=true, showLabels=true, autoSpin=false;
-var showNebula=true, showDebris=true, showStation=true;
+var showNebula=true, showEarth=true, showDebris=true, showStation=true;
 var stationT=.65, debrisT=0;
 var warp=null;   /* 曲速过场状态：{t,dur,target,prev,switched} */
 var hovered=null, selected=null, listCat='all', listQuery='';
@@ -1116,6 +1117,47 @@ function drawReticle(){
   ctx.fillText('FROM '+observer.zh.toUpperCase()+' · 视线中心',cx,cy+30);
   ctx.restore();
 }
+/* 地球与星云同屏：当前观测点附近的蓝色行星（默认显示） */
+function earthAnchor(){
+  var wide=W>=900;
+  return { x:wide?428:72, y:wide?H-168:190, r:wide?46:32 };
+}
+function drawEarthGlobe(){
+  if (!showEarth) return;
+  var a=earthAnchor(), x=a.x, y=a.y, r=a.r;
+  ctx.save();
+  ctx.strokeStyle='rgba(103,232,249,.16)'; ctx.lineWidth=1; ctx.setLineDash([3,6]);
+  ctx.beginPath(); ctx.ellipse(x,y,r*1.55,r*.42,-.32,0,6.283); ctx.stroke(); ctx.setLineDash([]);
+  var atm=ctx.createRadialGradient(x,y,r*.7,x,y,r*2.3);
+  atm.addColorStop(0,'rgba(56,189,248,.34)'); atm.addColorStop(.45,'rgba(103,232,249,.12)'); atm.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=atm; ctx.beginPath(); ctx.arc(x,y,r*2.3,0,6.283); ctx.fill();
+  var dr=ctx.createRadialGradient(x-r*.32,y-r*.34,r*.08,x,y,r*1.06);
+  dr.addColorStop(0,'#67e8f9'); dr.addColorStop(.38,'#0ea5e9'); dr.addColorStop(.78,'#0c4a6e'); dr.addColorStop(1,'#041b33');
+  ctx.fillStyle=dr; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.clip();
+  var shift=Math.sin(stationT*.18)*r*.45;
+  ctx.fillStyle='rgba(52,211,153,.58)';
+  ctx.beginPath(); ctx.ellipse(x-r*.28+shift,y-r*.18,r*.38,r*.24,-.4,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+r*.3+shift,y+r*.2,r*.26,r*.36,.5,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+r*.06+shift,y-r*.46,r*.2,r*.12,.2,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(186,230,253,.16)'; ctx.lineWidth=.7;
+  for (var g=1;g<4;g++){ ctx.beginPath(); ctx.ellipse(x,y,r*g/4,r,0,0,6.283); ctx.stroke(); }
+  for (var lat=-2;lat<=2;lat++){ ctx.beginPath(); ctx.ellipse(x,y+lat*r*.36,r,Math.max(2,r*.1),0,0,6.283); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,255,255,.22)';
+  for (var c=0;c<3;c++){ ctx.beginPath(); ctx.ellipse(x+(c-1)*r*.4+shift*.5,y-r*.15+c*r*.25,r*.42,r*.08,-.2,0,6.283); ctx.fill(); }
+  var sh=ctx.createLinearGradient(x-r,y-r,x+r,y+r);
+  sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(.55,'rgba(2,6,16,.18)'); sh.addColorStop(1,'rgba(2,6,16,.72)');
+  ctx.fillStyle=sh; ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.restore();
+  ctx.strokeStyle='rgba(186,230,253,.55)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.stroke();
+  ctx.textAlign='center'; ctx.font='bold 10px ui-monospace,monospace';
+  ctx.fillStyle='rgba(224,242,254,.94)';
+  ctx.fillText(observer.id==='earth'?'地球 · 当前观测点':'地球 · '+fmtDist(relTrueDist(BY_ID.earth)),x,y+r+18);
+  ctx.font='9px ui-monospace,monospace'; ctx.fillStyle='rgba(148,163,184,.8)';
+  ctx.fillText('EARTH · 点击看详情',x,y+r+31);
+  ctx.restore();
+}
 /* 视角朝向：天球赤道基准圈、方位/天极标记、右下角姿态地平仪 */
 function drawOrientation(b){
   ctx.save();
@@ -1361,7 +1403,7 @@ function render(){
   projected=OBJS.filter(function(o){return o!==observer;}).map(function(o){ return {o:o,pr:project(o,b)}; });
   projected.sort(function(a,b2){ return b2.pr.len-a.pr.len; });
   projected.forEach(function(it){ drawObject(it.o,it.pr); });
-  drawReticle(); drawStations(); drawOrientation(b); drawWarp();
+  drawReticle(); drawStations(); drawOrientation(b); drawEarthGlobe(); drawWarp();
   updateHud();
 }
 function bearingText(deg){
@@ -1446,6 +1488,7 @@ function openDetail(o){
   var kicker=isScene?'DEEP SPACE SCENE · 深空场景':(isSolar?'SOLAR SYSTEM · 太阳系':(o.kind==='star'?'STAR PROFILE':'DEEP SKY PROFILE'));
   var acts=(isScene?'':'<button type="button" id="turnTo">转向它</button>')+
     (isScene||o===observer?'':'<button type="button" id="flyTo">飞向这个天体</button>')+
+    (o.id==='earth'?'<button type="button" id="openGlobe">打开 3D 地球</button>':'')+
     '<button type="button" id="dclose2">关闭</button>';
   var html='<img src="'+makeImage(o)+'" alt="'+esc(o.zh)+'示意图">'+
     '<div class="dbody"><button class="dclose" type="button" id="dclose">✕</button>'+
@@ -1460,6 +1503,7 @@ function openDetail(o){
   document.getElementById('dclose2').onclick=closeDetail;
   var turn=document.getElementById('turnTo'); if (turn) turn.onclick=function(){ turnToObj(o); };
   var fly=document.getElementById('flyTo'); if (fly) fly.onclick=function(){ flyToObj(o); };
+  var og=document.getElementById('openGlobe'); if (og) og.onclick=function(){ location.href='../globe/'; };
   renderFeed();
 }
 function closeDetail(){ selected=null; detail.classList.remove('show'); renderFeed(); }
@@ -1551,6 +1595,7 @@ document.getElementById('resetBtn').onclick=function(){
 document.getElementById('lineBtn').onclick=function(){ showLines=!showLines; this.classList.toggle('on',showLines); };
 document.getElementById('labelBtn').onclick=function(){ showLabels=!showLabels; this.classList.toggle('on',showLabels); };
 document.getElementById('nebulaBtn').onclick=function(){ showNebula=!showNebula; this.classList.toggle('on',showNebula); };
+document.getElementById('earthBtn').onclick=function(){ showEarth=!showEarth; this.classList.toggle('on',showEarth); };
 document.getElementById('debrisBtn').onclick=function(){ showDebris=!showDebris; this.classList.toggle('on',showDebris); };
 document.getElementById('stationBtn').onclick=function(){ showStation=!showStation; this.classList.toggle('on',showStation); };
 document.getElementById('spinBtn').onclick=function(){ autoSpin=!autoSpin; this.classList.toggle('on',autoSpin); };
@@ -1558,6 +1603,10 @@ document.getElementById('zoomIn').onclick=function(){ zoom=Math.min(2.4,zoom*1.1
 document.getElementById('zoomOut').onclick=function(){ zoom=Math.max(.45,zoom/1.18); };
 
 function pick(x,y){
+  if (showEarth){
+    var ea=earthAnchor();
+    if (Math.hypot(ea.x-x,ea.y-y)<ea.r+8) return BY_ID.earth;
+  }
   var best=null, bd=36;
   for (var i=projected.length-1;i>=0;i--){
     var it=projected[i];

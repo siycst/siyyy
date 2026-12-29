@@ -8,6 +8,7 @@
 :root{--bg:#04060d;--panel:rgba(10,15,29,.82);--line:rgba(148,163,184,.18);--cyan:#67e8f9;--violet:#a78bfa;--muted:#8b96b2;--text:#eef1ff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+#nebulaBg{position:fixed;inset:0;z-index:0;display:block;pointer-events:none}
 #cesiumContainer{position:fixed;inset:0;z-index:1}
 .cesium-viewer-bottom{font-size:10px!important;opacity:.72;right:8px!important;bottom:6px!important;left:auto!important}
 .cesium-credit-logoContainer,.cesium-credit-expand-link{display:none!important}
@@ -206,14 +207,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <input class="wf-search" id="wsearch" type="search" placeholder="搜索城市…" autocomplete="off">
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；资讯与卫星轨道仍为演示数据。</div>
+  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
 
+<canvas id="nebulaBg" aria-hidden="true"></canvas>
+
 <div class="controls" role="toolbar" aria-label="地球控制">
   <button class="ctrl on" type="button" id="baseBtn">◈ 影像</button>
   <button class="ctrl on sep" type="button" id="spinBtn">⟳ 自转</button>
+  <button class="ctrl on sep" type="button" id="nebulaBtn">✦ 星云</button>
   <button class="ctrl" type="button" id="resetBtn">⌖ 复位</button>
 </div>
 
@@ -991,6 +995,65 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
     return Cesium.Cartesian3.fromDegrees(lng, lat, s.h);
   }
 
+  /* ===== 深空星云背景：与真球地球同屏，默认开启 ===== */
+  var showNebulaBg=true, nebCanvas=document.getElementById('nebulaBg');
+  var nebTex=null, nebNear=null, nebT=0, nebLast=0, nebW=0, nebH=0;
+  function nebRnd(seed){ var s=seed>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+  function buildNebLayer(w,h,seed,clouds,stars,alpha){
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var g=c.getContext('2d'), r=nebRnd(seed), pal=['79,124,255','167,139,250','103,232,249','244,114,182','251,191,36'];
+    for (var i=0;i<clouds;i++){
+      var x=r()*w, y=r()*h, rad=(.06+r()*.2)*w, col=pal[i%pal.length];
+      var gr=g.createRadialGradient(x,y,0,x,y,rad);
+      gr.addColorStop(0,'rgba('+col+','+(alpha*(.55+r()*.5)).toFixed(2)+')');
+      gr.addColorStop(.48,'rgba('+col+','+(alpha*.28).toFixed(2)+')');
+      gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=gr; g.beginPath(); g.arc(x,y,rad,0,6.283); g.fill();
+    }
+    for (var d=0;d<12;d++){
+      var dx=r()*w, dy=r()*h, dr=(.04+r()*.1)*w;
+      var dg=g.createRadialGradient(dx,dy,2,dx,dy,dr);
+      dg.addColorStop(0,'rgba(2,4,12,.38)'); dg.addColorStop(1,'rgba(2,4,12,0)');
+      g.fillStyle=dg; g.beginPath(); g.ellipse(dx,dy,dr*1.5,dr*.45,(r()-.5)*2.2,0,6.283); g.fill();
+    }
+    for (var s=0;s<stars;s++){
+      var b=(.15+r()*.7).toFixed(2), sz=.5+Math.pow(r(),2)*1.4;
+      g.fillStyle='rgba(220,235,255,'+b+')'; g.fillRect(r()*w,r()*h,sz,sz);
+    }
+    return c;
+  }
+  function rebuildNebula(){
+    if (!nebCanvas) return;
+    var W=window.innerWidth, H=window.innerHeight, dpr=Math.min(window.devicePixelRatio||1,1.5);
+    nebCanvas.width=Math.round(W*dpr); nebCanvas.height=Math.round(H*dpr);
+    nebCanvas.style.width=W+'px'; nebCanvas.style.height=H+'px';
+    nebW=W; nebH=H;
+    nebTex=buildNebLayer(Math.round(W*1.6),Math.round(H*1.6),918273,38,950,.16);
+    nebNear=buildNebLayer(Math.round(W*1.7),Math.round(H*1.7),451903,18,260,.12);
+  }
+  function nebulaLoop(now){
+    if (nebCanvas && showNebulaBg){
+      if (!nebTex || nebW!==window.innerWidth || nebH!==window.innerHeight) rebuildNebula();
+      var dt=Math.min(.05,(now-(nebLast||now))/1000); nebLast=now; nebT+=dt;
+      var g=nebCanvas.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,1.5);
+      g.setTransform(dpr,0,0,dpr,0,0);
+      g.fillStyle='#04060d'; g.fillRect(0,0,nebW,nebH);
+      var head=viewer && viewer.camera ? viewer.camera.heading : 0;
+      var pit=viewer && viewer.camera ? viewer.camera.pitch : 0;
+      var ox=Math.max(-nebW*.27,Math.min(nebW*.27,-head*36+nebT*3));
+      var oy=Math.max(-nebH*.27,Math.min(nebH*.27,-pit*36));
+      var ox2=Math.max(-nebW*.28,Math.min(nebW*.28,ox*1.9));
+      var oy2=Math.max(-nebH*.28,Math.min(nebH*.28,oy*1.9));
+      g.globalCompositeOperation='screen';
+      g.globalAlpha=.85; g.drawImage(nebTex,-nebW*.3+ox,-nebH*.3+oy);
+      g.globalAlpha=.45; g.drawImage(nebNear,-nebW*.35+ox2,-nebH*.35+oy2);
+      g.globalCompositeOperation='source-over'; g.globalAlpha=1;
+    }
+    requestAnimationFrame(nebulaLoop);
+  }
+  function startNebulaBg(){ rebuildNebula(); requestAnimationFrame(nebulaLoop); }
+  window.addEventListener('resize',function(){ if(showNebulaBg) rebuildNebula(); });
+
   function initCesium(){
     try {
       Cesium = window.Cesium;
@@ -1000,7 +1063,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
         sceneModePicker:false, navigationHelpButton:false, fullscreenButton:false,
         animation:false, timeline:false, infoBox:false, selectionIndicator:false,
         shouldAnimate:true, scene3DOnly:true,
-        contextOptions:{ webgl:{ alpha:false, antialias:true } }
+        contextOptions:{ webgl:{ alpha:true, antialias:true } }
       });
       viewer.imageryLayers.removeAll();
       var ctrl = viewer.scene.screenSpaceCameraController;
@@ -1012,7 +1075,8 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       viewer.scene.globe.enableLighting = false;
       viewer.scene.globe.showGroundAtmosphere = true;
       viewer.scene.globe.atmosphereBrightnessShift = .25;
-      viewer.scene.skyAtmosphere.show = true;
+      viewer.scene.skyAtmosphere.show = false; // 露出后方深空星云，仅保留地球边缘大气辉光
+      viewer.scene.backgroundColor = Cesium.Color.TRANSPARENT;
       viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#071a33');
       viewer.camera.setView({
         destination: homeCamera(),
@@ -1172,6 +1236,11 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   document.getElementById('spinBtn').addEventListener('click',function(){
     spin = !spin; this.classList.toggle('on',spin);
   });
+  document.getElementById('nebulaBtn').addEventListener('click',function(){
+    showNebulaBg = !showNebulaBg; this.classList.toggle('on',showNebulaBg);
+    if (nebCanvas) nebCanvas.style.display = showNebulaBg ? 'block' : 'none';
+    toast(showNebulaBg ? '已开启深空星云背景' : '已隐藏星云背景');
+  });
   document.getElementById('resetBtn').addEventListener('click',function(){
     if (viewer) viewer.camera.setView({
       destination: homeCamera(),
@@ -1244,7 +1313,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   })();
 
   renderTabs(); renderFeed(); renderDetail(); updateLiveBadge();
-  loadCesium(); refreshLive();
+  startNebulaBg(); loadCesium(); refreshLive();
   setInterval(refreshLive, 120000);
 })();
 </script>
