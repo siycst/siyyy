@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SIYYY GLOBE — 真球形地球 · 谷歌地球式交互</title>
+<link rel="preconnect" href="https://registry.npmmirror.com" crossorigin>
+<link rel="dns-prefetch" href="https://registry.npmmirror.com">
+<link rel="preload" as="script" href="https://registry.npmmirror.com/cesium/1.143.0/files/Build/Cesium/Cesium.js">
+<link rel="preload" as="style" href="https://registry.npmmirror.com/cesium/1.143.0/files/Build/Cesium/Widgets/widgets.css">
+<link rel="preconnect" href="https://api.siyyy.xyz" crossorigin>
+<link rel="dns-prefetch" href="https://api.siyyy.xyz">
 <style>
 :root{--bg:#04060d;--panel:rgba(10,15,29,.82);--line:rgba(148,163,184,.18);--cyan:#67e8f9;--violet:#a78bfa;--muted:#8b96b2;--text:#eef1ff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
 *{box-sizing:border-box}
@@ -113,6 +119,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap;text-decoration:none;flex:none}
 .ctrl:hover{color:var(--text);border-color:rgba(103,232,249,.35)}
 .ctrl.on{color:var(--cyan);border-color:rgba(103,232,249,.45);background:rgba(103,232,249,.1)}
+.ctrl .ci{margin-right:4px;opacity:.9}
 .ctrl.sep{margin-left:6px;border-left:1px solid var(--line);padding-left:12px;border-top-left-radius:0;border-bottom-left-radius:0}
 
 .toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-8px);z-index:40;
@@ -176,8 +183,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .detail.city-open{left:8px;right:8px;top:52px;bottom:8px;border-radius:14px}
   .detail.city-open .cbody{padding:12px 14px 14px}
   .detail.city-open .ctitle{font-size:18px}
-  .controls{left:8px;right:8px;border-radius:14px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
-  .ctrl,.ctrl.sep{margin:0;padding:7px 2px;font-size:9.5px;letter-spacing:0;text-align:center;min-width:0;border-radius:10px;overflow:hidden;text-overflow:ellipsis}
+  .controls{left:8px;right:8px;border-radius:16px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible}
+  .ctrl,.ctrl.sep{margin:0;padding:9px 0;font-size:11px;line-height:1.1;letter-spacing:0;text-align:center;min-width:0;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:11px;overflow:visible;text-overflow:clip;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:0}
+  .ctrl .ci{display:none}
   .gtip{max-width:calc(100vw - 24px);font-size:10px}
 }
 </style>
@@ -232,26 +240,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <canvas id="nebulaBg" aria-hidden="true"></canvas>
 
 <div class="controls" role="toolbar" aria-label="地球控制">
-  <button class="ctrl on" type="button" id="baseBtn">◈ 影像</button>
-  <button class="ctrl on sep" type="button" id="spinBtn">⟳ 自转</button>
-  <button class="ctrl on sep" type="button" id="nebulaBtn">✦ 星云</button>
-  <button class="ctrl on sep" type="button" id="cardsBtn">▣ 卡册</button>
-  <button class="ctrl" type="button" id="resetBtn">⌖ 复位</button>
+  <button class="ctrl on" type="button" id="baseBtn"><span class="ci" aria-hidden="true">◈</span>影像</button>
+  <button class="ctrl on sep" type="button" id="spinBtn"><span class="ci" aria-hidden="true">⟳</span>自转</button>
+  <button class="ctrl on sep" type="button" id="nebulaBtn"><span class="ci" aria-hidden="true">✦</span>星云</button>
+  <button class="ctrl on sep" type="button" id="cardsBtn"><span class="ci" aria-hidden="true">▣</span>卡册</button>
+  <button class="ctrl" type="button" id="resetBtn"><span class="ci" aria-hidden="true">⌖</span>复位</button>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="gtip" id="gtip" aria-hidden="true"></div>
 
 <script>
-window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/';
+/* Cesium 引擎优先走国内可用的 npmmirror（实测 5.9MB 约 2s，jsdelivr 约 19s），失败自动回退 jsdelivr / unpkg */
+window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Build/Cesium/';
 </script>
 <script>
 (function(){
   'use strict';
   /* 合规：底图仅使用天地图（国家地理信息公共服务平台）官方影像与中文注记 */
   var TDT_TK = 'd72915ed892da20c9280b9d3605d85f5';
-  var CESIUM_JS = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/Cesium.js';
-  var CESIUM_CSS = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/Widgets/widgets.css';
+  /* Cesium 引擎地址：npmmirror（国内最快）→ jsdelivr → unpkg，逐个回退 */
+  var CESIUM_BASES = [
+    'https://registry.npmmirror.com/cesium/1.143.0/files/Build/Cesium/',
+    'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesium/',
+    'https://unpkg.com/cesium@1.143.0/Build/Cesium/'
+  ];
 
   var CITIES = {
     PEK:{name:'北京',lat:39.90,lng:116.41}, PVG:{name:'上海',lat:31.23,lng:121.47},
@@ -874,7 +887,7 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
       viewer.imageryLayers.addImageryProvider(tdtProvider(anno));
     }
     var btn = document.getElementById('baseBtn');
-    btn.textContent = mode==='surface' ? '◐ 星面' : (mode==='satellite' ? '◈ 影像' : '◈ 矢量');
+    btn.innerHTML = '<span class="ci" aria-hidden="true">'+(mode==='surface' ? '◐' : '◈')+'</span>'+(mode==='surface' ? '星面' : (mode==='satellite' ? '影像' : '矢量'));
     btn.classList.toggle('on', true);
   }
 
@@ -1564,14 +1577,38 @@ window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.143.0/Build/Cesi
   }
 
   function loadCesium(){
-    var link = document.createElement('link'); link.rel='stylesheet'; link.href=CESIUM_CSS;
-    document.head.appendChild(link);
-    var s = document.createElement('script'); s.src=CESIUM_JS;
-    s.onload = initCesium;
-    s.onerror = function(){
+    var idx = 0;
+    function fail(){
       document.getElementById('loading').innerHTML = '<div style="color:#fca5a5;font-size:13px">Cesium 引擎加载失败，请检查网络后刷新</div>';
-    };
-    document.head.appendChild(s);
+    }
+    function tryNext(){
+      if (idx >= CESIUM_BASES.length){ fail(); return; }
+      var base = CESIUM_BASES[idx++];
+      window.CESIUM_BASE_URL = base;
+      var link = document.getElementById('cesiumCss');
+      if (!link){
+        link = document.createElement('link'); link.id='cesiumCss'; link.rel='stylesheet';
+        document.head.appendChild(link);
+      }
+      link.href = base + 'Widgets/widgets.css';
+      var s = document.createElement('script');
+      var settled = false;
+      var timer = setTimeout(function(){
+        if (settled) return; settled = true;
+        tryNext();
+      }, idx===1 ? 14000 : 20000);
+      s.src = base + 'Cesium.js';
+      s.onload = function(){
+        if (settled) return; settled = true; clearTimeout(timer);
+        if (window.Cesium) initCesium(); else tryNext();
+      };
+      s.onerror = function(){
+        if (settled) return; settled = true; clearTimeout(timer);
+        tryNext();
+      };
+      document.head.appendChild(s);
+    }
+    tryNext();
   }
 
   async function fetchLive(path){
