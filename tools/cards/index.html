@@ -116,6 +116,12 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 @keyframes ptFly{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.1)}}
 .flip{position:relative;width:min(340px,86vw);aspect-ratio:340/476;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.72,.2,1);cursor:pointer}
 .flip:hover .cardback{box-shadow:0 0 54px -12px rgba(167,139,250,.85)}
+/* 已翻开卡面的透明点击层：避开 3D 翻转元素的命中问题，点击即可继续开下一张 */
+.next-hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);aspect-ratio:340/476;padding:0;border:0;border-radius:20px;background:transparent;cursor:pointer;z-index:8}
+.next-hit[hidden]{display:none}
+.next-hit:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.stage-bar{margin:0 auto 14px}
+.rl-tip{color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em}
 .flip.charge .face.back{transform:translateY(-14px) scale(1.04)}
 .cb-pending{position:absolute;bottom:58px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#fde68a}
 .cardback{animation:cbPulse 3.2s ease-in-out infinite}
@@ -167,7 +173,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .r-HR .pcard,.r-UR .pcard{background:linear-gradient(135deg,#fde68a,#67e8f9 26%,#f472b6 52%,#a78bfa 76%,#fde68a)}
 .r-C .pcard,.r-U .pcard{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(148,163,184,.12) 45%,rgba(255,255,255,.14))}
 .pcard-inner{position:relative;width:100%;height:100%;border-radius:13px;background:#0c1120;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
-.pc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px 8px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-bottom:1px solid rgba(255,255,255,.09)}
+.pc-head{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px 8px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-bottom:1px solid rgba(255,255,255,.09)}
 .pc-name{font-size:16px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .pc-name em{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:500;color:var(--muted);margin-left:6px}
 .pc-hp{font-family:var(--mono);font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
@@ -178,7 +184,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 @keyframes foil{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 .pc-atag{position:absolute;z-index:3;left:9px;top:8px;padding:3px 8px;border-radius:6px;background:rgba(4,8,18,.76);border:1px solid rgba(255,255,255,.2);font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#dbeafe;backdrop-filter:blur(4px)}
 .pc-ano{position:absolute;z-index:3;right:9px;bottom:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 6px #000}
-.pc-body{flex:1;display:flex;flex-direction:column;padding:9px 11px 8px;min-height:0}
+.pc-body{flex:1;display:flex;flex-direction:column;padding:9px 11px 8px;min-height:0;overflow:hidden}
 .pc-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--cyan)}
 .pc-meta span:last-child{color:var(--muted)}
 .pc-desc{margin:6px 0 0;padding:7px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-size:10.5px;line-height:1.55;color:#d4dcf2;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
@@ -186,7 +192,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .pc-stats span{flex:1;padding:4px 5px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-family:var(--mono);font-size:8.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc-stats b{color:#fff;font-weight:600}
 /* 最下边的等级栏 */
-.pc-grade{display:flex;align-items:center;gap:8px;padding:8px 11px;border-top:2px solid var(--rc);background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.015));position:relative;overflow:hidden}
+.pc-grade{flex:none;display:flex;align-items:center;gap:8px;padding:8px 11px;border-top:2px solid var(--rc);background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.015));position:relative;overflow:hidden}
 .r-HR .pc-grade,.r-UR .pc-grade{background:linear-gradient(90deg,rgba(251,191,36,.18),rgba(167,139,250,.16),rgba(103,232,249,.16))}
 .g-badge{min-width:44px;height:34px;display:grid;place-items:center;padding:0 7px;border-radius:7px;font-family:var(--mono);font-size:17px;font-weight:900;letter-spacing:-.03em;color:#05060b;background:linear-gradient(135deg,var(--rc),var(--rc2));box-shadow:0 0 14px var(--rglow);border:1px solid rgba(255,255,255,.4)}
 .g-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -201,7 +207,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .result-line{text-align:center;min-height:26px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
 .result-line b{color:#fff}
 .ten-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:18px auto 0;max-width:1150px}
-.ten-grid .pcard{aspect-ratio:340/476}
+.ten-grid .pcard{aspect-ratio:auto;height:auto}
 .ten-grid .pc-name{font-size:12px}
 .ten-grid .pc-name em{display:none}
 .ten-grid .pc-desc{-webkit-line-clamp:2;font-size:9px}
@@ -219,10 +225,12 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .search{margin-left:auto;min-width:180px;flex:0 1 240px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font-size:12.5px;outline:none}
 .search:focus{border-color:var(--cyan)}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-.dex .pcard{aspect-ratio:340/476;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.dex .pcard{aspect-ratio:auto;height:auto;cursor:pointer;transition:transform .25s,box-shadow .25s}
 .dex .pcard:hover{transform:translateY(-5px);box-shadow:0 20px 44px -20px var(--rglow)}
 .dex .pc-name{font-size:12px}
 .dex .pc-name em{display:none}
+/* 小卡位（图鉴 / 十连）空间不足：隐藏长描述，仅保留元信息与属性，完整描述点开弹窗查看 */
+.dex .pc-desc,.ten-grid .pc-desc{display:none}
 .dex .pc-desc{-webkit-line-clamp:2;font-size:9px}
 .dex .g-badge{min-width:32px;height:27px;font-size:13px}
 .dex .g-stars{display:none}
@@ -303,10 +311,6 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
           <span><b id="xpNum">0</b> / 10</span>
         </div>
       </div>
-      <div class="drawbar">
-        <button class="drawbtn" id="drawOne" type="button">✦ 抽取一张</button>
-        <button class="drawbtn alt" id="openAllBtn" type="button">⚡ 一键全开</button>
-      </div>
       <div class="cooldown" id="cooldownBox" hidden>
         <span>本轮十张已抽完 · <b id="cdText">03:00</b> 后可再领十张</span>
         <button class="abtn" id="claimTen" type="button" disabled>领取十张</button>
@@ -321,7 +325,12 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
         <div class="face back"><div class="cardback"><div class="cb-emblem">✦</div><div class="cb-label">TAP TO DRAW · 点击抽卡</div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
         <div class="face front" id="front"></div>
       </div>
+      <button class="next-hit" id="nextHit" type="button" aria-label="点击卡面，继续开下一张" hidden></button>
     </section>
+    <div class="drawbar stage-bar">
+      <button class="drawbtn" id="drawOne" type="button">✦ 抽取一张</button>
+      <button class="drawbtn alt" id="openAllBtn" type="button">⚡ 一键全开</button>
+    </div>
     <div class="result-line" id="resultLine">点击卡片，翻开第一张。</div>
     <div class="ten-grid" id="tenGrid"></div>
 
@@ -2276,12 +2285,12 @@ function pumpImgQueue(){
     var key=imgQueue.shift(), c=BY_KEY[key];
     if(!c) continue;
     imgActive++;
-    var api=API_ORIGIN+'/api/wikiimg?title='+encodeURIComponent(wpTitle(c));
+    var api=API_ORIGIN+'/api/wikiimg?v=3&title='+encodeURIComponent(wpTitle(c));
     var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):null;
     function done(){ if(timer)clearTimeout(timer); imgActive--; pumpImgQueue(); }
     function miss(){ imgFail[key]=(imgFail[key]||0)+1; if(imgFail[key]>=3){ imgMap[key]='0'; saveImgMap(); } }
-    fetch(api,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    fetch(api,ctrl?{signal:ctrl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
       if(!r.ok)throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(j){
@@ -2480,8 +2489,11 @@ function cooldownLeft(){ return Math.max(0,st.cooldownUntil-Date.now()); }
 function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'+pad(s%60,2); }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
 
-var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine');
+var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine'),nextHit=document.getElementById('nextHit');
 var flipTimer=null, flipBusy=false, autoOpenLeft=0;
+function syncNextHit(){
+  nextHit.hidden=!(flip.classList.contains('flipping')&&st.pending.length>0);
+}
 var PT_COLORS=['#67e8f9','#a78bfa','#f472b6','#fde047','#ffffff'];
 function burstParticles(isGold,level){
   var box=document.getElementById('particles');box.innerHTML='';
@@ -2501,6 +2513,7 @@ function burstParticles(isGold,level){
 }
 function playFlip(c,item,dup){
   flipBusy=true;
+  nextHit.hidden=true;
   clearTimeout(flipTimer);
   stage.classList.remove('hit','charge');
   flip.classList.remove('flipping','charge');
@@ -2516,9 +2529,11 @@ function playFlip(c,item,dup){
       :(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
     resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
-      ' · 进度 +'+(XP_GAIN[c.level]||1);
+      ' · 进度 +'+(XP_GAIN[c.level]||1)+
+      (st.pending.length?' <span class="rl-tip">· 点击卡面继续开下一张</span>':'');
     requestRealImage(c);
     flipBusy=false;
+    syncNextHit();
     if(autoOpenLeft>0){ autoOpenLeft--; setTimeout(autoOpenNext,160); }
   },270);
 }
@@ -2591,12 +2606,14 @@ function updateStateUI(){
     ?('点击任意卡背即可抽取'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'本轮已抽完';
   document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
+  if(typeof syncNextHit==='function')syncNextHit();
 }
 function triggerDraw(){
   if(!st.pending.length){ toast(cooldownLeft()>0?'本轮已抽完，请等待倒计时结束':'暂无待开卡片'); return; }
   openPending(0);
 }
 document.getElementById('drawOne').onclick=triggerDraw;
+nextHit.onclick=triggerDraw;
 flip.addEventListener('click',triggerDraw);
 flip.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();triggerDraw();}});
 document.getElementById('openAllBtn').onclick=function(){
