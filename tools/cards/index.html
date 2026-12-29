@@ -2916,13 +2916,16 @@ function renderDex(){
   hydrateLazyImages();
 }
 function hydrateLazyImages(){
+  var view=document.getElementById('view-dex');
+  if(!view||!view.classList.contains('on'))return;
   var imgs=document.querySelectorAll('img[data-lazy]');
   Array.prototype.forEach.call(imgs,function(el){
     var r=el.getBoundingClientRect?el.getBoundingClientRect():{top:0,bottom:100};
     if(r.top>window.innerHeight*1.8||r.bottom<-240)return;
     var c=BY_KEY[el.getAttribute('data-lazy')];
-    if(c){ el.src=makeCardArt(c); requestRealImage(c); }
+    /* 必须先移除 data-lazy，否则命中本地缓存图时 applyRealImage 会跳过该节点，图鉴一直停在程序插画 */
     el.removeAttribute('data-lazy');
+    if(c){ el.src=makeCardArt(c); requestRealImage(c); }
   });
 }
 var hydrateTimer=null;
@@ -2973,7 +2976,7 @@ function setView(v,noHash){
     b.classList.toggle('on',on);
     b.setAttribute('aria-selected',on?'true':'false');
   });
-  if(v==='dex'&&!dexRendered)renderDex();
+  if(v==='dex'){ if(!dexRendered)renderDex(); else hydrateLazyImages(); }
   if(!noHash){
     try{ history.replaceState(null,'','#'+v); }catch(e){ location.hash=v; }
     window.scrollTo({top:0,behavior:'auto'});
