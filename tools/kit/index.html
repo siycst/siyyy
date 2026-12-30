@@ -135,22 +135,24 @@ input[type=color]{width:74px;height:56px;border:1px solid var(--line);border-rad
   color:var(--cyan);font-family:var(--mono);font-size:12px;opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<link rel="stylesheet" href="../../assets/nav.css">
+<style>.sxbar{z-index:20}</style>
 </head>
 <body>
 <div class="nebula" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
 
 <div class="wrap">
-  <header class="topbar">
-    <div class="brand">SIYYY.XYZ / 工具箱</div>
-    <div class="links">
-      <a href="../../">首页</a>
-      <a href="../cards/">集卡</a>
-      <a href="../globe/">地球</a>
-      <a href="../galaxy/">星系</a>
-      <a href="../">星灯</a>
-      <a href="./" class="active">工具箱</a>
-    </div>
+  <header class="sxbar">
+    <a class="sxbar-brand" href="../../" aria-label="SIYYY.XYZ 首页"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/></svg><span>SIYYY<em>.XYZ</em></span></a>
+    <nav class="sxbar-links" aria-label="主导航">
+    <a href="../../">首页</a>
+    <a href="../cards/">集卡</a>
+    <a href="../globe/">地球</a>
+    <a href="../galaxy/">星系</a>
+    <a href="../">星灯</a>
+    <a href="./" class="active">工具箱</a>
+    </nav>
   </header>
 
   <div class="container">
