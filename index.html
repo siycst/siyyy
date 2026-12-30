@@ -173,6 +173,8 @@ a{color:inherit}
 .footer{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:26px clamp(18px,5vw,64px);font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;color:rgba(255,255,255,.36)}
 .footer a{color:inherit;text-decoration:none;transition:color .3s}
 .footer a:hover{color:#fff}
+.footer a.kit-entry{color:rgba(186,230,253,.55);letter-spacing:.1em;padding:5px 11px;border:1px solid rgba(255,255,255,.1);border-radius:8px}
+.footer a.kit-entry:hover{color:#e0f2fe;border-color:rgba(103,232,249,.4)}
 
 @media(max-width:1000px){
   .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -220,7 +222,6 @@ a{color:inherit}
   <a href="tools/globe/">地球</a>
   <a href="tools/galaxy/">星系</a>
   <a href="tools/">星灯</a>
-  <a href="tools/kit/">工具箱</a>
   </nav>
 </header>
 
@@ -312,7 +313,7 @@ a{color:inherit}
         </div>
         <div class="f-title"><h3>世界集卡</h3><em>WORLD CARD ATLAS</em></div>
         <p>把全球城市与太阳系、星系做成宝可梦式精致卡牌。每张卡都有真实照片、当地实时天气与时间；抽到正在下雨或入夜的城市，还会掉落独立的天气 / 夜景限定卡。图鉴、合成升星、主题称号、分享护照与城市巡礼海报一应俱全。</p>
-        <div class="f-tags"><span>960+ 城市卡</span><span>7 种天气夜景限定</span><span>每日签到</span><span>5 分钟随机卡包</span><span>升 10 级必出金</span><span>重复卡合成升星</span><span>6 大主题称号</span><span>分享护照</span><span>城市巡礼海报</span></div>
+        <div class="f-tags"><span>960+ 城市卡</span><span>7 种天气夜景限定</span><span>每日签到</span><span>卡池货架领卡</span><span>升 10 级必出金</span><span>重复卡合成升星</span><span>6 大主题称号</span><span>分享护照</span><span>城市巡礼海报</span></div>
         <div class="f-go"><span>翻开卡册</span><i>→</i></div>
       </a>
 
@@ -377,24 +378,6 @@ a{color:inherit}
         <div class="f-go"><span>去点灯</span><i>→</i></div>
       </a>
 
-      <!-- 工具箱 -->
-      <a class="fcard span4 reveal" href="tools/kit/" style="--d:.24s;--accent:#34d399;--glow:rgba(52,211,153,.15);--shadow:rgba(52,211,153,.4)">
-        <span class="f-no">N°05</span>
-        <div class="f-visual">
-          <svg viewBox="0 0 520 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="520" height="140" fill="#06120f"/>
-            <g fill="none" stroke="rgba(52,211,153,.65)" stroke-width="2">
-              <rect x="186" y="24" width="48" height="38" rx="8"/><rect x="246" y="24" width="48" height="38" rx="8"/><rect x="306" y="24" width="48" height="38" rx="8"/>
-              <rect x="186" y="74" width="48" height="38" rx="8"/><rect x="246" y="74" width="48" height="38" rx="8"/><rect x="306" y="74" width="48" height="38" rx="8"/>
-            </g>
-            <g fill="rgba(110,231,183,.82)"><circle cx="210" cy="43" r="5"/><rect x="258" y="36" width="24" height="3" rx="1.5"/><rect x="258" y="44" width="16" height="3" rx="1.5"/><path d="M320 47l9-12 8 8 9-14" stroke="#6ee7b7" stroke-width="2.4" fill="none"/><rect x="198" y="87" width="24" height="3" rx="1.5"/><rect x="198" y="95" width="16" height="3" rx="1.5"/><circle cx="270" cy="93" r="9"/><rect x="318" y="86" width="24" height="13" rx="3"/></g>
-          </svg>
-        </div>
-        <div class="f-title"><h3>随身工具箱</h3><em>LOCAL KIT</em></div>
-        <p>编码、换算、格式化、生成与校验等常用小工具，全部在本地浏览器即时运行，即开即用。</p>
-        <div class="f-tags"><span>纯本地</span><span>即开即用</span></div>
-        <div class="f-go"><span>打开工具箱</span><i>→</i></div>
-      </a>
     </div>
   </section>
 
@@ -410,8 +393,8 @@ a{color:inherit}
     <div class="steps">
       <div class="step reveal" style="--d:.02s">
         <span class="n">01 / COLLECT</span>
-        <h3>每日签到与 5 分钟随机卡包</h3>
-        <p>连续签到领 2 到 12 张卡；冷却每 5 分钟刷新一组 10 张随机卡包，颜色越稀有概率越低。升 1 级赠 5 张，升到整 10 级必出至少 1 张金卡且没有白卡。</p>
+        <h3>每日签到与卡池货架</h3>
+        <p>连续签到领 2 到 12 张卡；卡池货架统一领取普通、洲际、国家与金卡包，定时补货。每升 1 级直接赠 5 张到待开区，逢整 10 级必出至少 1 张金卡且没有白卡。</p>
         <div class="mini"><i>白 · 绿 · 紫 · 金</i><i>今日幸运城市 ×2</i><i>心愿单加成</i></div>
       </div>
       <div class="step reveal" style="--d:.08s">
@@ -465,6 +448,7 @@ a{color:inherit}
 
 <footer class="footer">
   <span>© 2026 SIYYY.XYZ</span>
+  <a class="kit-entry" href="tools/kit/">随身工具箱 · 本地小工具 →</a>
   <span>BUILT WITH LIGHT &amp; CODE</span>
   <a href="#top">BACK TO TOP ↑</a>
 </footer>
