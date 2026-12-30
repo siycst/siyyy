@@ -273,6 +273,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   <button class="cbtn on" id="debrisBtn" type="button">残留物</button>
   <button class="cbtn on" id="stationBtn" type="button">空间站</button>
   <button class="cbtn" id="spinBtn" type="button">缓慢自转</button>
+  <button class="cbtn" id="showerBtn" type="button">☄ 召唤流星雨</button>
   <button class="cbtn gold" id="dustBtn" type="button">✦ 星尘 0 · 兑换</button>
   <button class="cbtn" id="sfxBtn" type="button">音效 开</button>
   <button class="cbtn" id="zoomOut" type="button">－</button>
@@ -616,7 +617,32 @@ function syncSfxBtn(){ var b=document.getElementById('sfxBtn'); if(b)b.textConte
 var DUST_KEY='siyyy_galaxy_dust_v1', REWARD_KEY='siyyy_galaxy_reward_v1';
 var stardust=(function(){ try{ return Math.max(0,Number(localStorage.getItem(DUST_KEY))||0); }catch(e){ return 0; } })();
 function saveDust(){ try{ localStorage.setItem(DUST_KEY,String(stardust)); }catch(e){} }
-function updateDustUI(){ var b=document.getElementById('dustBtn'); if(b)b.textContent='✦ 星尘 '+stardust+' · 兑换'; }
+var SHOWER_KEY='siyyy_galaxy_shower_v1', SHOWER_CD=180000, SHOWER_DUR=25000;
+var showerUntil=(function(){ try{ return Math.max(0,Number(localStorage.getItem(SHOWER_KEY))||0); }catch(e){ return 0; } })();
+function inNightShower(){ var h=new Date().getHours(); return h>=20&&h<21; }
+function showerActive(){ return inNightShower()||Date.now()<showerUntil; }
+function summonShower(){
+  var now=Date.now();
+  if(showerActive()){ toast('☄ 流星雨进行中 · 星尘捕捉 ×2'); return; }
+  var last=0; try{ last=Number(localStorage.getItem(SHOWER_KEY+'last'))||0; }catch(e){}
+  if(now-last<SHOWER_CD){ toast('☄ 流星雨冷却中 · '+Math.ceil((SHOWER_CD-(now-last))/1000)+' 秒后可再次召唤'); return; }
+  showerUntil=now+SHOWER_DUR;
+  try{ localStorage.setItem(SHOWER_KEY,String(showerUntil)); localStorage.setItem(SHOWER_KEY+'last',String(now)); }catch(e){}
+  meteorNext=performance.now()+300;
+  sfx('star'); vib([20,40,40]); updateDustUI();
+  toast('☄ 流星雨降临 · 25 秒内流星密集，星尘捕捉 ×2');
+}
+function updateDustUI(){
+  var b=document.getElementById('dustBtn'); if(b)b.textContent='✦ 星尘 '+stardust+' · 兑换';
+  var sb=document.getElementById('showerBtn');
+  if(sb){
+    var on=showerActive(), last=0;
+    try{ last=Number(localStorage.getItem(SHOWER_KEY+'last'))||0; }catch(e){}
+    var left=Math.max(0,SHOWER_CD-(Date.now()-last));
+    sb.textContent=on?'☄ 流星雨 ×2':(left>0?('☄ 冷却 '+Math.ceil(left/1000)+'s'):'☄ 召唤流星雨');
+    sb.classList.toggle('gold',on);
+  }
+}
 function addDust(n){
   stardust+=n; saveDust(); updateDustUI();
   sfx('star'); vib(15);
@@ -2016,7 +2042,7 @@ function tryCaptureMeteor(x,y){
     if(Math.hypot(mx-x,my-y)<58){
       meteors.splice(i,1);
       captureBurst(mx,my);
-      addDust(2+Math.floor(Math.random()*2));
+      addDust((2+Math.floor(Math.random()*2))*(showerActive()?2:1));
       return true;
     }
   }
@@ -2024,7 +2050,7 @@ function tryCaptureMeteor(x,y){
     var ex=explosions[j];
     if(ex.t<1.15 && !ex._dust && Math.hypot(ex.x-x,ex.y-y)<96){
       ex._dust=true;
-      addDust(1);
+      addDust(showerActive()?2:1);
       return true;
     }
   }
@@ -2033,8 +2059,8 @@ function tryCaptureMeteor(x,y){
 function drawMeteors(now,dt){
   var b=cameraBasis();
   if(now>meteorNext){
-    if(spawnMeteor(now)) meteorNext=now+11000+Math.random()*14000;
-    else meteorNext=now+4000;
+    if(spawnMeteor(now)) meteorNext=now+(showerActive()?(2200+Math.random()*2600):(11000+Math.random()*14000));
+    else meteorNext=now+(showerActive()?1500:4000);
   }
   for(var i=meteors.length-1;i>=0;i--){
     var m=meteors[i]; m.t+=dt;
@@ -2219,6 +2245,9 @@ function frame(now){
   });
   snapTo(1);
 })();
+var showerBtn=document.getElementById('showerBtn');
+if(showerBtn) showerBtn.onclick=summonShower;
+setInterval(updateDustUI,1000);
 updateObserverUI(); syncSfxBtn(); updateDustUI(); requestAnimationFrame(frame);
 })();
 </script>
