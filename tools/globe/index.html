@@ -807,6 +807,23 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       var cd = findObj('card', selected.id);
       if(!cd){ detailEl.innerHTML=''; return; }
       if(!cd._hero) cd._hero=drawCardHero(cd,cd._img||null);
+      if(cd.planet){
+        var pmeta=cd.skyMeta||{};
+        html = '<img id="cardBigImg" src="'+cd._hero+'" alt="'+esc(cd.zh)+'星球卡">'+
+          '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭卡片">✕</button>'+
+          '<div class="kicker">PLANET CARD · '+esc(cd.no)+'</div>'+
+          '<div class="ctitle">✦ '+esc(cd.zh)+'</div>'+
+          '<div class="cen">'+esc(cd.en||'')+' · '+esc(cd.country)+'</div>'+
+          '<p class="cintro">'+esc(cd.desc||'')+'</p>'+
+          '<div class="kv">'+
+            '<div><span>天体类型</span><b>'+esc(cd.country)+'</b></div>'+
+            '<div><span>距地球</span><b>'+esc(fmtSkyDist(pmeta))+'</b></div>'+
+            '<div><span>相对方位</span><b>RA '+(pmeta.ra||0).toFixed(2)+'h · Dec '+((pmeta.dec||0)>=0?'+':'−')+Math.abs(pmeta.dec||0).toFixed(1)+'°</b></div>'+
+            '<div><span>悬浮距离</span><b>约 '+planetDisplayRadius(pmeta).toFixed(2)+' 倍地球半径（示意）</b></div>'+
+          '</div>'+
+          '<div class="sub" style="margin-top:10px">星球卡参照星系页相对地球的真实方位与距离顺序，经对数压缩后悬浮在地球周围；距离与方位非实时星历。</div>'+
+          '<div class="cact"><button type="button" id="cdex">打开集卡页</button></div></div>';
+      } else {
       /* 城市名片：当地时间 / 时差 / 实时天气 / 距北京大圆距离 */
       var wNow=null;
       for(var wi=0;wi<WEATHER.length;wi++){
@@ -836,6 +853,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         }).join('')+'</div>':'')+
         '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cdex">打开集卡页</button></div>'+
         '<div class="transport" id="transportBox"><div class="th"><span>前往这里的交通</span><em>正在查询车次与航班…</em></div></div></div>';
+      }
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
       html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
@@ -875,7 +893,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if (cd) cd.onclick = function(){ location.href = '../cards/'; };
       if (selected.type==='card'){
         var curCd = findObj('card', selected.id);
-        if (curCd) loadTransport(curCd);
+        if (curCd && !curCd.planet) loadTransport(curCd);
         Array.prototype.forEach.call(detailEl.querySelectorAll('.cdup button[data-cardid]'), function(b){
           b.onclick = function(){
             var id = b.getAttribute('data-cardid'), target = findObj('card', id);
@@ -1175,7 +1193,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       g.fillStyle='#ffffff'; roundRectPath(g,x,y,w,h,14); g.fill();
       g.shadowColor='transparent'; g.shadowBlur=0; g.shadowOffsetY=0;
       g.save(); roundRectPath(g,x+8,y+8,w-16,h-36,9); g.clip();
-      drawPhotoArea(g, rec ? rec.item._img : null, x+8, y+8, w-16, h-36, rec ? cardHash(rec.item.key) : 7);
+      drawPhotoArea(g, rec ? rec.item._img : null, x+8, y+8, w-16, h-36, rec ? cardHash(rec.item.key) : 7, rec ? rec.item : null);
       g.restore();
       if(rec){
         g.textBaseline='middle';
@@ -1291,6 +1309,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     cnScopeChip.title=all?'点击切换为仅显示省会城市':'点击切换为显示全部国内城市';
   }
   function setCnScope(v,announce){
+    if(typeof collapseCardFan==='function') collapseCardFan(true);
     CN_SCOPE=v==='all'?'all':'capital';
     try{ localStorage.setItem(CN_SCOPE_KEY,CN_SCOPE); }catch(e){}
     syncScopeChip();
@@ -1309,6 +1328,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     syncScopeChip();
   }
   function setCardTheme(id){
+    if(typeof collapseCardFan==='function') collapseCardFan(true);
     CARD_THEME=id||'all';
     syncThemeBar();
     if(CARD_THEME==='cosmos'){
@@ -1335,11 +1355,84 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       cardMouse.on=cardMouse.x>=0&&cardMouse.y>=0&&cardMouse.x<=r.width&&cardMouse.y<=r.height;
     }catch(err){}
   },{passive:true});
+  var CARD_FAN_OPEN_KEY=null;
+  function openCardFan(key){
+    var rec=CARD_REC_BY_KEY[key];
+    if(!rec||!rec.fan) return;
+    if(CARD_FAN_OPEN_KEY && CARD_FAN_OPEN_KEY!==key){
+      var prev=CARD_REC_BY_KEY[CARD_FAN_OPEN_KEY];
+      if(prev&&prev.fan){ prev.fan.target=0; prev.fan.last=performance.now(); }
+    }
+    CARD_FAN_OPEN_KEY=key;
+    rec.fan.target=1; rec.fan.last=performance.now();
+    updateCardClusters(true);
+    toast('已展开 '+rec.fan.members.length+' 张同位置卡片 · 点击卡片查看');
+  }
+  function collapseCardFan(silent){
+    if(!CARD_FAN_OPEN_KEY) return;
+    var rec=CARD_REC_BY_KEY[CARD_FAN_OPEN_KEY];
+    CARD_FAN_OPEN_KEY=null;
+    if(rec&&rec.fan){
+      rec.fan.target=0; rec.fan.last=performance.now();
+      updateCardClusters(true);
+    }
+  }
+  function handleCardClick(cid){
+    var itm=findObj('card',cid);
+    if(!itm) return;
+    var anchorKey=itm._anchor||itm.key;
+    var grec=CARD_REC_BY_KEY[anchorKey];
+    if(grec&&grec.fan){
+      if(CARD_FAN_OPEN_KEY===anchorKey){
+        if(cid===anchorKey){ collapseCardFan(); return; }
+        select('card',cid);
+        return;
+      }
+      openCardFan(anchorKey);
+      return;
+    }
+    if(CARD_FAN_OPEN_KEY) collapseCardFan(true);
+    select('card',cid);
+  }
+  function applyRecFan(rec, now){
+    var fan=rec.fan; if(!fan) return;
+    var dt=fan.last?Math.min(220,Math.max(0,now-fan.last)):16; fan.last=now;
+    fan.v=clamp(fan.v+(fan.target?1:-1)*dt/230,0,1);
+    var ease=fan.v<.5?2*fan.v*fan.v:1-Math.pow(-2*fan.v+2,2)/2;
+    var vis=!!rec._vis;
+    var members=fan.members, n=members.length;
+    var baseSc=rec._scale||0.2;
+    var fanSc=Math.max(baseSc,Math.min(.42,baseSc*1.62));
+    var gap=.64*352*fanSc;
+    var winW=rec._winW||window.innerWidth;
+    var maxSpread=Math.min((n-1)*gap, Math.max(190, Math.min(winW*0.72, 560)));
+    for(var i=0;i<n;i++){
+      var m=members[i], bb=m.e.billboard;
+      if(!vis){ m.e.show=false; continue; }
+      var u=n>1?(i/(n-1))*2-1:0;
+      var dx=u*maxSpread/2*ease;
+      var lift=(8+(1-u*u)*46)*ease;
+      try{
+        bb.pixelOffset=new Cesium.Cartesian2(dx,-2-lift);
+        bb.scale=fanSc*(1-0.06*Math.abs(u));
+        bb.rotation=u*0.2*ease;
+      }catch(err){}
+      m.e.show=true;
+    }
+    if(fan.v<=0&&!fan.target){
+      for(var j=1;j<n;j++) members[j].e.show=false;
+      try{
+        rec.e.billboard.pixelOffset=new Cesium.Cartesian2(0,-2);
+        rec.e.billboard.scale=baseSc;
+        rec.e.show=vis;
+      }catch(err){}
+    }
+  }
   function updateCardClusters(force){
     if(!viewer) return;
     if(!layers.cards){
-      CARD_ENTS.forEach(function(r){ r.e.show=false; r.single=false; });
-      CARD_CLUSTER_ENTS.forEach(function(ce){ ce.show=false; });
+      CARD_ENTS.forEach(function(r){ r.e.show=false; r.single=false; r._vis=false; });
+      CARD_FAN_ENTS.forEach(function(ce){ ce.show=false; });
       return;
     }
     var now=performance.now();
@@ -1355,12 +1448,12 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var cr=minDim*0.52, mr=minDim*0.34;
     var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
     CARD_ENTS.forEach(function(rec){
-      rec.single=false;
-      if(!cardMatchesTheme(rec.item,CARD_THEME)||!cardMatchesScope(rec.item)){ rec.e.show=false; return; }
-      var pos=C.Cartesian3.fromDegrees(rec.item.lng,rec.item.lat,0);
+      rec.single=false; rec._vis=false;
+      if(!cardMatchesTheme(rec.item,CARD_THEME)||!cardMatchesScope(rec.item)){ return; }
+      var pos=rec.item.planet?rec.item._pos:C.Cartesian3.fromDegrees(rec.item.lng,rec.item.lat,0);
       var win=null;
       try{ if(occluder.isPointVisible(pos)) win=C.SceneTransforms.worldToWindowCoordinates(scene,pos); }catch(e){}
-      if(!win || win.x<-120 || win.x>w+120 || win.y<-160 || win.y>h+120){ rec.e.show=false; return; }
+      if(!win || win.x<-120 || win.x>w+120 || win.y<-160 || win.y>h+120){ return; }
       var boost=1;
       var dc=Math.hypot(win.x-w*0.5,win.y-h*0.5)/cr;
       if(dc<1){ var k=1-dc; boost=Math.max(boost,1+0.55*k*k); }
@@ -1369,9 +1462,22 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         if(dm<1){ var k2=1-dm; boost=Math.max(boost,1+0.68*k2*k2); }
       }
       if(selected && selected.type==='card' && selected.id===rec.item.id) boost=Math.max(boost,1.25);
-      rec.e.show=true;
+      rec._vis=true; rec._win=win; rec._winW=w;
+      rec._scale=base*(rec.item.planet?1.75:1)*Math.min(1.75,boost);
       rec.single=true;
-      try{ rec.e.billboard.scale=base*Math.min(1.75,boost); }catch(e){}
+    });
+    CARD_ENTS.forEach(function(rec){
+      if(rec.fan && (CARD_FAN_OPEN_KEY===rec.item.key || rec.fan.v>0 || rec.fan.target)){
+        applyRecFan(rec, now);
+      } else {
+        try{
+          rec.e.show=!!rec._vis;
+          if(rec._vis&&rec.e.billboard){
+            rec.e.billboard.pixelOffset=new C.Cartesian2(0,rec.item.planet?0:-2);
+            rec.e.billboard.scale=rec._scale;
+              }
+        }catch(err){}
+      }
     });
     for(var k=0;k<CARD_CLUSTER_ENTS.length;k++) CARD_CLUSTER_ENTS[k].show=false;
   }
@@ -1395,9 +1501,121 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
     g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
   }
-  function drawPhotoArea(g,img,x,y,w,h,seed){
+  function rgbaHex(hex,a){
+    var n=parseInt(String(hex||'#8899aa').replace('#',''),16);
+    return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+  }
+  function shadeHex(hex,f){
+    var n=parseInt(String(hex||'#8899aa').replace('#',''),16);
+    var r=clamp(Math.round(((n>>16)&255)*f),0,255), g2=clamp(Math.round(((n>>8)&255)*f),0,255), b=clamp(Math.round((n&255)*f),0,255);
+    return 'rgb('+r+','+g2+','+b+')';
+  }
+  function drawPlanetArt(g,it,x,y,w,h){
+    var hh=cardHash(it.key||it.zh||'p');
+    var col=it.color||'#93c5fd', art=it.scene||'rocky';
+    var bg=g.createLinearGradient(x,y,x+w,y+h);
+    bg.addColorStop(0,'#03060f'); bg.addColorStop(.55,'#070d1c'); bg.addColorStop(1,'#0b1226');
+    g.fillStyle=bg; g.fillRect(x,y,w,h);
+    for(var st=0;st<46;st++){
+      var sx=x+(((hh^(st*2654435761))>>>0)%w), sy=y+(((hh^(st*2246822519))>>>0)%h);
+      var sa=((((hh>>(st%16))&7)+2)/12).toFixed(2);
+      g.fillStyle='rgba(220,235,255,'+sa+')';
+      var ss=1.1+((st%3)*.55);
+      g.fillRect(sx,sy,ss,ss);
+    }
+    var cx=x+w*.5, cy=y+h*.44, r=Math.min(w,h)*.27;
+    var glow=g.createRadialGradient(cx,cy,r*.5,cx,cy,r*2.3);
+    glow.addColorStop(0,rgbaHex(col,.5)); glow.addColorStop(.48,rgbaHex(col,.15)); glow.addColorStop(1,rgbaHex(col,0));
+    g.fillStyle=glow; g.beginPath(); g.arc(cx,cy,r*2.3,0,6.283); g.fill();
+    g.strokeStyle='rgba(148,190,255,.16)'; g.lineWidth=Math.max(1,w*.006);
+    g.beginPath(); g.ellipse(cx,cy,r*1.8,r*.62,-.32,0,6.283); g.stroke();
+    if(art==='sun'){
+      var sr=r*1.08;
+      var sg=g.createRadialGradient(cx,cy,0,cx,cy,sr*1.55);
+      sg.addColorStop(0,'#fffbe6'); sg.addColorStop(.32,'#fde047'); sg.addColorStop(.68,'#fb923c'); sg.addColorStop(1,'rgba(251,146,60,0)');
+      g.fillStyle=sg; g.beginPath(); g.arc(cx,cy,sr*1.55,0,6.283); g.fill();
+      g.strokeStyle='rgba(253,224,71,.45)'; g.lineWidth=Math.max(1.5,w*.012);
+      for(var a=0;a<12;a++){
+        var ang=a*Math.PI/6+.2;
+        g.beginPath(); g.moveTo(cx+Math.cos(ang)*r*1.2,cy+Math.sin(ang)*r*1.2);
+        g.lineTo(cx+Math.cos(ang)*r*1.52,cy+Math.sin(ang)*r*1.52); g.stroke();
+      }
+      var sg2=g.createRadialGradient(cx-r*.25,cy-r*.25,r*.1,cx,cy,sr);
+      sg2.addColorStop(0,'#fffef2'); sg2.addColorStop(.5,'#fde68a'); sg2.addColorStop(1,'#f59e0b');
+      g.fillStyle=sg2; g.beginPath(); g.arc(cx,cy,sr*.92,0,6.283); g.fill();
+      return;
+    }
+    if(art==='saturn'){
+      g.save(); g.translate(cx,cy); g.rotate(-.42);
+      g.strokeStyle=rgbaHex(col,.5); g.lineWidth=Math.max(2,r*.16);
+      g.beginPath(); g.ellipse(0,0,r*1.75,r*.48,0,Math.PI,Math.PI*2); g.stroke();
+      g.strokeStyle=rgbaHex(col,.3); g.lineWidth=Math.max(1,r*.06);
+      g.beginPath(); g.ellipse(0,0,r*2.05,r*.56,0,Math.PI,Math.PI*2); g.stroke();
+      g.restore();
+    }
+    var base=g.createRadialGradient(cx-r*.35,cy-r*.38,r*.06,cx,cy,r*1.08);
+    base.addColorStop(0,shadeHex(col,1.3)); base.addColorStop(.45,col); base.addColorStop(.82,shadeHex(col,.55)); base.addColorStop(1,shadeHex(col,.2));
+    g.save(); g.beginPath(); g.arc(cx,cy,r,0,6.283); g.clip();
+    g.fillStyle=base; g.fillRect(cx-r*1.2,cy-r*1.2,r*2.4,r*2.4);
+    if(art==='gas'||art==='ice'||art==='venus'){
+      var bands=art==='gas'?7:(art==='venus'?5:4);
+      for(var b=0;b<bands;b++){
+        var by=cy-r+(b+.5)*(r*2/bands);
+        g.fillStyle=rgbaHex(b%2?'#ffffff':'#000000', b%2?.13:.16);
+        g.beginPath(); g.ellipse(cx,by,r*1.15,r*(.11+((b%3)*.05)),0,0,6.283); g.fill();
+      }
+      if(it.zh==='木星'){ g.fillStyle='rgba(214,88,60,.72)'; g.beginPath(); g.ellipse(cx+r*.32,cy+r*.22,r*.26,r*.13,0,0,6.283); g.fill(); }
+      if(art==='ice'){ g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(cx-r,cy-r,r*2,r*.16); }
+    } else if(art==='earth'){
+      g.fillStyle='rgba(74,222,128,.78)';
+      [[-.35,-.2,.34,.2],[.15,-.32,.26,.17],[.3,.12,.3,.24],[-.2,.28,.24,.16]].forEach(function(p){
+        g.beginPath(); g.ellipse(cx+p[0]*r,cy+p[1]*r,r*p[2],r*p[3],p[0],0,6.283); g.fill();
+      });
+      g.fillStyle='rgba(255,255,255,.72)';
+      g.beginPath(); g.ellipse(cx-r*.1,cy-r*.45,r*.62,r*.12,.1,0,6.283); g.fill();
+      g.beginPath(); g.ellipse(cx+r*.15,cy+r*.25,r*.5,r*.1,-.15,0,6.283); g.fill();
+    } else if(art==='moon'||art==='mercury'||art==='pluto'){
+      for(var c=0;c<7;c++){
+        var cang=c*2.1, cd=r*(.15+c*.09);
+        var mx=cx+Math.cos(cang)*r*.55*((c%2)?1:-1)*.9, my=cy+Math.sin(cang)*r*.5;
+        g.fillStyle=rgbaHex('#000000',.16+(c%3)*.05);
+        g.beginPath(); g.arc(mx,my,cd*.45,0,6.283); g.fill();
+      }
+      if(art==='pluto'){ g.fillStyle='rgba(255,245,235,.5)'; g.beginPath(); g.ellipse(cx+r*.05,cy+r*.18,r*.25,r*.17,.3,0,6.283); g.fill(); }
+    } else if(art==='mars'){
+      g.fillStyle='rgba(120,30,10,.3)';
+      [[-.25,-.1,.34,.18],[.2,.2,.3,.16],[-.1,.34,.22,.12]].forEach(function(p){ g.beginPath(); g.ellipse(cx+p[0]*r,cy+p[1]*r,r*p[2],r*p[3],0,0,6.283); g.fill(); });
+      g.fillStyle='rgba(255,255,255,.78)'; g.beginPath(); g.ellipse(cx,cy-r*.9,r*.34,r*.11,0,0,6.283); g.fill();
+    } else if(art==='exo'){
+      g.fillStyle='rgba(255,255,255,.14)';
+      [[-.2,-.3,.6,.14],[.1,.28,.55,.12]].forEach(function(p){ g.beginPath(); g.ellipse(cx+p[0]*r,cy+p[1]*r,r*p[2],r*p[3],.3,0,6.283); g.fill(); });
+    }
+    var sh=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+    sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(.55,'rgba(0,0,0,.12)'); sh.addColorStop(1,'rgba(0,0,0,.62)');
+    g.fillStyle=sh; g.fillRect(cx-r*1.1,cy-r*1.1,r*2.2,r*2.2);
+    g.restore();
+    if(art==='saturn'){
+      g.save(); g.translate(cx,cy); g.rotate(-.42);
+      g.strokeStyle=rgbaHex(col,.72); g.lineWidth=Math.max(2,r*.12);
+      g.beginPath(); g.ellipse(0,0,r*1.75,r*.48,0,0,Math.PI); g.stroke();
+      g.strokeStyle=rgbaHex(col,.38); g.lineWidth=Math.max(1,r*.05);
+      g.beginPath(); g.ellipse(0,0,r*2.05,r*.56,0,0,Math.PI); g.stroke();
+      g.restore();
+    }
+    if(art==='exo'){
+      var hx=x+w*.84, hy=y+h*.17;
+      var hg=g.createRadialGradient(hx,hy,0,hx,hy,w*.2);
+      hg.addColorStop(0,'#fffbe6'); hg.addColorStop(.3,rgbaHex(col,.85)); hg.addColorStop(1,rgbaHex(col,0));
+      g.fillStyle=hg; g.beginPath(); g.arc(hx,hy,w*.2,0,6.283); g.fill();
+    }
+    var vg=g.createLinearGradient(x,y+h*.55,x,y+h);
+    vg.addColorStop(0,'rgba(3,6,15,0)'); vg.addColorStop(1,'rgba(3,6,15,.35)');
+    g.fillStyle=vg; g.fillRect(x,y+h*.55,w,h*.45);
+  }
+  function drawPhotoArea(g,img,x,y,w,h,seed,item){
     g.save();
     g.beginPath(); g.rect(x,y,w,h); g.clip();
+    if(item&&item.planet){ drawPlanetArt(g,item,x,y,w,h); g.restore(); return; }
     if(img&&(img.naturalWidth||img.width)){
       var iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, ar=w/h;
       if(iw&&ih){
@@ -1428,7 +1646,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var px=24, py=20, pw=W-48, ph=316;
     g.fillStyle='#ffffff'; roundRectPath(g,12,8,W-24,H-16,32); g.fill();
     g.save(); roundRectPath(g,px,py,pw,ph,22); g.clip();
-    drawPhotoArea(g,img,px,py,pw,ph,cardHash(item.key));
+    drawPhotoArea(g,img,px,py,pw,ph,cardHash(item.key),item);
     g.restore();
     /* 底部：左侧编号，右侧名称 */
     var baseY=py+ph+64;
@@ -1468,7 +1686,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var c=document.createElement('canvas'); c.width=W; c.height=H;
     var g=c.getContext('2d');
     g.fillStyle='#07101f'; g.fillRect(0,0,W,H);
-    drawPhotoArea(g,img,0,0,W,H,cardHash(item.key||item.zh||'card'));
+    drawPhotoArea(g,img,0,0,W,H,cardHash(item.key||item.zh||'card'),item);
     var gr=g.createLinearGradient(0,300,0,H);
     gr.addColorStop(0,'rgba(5,9,20,0)'); gr.addColorStop(1,'rgba(5,9,20,.82)');
     g.fillStyle=gr; g.fillRect(0,300,W,H-300);
@@ -1496,6 +1714,42 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     rec.img.src=item.realUrl;
   }
   var CARD_ROUTE_ITEMS = [];
+  /* 星球卡：相对地球的真实方位（赤经/赤纬）与真实距离（光年），参照星系页 SOLAR_DATA */
+  var PLANET_SKY={
+    '太阳':{en:'Sun',type:'恒星 · G2V',ra:0,dec:0,dist:1.58e-5,art:'sun',color:'#fde047',desc:'太阳系的中心恒星，占全系质量 99.86%，核心氢聚变已稳定燃烧约 46 亿年。'},
+    '水星':{en:'Mercury',type:'类地行星',ra:5.50,dec:22.0,dist:1.9e-5,art:'mercury',color:'#b8b0a6',desc:'距太阳最近的行星，布满撞击坑，昼夜温差超过 600°C，几乎没有大气。'},
+    '金星':{en:'Venus',type:'类地行星',ra:8.0,dec:20.0,dist:1.26e-5,art:'venus',color:'#f5d08a',desc:'浓密二氧化碳大气造成失控温室效应，地表约 465°C，是夜空最亮的行星。'},
+    '地球':{en:'Earth',type:'类地行星',ra:0,dec:0,dist:0,art:'earth',color:'#38bdf8',desc:'目前唯一已知孕育生命的星球，约 71% 表面被液态水覆盖，也是所有卡片的起点。'},
+    '月球':{en:'Moon',type:'天然卫星',ra:3.20,dec:18.0,dist:4.063e-8,art:'moon',color:'#e2e8f0',desc:'地球唯一的天然卫星，距地约 38.4 万公里，潮汐锁定使同一面始终朝向我们。'},
+    '火星':{en:'Mars',type:'类地行星',ra:11.5,dec:5.0,dist:2.37e-5,art:'mars',color:'#f87171',desc:'氧化铁尘埃染红整颗星球，拥有太阳系最高的奥林帕斯山与巨大水手谷。'},
+    '木星':{en:'Jupiter',type:'气态巨行星',ra:14.0,dec:-12.0,dist:8.22e-5,art:'gas',color:'#e5b887',desc:'太阳系最大行星，质量超过其余七大行星总和两倍，大红斑风暴已持续数百年。'},
+    '土星':{en:'Saturn',type:'气态巨行星',ra:17.5,dec:-22.0,dist:1.50e-4,art:'saturn',color:'#f3d9a4',desc:'以宽阔冰环闻名，平均密度比水还低；土卫六拥有浓密大气与甲烷湖泊。'},
+    '天王星':{en:'Uranus',type:'冰巨星',ra:20.5,dec:-18.0,dist:3.04e-4,art:'ice',color:'#a5f3fc',desc:'自转轴倾斜约 98°，几乎躺着绕太阳公转，极区各有约 42 年极昼与极夜。'},
+    '海王星':{en:'Neptune',type:'冰巨星',ra:22.5,dec:-8.0,dist:4.76e-4,art:'ice',color:'#60a5fa',desc:'距太阳最远的大行星，深蓝大气中刮着太阳系最快的风，时速可超 2000 公里。'},
+    '冥王星':{en:'Pluto',type:'矮行星',ra:19.0,dec:-24.0,dist:6.24e-4,art:'pluto',color:'#d6c3b0',desc:'柯伊伯带著名矮行星，表面覆盖氮冰，心形「汤博区」是最醒目的标志。'},
+    '比邻星 b':{en:'Proxima Centauri b',type:'系外类地行星',ra:14.496,dec:-62.680,dist:4.246,art:'exo',color:'#fb7185',desc:'距地球约 4.24 光年的系外行星，位于半人马座比邻星的宜居带内。'},
+    'TRAPPIST-1e':{en:'TRAPPIST-1e',type:'系外类地行星',ra:23.062,dec:-5.041,dist:40.7,art:'exo',color:'#a78bfa',desc:'TRAPPIST-1 系统中的岩石行星，大小与地球接近，同样落在宜居带。'},
+    '开普勒-186f':{en:'Kepler-186f',type:'系外类地行星',ra:19.936,dec:43.990,dist:582,art:'exo',color:'#67e8f9',desc:'约 500 光年外、首颗被确认位于宜居带内的地球尺寸系外行星。'},
+    'HD 189733 b':{en:'HD 189733 b',type:'系外热木星',ra:20.012,dec:22.71,dist:64.5,art:'exo',color:'#3b82f6',desc:'距地约 64 光年的蓝色热木星，大气中硅酸盐颗粒如玻璃雨般横扫。'}
+  };
+  function fmtSkyDist(meta){
+    if(!meta||!(meta.dist>0)) return '0 km · 观测原点';
+    var km=meta.dist*9.4607e12;
+    if(km<1e6) return Math.round(km).toLocaleString('en-US')+' km';
+    if(km<1e10) return (km/1.496e8).toFixed(2)+' AU · '+Math.round(km/1e4).toLocaleString('en-US')+' 万 km';
+    return meta.dist<100? (meta.dist>1?meta.dist.toFixed(2):meta.dist.toFixed(3))+' 光年' : Math.round(meta.dist).toLocaleString('en-US')+' 光年';
+  }
+  function planetDisplayRadius(meta){
+    if(!meta||!(meta.dist>0)) return 1.24;
+    var dn=(meta.dist*9.4607e12)/384400;
+    return Math.min(1.82, 1.24+0.13*Math.log10(1+dn));
+  }
+  function planetPosOf(meta){
+    var ra=(meta.ra||0)*Math.PI/12, dec=(meta.dec||0)*Math.PI/180;
+    var vx=Math.cos(dec)*Math.cos(ra), vy=Math.sin(dec), vz=Math.cos(dec)*Math.sin(ra);
+    var R=6371000*planetDisplayRadius(meta);
+    return Cesium.Cartesian3.fromElements(vx*R, vz*R, vy*R);
+  }
   function loadCardItems(){
     var raw={}, imgs={};
     try{ raw=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{}; }catch(e){}
@@ -1506,9 +1760,22 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         Object.keys(o).forEach(function(x){ if(o[x]&&o[x]!=='0') imgs[x]=o[x]; });
       }catch(e){}
     });
-    var groups={}, order=[];
+    var groups={}, order=[], planets=[];
     Object.keys(raw).forEach(function(key){
-      if(!raw[key]||key.indexOf('C|')!==0)return;
+      if(!raw[key])return;
+      if(key.indexOf('P|')===0){
+        var pzh=key.slice(2), pm=PLANET_SKY[pzh];
+        if(!pm) return;
+        var ph=cardHash(key);
+        var pit={id:key,key:key,zh:pzh,en:pm.en,country:pm.type,planet:true,
+          scene:pm.art,color:pm.color,desc:pm.desc,skyMeta:pm,
+          no:'#'+String(100+(ph%900)),realUrl:null,_img:null};
+        pit._pos=planetPosOf(pm);
+        pit._group=[pit]; pit._count=1; pit._anchor=pit.key;
+        planets.push(pit);
+        return;
+      }
+      if(key.indexOf('C|')!==0)return;
       var parts=key.split('|'), zh=parts[1]||'', country=parts[2]||'';
       var w=WEATHER.find(function(x){return x.city===zh||x.name===zh;});
       var lat=w?w.lat:null, lng=w?w.lng:null;
@@ -1528,40 +1795,78 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       groups[zh].push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,
         no:'#'+String(100+(h%900)),realUrl:imgUrl});
     });
-    /* 同坐标/同名城市多张卡合并为一个标记，避免完全重叠只看到一张；详情内可逐张切换 */
-    var out=[];
+    /* 同坐标/同名城市多张卡合并为一个标记，避免完全重叠只看到一张；点击可展开堆叠 */
+    var cityOut=[];
     order.forEach(function(zh){
       var g=groups[zh], main=g[0];
-      main._group=g; main._count=g.length; main.order=out.length;
-      out.push(main);
+      g.forEach(function(m){ m._group=g; m._count=g.length; m._anchor=main.key; });
+      main.order=cityOut.length;
+      cityOut.push(main);
     });
-    /* 足迹航线按收录顺序连接全部已收集城市（同坐标已合并去重） */
-    CARD_ROUTE_ITEMS=out.slice().sort(function(a,b){return a.order-b.order;});
+    /* 足迹航线按收录顺序连接全部已收集城市（同坐标已合并去重，不含星球卡） */
+    CARD_ROUTE_ITEMS=cityOut.slice().sort(function(a,b){return a.order-b.order;});
+    var out=cityOut.concat(planets);
     out.sort(function(a,b){return a.no.localeCompare(b.no);});
-    return out.slice(0,400);
+    return out.slice(0,420);
   }
+  var CARD_FAN_ENTS=[], CARD_REC_BY_KEY={};
   function buildCardEntities(){
     var C=Cesium;
     clearLayer('cards');
+    CARD_FAN_ENTS.forEach(function(e){ try{ viewer.entities.remove(e); }catch(err){} });
+    CARD_FAN_ENTS=[]; CARD_REC_BY_KEY={}; CARD_FAN_OPEN_KEY=null;
     CARD_ENTS=[]; CARD_CLUSTER_ENTS=[]; CARD_CLUSTER_INFO={};
     CARD_ITEMS=loadCardItems();
     CARD_ITEMS.forEach(function(item){
+      var isPlanet=!!item.planet;
       var e=viewer.entities.add({
         id:'card:'+item.key,
-        position:C.Cartesian3.fromDegrees(item.lng,item.lat),
+        position:isPlanet?item._pos:C.Cartesian3.fromDegrees(item.lng,item.lat),
         billboard:{
           image:drawPhotoThumb(item,item._img||null),
-          heightReference:C.HeightReference.CLAMP_TO_GROUND,
+          heightReference:isPlanet?C.HeightReference.NONE:C.HeightReference.CLAMP_TO_GROUND,
           horizontalOrigin:C.HorizontalOrigin.CENTER,
-          verticalOrigin:C.VerticalOrigin.BOTTOM,
-          pixelOffset:new C.Cartesian2(0,-2),
+          verticalOrigin:isPlanet?C.VerticalOrigin.CENTER:C.VerticalOrigin.BOTTOM,
+          pixelOffset:new C.Cartesian2(0,isPlanet?0:-2),
           scale:0.2,
-          distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
+          disableDepthTestDistance:isPlanet?Number.POSITIVE_INFINITY:0,
+          distanceDisplayCondition:new C.DistanceDisplayCondition(0,isPlanet?5e8:30000000)
         }
       });
       entByLayer.cards.push(e);
-      CARD_ENTS.push({item:item,e:e,single:false});
+      var rec={item:item,e:e,single:false,fan:null};
+      CARD_ENTS.push(rec);
+      if(!isPlanet) CARD_REC_BY_KEY[item.key]=rec;
+      if(isPlanet) item._hero=drawCardHero(item,null);
+      if(item._group&&item._group.length>1){
+        var fanMembers=[{item:item,e:e}];
+        item._group.forEach(function(gm){
+          if(gm===item) return;
+          var ge=viewer.entities.add({
+            id:'card:'+gm.key,
+            position:C.Cartesian3.fromDegrees(item.lng,item.lat),
+            show:false,
+            billboard:{
+              image:drawPhotoThumb(gm,gm._img||null),
+              heightReference:C.HeightReference.CLAMP_TO_GROUND,
+              horizontalOrigin:C.HorizontalOrigin.CENTER,
+              verticalOrigin:C.VerticalOrigin.BOTTOM,
+              pixelOffset:new C.Cartesian2(0,-2),
+              scale:0.2,
+              distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
+            }
+          });
+          CARD_FAN_ENTS.push(ge);
+          fanMembers.push({item:gm,e:ge});
+          withCardImage(gm,function(im){
+            gm._img=im;
+            try{ ge.billboard.image=drawPhotoThumb(gm,im); }catch(err){}
+          });
+        });
+        rec.fan={members:fanMembers,v:0,target:0,last:0};
+      }
       withCardImage(item,function(im){
+        if(isPlanet) return;
         item._img=im;
         item._hero=drawCardHero(item,im);
         try{ e.billboard.image=drawPhotoThumb(item,im); }catch(err){}
@@ -1584,6 +1889,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!city)return;
     var found=CARD_ITEMS.find(function(it){ return it.zh===city; });
     if(found){
+      if(found.planet){ toast('✦ 星球卡已显示在地球周围太空中'); return; }
       if(!cardMatchesScope(found)) setCnScope('all',false);
       if(!layers.cards){ layers.cards=true; var cb=document.getElementById('cardsBtn'); if(cb)cb.classList.add('on'); applyLayerVisibility(); }
       select('card',found.id);
@@ -1853,14 +2159,27 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       handler.setInputAction(function(){ userDragging = false; pauseUntil = performance.now() + 1100; }, Cesium.ScreenSpaceEventType.LEFT_UP);
       handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_CLICK);
       handler.setInputAction(function(movement){
-        var pick = viewer.scene.pick(movement.position);
-        var eid = pick && pick.id && pick.id.id;
+        var ids=[];
+        try{
+          var picks=viewer.scene.drillPick(movement.position,14)||[];
+          picks.forEach(function(p){ if(p&&p.id&&typeof p.id.id==='string') ids.push(p.id.id); });
+        }catch(e){}
+        if(!ids.length){
+          var pick=viewer.scene.pick(movement.position);
+          if(pick&&pick.id&&typeof pick.id.id==='string') ids.push(pick.id.id);
+        }
+        /* 卡片优先于同位置的气象点，避免点击堆叠卡片被天气标记抢走 */
+        var eid=null;
+        for(var i=0;i<ids.length;i++){ if(ids[i].indexOf('card:')===0||ids[i].indexOf('cardcluster:')===0){ eid=ids[i]; break; } }
+        if(!eid){ for(var j=0;j<ids.length;j++){ if(ids[j].indexOf('plane:')===0||ids[j].indexOf('weather:')===0){ eid=ids[j]; break; } } }
+        if(!eid) eid=ids[0]||null;
+        if(CARD_FAN_OPEN_KEY && !(eid && eid.indexOf('card:')===0)) collapseCardFan(true);
         if (typeof eid === 'string' && eid.indexOf('plane:')===0){
           select('flight', eid.slice(6));
         } else if (typeof eid === 'string' && eid.indexOf('weather:')===0){
           select('weather', eid.slice(8));
         } else if (typeof eid === 'string' && eid.indexOf('card:')===0){
-          select('card', eid.slice(5));
+          handleCardClick(eid.slice(5));
         } else if (typeof eid === 'string' && eid.indexOf('cardcluster:')===0){
           zoomIntoCluster(CARD_CLUSTER_INFO[eid]);
         }
@@ -1882,8 +2201,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         } else if (typeof eid === 'string' && eid.indexOf('card:')===0){
           var cd = findObj('card', eid.slice(5));
           if (cd){
+            var tipSub = cd.planet ? '已收录星球卡 · 点击查看大图' : (cd._count>1 && cd._anchor===cd.key ? '已收录城市卡 ×'+cd._count+' · 点击展开堆叠' : '已收录城市卡 · 点击查看大图');
             gtip.innerHTML = '<b>▣ '+esc(cd.zh)+' '+esc(cd.no)+'</b> · '+esc(cd.country)+
-              '<small>已收录城市卡 · 点击查看大图</small>';
+              '<small>'+tipSub+'</small>';
             gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
             gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
             gtip.classList.add('show');
@@ -2059,6 +2379,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     toast(showNebulaBg ? '已开启深空星云背景' : '已隐藏星云背景');
   });
   document.getElementById('cardsBtn').addEventListener('click',function(){
+    if(typeof collapseCardFan==='function') collapseCardFan(true);
     layers.cards = !layers.cards; this.classList.toggle('on',layers.cards);
     applyLayerVisibility();
     toast(layers.cards ? '已显示已收集城市卡（'+CARD_ITEMS.length+' 张）' : '已隐藏城市卡图层');
@@ -2068,6 +2389,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     else startRouteTour();
   });
   document.getElementById('resetBtn').addEventListener('click',function(){
+    if(typeof collapseCardFan==='function') collapseCardFan(true);
     if (viewer) viewer.camera.setView({
       destination: homeCamera(),
       orientation:{ heading:0, pitch:-Cesium.Math.PI_OVER_TWO, roll:0 }
@@ -2143,5 +2465,6 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   setInterval(refreshLive, 120000);
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>
