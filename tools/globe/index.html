@@ -136,6 +136,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .ctrl .ci{margin-right:4px;opacity:.9}
 .ctrl.sep{margin-left:6px;border-left:1px solid var(--line);padding-left:12px;border-top-left-radius:0;border-bottom-left-radius:0}
 
+/* 卡册主题筛选标签 */
+.themebar{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:6px;
+  padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(10,15,29,.86);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+.themebar[hidden]{display:none}
+.themebar::-webkit-scrollbar{display:none}
+.tchip{flex:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.03em;background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap}
+.tchip:hover{color:var(--text);border-color:rgba(103,232,249,.35)}
+.tchip.on{color:#e8f9ff;border-color:rgba(103,232,249,.55);background:rgba(103,232,249,.16);box-shadow:0 0 14px rgba(103,232,249,.12)}
+
 .toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-8px);z-index:40;
   padding:8px 16px;border-radius:999px;background:rgba(13,18,34,.95);border:1px solid rgba(103,232,249,.4);
   color:var(--cyan);font-family:var(--mono);font-size:11px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
@@ -165,6 +177,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .controls::-webkit-scrollbar{display:none}
   .ctrl{padding:6px 9px;font-size:9.5px}
   .ctrl.sep{margin-left:0;padding-left:9px;border-left:0}
+  .themebar{bottom:62px;padding:5px 6px;gap:5px}
+  .tchip{padding:4px 9px;font-size:9.5px}
   .toast{top:60px}
 }
 /* 手机竖屏：底部可上下拉动的信息抽屉 */
@@ -180,6 +194,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .wfilter{padding:6px 10px;gap:5px}
   .controls{bottom:calc(var(--drawer-h,44vh) + 8px);transition:bottom .28s cubic-bezier(.22,1,.36,1)}
   .controls.dragging{transition:none}
+  .themebar{bottom:calc(var(--drawer-h,44vh) + 58px);transition:bottom .28s cubic-bezier(.22,1,.36,1);max-width:calc(100vw - 16px)}
   .detail.city-open{left:10px;right:10px;top:54px;bottom:10px;width:auto;max-height:none;z-index:14}
   .detail.city-open img{height:132px}
   .toast{top:54px}
@@ -260,6 +275,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <button class="ctrl on sep" type="button" id="cardsBtn"><span class="ci" aria-hidden="true">▣</span>卡册</button>
   <button class="ctrl" type="button" id="routeBtn" title="播放已收集城市的足迹航线"><span class="ci" aria-hidden="true">⌁</span>足迹</button>
   <button class="ctrl" type="button" id="resetBtn"><span class="ci" aria-hidden="true">⌖</span>复位</button>
+</div>
+
+<div class="themebar" id="themeBar" hidden role="tablist" aria-label="卡册主题筛选">
+  <button class="tchip on" type="button" data-theme="all">✦ 全部</button>
+  <button class="tchip" type="button" data-theme="ancient">🏯 古都记忆</button>
+  <button class="tchip" type="button" data-theme="island">🏝 海岛假日</button>
+  <button class="tchip" type="button" data-theme="ice">❄ 冰雪极光</button>
+  <button class="tchip" type="button" data-theme="peak">⛰ 世界之巅</button>
+  <button class="tchip" type="button" data-theme="silk">🐫 丝路古道</button>
+  <button class="tchip" type="button" data-theme="cosmos">✦ 星辰大海</button>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -1199,7 +1224,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           horizontalOrigin:C.HorizontalOrigin.CENTER,
           verticalOrigin:C.VerticalOrigin.BOTTOM,
           pixelOffset:new C.Cartesian2(0,-2),
-          scaleByDistance:new C.NearFarScalar(200000,0.95,18000000,0.36),
+          scaleByDistance:new C.NearFarScalar(300000,0.78,18000000,0.27),
           distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
         }
       });
@@ -1208,12 +1233,70 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       entByLayer.cards.push(ce);
     }
   }
-  /* 按屏幕像素聚合：缩小时多张卡合并为数字气泡，放大后自动拆分为具体城市 */
+  /* 主题筛选：与抽卡页 THEMES 保持一致的匹配规则 */
+  var CARD_THEMES=[
+    {id:'ancient',match:function(c){return /(西安|洛阳|开封|南京|北京|京都|奈良|罗马|雅典|开罗|伊斯坦布尔|撒马尔罕|布哈拉|吴哥|蒲甘|马丘比丘|平遥|大理|丽江|拉萨|威尼斯|佛罗伦萨|布拉格|维也纳|巴黎|伦敦|东京|首尔|曼谷)/.test(c.zh);}},
+    {id:'island',match:function(c){return /(海岛|岛|湾|海滨|海滩|圣托里尼|马尔代夫|巴厘|冲绳|普吉|三亚|厦门|青岛|夏威夷|济州|长滩|大溪地|关岛|塞舌尔|毛里求斯|斐济|帕劳|坎昆|尼斯)/.test(c.zh);}},
+    {id:'ice',match:function(c){return /(冰岛|极光|冰川|雪|摩尔曼斯克|朗伊尔|雷克雅未克|特罗姆瑟|罗瓦涅米|努克|阿勒泰|哈尔滨|长白山|北海道|格陵兰|芬兰|挪威|瑞典)/.test(c.zh+c.country);}},
+    {id:'peak',match:function(c){return /(珠峰|珠穆朗玛|喜马拉雅|阿尔卑斯|马特洪|少女峰|富士山|乞力马扎罗|落基|安第斯|马丘比丘|乌尤尼|大峡谷|优胜美地|九寨|张家界|黄山|桂林|班夫|因特拉肯)/.test(c.zh);}},
+    {id:'silk',match:function(c){return /(西安|敦煌|喀什|吐鲁番|乌鲁木齐|兰州|银川|撒马尔罕|布哈拉|伊斯坦布尔|大马士革|巴格达|德黑兰|伊斯法罕|开罗|亚历山大|雅典|罗马|威尼斯|塔什干|阿拉木图|设拉子|安塔利亚|卡帕多奇亚)/.test(c.zh);}}
+  ];
+  var CARD_THEME='all';
+  function cardMatchesTheme(item,id){
+    if(!id||id==='all') return true;
+    if(id==='cosmos') return false;
+    var t=null;
+    for(var i=0;i<CARD_THEMES.length;i++){ if(CARD_THEMES[i].id===id){ t=CARD_THEMES[i]; break; } }
+    if(!t) return true;
+    try{ return t.match({zh:item.zh||'',country:item.country||''}); }catch(e){ return false; }
+  }
+  function themedCardCount(id){
+    if(id==='cosmos') return 0;
+    return CARD_ITEMS.filter(function(it){ return cardMatchesTheme(it,id); }).length;
+  }
+  function cardScaleAt(height,near,nearV,far,farV){
+    if(height<=near) return nearV;
+    if(height>=far) return farV;
+    return nearV+(farV-nearV)*(height-near)/(far-near);
+  }
+  /* 视角越远最多显示的张数越少，拉近后逐步放开，再配合像素避让避免重叠 */
+  function cardVisibleCap(height){
+    if(height>=18000000) return 14;
+    if(height>=9000000) return 24;
+    if(height>=4500000) return 38;
+    if(height>=2200000) return 64;
+    return Infinity;
+  }
+  var themeBarEl=document.getElementById('themeBar');
+  function syncThemeBar(){
+    if(themeBarEl){
+      themeBarEl.hidden=!layers.cards;
+      themeBarEl.querySelectorAll('.tchip').forEach(function(b){ b.classList.toggle('on', b.dataset.theme===CARD_THEME); });
+    }
+  }
+  function setCardTheme(id){
+    CARD_THEME=id||'all';
+    syncThemeBar();
+    if(CARD_THEME==='cosmos'){
+      toast('✦ 星辰大海为星球卡 · 请前往星系页探索');
+    } else {
+      var n=themedCardCount(CARD_THEME);
+      var label={all:'✦ 全部',ancient:'🏯 古都记忆',island:'🏝 海岛假日',ice:'❄ 冰雪极光',peak:'⛰ 世界之巅',silk:'🐫 丝路古道'}[CARD_THEME]||'✦ 全部';
+      toast(label+' · '+n+' 张城市卡');
+    }
+    updateCardClusters(true);
+  }
+  if(themeBarEl){
+    themeBarEl.querySelectorAll('.tchip').forEach(function(b){
+      b.addEventListener('click',function(){ setCardTheme(b.dataset.theme); });
+    });
+  }
+  /* 按屏幕像素聚合 + 像素避让：远处拥挤时只保留优先级高的卡片/聚合堆叠，拉近后自动显示更多 */
   var lastClusterAt=0;
   function updateCardClusters(force){
     if(!viewer) return;
     if(!layers.cards){
-      CARD_ENTS.forEach(function(r){ r.e.show=false; });
+      CARD_ENTS.forEach(function(r){ r.e.show=false; r.single=false; });
       CARD_CLUSTER_ENTS.forEach(function(ce){ ce.show=false; });
       return;
     }
@@ -1222,15 +1305,23 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     lastClusterAt=now;
     var C=Cesium, scene=viewer.scene, camera=viewer.camera;
     var w=scene.canvas.clientWidth||window.innerWidth, h=scene.canvas.clientHeight||window.innerHeight;
+    var carto=C.Cartographic.fromCartesian(camera.positionWC);
+    var height=carto?carto.height:8000000;
+    var sSingle=cardScaleAt(height,300000,0.72,18000000,0.22);
+    var sCluster=cardScaleAt(height,300000,0.78,18000000,0.27);
+    var sw=352*sSingle, sh=472*sSingle, cw=200*sCluster, ch=250*sCluster;
+    var TH=Math.max(26, sw*0.42);
     var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
     var pts=[];
     CARD_ENTS.forEach(function(rec){
+      rec.single=false;
+      if(!cardMatchesTheme(rec.item,CARD_THEME)) return;
       var pos=C.Cartesian3.fromDegrees(rec.item.lng,rec.item.lat,0);
       var win=null;
       try{ if(occluder.isPointVisible(pos)) win=C.SceneTransforms.worldToWindowCoordinates(scene,pos); }catch(e){}
-      if(win && win.x>-90 && win.x<w+90 && win.y>-90 && win.y<h+90) pts.push({rec:rec,x:win.x,y:win.y});
+      if(win && win.x>-160 && win.x<w+160 && win.y>-200 && win.y<h+160) pts.push({rec:rec,x:win.x,y:win.y});
     });
-    var TH=54, used=[], groups=[];
+    var used=[], groups=[];
     for(var i=0;i<pts.length;i++){
       if(used[i]) continue;
       used[i]=1;
@@ -1241,24 +1332,42 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }
       groups.push(g);
     }
-    CARD_ENTS.forEach(function(r){ r.single=false; });
     CARD_CLUSTER_INFO={};
-    var ci=0;
+    /* 建立候选标记，按优先级排序：选中卡 > 多张聚合堆叠 > 编号靠前的单卡 */
+    var markers=[];
     groups.forEach(function(g){
-      if(g.length===1){ g[0].rec.single=true; return; }
+      if(g.length===1){
+        var rec=g[0].rec, item=rec.item;
+        var no=parseInt(String(item.no||'').replace(/\D/g,''),10)||999;
+        var isSel=!!(selected && selected.type==='card' && selected.id===item.id);
+        markers.push({kind:'single',rec:rec,x:g[0].x,y:g[0].y,w:sw,h:sh,pri:(isSel?999999:(9999-no))+(item._count>1?500:0)});
+      } else {
+        var lng=0, lat=0, sx=0, sy=0;
+        g.forEach(function(p){ lng+=p.rec.item.lng; lat+=p.rec.item.lat; sx+=p.x; sy+=p.y; });
+        markers.push({kind:'cluster',recs:g.map(function(p){ return p.rec; }),n:g.length,
+          lng:lng/g.length,lat:lat/g.length,x:sx/g.length,y:sy/g.length,w:cw,h:ch,pri:20000+g.length*10});
+      }
+    });
+    markers.sort(function(a,b){ return b.pri-a.pri; });
+    var cap=cardVisibleCap(height), placed=[], ci=0, PAD=4;
+    markers.forEach(function(m){
+      if(placed.length>=cap) return;
+      var left=m.x-m.w*0.5, right=m.x+m.w*0.5, bottom=m.y-2, top=bottom-m.h;
+      for(var q=0;q<placed.length;q++){
+        var o=placed[q];
+        if(left<o.right+PAD && right>o.left-PAD && bottom>o.top-PAD && top<o.bottom+PAD) return;
+      }
+      placed.push({left:left,right:right,top:top,bottom:bottom});
+      if(m.kind==='single'){ m.rec.single=true; return; }
       ensureClusterEnt(ci);
       var ce=CARD_CLUSTER_ENTS[ci++];
-      var lng=0, lat=0;
-      g.forEach(function(p){ lng+=p.rec.item.lng; lat+=p.rec.item.lat; });
-      lng/=g.length; lat/=g.length;
-      var key=lng.toFixed(3)+','+lat.toFixed(3);
-      if(ce._ck!==key){ ce._ck=key; ce.position=C.Cartesian3.fromDegrees(lng,lat); }
-      var recs=g.map(function(p){ return p.rec; });
-      var loaded=0; recs.forEach(function(r){ if(r.item._img) loaded++; });
-      var sig=g.length+':'+loaded+':'+recs[0].item.key;
-      if(ce._sig!==sig){ ce._sig=sig; ce.billboard.image=drawStackThumb(recs); }
+      var key=m.lng.toFixed(3)+','+m.lat.toFixed(3);
+      if(ce._ck!==key){ ce._ck=key; ce.position=C.Cartesian3.fromDegrees(m.lng,m.lat); }
+      var loaded=0; m.recs.forEach(function(r){ if(r.item._img) loaded++; });
+      var sig=m.n+':'+loaded+':'+m.recs[0].item.key;
+      if(ce._sig!==sig){ ce._sig=sig; ce.billboard.image=drawStackThumb(m.recs); }
       ce.show=true;
-      CARD_CLUSTER_INFO[ce.id]={lng:lng,lat:lat,count:g.length};
+      CARD_CLUSTER_INFO[ce.id]={lng:m.lng,lat:m.lat,count:m.n};
     });
     for(var k=ci;k<CARD_CLUSTER_ENTS.length;k++){
       CARD_CLUSTER_ENTS[k].show=false;
@@ -1446,7 +1555,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           horizontalOrigin:C.HorizontalOrigin.CENTER,
           verticalOrigin:C.VerticalOrigin.BOTTOM,
           pixelOffset:new C.Cartesian2(0,-2),
-          scaleByDistance:new C.NearFarScalar(200000,0.95,18000000,0.32),
+          scaleByDistance:new C.NearFarScalar(300000,0.72,18000000,0.22),
           distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
         }
       });
@@ -1629,6 +1738,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       entByLayer[k].forEach(function(e){ e.show = layers[k]; });
     });
     if (typeof updateCardClusters === 'function') updateCardClusters(true);
+    if (typeof syncThemeBar === 'function') syncThemeBar();
     if (typeof updateWeatherVisibility === 'function') updateWeatherVisibility(true);
   }
   function satPosition(s, t){
