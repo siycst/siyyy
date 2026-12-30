@@ -443,6 +443,12 @@ body.modal-open{overflow:hidden}
 .poster-wrap img{display:block;max-width:min(620px,88vw);max-height:78vh;width:auto;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px #000}
 .poster-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .poster-wrap{width:100%}
+.poster-stage{position:relative;display:inline-block;max-width:100%;line-height:0}
+.poster-stage img{margin:0 auto}
+.poster-shuffle{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(6,10,24,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#e2e8f0;font:600 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;transition:.18s;box-shadow:0 8px 22px -10px #000}
+.poster-shuffle:hover{border-color:var(--cyan);color:#fff;background:rgba(8,16,36,.88)}
+.poster-shuffle:active{transform:scale(.95)}
+@media(max-width:640px){.poster-shuffle{top:8px;right:8px;padding:6px 10px;font-size:11px}}
 .pselect{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 4px}
 .pchip{cursor:pointer;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);font-family:var(--mono);font-size:10px;color:var(--muted);transition:.18s}
 .pchip:hover{color:#fff;border-color:rgba(103,232,249,.5)}
@@ -3413,7 +3419,15 @@ function rrPath(g,x,y,w,h,r){
   g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
   g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
 }
-function drawPoster(themeId){
+function shuffleBy(arr,rnd){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=a[i]; a[i]=a[j]; a[j]=tmp; }
+  return a;
+}
+var lastPosterKeys=[], lastPosterBatch=0;
+function drawPoster(themeId,opt){
+  opt=opt||{};
+  var batch=opt.batch||0, pinned=opt.pinned||null;
   var W=1080,H=1440;
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var g=cv.getContext('2d');
@@ -3422,7 +3436,7 @@ function drawPoster(themeId){
   var bg=g.createLinearGradient(0,0,W,H);
   bg.addColorStop(0,'#070c1e'); bg.addColorStop(.5,t?'#0c1730':'#0d1533'); bg.addColorStop(1,'#050712');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
-  var rnd=seeded('poster|'+(themeId||'all')+'|'+todayKey());
+  var rnd=seeded('poster|'+(themeId||'all')+'|'+todayKey()+'|b'+batch);
   for(var i=0;i<190;i++){
     var sx=rnd()*W, sy=rnd()*H, sr=rnd()*1.6+.3;
     g.fillStyle='rgba(210,228,255,'+(.15+rnd()*.6).toFixed(2)+')';
@@ -3441,15 +3455,30 @@ function drawPoster(themeId){
   var nOwn=ownedList.length;
   var pct=total?Math.round(nOwn/total*100):0;
   var lvW={C:1,U:2,R:3,RR:4,SR:5,HR:6,UR:7};
-  var tops=ownedList.slice().sort(function(a,b){
-    return ((lvW[b.level]||0)-(lvW[a.level]||0))||(starOf(b)-starOf(a));
-  }).slice(0,4);
-  /* 主题护照：已收录不足 4 张时，用该主题的高稀有度卡补足，保证画面与主题一致 */
-  if(t&&tops.length<4){
-    tops=tops.concat(pool.filter(function(c){ return tops.indexOf(c)<0; }).sort(function(a,b){
-      return ((lvW[b.level]||0)-(lvW[a.level]||0))||(a.no-b.no);
-    }).slice(0,4-tops.length));
+  function byRarity(a,b){ return ((lvW[b.level]||0)-(lvW[a.level]||0))||(starOf(b)-starOf(a)); }
+  var tops=[];
+  /* 分享链接带来的固定卡面：原样还原对方分享的那 4 张 */
+  if(pinned&&pinned.length){
+    pinned.forEach(function(k){
+      var pc=BY_KEY[k];
+      if(pc&&pool.indexOf(pc)>=0&&tops.indexOf(pc)<0&&tops.length<4)tops.push(pc);
+    });
   }
+  /* 换一批：从本人已收录的该主题卡池里随机抽 4 张，每批种子不同 */
+  if(!tops.length){
+    if(batch>0&&ownedList.length) tops=shuffleBy(ownedList,rnd).slice(0,4);
+    else tops=ownedList.slice().sort(byRarity).slice(0,4);
+  }
+  /* 不足 4 张时用卡池里的高稀有度卡补足，保证画面完整（未收录的会打上「未收录」标记） */
+  if(tops.length<4){
+    var rest=ownedList.filter(function(c){ return tops.indexOf(c)<0; }).sort(byRarity)
+      .concat(pool.filter(function(c){ return tops.indexOf(c)<0&&ownedList.indexOf(c)<0; }).sort(function(a,b){
+        return ((lvW[b.level]||0)-(lvW[a.level]||0))||(a.no-b.no);
+      }));
+    tops=tops.concat(rest.slice(0,4-tops.length));
+  }
+  lastPosterKeys=tops.map(function(c){ return c.key; });
+  lastPosterBatch=batch;
   /* 优先用已缓存的百度/国内真实卡图；尚未缓存的先触发拉取并短暂等待，失败才退回程序占位画 */
   var missing=tops.filter(function(c){ return !imgMap[c.key]||imgMap[c.key]==='0'; });
   missing.forEach(function(c){ requestRealImage(c); });
@@ -3818,19 +3847,9 @@ function drawShowcase(){
     return cv.toDataURL('image/png');
   });
 }
+function showcaseLink(){ return posterBaseUrl()+'?showcase=1'; }
 function shareShowcase(url){
-  try{
-    var bin=atob(url.split(',')[1]), bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    var file=new File([bytes],'siyyy-city-atlas-'+todayKey()+'.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:'世界城市巡礼 · siyyy.xyz',text:'把世界与星海，收进一册卡'}).catch(function(){});
-    }else if(navigator.share){
-      navigator.share({title:'世界城市巡礼 · siyyy.xyz',text:'把世界与星海，收进一册卡',url:'https://siyyy.xyz/tools/cards/'}).catch(function(){});
-    }else if(navigator.clipboard){
-      navigator.clipboard.writeText('https://siyyy.xyz/tools/cards/').then(function(){ toast('已复制页面链接，可保存图片一起分享'); },function(){ toast('可保存图片后分享'); });
-    }else toast('可保存图片后分享');
-  }catch(e){ toast('可保存图片后分享'); }
+  sharePosterFile(url,'siyyy-city-atlas-'+todayKey()+'.png','世界城市巡礼 · siyyy.xyz',showcaseLink());
 }
 function openShowcase(){
   var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
@@ -3845,10 +3864,12 @@ function openShowcase(){
       mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
         '<div class="poster-wrap"><img src="'+url+'" alt="世界城市巡礼分享海报">'+
         '<div class="poster-acts"><a class="abtn" download="siyyy-city-atlas-'+todayKey()+'.png" href="'+url+'">保存图片</a>'+
+        '<button class="abtn" type="button" id="showcaseCopy">复制链接</button>'+
         '<button class="abtn" type="button" id="showcaseShare">分享海报</button>'+
         '<button class="abtn" type="button" id="showcaseClose">关闭</button></div></div>';
       document.getElementById('mclose').onclick=closeModal;
       document.getElementById('showcaseClose').onclick=closeModal;
+      document.getElementById('showcaseCopy').onclick=function(){ sfx('click'); copyLinkText(showcaseLink(),'已复制分享链接，打开即可看到城市巡礼'); };
       document.getElementById('showcaseShare').onclick=function(){ sfx('click'); shareShowcase(url); };
     }).catch(function(){
       mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">生成失败，请稍后再试</div>';
@@ -3856,26 +3877,53 @@ function openShowcase(){
     });
   },40);
 }
-/* 把海报 dataURL 转成文件并调起系统分享，失败时退回复制链接 */
-function sharePosterFile(url, fname, title){
+function posterBaseUrl(){ return location.origin+location.pathname; }
+function posterLink(theme, batch, keys){
+  var u=posterBaseUrl()+'?passport='+encodeURIComponent(theme||'all');
+  if(batch)u+='&b='+batch;
+  if(keys&&keys.length)u+='&c='+encodeURIComponent(keys.join(','));
+  return u;
+}
+function fallbackCopy(text,okMsg){
+  try{
+    var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    var ok=document.execCommand&&document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast(ok?(okMsg||'已复制分享链接'):'复制失败，请手动复制浏览器地址');
+  }catch(e){ toast('复制失败，请手动复制浏览器地址'); }
+}
+function copyLinkText(text,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg||'已复制分享链接'); },function(){ fallbackCopy(text,okMsg); });
+  }else fallbackCopy(text,okMsg);
+}
+/* 把海报 dataURL 转成文件并调起系统分享；带上可传播的落地链接，降级为复制链接 */
+function sharePosterFile(url, fname, title, link){
   try{
     var bin=atob(url.split(',')[1]), bytes=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     var file=new File([bytes],fname,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:title,text:'把世界与星海，收进一册卡'}).catch(function(){});
+      var data={files:[file],title:title,text:'把世界与星海，收进一册卡'};
+      if(link)data.url=link;
+      navigator.share(data).catch(function(){});
     }else if(navigator.share){
-      navigator.share({title:title,text:'把世界与星海，收进一册卡',url:'https://siyyy.xyz/tools/cards/'}).catch(function(){});
-    }else if(navigator.clipboard){
-      navigator.clipboard.writeText('https://siyyy.xyz/tools/cards/').then(function(){ toast('已复制页面链接，可保存图片一起分享'); },function(){ toast('可保存图片后分享'); });
-    }else toast('可保存图片后分享');
+      navigator.share({title:title,text:'把世界与星海，收进一册卡',url:link||posterBaseUrl()}).catch(function(){});
+    }else if(link){
+      copyLinkText(link,'已复制分享链接，打开即可看到同款海报');
+    }else{
+      copyLinkText(posterBaseUrl(),'已复制页面链接，可保存图片一起分享');
+    }
   }catch(e){ toast('可保存图片后分享'); }
 }
 function sharePassport(url, themeId){
   var t=themeId?themeById(themeId):null;
-  sharePosterFile(url,'siyyy-passport-'+(themeId||'all')+'-'+todayKey()+'.png',(t?t.name+'护照':'世界收藏护照')+' · siyyy.xyz');
+  var link=posterLink(themeId||'',lastPosterBatch,lastPosterKeys);
+  sharePosterFile(url,'siyyy-passport-'+(themeId||'all')+'-'+todayKey()+'.png',(t?t.name+'护照':'世界收藏护照')+' · siyyy.xyz',link);
 }
-var posterTheme='';
+var posterTheme='', posterBatch=0, posterPinned=null;
 function posterChips(){
   return '<div class="pselect" id="pselect">'+
     '<button type="button" class="pchip'+(posterTheme?'':' on')+'" data-t="">✦ 全部</button>'+
@@ -3883,9 +3931,12 @@ function posterChips(){
       return '<button type="button" class="pchip'+(posterTheme===t.id?' on':'')+'" data-t="'+esc(t.id)+'" title="生成「'+esc(t.name)+'」主题护照">'+t.icon+' '+esc(t.name)+'</button>';
     }).join('')+'</div>';
 }
-function openPoster(themeId){
+function openPoster(themeId, opts){
+  opts=opts||{};
   var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
   posterTheme=themeId||'';
+  posterBatch=Math.max(0,parseInt(opts.batch,10)||0);
+  posterPinned=(opts.pinned&&opts.pinned.length)?opts.pinned.slice(0,4):null;
   mi.classList.add('poster-modal');
   m.classList.add('show');
   document.body.classList.add('modal-open');
@@ -3897,7 +3948,7 @@ function openPoster(themeId){
       b.onclick=function(){
         var id=b.getAttribute('data-t')||'';
         if(id===posterTheme)return;
-        posterTheme=id; sfx('click');
+        posterTheme=id; posterBatch=0; posterPinned=null; sfx('click');
         generate();
       };
     });
@@ -3912,18 +3963,31 @@ function openPoster(themeId){
     var my=++seq, theme=posterTheme;
     loading();
     setTimeout(function(){
-      var p; try{ p=drawPoster(theme); }catch(e){ p=Promise.reject(e); }
+      var p; try{ p=drawPoster(theme,{batch:posterBatch,pinned:posterPinned}); }catch(e){ p=Promise.reject(e); }
       p.then(function(url){
         if(my!==seq)return;
         var t=theme?themeById(theme):null;
         var label=t?(t.name+'护照'):'世界收藏护照';
         mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
-          '<div class="poster-wrap">'+posterChips()+'<img src="'+url+'" alt="'+esc(label)+'">'+
+          '<div class="poster-wrap">'+posterChips()+
+          '<div class="poster-stage"><img src="'+url+'" alt="'+esc(label)+'">'+
+          '<button class="poster-shuffle" type="button" id="posterShuffle" title="从已收录的卡牌里随机换 4 张"><span aria-hidden="true">🎲</span> 换一批</button></div>'+
           '<div class="poster-acts"><a class="abtn" download="siyyy-passport-'+(theme||'all')+'-'+todayKey()+'.png" href="'+url+'">保存图片</a>'+
+          '<button class="abtn" type="button" id="posterCopy">复制链接</button>'+
           '<button class="abtn" type="button" id="posterShare">分享海报</button>'+
           '<button class="abtn" type="button" id="posterClose">关闭</button></div></div>';
         bind();
         document.getElementById('posterClose').onclick=closeModal;
+        document.getElementById('posterShuffle').onclick=function(){
+          var pool=(theme?themeById(theme).cards:CARDS).filter(isOwned);
+          if(pool.length<2){ toast('已收录的卡牌不足 2 张，先去抽几张再来换一批'); return; }
+          posterBatch++; posterPinned=null; sfx('flip');
+          generate();
+        };
+        document.getElementById('posterCopy').onclick=function(){
+          sfx('click');
+          copyLinkText(posterLink(theme||'',lastPosterBatch,lastPosterKeys),'已复制分享链接，打开即可看到这张护照');
+        };
         document.getElementById('posterShare').onclick=function(){ sfx('click'); sharePassport(url,theme); };
       }).catch(function(){
         if(my!==seq)return;
@@ -4388,6 +4452,8 @@ var PT_TIERS=[
 function ptRankOf(level){ return ({C:0,U:0,R:1,RR:2,SR:3,HR:4,UR:5})[level]||0; }
 function burstParticles(isGold,level){
   var box=document.getElementById('particles');box.innerHTML='';
+  if(fxReduced())return;
+  var pk=Math.max(.18,fxCap*(fxLowPower?.65:1));
   var rank=Math.max(ptRankOf(level),isGold?5:0);
   var cfg=PT_TIERS[rank];
   var cols=isGold?['#fde047','#fbbf24','#fff7ed','#fef08a','#ffffff']:cfg.cols;
@@ -4398,7 +4464,8 @@ function burstParticles(isGold,level){
     ring.style.color=cols[r%cols.length];
     box.appendChild(ring);
   }
-  for(var i=0;i<cfg.n;i++){
+  var pn=Math.max(3,Math.round(cfg.n*pk));
+  for(var i=0;i<pn;i++){
     var p=document.createElement('i');p.className='pt';
     var a=Math.random()*6.283,d=cfg.min+Math.random()*(cfg.max-cfg.min);
     p.style.setProperty('--dx',Math.cos(a)*d+'px');
@@ -4407,7 +4474,7 @@ function burstParticles(isGold,level){
     p.style.animationDelay=(Math.random()*.14).toFixed(2)+'s';
     box.appendChild(p);
   }
-  for(var k=0;k<cfg.star;k++){
+  for(var k=0;k<Math.round(cfg.star*pk);k++){
     var st=document.createElement('i');st.className='pt star';
     var sa=Math.random()*6.283,sd=cfg.min*.85+Math.random()*(cfg.max-cfg.min)*.95;
     st.style.setProperty('--dx',Math.cos(sa)*sd+'px');
@@ -4417,7 +4484,7 @@ function burstParticles(isGold,level){
     st.style.width=st.style.height=(7+Math.random()*7).toFixed(1)+'px';
     box.appendChild(st);
   }
-  for(var q=0;q<cfg.streak;q++){
+  for(var q=0;q<Math.round(cfg.streak*pk);q++){
     var sk=document.createElement('i');sk.className='pt streak';
     var ka=Math.random()*6.283,kd=cfg.min+Math.random()*(cfg.max-cfg.min);
     sk.style.setProperty('--dx',Math.cos(ka)*kd+'px');
@@ -4521,11 +4588,20 @@ function updatePackProgress(){
 /* ===== 开包演出引擎：全屏粒子 / 光环 / 极光带 / 光泡 ===== */
 var fxCanvas=document.getElementById('fxCanvas'),fxCtx=(fxCanvas&&fxCanvas.getContext)?fxCanvas.getContext('2d'):null;
 var fxItems=[],fxRaf=0,fxLast=0,fxW=0,fxH=0,fxDpr=1;
+/* 性能自适应：低配机 / 小屏减少粒子与画布像素，运行中掉帧会自动再降一档 */
+var fxLowPower=false, fxCap=1, fxPerfLast=0, fxPerfAcc=0, fxPerfN=0;
+(function(){ try{
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ fxCap=.35; return; }
+  var cores=navigator.hardwareConcurrency||4, mem=navigator.deviceMemory||4;
+  if(mem<=2||cores<=2) fxCap=.45;
+  else if(window.innerWidth<=600||cores<=4||mem<=4) fxCap=.65;
+}catch(e){} })();
 var FX_TAU=Math.PI*2;
 function fxReduced(){ try{ return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function fxResize(){
   if(!fxCanvas)return;
-  fxDpr=Math.min(2,window.devicePixelRatio||1);
+  fxDpr=Math.min(fxLowPower?1.2:2,window.devicePixelRatio||1);
+  if(fxCap<1&&!fxLowPower)fxDpr=Math.min(fxDpr,1.5);
   fxW=window.innerWidth||document.documentElement.clientWidth||360;
   fxH=window.innerHeight||document.documentElement.clientHeight||640;
   fxCanvas.width=Math.max(1,Math.round(fxW*fxDpr));
@@ -4547,6 +4623,7 @@ function fxMote(c,x,y,r,color,alpha,star){
 function fxEmit(x,y,n,o){
   o=o||{};
   if(fxReduced())return;
+  n=Math.max(1,Math.round(n*(fxLowPower?fxCap*.7:fxCap)));
   var cols=o.colors||['#ffffff'];
   var ang=o.angle==null?-Math.PI/2:o.angle, spread=o.spread==null?Math.PI:o.spread;
   var sp=o.speed||[80,400], lf=o.life||[.5,1.2], sz=o.size||[1.5,4];
@@ -4557,7 +4634,8 @@ function fxEmit(x,y,n,o){
       age:-delay-Math.random()*.08,life:lf[0]+Math.random()*(lf[1]-lf[0]),size:sz[0]+Math.random()*(sz[1]-sz[0]),
       g:g,drag:drag,color:cols[(i+Math.floor(Math.random()*cols.length))%cols.length],star:Math.random()<.22,spin:Math.random()*FX_TAU});
   }
-  if(fxItems.length>560)fxItems.splice(0,fxItems.length-560);
+  var cap=fxLowPower?220:560;
+  if(fxItems.length>cap)fxItems.splice(0,fxItems.length-cap);
   fxStart();
 }
 function fxRing(x,y,color,radius,span,delay){
@@ -4571,6 +4649,7 @@ function fxRipples(x,y,colors,n,radius,span,gap){
 }
 function fxBubbles(x,y,n,o){
   o=o||{}; if(fxReduced())return;
+  n=Math.max(1,Math.round(n*(fxLowPower?fxCap*.6:fxCap)));
   var cols=o.colors||['#ffffff'], sx=o.spreadX==null?60:o.spreadX, sy=o.spreadY==null?16:o.spreadY;
   var sz=o.size||[3,10], rise=o.rise||[30,90], lf=o.life||[1.8,3.2];
   for(var i=0;i<n;i++){
@@ -4582,13 +4661,15 @@ function fxBubbles(x,y,n,o){
   fxStart();
 }
 function fxBand(colors,o){
-  o=o||{}; if(fxReduced())return;
+  o=o||{}; if(fxReduced()||fxLowPower)return;
   fxItems.push({k:'w',colors:colors,age:-(o.delay||0),dur:o.duration||1.6,thick:o.thick||.5,amp:o.amp||16,alpha:o.alpha||.8,phase:Math.random()*FX_TAU});
   if(fxItems.length>620)fxItems.splice(0,fxItems.length-620);
   fxStart();
 }
 function fxTick(now){
   fxRaf=0; if(!fxCtx)return;
+  if(fxPerfLast){ var fdf=now-fxPerfLast; if(fdf>0&&fdf<250){ fxPerfAcc+=fdf; fxPerfN++; } }
+  fxPerfLast=now;
   var ageDt=Math.max(0,(now-fxLast)/1000), dt=Math.min(.05,ageDt); fxLast=now;
   var w=fxW,h=fxH,t=now/1000,c=fxCtx,keep=[],i,it;
   c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,fxCanvas.width,fxCanvas.height); c.setTransform(fxDpr,0,0,fxDpr,0,0);
@@ -4634,6 +4715,10 @@ function fxTick(now){
     }
   }
   fxItems=keep; c.globalAlpha=1;
+  if(fxPerfN>=18){
+    var favg=fxPerfAcc/fxPerfN; fxPerfAcc=0; fxPerfN=0;
+    if(favg>30&&!fxLowPower){ fxLowPower=true; fxCap=Math.min(fxCap,.55); fxResize(); }
+  }
   if(fxItems.length)fxRaf=requestAnimationFrame(fxTick);
   else{ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,fxCanvas.width,fxCanvas.height); }
 }
@@ -5478,6 +5563,10 @@ function pack3dFrame(now){
   PACK3D.raf=0;
   if(!PACK3D.ok)return;
   if(!stage.classList.contains('mode-pack')||document.hidden)return;
+  if((fxLowPower||window.innerWidth<=600)&&PACK3D.lastDraw&&now-PACK3D.lastDraw<32){
+    PACK3D.raf=requestAnimationFrame(pack3dFrame); return;
+  }
+  PACK3D.lastDraw=now;
   try{ drawPack3d(now); }catch(err){}
   PACK3D.raf=requestAnimationFrame(pack3dFrame);
 }
@@ -5506,7 +5595,7 @@ function pack3dReset(){ PACK3D.tear=0; PACK3D.flyStart=0; PACK3D.face=0; PACK3D.
 function drawPack3d(now){
   var c=PACK3D.canvas,gl=PACK3D.gl,u=PACK3D.u;
   if(!c||!gl)return;
-  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var dpr=Math.min(window.devicePixelRatio||1,(fxLowPower||window.innerWidth<=600)?1.5:2);
   var w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
   if(w&&h&&(c.width!==w||c.height!==h)){c.width=w;c.height=h;}
   if(!c.width||!c.height)return;
@@ -6512,6 +6601,22 @@ updateStateUI();
 renderPending();
 setInterval(updateStateUI,500);
 setView(location.hash.slice(1)||'draw',true);
+/* 可传播分享链接：?passport=主题&b=批次&c=卡面keys 或 ?showcase=1 */
+(function openSharedLink(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var pid=q.get('passport');
+    if(pid){
+      var tid=pid==='all'?'':pid;
+      if(tid&&!themeById(tid))tid='';
+      var b=Math.max(0,parseInt(q.get('b')||'0',10)||0);
+      var keys=(q.get('c')||'').split(',').filter(function(k){ return !!k; }).slice(0,4);
+      openPoster(tid,{batch:b,pinned:keys});
+    }else if(q.get('showcase')==='1'){
+      openShowcase();
+    }
+  }catch(e){}
+})();
 })();
 </script>
 </body>
