@@ -2499,5 +2499,6 @@ setInterval(updateDustUI,1000);
 updateObserverUI(); syncSfxBtn(); updateDustUI(); requestAnimationFrame(frame);
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>
