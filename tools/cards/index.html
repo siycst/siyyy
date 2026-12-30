@@ -364,8 +364,9 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .dex .pcard-inner::after{content:"";position:absolute;inset:0;z-index:6;border-radius:13px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.26),transparent 62%)}
 .dex .pcard:hover .pcard-inner::after{opacity:1}
 .synthbox{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.06);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-.poster-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:94vw;margin:0 auto}
-.poster-wrap img{max-width:min(460px,86vw);max-height:68vh;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px #000}
+.modal-inner.poster-modal{display:block;max-width:min(720px,94vw);padding:18px}
+.poster-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%;margin:0 auto}
+.poster-wrap img{display:block;max-width:min(620px,88vw);max-height:78vh;width:auto;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px #000}
 .poster-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .poster-load{font-family:var(--mono);font-size:12px;color:var(--muted);padding:40px 10px}
 @media(max-width:620px){
@@ -2668,11 +2669,22 @@ function checkThemes(){
 /* ---- 收藏护照长图 ---- */
 function loadImageEl(src){
   return new Promise(function(resolve){
-    var im=new Image();
-    im.onload=function(){ resolve(im); };
-    im.onerror=function(){ resolve(null); };
+    var im=new Image(), done=false;
+    var t=setTimeout(function(){ if(!done){ done=true; resolve(null); } },8000);
+    function finish(ok){ if(done)return; done=true; clearTimeout(t); resolve(ok?im:null); }
+    im.onload=function(){ finish(true); };
+    im.onerror=function(){ finish(false); };
+    /* 跨域图片需声明 anonymous 才能绘制进 canvas 并导出，否则画布会被污染 */
+    if(/^https?:\/\//i.test(src)) im.crossOrigin='anonymous';
     im.src=src;
   });
+}
+function drawCoverImg(g,im,x,y,w,h){
+  var iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
+  if(!iw||!ih)return;
+  /* 等比居中裁剪，避免把横图硬塞进竖框造成压缩变形 */
+  var s=Math.max(w/iw,h/ih), sw=w/s, sh=h/s;
+  g.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);
 }
 function rrPath(g,x,y,w,h,r){
   g.beginPath();
@@ -2689,31 +2701,45 @@ function drawPoster(){
   bg.addColorStop(0,'#070c1e'); bg.addColorStop(.5,'#0d1533'); bg.addColorStop(1,'#050712');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
   var rnd=seeded('poster|'+todayKey());
-  for(var i=0;i<170;i++){
+  for(var i=0;i<190;i++){
     var sx=rnd()*W, sy=rnd()*H, sr=rnd()*1.6+.3;
     g.fillStyle='rgba(210,228,255,'+(.15+rnd()*.6).toFixed(2)+')';
     g.beginPath(); g.arc(sx,sy,sr,0,6.283); g.fill();
   }
-  var glow=g.createRadialGradient(540,430,20,540,430,520);
-  glow.addColorStop(0,'rgba(103,232,249,.16)'); glow.addColorStop(1,'rgba(103,232,249,0)');
+  var glow=g.createRadialGradient(540,420,20,540,420,540);
+  glow.addColorStop(0,'rgba(103,232,249,.15)'); glow.addColorStop(1,'rgba(103,232,249,0)');
   g.fillStyle=glow; g.fillRect(0,0,W,900);
+  g.fillStyle='rgba(103,232,249,.42)'; g.fillRect(70,44,110,2); g.fillRect(900,44,110,2);
   var ownedList=CARDS.filter(isOwned), total=CARDS.length;
   var lvW={C:1,U:2,R:3,RR:4,SR:5,HR:6,UR:7};
   var tops=ownedList.slice().sort(function(a,b){
-    return ((lvW[b.level]||0)-lvW[a.level]||0)||((starOf(b)-starOf(a))||0);
+    return ((lvW[b.level]||0)-(lvW[a.level]||0))||(starOf(b)-starOf(a));
   }).slice(0,4);
-  return Promise.all(tops.map(function(c){ return loadImageEl(makeCardArt(c)); })).then(function(imgs){
+  /* 优先用已缓存的百度/国内真实卡图；尚未缓存的先触发拉取并短暂等待，失败才退回程序占位画 */
+  var missing=tops.filter(function(c){ return !imgMap[c.key]||imgMap[c.key]==='0'; });
+  missing.forEach(function(c){ requestRealImage(c); });
+  var pre=missing.length?new Promise(function(r){ setTimeout(r,2400); }):Promise.resolve();
+  return pre.then(function(){
+    return Promise.all(tops.map(function(c){
+      var u=(imgMap[c.key]&&imgMap[c.key]!=='0')?imgMap[c.key]:'';
+      return (u?loadImageEl(u):Promise.resolve(null)).then(function(im){
+        return im || loadImageEl(makeCardArt(c));
+      });
+    }));
+  }).then(function(imgs){
     /* 页眉 */
     g.textAlign='center'; g.fillStyle='#67e8f9';
-    g.font='600 18px "Courier New",monospace';
-    g.fillText('SIYYY.XYZ  ·  COLLECTION PASSPORT',540,78);
-    g.fillStyle='#ffffff'; g.font='800 58px "PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText('世界收藏护照',540,148);
-    g.fillStyle='rgba(203,213,240,.78)'; g.font='500 18px "Courier New",monospace';
-    g.fillText('NO. S-'+pad(ownedList.length,4)+'  ·  '+todayKey(),540,190);
+    g.font='600 17px "Courier New",monospace';
+    g.fillText('SIYYY.XYZ  ·  COLLECTION PASSPORT',540,80);
+    g.fillStyle='#ffffff'; g.font='800 60px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('世界收藏护照',540,152);
+    g.fillStyle='rgba(203,213,240,.78)'; g.font='500 17px "Courier New",monospace';
+    g.fillText('NO. S-'+pad(ownedList.length,4)+'  ·  '+todayKey(),540,194);
 
     /* 足迹地球 */
-    var cx=540, cy=500, R=236;
+    var cx=540, cy=460, R=214;
+    g.strokeStyle='rgba(167,139,250,.18)'; g.lineWidth=1;
+    g.beginPath(); g.arc(cx,cy,R+18,0,6.283); g.stroke();
     var og=g.createRadialGradient(cx-80,cy-90,20,cx,cy,R*1.15);
     og.addColorStop(0,'rgba(35,68,130,.95)'); og.addColorStop(.65,'rgba(10,24,58,.96)'); og.addColorStop(1,'rgba(3,8,22,.98)');
     g.save(); g.beginPath(); g.arc(cx,cy,R,0,6.283); g.clip();
@@ -2729,7 +2755,6 @@ function drawPoster(){
     }
     /* 已收集城市点（正射投影，视点东经 105°、北纬 22°） */
     var lon0=105*Math.PI/180, lat0=22*Math.PI/180;
-    var pts=0;
     ownedList.forEach(function(c){
       if(c.kind!=='city')return;
       var co=CARD_COORDS[c.zh]; if(!co)return;
@@ -2743,7 +2768,6 @@ function drawPoster(){
       pg.addColorStop(0,'rgba(253,224,71,.95)'); pg.addColorStop(.4,'rgba(103,232,249,.55)'); pg.addColorStop(1,'rgba(103,232,249,0)');
       g.fillStyle=pg; g.beginPath(); g.arc(px,py,9,0,6.283); g.fill();
       g.fillStyle='#fff'; g.beginPath(); g.arc(px,py,2.2,0,6.283); g.fill();
-      pts++;
     });
     g.restore();
     g.strokeStyle='rgba(167,139,250,.55)'; g.lineWidth=2;
@@ -2760,45 +2784,58 @@ function drawPoster(){
       ['主题', THEMES.filter(function(t){return exdata.themes[t.id];}).length+' / '+THEMES.length]
     ];
     stats.forEach(function(s,i){
-      var bx=70+i*238, by=856, bw=220, bh=82;
-      g.fillStyle='rgba(255,255,255,.045)'; rrPath(g,bx,by,bw,bh,14); g.fill();
+      var bx=73+i*238, by=748, bw=220, bh=80;
+      g.fillStyle='rgba(255,255,255,.05)'; rrPath(g,bx,by,bw,bh,14); g.fill();
       g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1; rrPath(g,bx,by,bw,bh,14); g.stroke();
-      g.fillStyle='rgba(203,213,240,.62)'; g.font='500 13px "Courier New",monospace'; g.fillText(s[0],bx+16,by+28);
-      g.fillStyle='#fff'; g.font='700 25px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(s[1],bx+16,by+64);
+      g.fillStyle='rgba(203,213,240,.62)'; g.font='500 13px "Courier New",monospace'; g.fillText(s[0],bx+16,by+27);
+      g.fillStyle='#fff'; g.font='700 25px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(s[1],bx+16,by+62);
     });
 
-    /* 高光卡片 */
-    var cw=206, ch=288, gap=24, totalW=tops.length*cw+(tops.length-1)*gap;
-    var startX=(W-totalW)/2, cy2=980;
+    /* 高光卡片：竖版卡牌比例 + 等比裁剪真实图片，不压缩变形 */
+    g.fillStyle='rgba(103,232,249,.72)'; g.font='600 14px "Courier New",monospace';
+    g.fillText('TOP COLLECTION · 高光收藏',66,878);
+    var cw=222, ch=310, gap=20, totalW=tops.length*cw+(tops.length-1)*gap;
+    var startX=(W-totalW)/2, cy2=900;
     tops.forEach(function(c,idx){
-      var x=startX+idx*(cw+gap), y=cy2;
-      if(imgs[idx]){
-        g.save(); rrPath(g,x,y,cw,234,12); g.clip();
-        g.drawImage(imgs[idx],x,y,cw,234);
-        g.restore();
-      }else{
-        g.fillStyle='rgba(255,255,255,.05)'; rrPath(g,x,y,cw,234,12); g.fill();
-      }
-      g.strokeStyle=c.level==='UR'||c.level==='HR'?'rgba(253,224,71,.7)':'rgba(103,232,249,.4)';
-      g.lineWidth=2; rrPath(g,x,y,cw,234,12); g.stroke();
-      g.textAlign='center';
-      g.fillStyle='#fff'; g.font='700 20px "PingFang SC","Microsoft YaHei",sans-serif';
-      g.fillText(c.zh.length>8?c.zh.slice(0,8)+'…':c.zh,x+cw/2,y+260);
-      g.fillStyle=c.level==='UR'||c.level==='HR'?'#fde68a':'#67e8f9';
+      var x=startX+idx*(cw+gap), y=cy2, hi=c.level==='UR'||c.level==='HR';
+      g.save(); rrPath(g,x,y,cw,ch,14); g.clip();
+      g.fillStyle='rgba(255,255,255,.06)'; g.fillRect(x,y,cw,ch);
+      if(imgs[idx]) drawCoverImg(g,imgs[idx],x,y,cw,ch);
+      /* 底部渐变遮罩，让卡名与稀有度清晰可读 */
+      var scrim=g.createLinearGradient(0,y+ch*.42,0,y+ch);
+      scrim.addColorStop(0,'rgba(4,7,16,0)'); scrim.addColorStop(.55,'rgba(4,7,16,.72)'); scrim.addColorStop(1,'rgba(4,7,16,.97)');
+      g.fillStyle=scrim; g.fillRect(x,y+ch*.42,cw,ch*.58);
+      /* 左上角稀有度徽章 */
+      g.fillStyle=hi?'rgba(251,191,36,.92)':'rgba(103,232,249,.9)';
+      rrPath(g,x+12,y+12,52,28,7); g.fill();
+      g.textAlign='center'; g.fillStyle='#06101e';
+      g.font='800 15px "Courier New",monospace'; g.fillText(c.level,x+38,y+31);
+      /* 卡名与编号 */
+      g.textAlign='center'; g.fillStyle='#fff';
+      g.font='700 22px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText(c.zh.length>8?c.zh.slice(0,8)+'…':c.zh,x+cw/2,y+ch-52);
+      g.fillStyle=hi?'#fde68a':'#a5f3fc';
       g.font='600 13px "Courier New",monospace';
-      g.fillText(c.level+' · No.'+pad(c.no,3)+(starOf(c)?' · '+'★'.repeat(starOf(c)):''),x+cw/2,y+282);
+      g.fillText('No.'+pad(c.no,3)+(starOf(c)?' · '+'★'.repeat(starOf(c)):''),x+cw/2,y+ch-24);
+      g.restore();
+      g.strokeStyle=hi?'rgba(253,224,71,.75)':'rgba(103,232,249,.45)';
+      g.lineWidth=2; rrPath(g,x,y,cw,ch,14); g.stroke();
     });
+    /* 称号与落款 */
     g.textAlign='center';
     var ts=earnedTitles();
-    g.fillStyle='rgba(253,224,71,.85)'; g.font='500 16px "PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText(ts.length?('称号：'+ts.join(' · ')):'称号：继续抽卡，解锁主题套装称号',540,1340);
+    g.fillStyle='rgba(253,224,71,.9)'; g.font='600 17px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(ts.length?('称号：'+ts.join(' · ')):'称号：继续抽卡，解锁主题套装称号',540,1286);
+    g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(70,1322); g.lineTo(1010,1322); g.stroke();
     g.fillStyle='rgba(203,213,240,.55)'; g.font='500 14px "Courier New",monospace';
-    g.fillText('把世界与星海，收进一册卡 · siyyy.xyz',540,1388);
+    g.fillText('把世界与星海，收进一册卡 · siyyy.xyz',540,1370);
     return cv.toDataURL('image/png');
   });
 }
 function openPoster(){
   var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
+  mi.classList.add('poster-modal');
   mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">正在生成收藏护照…</div>';
   m.classList.add('show');
   document.getElementById('mclose').onclick=closeModal;
@@ -3205,20 +3242,32 @@ function resumeAutoOpen(){
   autoOpenNext();
   return true;
 }
-/* 点击下方卡包即选为当前待开卡包，上方大卡背播放切换特效并同步该包背面状态 */
+/* 点击下方卡包即选为当前待开卡包，上方翻回卡背并同步该包背面状态、播放切换特效 */
 function selectPack(start){
   if(start==null||start==='')return;
   start=Number(start);
   if(isNaN(start)||activePackStart===start)return;
   autoOpenLeft=0; autoPaused=false;
   activePackStart=start;
-  renderPending(); updateStateUI();
+  /* 若上次已翻开卡面，先清掉正面与开卡特效，让上方明确回到新卡包的背面 */
+  clearTimeout(flipTimer);
+  flipBusy=false;
+  flip.classList.remove('flipping','charge');
+  stage.classList.remove('hit');
+  nextHit.hidden=true;
+  front.innerHTML='';
+  syncStageBack();
   var back=document.getElementById('cardBack');
   if(back){
     back.classList.remove('swap'); void back.offsetWidth; back.classList.add('swap');
     clearTimeout(selectPack._t);
     selectPack._t=setTimeout(function(){back.classList.remove('swap');},600);
   }
+  var p=currentPack();
+  resultLine.innerHTML=p?('已选 <b>'+esc(pendingPackName(p.it))+(p.packTotal>1?' 第'+p.packNo+'包':'')+'</b> · '+p.count+' 张 · 点击卡面开卡'):'点击卡面开卡';
+  sfx('click'); vib(10);
+  renderPending(); updateStateUI();
+  try{ stage.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
 }
 /* 上方大卡背同步当前选中的待开卡包：颜色、徽记、标签与该卡包背面一致 */
 function syncStageBack(){
@@ -3401,6 +3450,7 @@ document.getElementById('dexSearch').addEventListener('input',function(){query=t
 
 var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
 function openModal(c){
+  modalInner.classList.remove('poster-modal');
   requestRealImage(c);
   var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':'CITY CARD · 城市卡');
   var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c);
