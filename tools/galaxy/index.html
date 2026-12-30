@@ -464,6 +464,57 @@ var SOLAR_DATA = [
     '冥王星与最大卫星卡戎互相潮汐锁定，两者始终以同一面相对，宛如一对双矮行星共舞。']
 ];
 
+
+/* ===== 新增天体：伽利略卫星 / 土卫 / 矮行星 / 系外行星母恒星 / 触须星系 ===== */
+SOLAR_DATA.push(
+  ['io','木卫一','Io',14.05,-12.10,8.22e-5,5.0,'#f5d08a','moon','3,643 km','1.77 天',
+    '木星最内侧的伽利略卫星，四百多座活火山把表面染成硫磺色，是太阳系火山活动最剧烈的天体。',
+    '木卫一的火山羽流可喷射到 400 公里高空；它与木卫二、木卫三形成 1:2:4 的轨道共振。'],
+  ['europa','木卫二','Europa',14.08,-12.20,8.22e-5,5.2,'#bae6fd','moon','3,122 km','3.55 天',
+    '木星的第四大卫星，光滑冰壳下可能藏着比地球海洋还多的液态水，是寻找地外生命的头号候选。',
+    '哈勃望远镜曾观测到木卫二冰壳喷出的水汽羽流；表面裂纹被认为由潮汐力反复撕裂冰层形成。'],
+  ['ganymede','木卫三','Ganymede',13.95,-11.90,8.22e-5,4.6,'#b8b0a2','moon','5,268 km','7.15 天',
+    '太阳系最大的卫星，直径超过水星，也是唯一拥有自身磁场的卫星。',
+    '木卫三是唯一已知拥有磁层的卫星，其极光带在哈勃望远镜的紫外影像中清晰可见。'],
+  ['callisto','木卫四','Callisto',13.92,-12.30,8.22e-5,5.7,'#8b8178','moon','4,821 km','16.69 天',
+    '太阳系第三大卫星，表面布满四十亿年前的撞击坑，几乎没有地质活动。',
+    '木卫四位于木星强辐射带之外，被视为未来载人木星探测的理想基地候选。'],
+  ['titan','土卫六','Titan',17.55,-22.20,1.50e-4,8.4,'#f0a94b','moon','5,150 km','15.95 天',
+    '土星最大的卫星，也是太阳系唯一拥有浓密大气的卫星，橙色雾霾下流淌着液态甲烷的湖泊与河流。',
+    '惠更斯号探测器 2005 年在此着陆，是人类在外太阳系天体上的首次软着陆。'],
+  ['enceladus','土卫二','Enceladus',17.42,-22.30,1.50e-4,11.8,'#e0f2fe','moon','504 km','1.37 天',
+    '土星的小型冰卫星，南极裂缝持续喷出百公里高的水汽羽流，冰壳下藏着全球性咸水海洋。',
+    '卡西尼号穿过其羽流时探测到有机分子与氢气，为冰下海洋可能存在微生物提供了线索。'],
+  ['triton','海卫一','Triton',22.55,-8.10,4.76e-4,13.5,'#cbd5e1','moon','2,707 km','5.88 天（逆行）',
+    '海王星最大的卫星，沿逆行轨道公转，表面有氮气间歇泉与独特的「哈密瓜皮」地形。',
+    '旅行者 2 号 1989 年飞掠海王星时发现海卫一表面温度仅约 -235℃，是太阳系已知最冷的天体之一。'],
+  ['charon','冥卫一','Charon',19.05,-24.10,6.24e-4,15.5,'#9ca3af','moon','1,212 km','6.39 天',
+    '冥王星最大的卫星，直径约为冥王星的一半，两者互相潮汐锁定，像一对双星在深空共舞。',
+    '新视野号 2015 年飞掠时发现冥卫一北极有一片红褐色的托林物质，被称为「魔多斑」。'],
+  ['ceres','谷神星','Ceres',13.60,-2.50,4.40e-5,7.0,'#a8a29e','dwarf','939 km','4.6 年',
+    '小行星带中最大的天体，也是内太阳系唯一的矮行星，地下可能埋着冰与盐水。',
+    '黎明号发现谷神星表面亮斑是碳酸钠沉积物，暗示地下曾有含盐液体渗出。'],
+  ['vesta','灶神星','Vesta',13.20,-3.00,4.00e-5,6.5,'#b0a89b','dwarf','525 km','3.63 年',
+    '小行星带第二大天体，表面有巨大的撞击坑与玄武岩平原，曾被黎明号近距离拍摄。',
+    '灶神星南极的雷亚希尔维亚撞击坑直径约 500 公里，几乎与灶神星本身一样宽。']
+);
+STAR_DATA.push(
+  ['kepler452','开普勒-452','Kepler-452',19.733,44.278,1800,13.4,'G2V','天鹅座',5757,1.11,
+    '距离约 1800 光年的类太阳恒星，其宜居带内运行着被称为「地球 2.0」的 Kepler-452b。',
+    'Kepler-452b 的母恒星比太阳老约 15 亿年，若那里存在生命，可能已演化出更成熟的生态系统。'],
+  ['ross128','罗斯 128','Ross 128',11.796,0.804,11.0,11.13,'M4V','室女座',3192,0.196,
+    '距太阳仅约 11 光年的红矮星，2017 年在其附近发现温带岩质行星 Ross 128 b。',
+    'Ross 128 是离太阳最近的恒星之一，也是早期射电天文研究的重要目标。'],
+  ['gj1214','格利泽 1214','Gliese 1214',17.255,4.964,47.5,14.7,'M4.5V','蛇夫座',3026,0.216,
+    '距地球约 47.5 光年的红矮星，其行星 GJ 1214 b 被称为「水世界」。',
+    'GJ 1214 b 的半径约为地球的 2.7 倍、质量约为 8.2 倍，是研究超级地球大气的经典实验室。']
+);
+DSO_DATA.push(
+  ['ngc4038','触须星系','Antennae Galaxies (NGC 4038)',12.032,-18.868,45000000,10.9,'galaxy','乌鸦座',
+    '正在碰撞并合的星系对，两条被潮汐甩出的长「触须」由恒星与气体组成，是研究星系并合的经典样本。',
+    '碰撞始于约 6 亿年前，剧烈的恒星形成区像一串亮珠嵌在尘埃带里；约 10 亿年后两者将合成一个椭圆星系。']
+);
+
 /* ===== 工具函数 ===== */
 function raDecVec(raH, decD){
   var ra = raH * Math.PI / 12, dec = decD * Math.PI / 180;
@@ -553,7 +604,17 @@ var UR_MATCH={
   '太阳':['sun'],'水星':['mercury'],'金星':['venus'],'地球':['earth'],'月球':['moon'],'火星':['mars'],
   '木星':['jupiter'],'土星':['saturn'],'天王星':['uranus'],'海王星':['neptune'],'冥王星':['pluto'],
   '银河系':['milkyway'],'仙女座星系':['m31'],'三角座星系':['m33'],'大麦哲伦云':['lmc'],'小麦哲伦云':['smc'],
-  '涡状星系':['m51'],'波德星系':['m81'],'室女座 A':['m87'],'半人马座 A':['cenA'],'黑眼星系':['m64']
+  '涡状星系':['m51'],'波德星系':['m81'],'室女座 A':['m87'],'半人马座 A':['cenA'],'黑眼星系':['m64'],
+  /* 新增宇宙卡：卫星 / 矮行星 / 恒星 / 系外行星 / 星云星团 / 黑洞 / 星系 */
+  '木卫一':['io'],'木卫二':['europa'],'木卫三':['ganymede'],'木卫四':['callisto'],'土卫六':['titan'],
+  '土卫二':['enceladus'],'海卫一':['triton'],'冥卫一':['charon'],'谷神星':['ceres'],'灶神星':['vesta'],
+  '比邻星':['proxima'],'天狼星':['sirius'],'参宿四':['betelgeuse'],'织女星':['vega'],'北极星':['polaris'],'南门二':['rigilkent'],
+  'Kepler-452b':['kepler452'],'Ross 128b':['ross128'],'GJ 1214b':['gj1214'],'巨蟹座 55 e':['55cancri'],
+  '猎户座大星云':['m42'],'鹰状星云':['m16'],'蟹状星云':['m1'],'昴星团':['m45'],'半人马座 ω':['omegacen'],
+  '人马座 A*':['milkyway'],'M87 黑洞':['m87'],
+  '雪茄星系':['m82'],'草帽星系':['m104'],'风车星系':['m101'],'玉夫座星系':['ngc253'],'触须星系':['ngc4038'],
+  /* 星球卡补充对应 */
+  '月球':['moon'],'地球':['earth'],'太阳':['sun']
 };
 var ownedObjIds={}, UR_TARGET_COUNT=0;
 (function(){
@@ -938,6 +999,107 @@ function makeImage(o){
   IMG_CACHE[o.id]=url;
   return url;
 }
+
+/* ===== 真实形象：通过 Worker 维基图片接口拉取各天体真实照片，作为天幕贴图与详情/悬浮实拍图 ===== */
+var GS_API='https://api.siyyy.xyz';
+var GS_REAL_KEY='siyyy_galaxy_real_v1';
+var GS_WIKI={
+  sun:'Sun', mercury:'Mercury (planet)', venus:'Venus', earth:'Earth', moon:'Moon', mars:'Mars', jupiter:'Jupiter', saturn:'Saturn',
+  uranus:'Uranus', neptune:'Neptune', pluto:'Pluto',
+  io:'Io (moon)', europa:'Europa (moon)', ganymede:'Ganymede (moon)', callisto:'Callisto (moon)', titan:'Titan (moon)',
+  enceladus:'Enceladus', triton:'Triton (moon)', charon:'Charon (moon)', ceres:'Ceres (dwarf planet)', vesta:'4 Vesta',
+  rigilkent:'Alpha Centauri', proxima:'Proxima Centauri', gammacas:'Gamma Cassiopeiae', deltacyg:'Delta Cygni',
+  '55cancri':'55 Cancri', trappist1:'TRAPPIST-1', gliese581:'Gliese 581', kepler186:'Kepler-186', epseri:'Epsilon Eridani',
+  tauceti:'Tau Ceti', albireo:'Albireo', mizar:'Mizar', algol:'Algol', polaris:'Polaris', sirius:'Sirius', vega:'Vega',
+  betelgeuse:'Betelgeuse', antares:'Antares', spica:'Spica', deneb:'Deneb', altair:'Altair', arcturus:'Arcturus', capella:'Capella',
+  rigel:'Rigel', procyon:'Procyon', achernar:'Achernar', hadar:'Hadar', acrux:'Acrux', aldebaran:'Aldebaran', pollux:'Pollux',
+  fomalhaut:'Fomalhaut', regulus:'Regulus', canopus:'Canopus', castor:'Castor', mimosa:'Mimosa', gacrux:'Gacrux', shaula:'Shaula',
+  sargas:'Sargas', sadr:'Sadr', elnath:'Elnath', alphard:'Alphard', denebola:'Denebola', alhena:'Alhena', menkalinan:'Menkalinan',
+  epsaur:'Epsilon Aurigae', barnard:"Barnard's Star", alnitak:'Alnitak', alnilam:'Alnilam', mintaka:'Mintaka', bellatrix:'Bellatrix',
+  saiph:'Saiph', dubhe:'Dubhe', merak:'Merak', phecda:'Phecda', megrez:'Megrez', alioth:'Alioth', alkaid:'Alkaid',
+  caph:'Caph', schedar:'Schedar', ruchbah:'Ruchbah', segin:'Segin', adhafera:'Adhafera', algieba:'Algieba', rasalas:'Rasalas',
+  dCru:'Imai', dcru:'Imai', gienah:'Gienah', ain:'Ain', '55cancriA':'55 Cancri',
+  m31:'Andromeda Galaxy', m33:'Triangulum Galaxy', lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', milkyway:'Milky Way',
+  m51:'Whirlpool Galaxy', m104:'Sombrero Galaxy', m101:'Pinwheel Galaxy', cenA:'Centaurus A', m87:'Messier 87', m81:"Bode's Galaxy",
+  m82:'Cigar Galaxy', m64:'Black Eye Galaxy', ngc253:'Sculptor Galaxy', ngc1300:'NGC 1300', ngc4038:'Antennae Galaxies',
+  m42:'Orion Nebula', m45:'Pleiades', m1:'Crab Nebula', m16:'Eagle Nebula', m8:'Lagoon Nebula', m20:'Trifid Nebula',
+  m27:'Dumbbell Nebula', m57:'Ring Nebula', ic434:'Horsehead Nebula', ngc7293:'Helix Nebula', ngc6960:'Veil Nebula',
+  omegacen:'Omega Centauri', m13:'Messier 13', m3:'Messier 3', m44:'Beehive Cluster'
+};
+var gsReal={}, gsRealImg={}, gsSprite={}, gsRealTried={}, gsRealBusy=0, gsRealQueue=[];
+try{ gsReal=JSON.parse(localStorage.getItem(GS_REAL_KEY)||'{}')||{}; }catch(e){ gsReal={}; }
+function gsSaveReal(){ try{ localStorage.setItem(GS_REAL_KEY,JSON.stringify(gsReal)); }catch(e){} }
+function gsWikiTitle(o){ return GS_WIKI[o.id]||o.en||o.zh; }
+function gsRealUrl(o){ return (o&&gsReal[o.id]&&gsReal[o.id]!=='0')?gsReal[o.id]:''; }
+function gsRealSrc(o){ return gsRealUrl(o)||makeImage(o); }
+function gsReqReal(o,urgent){
+  if(!o||o.kind==='scene'||!o.id)return;
+  if(gsReal[o.id]||gsRealTried[o.id])return;
+  if(urgent){ if(gsRealQueue[0]!==o)gsRealQueue.unshift(o); }
+  else if(gsRealQueue.indexOf(o)<0)gsRealQueue.push(o);
+  gsPumpReal();
+}
+function gsPumpReal(){
+  while(gsRealBusy<3&&gsRealQueue.length){
+    var o=gsRealQueue.shift();
+    if(!o||gsReal[o.id]||gsRealTried[o.id])continue;
+    gsRealTried[o.id]=1; gsRealBusy++;
+    (function(obj){
+      fetch(GS_API+'/api/wikiimg?v=4&title='+encodeURIComponent(gsWikiTitle(obj)))
+        .then(function(r){ return r.ok?r.json():null; })
+        .then(function(j){
+          if(!j||!j.url){ return; }
+          gsReal[obj.id]=j.url; gsSaveReal();
+          var im=new Image();
+          im.onload=function(){ gsRealImg[obj.id]=im; gsMakeSprite(obj,im); gsRefreshImg(obj); };
+          im.src=j.url;
+        })
+        .catch(function(){})
+        .then(function(){ gsRealBusy--; gsPumpReal(); });
+    })(o);
+  }
+}
+function gsMakeSprite(o,im){
+  try{
+    var S=256,c=document.createElement('canvas'); c.width=c.height=S;
+    var g=c.getContext('2d'), iw=im.naturalWidth||im.width||S, ih=im.naturalHeight||im.height||S;
+    var sc=Math.max(S/iw,S/ih), dw=iw*sc, dh=ih*sc;
+    g.save();
+    if(o.kind==='solar'){ g.beginPath(); g.arc(S/2,S/2,S/2-3,0,6.283); g.clip(); }
+    else { g.beginPath(); g.ellipse(S/2,S/2,S/2-3,S/2-3,0,0,6.283); g.clip(); }
+    g.drawImage(im,(S-dw)/2,(S-dh)/2,dw,dh);
+    g.restore();
+    if(o.kind!=='solar'){
+      /* 深空天体：边缘羽化融入夜空 */
+      g.globalCompositeOperation='destination-in';
+      var gr=g.createRadialGradient(S/2,S/2,S*.12,S/2,S/2,S*.5);
+      gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.58,'rgba(0,0,0,.95)'); gr.addColorStop(.82,'rgba(0,0,0,.45)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=gr; g.fillRect(0,0,S,S);
+      g.globalCompositeOperation='source-over';
+    } else {
+      /* 行星：边缘压暗一点立体感 */
+      g.globalCompositeOperation='destination-in';
+      var gr2=g.createRadialGradient(S/2,S/2,S*.38,S/2,S/2,S*.5);
+      gr2.addColorStop(0,'rgba(0,0,0,1)'); gr2.addColorStop(1,'rgba(0,0,0,.82)');
+      g.fillStyle=gr2; g.fillRect(0,0,S,S);
+      g.globalCompositeOperation='source-over';
+    }
+    gsSprite[o.id]=c;
+  }catch(e){}
+}
+function gsRefreshImg(o){
+  if(hovered===o){ var h=document.getElementById('hcImg'); if(h)h.src=gsRealSrc(o); }
+  if(selected===o){ var d=document.querySelector('#detail img'); if(d)d.src=gsRealSrc(o); }
+}
+/* 初始：已缓存的真实图直接加载为贴图 */
+(function gsBootReal(){
+  OBJS.forEach(function(o){
+    var u=gsRealUrl(o); if(!u)return;
+    var im=new Image();
+    im.onload=function(){ gsRealImg[o.id]=im; gsMakeSprite(o,im); gsRefreshImg(o); };
+    im.src=u;
+  });
+})();
 
 /* ===== 状态与画布 ===== */
 var canvas=document.getElementById('sky'), ctx=canvas.getContext('2d');
@@ -1470,7 +1632,7 @@ function drawStations(){
 function objSize(o,pr){
   var base;
   if (o.kind==='solar'){
-    var m=({moon:9.5,sun:8.8,jupiter:5.6,venus:4.8,saturn:4.6,mars:3.6,uranus:3.4,neptune:3.3,mercury:2.8,pluto:2.2,earth:4.2})[o.id]||3;
+    var m=({moon:9.5,sun:8.8,jupiter:5.6,venus:4.8,saturn:4.6,mars:3.6,uranus:3.4,neptune:3.3,mercury:2.8,pluto:2.2,earth:4.2,io:2.5,europa:2.4,ganymede:2.6,callisto:2.5,titan:2.6,enceladus:2.0,triton:2.2,charon:1.9,ceres:1.7,vesta:1.5})[o.id]||3;
     base=m*Math.pow(52/(30+Math.max(2,pr.len)),.35)*(.7+zoom*.55);
   } else {
     base=o.kind==='star' ? Math.max(1.5,(5.2-o.mag)*.9) : Math.max(2.8,(9.5-(o.mag||5))*1.05);
@@ -1913,7 +2075,12 @@ function drawObject(o,pr){
     ctx.moveTo(pr.x,pr.y-sp); ctx.lineTo(pr.x,pr.y+sp); ctx.stroke(); ctx.restore();
   }
   ctx.globalAlpha=a;
-  if (o.kind==='solar'){
+  var _spr=gsSprite[o.id];
+  if (_spr && (o.kind==='solar'||o.kind==='galaxy'||o.kind==='deep')){
+    /* 真实照片贴图：行星圆盘 / 深空羽化圆形 */
+    var _r = o.kind==='solar' ? Math.max(size*1.85, 14) : Math.max(size*2.35, 13);
+    ctx.drawImage(_spr, pr.x-_r, pr.y-_r, _r*2, _r*2);
+  } else if (o.kind==='solar'){
     if (o.id==='saturn'){
       ctx.save(); ctx.translate(pr.x,pr.y); ctx.rotate(-.32);
       ctx.strokeStyle='rgba(243,217,164,.72)'; ctx.lineWidth=Math.max(1,size*.18);
@@ -2011,7 +2178,10 @@ function render(){
   drawGrid(); drawConstellations();
   projected=OBJS.filter(function(o){return o!==observer;}).map(function(o){ return {o:o,pr:project(o,b)}; });
   projected.sort(function(a,b2){ return b2.pr.len-a.pr.len; });
-  projected.forEach(function(it){ drawObject(it.o,it.pr); });
+  projected.forEach(function(it){
+    drawObject(it.o,it.pr);
+    if(it.pr.vis&&it.pr.f>0.05&&it.o.kind!=='scene'&&it.o.kind!=='star')gsReqReal(it.o,false);
+  });
   drawReticle(); drawStations(); drawOrientation(b); drawAnchorBody(); drawWarp();
   updateHud();
 }
@@ -2055,7 +2225,8 @@ function typeLabel(o){
 function showHover(o,x,y){
   if (hovered!==o){
     hovered=o;
-    document.getElementById('hcImg').src=makeImage(o);
+    document.getElementById('hcImg').src=gsRealSrc(o);
+    gsReqReal(o,true);
     document.getElementById('hcName').textContent=o.zh;
     document.getElementById('hcType').textContent=typeLabel(o);
     document.getElementById('hcEn').textContent=o.en;
@@ -2102,7 +2273,8 @@ function openDetail(o){
     (o.id==='earth'?'<button type="button" id="openGlobe">打开 3D 地球</button>':'')+
     (o===observer && observer.id!=='earth'?'<button type="button" id="backHome">返回地球</button>':'')+
     '<button type="button" id="dclose2">关闭</button>';
-  var html='<img src="'+makeImage(o)+'" alt="'+esc(o.zh)+'示意图">'+
+  gsReqReal(o,true);
+  var html='<img id="detailImg" src="'+gsRealSrc(o)+'" alt="'+esc(o.zh)+'真实照片">'+
     '<div class="dbody"><button class="dclose" type="button" id="dclose">✕</button>'+
     '<div class="kicker">'+kicker+'</div>'+
     '<div class="dtitle">'+esc(o.zh)+'</div><div class="den">'+esc(o.en)+'</div>'+
