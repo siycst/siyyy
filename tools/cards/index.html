@@ -790,7 +790,8 @@ body.modal-open{overflow:hidden}
 .pcard-back.has-mini::before,.pcard-back.has-mini::after{display:none}
 .pcard-back.has-mini .pb-emblem{display:none}
 .pcard-back .mini-pack{position:absolute;left:6%;top:2%;width:88%;height:auto;aspect-ratio:104/150;z-index:1;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
-.pcard-back.has-mini .pb-tag,.pcard-back.has-mini .pb-packno,.pcard-back.has-mini .pb-count,.pcard-back.has-mini .pb-active{z-index:2}
+.pcard-back.has-mini .pb-packno,.pcard-back.has-mini .pb-count,.pcard-back.has-mini .pb-active{z-index:2}
+.pcard-back.has-mini .pb-tag{display:none}
 /* 等级提升全屏字 + 经验气泡 */
 .lv-splash{position:fixed;left:50%;top:34%;z-index:68;transform:translate(-50%,-50%);pointer-events:none;font-family:var(--mono);font-weight:900;font-size:min(15vw,110px);letter-spacing:.04em;color:#fff;text-shadow:0 0 22px rgba(253,224,71,.95),0 0 60px rgba(251,191,36,.7),0 8px 26px rgba(0,0,0,.6);opacity:0}
 .lv-splash.go{animation:lvSplash 1.5s cubic-bezier(.2,.8,.2,1) both}
@@ -6746,20 +6747,82 @@ function miniPackSource(type){
 function paintMiniPack(canvas,type){
   canvas._mkType=type;
   var dpr=window.devicePixelRatio||1;
-  /* 超采样：即使在 1x 屏也按 2.5x 以上渲染，避免待开卡包/货架图标发虚 */
+  /* 超采样：1x 屏也按 2.5x 以上渲染；直接按逻辑尺寸 104x150 原生矢量绘制，避免大字降采样后发虚 */
   var scale=Math.min(4,Math.max(2.5,dpr*1.5));
   var cssW=canvas.clientWidth||canvas.parentElement&&canvas.parentElement.clientWidth||92;
-  var w=Math.max(160,Math.min(720,Math.round(cssW*scale))), h=Math.round(w*150/104);
+  var w=Math.max(180,Math.min(720,Math.round(cssW*scale))), h=Math.round(w*150/104);
   if(canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; }
   var x=canvas.getContext('2d'); if(!x)return;
   x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
   x.clearRect(0,0,w,h);
-  x.drawImage(miniPackSource(type),0,0,w,h);
-  /* 斜向高光 + 底部压暗，做出立体软袋感 */
-  var g=x.createLinearGradient(0,0,w,h);
-  g.addColorStop(0,'rgba(255,255,255,.22)'); g.addColorStop(.35,'rgba(255,255,255,0)');
-  g.addColorStop(.72,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.35)');
-  x.fillStyle=g; x.fillRect(0,0,w,h);
+  var info=miniPackInfo(type==='normal'?'':type), sk=pack3dSkin(type==='normal'?'':type);
+  var LW=104, LH=150;
+  x.setTransform(w/LW,0,0,h/LH,0,0);
+  var SANS='system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+  var MONO='ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace';
+  /* 圆角卡包底 */
+  x.save(); p3dRR(x,0,0,LW,LH,9); x.clip();
+  var g=x.createLinearGradient(0,0,LW*.72,LH);
+  g.addColorStop(0,sk.bg[0]); g.addColorStop(.52,sk.bg[1]); g.addColorStop(1,sk.bg[2]);
+  x.fillStyle=g; x.fillRect(0,0,LW,LH);
+  var rg=x.createRadialGradient(LW*.16,LH*.08,0,LW*.16,LH*.08,LW*.9);
+  rg.addColorStop(0,p3dRgba(sk.g1,.38)); rg.addColorStop(1,p3dRgba(sk.g1,0)); x.fillStyle=rg; x.fillRect(0,0,LW,LH);
+  rg=x.createRadialGradient(LW*.86,LH*.9,0,LW*.86,LH*.9,LW*.9);
+  rg.addColorStop(0,p3dRgba(sk.g2,.32)); rg.addColorStop(1,p3dRgba(sk.g2,0)); x.fillStyle=rg; x.fillRect(0,0,LW,LH);
+  /* 星点 */
+  var seed=7,i; for(i=0;i<type.length;i++)seed=(seed*131+type.charCodeAt(i))>>>0;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  for(i=0;i<26;i++){
+    var sx=rnd()*LW, sy=rnd()*LH, sr=.25+rnd()*.55;
+    x.fillStyle='rgba(255,255,255,'+(.12+rnd()*.42).toFixed(3)+')';
+    x.beginPath(); x.arc(sx,sy,sr,0,6.2832); x.fill();
+  }
+  /* 斜向高光 + 底部压暗 */
+  var hl=x.createLinearGradient(0,0,LW,LH);
+  hl.addColorStop(0,'rgba(255,255,255,.2)'); hl.addColorStop(.32,'rgba(255,255,255,0)');
+  hl.addColorStop(.72,'rgba(0,0,0,0)'); hl.addColorStop(1,'rgba(0,0,0,.34)');
+  x.fillStyle=hl; x.fillRect(0,0,LW,LH);
+  x.restore();
+  /* 双层描边 */
+  p3dRR(x,1.2,1.2,LW-2.4,LH-2.4,8); x.strokeStyle=p3dRgba(sk.line,.62); x.lineWidth=1.2; x.stroke();
+  p3dRR(x,4.2,4.2,LW-8.4,LH-8.4,6); x.strokeStyle=p3dRgba(sk.line,.26); x.lineWidth=.6; x.setLineDash([2.6,1.8]); x.stroke(); x.setLineDash([]);
+  /* 品牌 */
+  x.fillStyle=p3dRgba(sk.ink,.8); x.font='700 3.9px '+MONO; x.textBaseline='alphabetic';
+  p3dSpaced(x,'SIYYY.XYZ',LW/2,14.5,.55);
+  /* 中央徽章 */
+  var cy=59, cr=16.5;
+  x.save(); x.translate(LW/2,cy);
+  rg=x.createRadialGradient(0,0,cr*.15,0,0,cr*1.7);
+  rg.addColorStop(0,p3dRgba(sk.accent,.42)); rg.addColorStop(.6,p3dRgba(sk.accent2,.18)); rg.addColorStop(1,p3dRgba(sk.accent2,0));
+  x.fillStyle=rg; x.beginPath(); x.arc(0,0,cr*1.7,0,6.2832); x.fill();
+  x.fillStyle='rgba(5,10,26,.36)'; x.beginPath(); x.arc(0,0,cr,0,6.2832); x.fill();
+  x.strokeStyle=p3dRgba(sk.accent,.92); x.lineWidth=1.3; x.beginPath(); x.arc(0,0,cr,0,6.2832); x.stroke();
+  x.strokeStyle=p3dRgba(sk.accent,.42); x.lineWidth=.6; x.beginPath(); x.arc(0,0,cr-2.4,0,6.2832); x.stroke();
+  x.strokeStyle=p3dRgba(sk.accent,.55); x.lineWidth=1; x.setLineDash([1.6,2.2]); x.beginPath(); x.arc(0,0,cr+2.6,0,6.2832); x.stroke(); x.setLineDash([]);
+  x.fillStyle=sk.ink; x.font='700 19px '+SANS; x.textAlign='center'; x.textBaseline='middle';
+  x.shadowColor=p3dRgba(sk.accent,.95); x.shadowBlur=6;
+  x.fillText(info.glyph,0,1);
+  x.shadowBlur=0; x.shadowColor='transparent';
+  x.textBaseline='alphabetic';
+  x.restore();
+  /* 卡包名：按宽度自适应，保持大号清晰 */
+  var nm=String(info.name||'');
+  x.textAlign='center';
+  var ns=18; for(;ns>10;ns-=.6){ x.font='800 '+ns+'px '+SANS; if(x.measureText(nm).width<=LW-16)break; }
+  x.font='800 '+ns+'px '+SANS;
+  x.shadowColor='rgba(0,0,0,.5)'; x.shadowBlur=2.4; x.fillStyle=sk.ink;
+  x.fillText(nm,LW/2,96.5);
+  x.shadowBlur=0; x.shadowColor='transparent';
+  /* 副标题 */
+  x.fillStyle=p3dRgba(sk.sub,.95); x.font='700 4.4px '+MONO;
+  p3dSpaced(x,String(info.meta||''),LW/2,106.5,.45);
+  /* 底部分隔与数量 */
+  var lg=x.createLinearGradient(14,0,LW-14,0);
+  lg.addColorStop(0,p3dRgba(sk.line,0)); lg.addColorStop(.5,p3dRgba(sk.line,.55)); lg.addColorStop(1,p3dRgba(sk.line,0));
+  x.fillStyle=lg; x.fillRect(14,126,LW-28,.7);
+  x.fillStyle=p3dRgba(sk.sub,.9); x.font='700 4.4px '+MONO;
+  p3dSpaced(x,String(info.no||''),LW/2,135.5,.35);
+  x.setTransform(1,0,0,1,0,0);
 }
 /* 窗口尺寸/DPR 变化后重绘迷你卡包与货架卡包，保持清晰 */
 var _mkRepaintRaf=0;
