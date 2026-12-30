@@ -348,8 +348,11 @@ body.modal-open{overflow:hidden}
 .lucky-row .pbar{width:64px}
 .dex-progress{display:flex;justify-content:center;margin-top:10px}
 .dex-progress .progress-box{margin-top:0;padding:8px 16px}
-.title-line{margin:8px auto 0;font-family:var(--mono);font-size:10px;color:#fcd34d;letter-spacing:.06em;text-align:center;line-height:1.7}
+.title-line{margin:9px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-family:var(--mono);font-size:9.5px;color:#fcd34d;letter-spacing:.04em;line-height:1.3}
 .title-line:empty{display:none}
+.title-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid rgba(253,224,71,.45);background:rgba(253,224,71,.11);color:#fde68a;white-space:nowrap}
+.title-chip em{font-style:normal;font-size:8.5px;opacity:.75}
+.title-chip.locked{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.025);color:rgba(203,213,240,.5)}
 /* ===== 第二轮扩展：心愿单 / 每日签到 / 稀有度进度 ===== */
 .wish-row{margin:9px auto 0;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:#f9a8d4}
 .wish-chip{cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid rgba(249,168,212,.45);background:rgba(249,168,212,.1);color:#fbcfe8;display:inline-flex;align-items:center;gap:5px;transition:.2s;font-family:var(--mono);font-size:10.5px}
@@ -473,6 +476,7 @@ body.modal-open{overflow:hidden}
       </div>
       <div class="hero-tools">
         <button class="abtn" id="passportBtn" type="button">✦ 收藏护照</button>
+        <button class="abtn" id="showcaseBtn" type="button">✦ 城市巡礼</button>
         <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
       </div>
       <div class="checkin" id="checkinBox"></div>
@@ -574,8 +578,8 @@ body.modal-open{overflow:hidden}
             <li>每 <b>5 分钟</b>可领取一组 <b>10 张混合随机卡</b>：可能开出普通白卡、洲际绿卡、国家紫卡或金卡，稀有度越高概率越低；领取后进入 5 分钟倒计时，倒计时按本机时间保存，刷新页面不会重置；卡包不会累计叠加，到点后点击「领取 10 张」开启新一轮。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷雨 / 雾霭 / 夜景共 7 种），独立收录、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
-            <li><b>主题套装</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应基础卡后自动发放专属称号与 10 张卡包奖励。</li>
-            <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「收藏护照」可生成个人收藏长图保存分享。</li>
+            <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；抽卡页「称号墙」实时显示每个称号的收集进度。</li>
+            <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「收藏护照」可生成个人收藏长图，「城市巡礼」可生成多城市真实照片合集分享海报，均可保存图片分享。</li>
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与 5 分钟卡包领取互不影响。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
@@ -2787,8 +2791,11 @@ function renderThemes(){
 }
 function renderTitles(){
   var el=document.getElementById('titleLine'); if(!el)return;
-  var ts=earnedTitles();
-  el.textContent=ts.length?('已获称号：'+ts.map(function(t){return '「'+t+'」';}).join(' ')):'';
+  el.innerHTML=THEMES.map(function(t){
+    var got=!!exdata.themes[t.id], n=themeProgress(t), tot=t.cards.length;
+    return '<span class="title-chip'+(got?' got':' locked')+'" title="集齐「'+esc(t.name)+'」全部 '+tot+' 张（当前 '+n+'/'+tot+'）获得称号「'+esc(t.title)+'」">'+
+      t.icon+' '+esc(t.title)+(got?' ✓':' <em>'+n+'/'+tot+'</em>')+'</span>';
+  }).join('');
 }
 function checkThemes(){
   var newly=[];
@@ -2804,10 +2811,10 @@ function checkThemes(){
 }
 
 /* ---- 收藏护照长图 ---- */
-function loadImageEl(src){
+function loadImageEl(src,timeoutMs){
   return new Promise(function(resolve){
     var im=new Image(), done=false;
-    var t=setTimeout(function(){ if(!done){ done=true; resolve(null); } },8000);
+    var t=setTimeout(function(){ if(!done){ done=true; resolve(null); } },timeoutMs||8000);
     function finish(ok){ if(done)return; done=true; clearTimeout(t); resolve(ok?im:null); }
     im.onload=function(){ finish(true); };
     im.onerror=function(){ finish(false); };
@@ -2971,6 +2978,247 @@ function drawPoster(){
     return cv.toDataURL('image/png');
   });
 }
+/* ---- 世界城市巡礼分享海报：多城市真实照片合集 ---- */
+var SHOWCASE_CITIES=['杭州','京都','巴黎','圣托里尼','雷克雅未克','威尼斯','西安','布拉格','里约热内卢','开普敦','新加坡','纽约','伊斯坦布尔','三亚','悉尼'];
+function showcasePick(){
+  var out=[], seen={}, want=9;
+  function add(c){ if(!c||c.kind!=='city'||c.variant||seen[c.key])return; seen[c.key]=1; out.push(c); }
+  /* 已收集的城市卡优先（高稀有度优先），不足 9 座再用精选城市补齐，保证宣传海报始终丰富 */
+  CARDS.filter(function(c){ return c.kind==='city'&&isOwned(c); })
+    .sort(function(a,b){ return (LEVELS.indexOf(b.level)-LEVELS.indexOf(a.level))||(starOf(b)-starOf(a))||(a.no-b.no); })
+    .forEach(function(c){ if(out.length<want) add(c); });
+  SHOWCASE_CITIES.forEach(function(n){
+    if(out.length>=want)return;
+    var hit=null;
+    for(var i=0;i<CARDS.length;i++){ if(CARDS[i].kind==='city'&&CARDS[i].zh===n){ hit=CARDS[i]; break; } }
+    add(hit);
+  });
+  for(var j=0;j<CARDS.length&&out.length<want;j++) add(CARDS[j]);
+  return out.slice(0,want);
+}
+function showcaseArt(c){
+  return loadImageEl(makeCardArt(c),4000);
+}
+function showcaseLoad(c){
+  var key=c.key, cached=imgMap[key];
+  if(cached&&cached!=='0'){
+    return loadImageEl(cached,6000).then(function(im){ return im||showcaseArt(c); });
+  }
+  if(cached==='0') return showcaseArt(c);
+  requestRealImage(c);
+  return new Promise(function(resolve){
+    var n=0;
+    var tm=setInterval(function(){
+      n++;
+      var u=imgMap[key];
+      if(u){
+        clearInterval(tm);
+        if(u==='0'){ showcaseArt(c).then(resolve); return; }
+        loadImageEl(u,6000).then(function(im){ if(im) resolve(im); else showcaseArt(c).then(resolve); });
+      }else if(n>=30){
+        clearInterval(tm); showcaseArt(c).then(resolve);
+      }
+    },150);
+  });
+}
+function showcasePhoto(g,im,c,x,y,w,h,hero){
+  var r=hero?24:16, inset=hero?26:14;
+  g.save(); rrPath(g,x,y,w,h,r); g.clip();
+  g.fillStyle='rgba(255,255,255,.06)'; g.fillRect(x,y,w,h);
+  if(im) drawCoverImg(g,im,x,y,w,h);
+  /* 底部渐变遮罩，保证城市名与描述可读 */
+  var sc=g.createLinearGradient(0,y+h*.38,0,y+h);
+  sc.addColorStop(0,'rgba(3,7,18,0)'); sc.addColorStop(.55,'rgba(3,7,18,.62)'); sc.addColorStop(1,'rgba(3,7,18,.96)');
+  g.fillStyle=sc; g.fillRect(x,y+h*.38,w,h*.62);
+  /* 左上角稀有度徽章 */
+  var hi=c.level==='UR'||c.level==='HR';
+  var bw=hero?56:40, bh=hero?29:23;
+  g.fillStyle=hi?'rgba(253,224,71,.94)':'rgba(103,232,249,.92)';
+  rrPath(g,x+inset,y+inset,bw,bh,hero?8:6); g.fill();
+  g.textAlign='center'; g.fillStyle='#06101e';
+  g.font='800 '+(hero?16:11)+'px "Courier New",monospace';
+  g.fillText(c.level,x+inset+bw/2,y+inset+bh/2+(hero?6:4));
+  /* 右上角已收录标记 */
+  if(isOwned(c)){
+    var ow=hero?86:62, oh=hero?27:21, ox=x+w-inset-ow;
+    g.fillStyle='rgba(6,12,26,.68)';
+    rrPath(g,ox,y+inset,ow,oh,oh/2); g.fill();
+    g.strokeStyle='rgba(253,224,71,.65)'; g.lineWidth=1;
+    rrPath(g,ox,y+inset,ow,oh,oh/2); g.stroke();
+    g.fillStyle='#fde68a'; g.textAlign='center';
+    g.font='700 '+(hero?13:10)+'px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('✓ 已收录',ox+ow/2,y+inset+oh/2+(hero?5:4));
+  }
+  /* 城市名与英文/国家 */
+  g.textAlign='left'; g.fillStyle='#fff';
+  if(hero){
+    var nm=c.zh.length>10?c.zh.slice(0,10)+'…':c.zh;
+    g.font='800 50px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(nm,x+inset,y+h-58);
+    g.fillStyle='rgba(203,213,240,.88)'; g.font='600 15px "Courier New",monospace';
+    g.fillText((c.en||'').toUpperCase()+'  ·  '+c.country+'  ·  NO.'+pad(c.no,3),x+inset,y+h-26);
+  }else{
+    var sm=c.zh.length>7?c.zh.slice(0,7)+'…':c.zh;
+    g.font='800 24px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(sm,x+inset,y+h-30);
+    var en=(c.en||'').toUpperCase(); if(en.length>18)en=en.slice(0,17)+'…';
+    g.fillStyle='rgba(203,213,240,.84)'; g.font='600 11px "Courier New",monospace';
+    g.fillText(en+' · '+c.country,x+inset,y+h-12);
+  }
+  g.restore();
+  g.strokeStyle=hero?'rgba(103,232,249,.62)':'rgba(255,255,255,.22)';
+  g.lineWidth=hero?2:1.5;
+  rrPath(g,x,y,w,h,r); g.stroke();
+}
+function drawShowcase(){
+  var W=1080,H=1620;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var g=cv.getContext('2d');
+  var cities=showcasePick();
+  return Promise.all(cities.map(showcaseLoad)).then(function(imgs){
+    var ownedList=CARDS.filter(isOwned);
+    var cityTotal=CARDS.filter(function(c){ return c.kind==='city'; }).length;
+    var ownedCity=ownedList.filter(function(c){ return c.kind==='city'; }).length;
+    var varOwnedN=Object.keys(owned).filter(function(k){ return k.indexOf('@')>0; }).length;
+    var ts=earnedTitles();
+
+    /* 星空底 */
+    var bg=g.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#060b1e'); bg.addColorStop(.48,'#0c1636'); bg.addColorStop(1,'#050712');
+    g.fillStyle=bg; g.fillRect(0,0,W,H);
+    var rnd=seeded('showcase|'+todayKey());
+    for(var i=0;i<220;i++){
+      var sx=rnd()*W, sy=rnd()*H, sr=rnd()*1.7+.3;
+      g.fillStyle='rgba(210,228,255,'+(.12+rnd()*.55).toFixed(2)+')';
+      g.beginPath(); g.arc(sx,sy,sr,0,6.283); g.fill();
+    }
+    var glow=g.createRadialGradient(240,260,10,240,260,460);
+    glow.addColorStop(0,'rgba(103,232,249,.2)'); glow.addColorStop(1,'rgba(103,232,249,0)');
+    g.fillStyle=glow; g.fillRect(0,0,W,720);
+    var glow2=g.createRadialGradient(880,1260,10,880,1260,430);
+    glow2.addColorStop(0,'rgba(167,139,250,.18)'); glow2.addColorStop(1,'rgba(167,139,250,0)');
+    g.fillStyle=glow2; g.fillRect(420,840,W-420,780);
+
+    /* 页眉 */
+    g.textAlign='left';
+    g.fillStyle='rgba(103,232,249,.9)'; g.font='700 15px "Courier New",monospace';
+    g.fillText('SIYYY.XYZ  ·  WORLD CITY COLLECTION',60,64);
+    g.fillStyle='#ffffff'; g.font='800 64px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('世界城市巡礼',58,142);
+    g.fillStyle='rgba(203,213,240,.76)'; g.font='500 19px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('把世界与星海，收进一册卡',60,184);
+    /* 右上角城市图鉴印章 */
+    g.save();
+    g.strokeStyle='rgba(103,232,249,.5)'; g.lineWidth=2;
+    g.beginPath(); g.arc(942,116,58,0,6.283); g.stroke();
+    g.strokeStyle='rgba(167,139,250,.32)'; g.lineWidth=1;
+    g.beginPath(); g.arc(942,116,50,0,6.283); g.stroke();
+    g.textAlign='center';
+    g.fillStyle='#67e8f9'; g.font='700 11px "Courier New",monospace'; g.fillText('CITY ATLAS',942,94);
+    g.fillStyle='#ffffff'; g.font='800 26px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(cityTotal+'+',942,126);
+    g.fillStyle='rgba(203,213,240,.78)'; g.font='600 11px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText('座城市收录',942,148);
+    g.restore();
+
+    /* 城市照片拼贴：1 大图 + 2 侧图 + 6 宫格，共 9 座不同城市 */
+    showcasePhoto(g,imgs[0],cities[0],60,214,610,510,true);
+    showcasePhoto(g,imgs[1],cities[1],690,214,330,245,false);
+    showcasePhoto(g,imgs[2],cities[2],690,479,330,245,false);
+    var gx=[60,387,714], gy=[748,984];
+    for(var n=3;n<9;n++){
+      var k=n-3, col=k%3, row=Math.floor(k/3);
+      showcasePhoto(g,imgs[n],cities[n],gx[col],gy[row],306,216,false);
+    }
+
+    /* 统计条 */
+    g.textAlign='left';
+    var stats=[
+      ['已收录卡牌',ownedList.length+' / '+CARDS.length],
+      ['已收录城市',ownedCity+' 座'],
+      ['探索等级','Lv.'+st.level],
+      ['主题称号',ts.length+' / '+THEMES.length]
+    ];
+    stats.forEach(function(s,i){
+      var bx=60+i*246, by=1230, bw=222, bh=92;
+      g.fillStyle='rgba(255,255,255,.05)'; rrPath(g,bx,by,bw,bh,14); g.fill();
+      g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1; rrPath(g,bx,by,bw,bh,14); g.stroke();
+      g.fillStyle='rgba(203,213,240,.62)'; g.font='500 12px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(s[0],bx+16,by+28);
+      g.fillStyle='#ffffff'; g.font='700 24px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(s[1],bx+16,by+66);
+    });
+
+    /* 主题称号墙：已解锁高亮，未解锁显示进度 */
+    g.textAlign='left';
+    g.fillStyle='rgba(253,224,71,.9)'; g.font='700 12px "Courier New",monospace';
+    g.fillText('COLLECTOR TITLES  /  主题称号',60,1360);
+    g.textAlign='right'; g.fillStyle='rgba(203,213,240,.6)'; g.font='600 11px "Courier New",monospace';
+    g.fillText(ts.length+' / '+THEMES.length,1020,1360);
+    THEMES.forEach(function(t,i){
+      var got=!!exdata.themes[t.id], x=60+i*162, y=1378, w=150, h=46;
+      g.fillStyle=got?'rgba(253,224,71,.16)':'rgba(255,255,255,.035)';
+      rrPath(g,x,y,w,h,11); g.fill();
+      g.strokeStyle=got?'rgba(253,224,71,.65)':'rgba(255,255,255,.12)'; g.lineWidth=1;
+      rrPath(g,x,y,w,h,11); g.stroke();
+      g.textAlign='center';
+      g.fillStyle=got?'#fde68a':'rgba(203,213,240,.46)';
+      g.font='700 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText((got?'✦ ':'')+t.title,x+w/2,y+19);
+      g.font='600 9px "Courier New",monospace';
+      g.fillStyle=got?'rgba(253,224,71,.72)':'rgba(203,213,240,.34)';
+      g.fillText(got?'UNLOCKED':('LOCKED '+themeProgress(t)+'/'+t.cards.length),x+w/2,y+35);
+    });
+
+    /* 页脚 */
+    g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(60,1452); g.lineTo(1020,1452); g.stroke();
+    g.textAlign='center';
+    var lg=g.createLinearGradient(360,0,720,0);
+    lg.addColorStop(0,'#67e8f9'); lg.addColorStop(.5,'#c4b5fd'); lg.addColorStop(1,'#f9a8d4');
+    g.fillStyle=lg; g.font='800 38px "Courier New",monospace';
+    g.fillText('siyyy.xyz',540,1510);
+    g.fillStyle='rgba(203,213,240,.76)'; g.font='500 15px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('世界集卡 · 城市与星球图鉴 · 实时天气限定',540,1546);
+    g.fillStyle='rgba(203,213,240,.42)'; g.font='600 10px "Courier New",monospace';
+    g.fillText('COLLECT THE WORLD  ·  SHARE THE STARS',540,1578);
+    return cv.toDataURL('image/png');
+  });
+}
+function shareShowcase(url){
+  try{
+    var bin=atob(url.split(',')[1]), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var file=new File([bytes],'siyyy-city-atlas-'+todayKey()+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'世界城市巡礼 · siyyy.xyz',text:'把世界与星海，收进一册卡'}).catch(function(){});
+    }else if(navigator.share){
+      navigator.share({title:'世界城市巡礼 · siyyy.xyz',text:'把世界与星海，收进一册卡',url:'https://siyyy.xyz/tools/cards/'}).catch(function(){});
+    }else if(navigator.clipboard){
+      navigator.clipboard.writeText('https://siyyy.xyz/tools/cards/').then(function(){ toast('已复制页面链接，可保存图片一起分享'); },function(){ toast('可保存图片后分享'); });
+    }else toast('可保存图片后分享');
+  }catch(e){ toast('可保存图片后分享'); }
+}
+function openShowcase(){
+  var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
+  mi.classList.add('poster-modal');
+  mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">正在生成城市巡礼海报…<br><span style="font-size:11px;opacity:.65">正在加载城市真实照片，请稍候</span></div>';
+  m.classList.add('show');
+  document.body.classList.add('modal-open');
+  document.getElementById('mclose').onclick=closeModal;
+  setTimeout(function(){
+    var p; try{ p=drawShowcase(); }catch(e){ p=Promise.reject(e); }
+    p.then(function(url){
+      mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
+        '<div class="poster-wrap"><img src="'+url+'" alt="世界城市巡礼分享海报">'+
+        '<div class="poster-acts"><a class="abtn" download="siyyy-city-atlas-'+todayKey()+'.png" href="'+url+'">保存图片</a>'+
+        '<button class="abtn" type="button" id="showcaseShare">分享海报</button>'+
+        '<button class="abtn" type="button" id="showcaseClose">关闭</button></div></div>';
+      document.getElementById('mclose').onclick=closeModal;
+      document.getElementById('showcaseClose').onclick=closeModal;
+      document.getElementById('showcaseShare').onclick=function(){ sfx('click'); shareShowcase(url); };
+    }).catch(function(){
+      mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">生成失败，请稍后再试</div>';
+      document.getElementById('mclose').onclick=closeModal;
+    });
+  },40);
+}
 function openPoster(){
   var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
   mi.classList.add('poster-modal');
@@ -3095,6 +3343,7 @@ function updateProgress(){
   document.getElementById('ownedCount').textContent=n;
   document.getElementById('totalCount').textContent=CARDS.length;
   document.getElementById('ownedBar').style.width=(n/CARDS.length*100).toFixed(1)+'%';
+  renderTitles();
 }
 
 /* 玩法状态：首次赠十张、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
@@ -3949,6 +4198,8 @@ function renderRarBar(){
   };
   var pb=document.getElementById('passportBtn');
   if(pb) pb.onclick=function(){ sfx('click'); openPoster(); };
+  var scb=document.getElementById('showcaseBtn');
+  if(scb) scb.onclick=function(){ sfx('click'); openShowcase(); };
   var sb=document.getElementById('sfxBtn');
   if(sb) sb.onclick=function(){
     sfxOn=!sfxOn;
