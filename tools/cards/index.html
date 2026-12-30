@@ -272,9 +272,10 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .dex .locked .pc-grade{opacity:.25}
 
 /* ---------- 详情弹窗 ---------- */
-.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(2,4,10,.82);backdrop-filter:blur(8px)}
-.modal.show{display:grid}
-.modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
+.modal{position:fixed;inset:0;z-index:60;display:none;padding:20px;background:rgba(2,4,10,.82);backdrop-filter:blur(8px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.modal.show{display:flex;align-items:flex-start;justify-content:center}
+.modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;margin:auto;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
+body.modal-open{overflow:hidden}
 .modal-inner .pcard{width:min(320px,46vw);aspect-ratio:340/476;flex:none}
 .modal-copy{flex:1;min-width:0}
 .modal-copy .kicker{color:var(--rc,#67e8f9)}
@@ -334,8 +335,14 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 }
 /* ===== 扩展玩法：每日幸运 / 主题套装 / 天气限定 / 3D 图鉴 / 收藏护照 ===== */
 .hero-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.lucky-banner{margin:10px auto 0;padding:8px 16px;border-radius:999px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.07);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.lucky-banner{margin:0;padding:8px 16px;border-radius:999px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.07);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
 .lucky-banner b{color:#fff;font-size:12px}
+.lucky-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lucky-row .progress-box{margin-top:0;padding:7px 12px;font-size:10px;gap:8px}
+.lucky-row .progress-box b{font-size:11px}
+.lucky-row .pbar{width:64px}
+.dex-progress{display:flex;justify-content:center;margin-top:10px}
+.dex-progress .progress-box{margin-top:0;padding:8px 16px}
 .title-line{margin:8px auto 0;font-family:var(--mono);font-size:10px;color:#fcd34d;letter-spacing:.06em;text-align:center;line-height:1.7}
 .title-line:empty{display:none}
 /* ===== 第二轮扩展：心愿单 / 每日签到 / 稀有度进度 ===== */
@@ -434,7 +441,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="wrap">
 <header class="topbar">
-  <div class="brand">SIYYY.XYZ / <em>世界集卡</em></div>
+  <div class="brand"><em>世界集卡</em></div>
   <div class="links">
     <a href="../../">首页</a>
     <a href="../">星灯</a>
@@ -455,17 +462,6 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
   <section class="view on" id="view-draw" role="tabpanel">
     <div class="hero compact">
       <h1>把世界与星海，收进一册卡</h1>
-      <div class="progress-row">
-        <div class="progress-box">
-          <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
-          <span class="pbar"><i id="ownedBar"></i></span>
-        </div>
-        <div class="progress-box lv">
-          <span>等级 <b>Lv.<span id="lvNum">1</span></b></span>
-          <span class="pbar"><i id="xpBar"></i></span>
-          <span><b id="xpNum">0</b> / 10</span>
-        </div>
-      </div>
       <div class="cooldown" id="cooldownBox">
         <span>可领卡包 <b id="bankNum">0</b> 组（<b id="bankCards">0</b> 张）· <span id="cdTip">下一组 <b>05:00</b> 后可领取</span></span>
         <button class="abtn" id="claimTen" type="button" disabled>等待领取</button>
@@ -475,7 +471,14 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
         <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
       </div>
       <div class="checkin" id="checkinBox"></div>
-      <div style="text-align:center"><span class="lucky-banner" id="luckyBanner"></span></div>
+      <div class="lucky-row">
+        <span class="lucky-banner" id="luckyBanner"></span>
+        <div class="progress-box lv" title="等级进度">
+          <span>Lv.<b id="lvNum">1</b></span>
+          <span class="pbar"><i id="xpBar"></i></span>
+          <span><b id="xpNum">0</b>/10</span>
+        </div>
+      </div>
       <div class="title-line" id="titleLine"></div>
       <div class="wish-row" id="wishRow"></div>
     </div>
@@ -495,6 +498,12 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <button class="drawbtn alt" id="openAllBtn" type="button">⚡ 一次开 10 张</button>
     </div>
     <div class="result-line" id="resultLine">点击卡片，翻开第一张。</div>
+    <div class="dex-progress" id="dexProgress">
+      <div class="progress-box">
+        <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
+        <span class="pbar"><i id="ownedBar"></i></span>
+      </div>
+    </div>
     <div class="ten-grid" id="tenGrid"></div>
 
     <div class="section-title pending-title">
@@ -2734,7 +2743,8 @@ function isLucky(c){ var l=luckyCard(); return !!(c&&l&&c.key===l.key); }
 function renderLucky(){
   var el=document.getElementById('luckyBanner'); if(!el)return;
   var l=luckyCard(); if(!l){ el.textContent=''; return; }
-  el.innerHTML='✦ 今日幸运城市：<b>'+esc(l.zh)+'</b>（'+esc(l.country)+'）· 抽到进度翻倍';
+  el.innerHTML='✦ 今日幸运：<b>'+esc(l.zh)+'</b> ×2';
+  el.title='今日幸运城市「'+l.zh+'」· 抽到进度翻倍';
 }
 
 /* ---- 主题套装 / 羁绊 ---- */
@@ -2961,6 +2971,7 @@ function openPoster(){
   mi.classList.add('poster-modal');
   mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">正在生成收藏护照…</div>';
   m.classList.add('show');
+  document.body.classList.add('modal-open');
   document.getElementById('mclose').onclick=closeModal;
   setTimeout(function(){
     var p; try{ p=drawPoster(); }catch(e){ p=Promise.reject(e); }
@@ -3720,13 +3731,14 @@ function openModal(c){
     '</div>'+
     '</div>';
   modal.classList.add('show');
+  document.body.classList.add('modal-open');
   document.getElementById('mclose').onclick=closeModal;
   var sb=document.getElementById('synthBtn');
   if(sb) sb.onclick=function(){ synthCard(c); };
   var gb=document.getElementById('globeBtn');
   if(gb) gb.onclick=function(){ location.href='../globe/?city='+encodeURIComponent(c.zh)+(co?('&lat='+co[0]+'&lng='+co[1]):''); };
 }
-function closeModal(){modal.classList.remove('show');}
+function closeModal(){modal.classList.remove('show');document.body.classList.remove('modal-open');}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
 
