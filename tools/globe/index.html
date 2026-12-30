@@ -1281,7 +1281,13 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function loadCardItems(){
     var raw={}, imgs={};
     try{ raw=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{}; }catch(e){}
-    try{ imgs=JSON.parse(localStorage.getItem('siyyy_card_imgs_v1')||'{}')||{}; }catch(e){}
+    /* 图片缓存 v2（国内图片源）优先，旧 v1 仅作尚未加载新图时的兜底 */
+    ['siyyy_card_imgs_v1','siyyy_card_imgs_v2'].forEach(function(k){
+      try{
+        var o=JSON.parse(localStorage.getItem(k)||'{}')||{};
+        Object.keys(o).forEach(function(x){ if(o[x]&&o[x]!=='0') imgs[x]=o[x]; });
+      }catch(e){}
+    });
     var out=[];
     Object.keys(raw).forEach(function(key){
       if(!raw[key]||key.indexOf('C|')!==0)return;
