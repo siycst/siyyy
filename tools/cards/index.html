@@ -338,6 +338,27 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .lucky-banner b{color:#fff;font-size:12px}
 .title-line{margin:8px auto 0;font-family:var(--mono);font-size:10px;color:#fcd34d;letter-spacing:.06em;text-align:center;line-height:1.7}
 .title-line:empty{display:none}
+/* ===== 第二轮扩展：心愿单 / 每日签到 / 稀有度进度 ===== */
+.wish-row{margin:9px auto 0;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:#f9a8d4}
+.wish-chip{cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid rgba(249,168,212,.45);background:rgba(249,168,212,.1);color:#fbcfe8;display:inline-flex;align-items:center;gap:5px;transition:.2s;font-family:var(--mono);font-size:10.5px}
+.wish-chip:hover{background:rgba(249,168,212,.24);color:#fff}
+.wish-chip em{font-style:normal;opacity:.7;font-size:9px}
+.wish-add{position:absolute;top:7px;right:7px;z-index:6;cursor:pointer;width:26px;height:26px;border-radius:50%;border:1px solid rgba(249,168,212,.5);background:rgba(10,14,28,.85);color:#f9a8d4;font-size:13px;line-height:24px;text-align:center;transition:.2s;padding:0}
+.wish-add:hover,.wish-add.on{background:rgba(249,168,212,.28);color:#fff;border-color:#f9a8d4}
+.checkin{margin:10px auto 0;max-width:560px;padding:9px 14px;border-radius:14px;border:1px solid rgba(167,139,250,.28);background:rgba(167,139,250,.06);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:#ddd6fe}
+.checkin b{color:#fff}
+.checkin-days{display:flex;gap:5px}
+.cday{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);font-size:10px;color:var(--muted);background:rgba(255,255,255,.03)}
+.cday.done{border-color:rgba(167,139,250,.7);background:rgba(167,139,250,.25);color:#fff}
+.cday.today{border-color:#fde68a;color:#fde68a}
+.checkin .abtn{padding:5px 12px;font-size:10px}
+.rar-bar{margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px}
+.rar-cell{cursor:pointer;padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:left;transition:.2s;min-width:0}
+.rar-cell:hover,.rar-cell.on{border-color:var(--cyan);background:rgba(103,232,249,.09)}
+.rar-cell .rt{display:flex;justify-content:space-between;gap:4px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.rar-cell .rt b{color:#fff}
+.rar-cell .rbar{height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.rar-cell .rbar i{display:block;height:100%;border-radius:3px}
 .themes{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:4px;scrollbar-width:none}
 .themes::-webkit-scrollbar{display:none}
 .theme-chip{flex:none;min-width:128px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:9.5px;color:var(--muted)}
@@ -423,8 +444,10 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
         <button class="abtn" id="passportBtn" type="button">✦ 收藏护照</button>
         <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
       </div>
+      <div class="checkin" id="checkinBox"></div>
       <div style="text-align:center"><span class="lucky-banner" id="luckyBanner"></span></div>
       <div class="title-line" id="titleLine"></div>
+      <div class="wish-row" id="wishRow"></div>
     </div>
 
     <section class="stage" id="stage" aria-live="polite">
@@ -456,8 +479,10 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <h2>集卡图鉴</h2>
       <span id="dexCount">—</span>
     </div>
+    <div class="rar-bar" id="rarBar"></div>
     <div class="themes" id="themes"></div>
     <div class="filters" id="filters" role="group" aria-label="筛选卡牌">
+      <button class="fchip" id="unownedBtn" type="button">只看未收录</button>
       <button class="fchip on" type="button" data-f="all">全部</button>
       <button class="fchip" type="button" data-f="city">城市卡</button>
       <button class="fchip" type="button" data-f="planet">星球卡</button>
@@ -505,6 +530,9 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
             <li>每天随机一座 <b>今日幸运城市</b>，抽到后进度翻倍；抽到正在下雨 / 下雪 / 雷雨或当地处于夜间的城市，卡面会呈现雨夜、雪景、夜景等限定效果并额外 +1 进度。</li>
             <li><b>主题套装</b>：图鉴顶部追踪「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」收集进度，集齐后自动发放专属称号与 10 张卡包奖励。</li>
             <li><b>重复卡合成</b>：重复抽到的卡会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；抽卡页的「收藏护照」可生成个人收藏长图保存分享。</li>
+            <li><b>心愿单</b>：在图鉴未收录卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
+            <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与 10 分钟卡包领取互不影响。</li>
+            <li><b>稀有度进度面板</b>：图鉴顶部显示 C ~ UR 各等级收录进度条，点击可筛选对应等级，也可勾选「只看未收录」集中补缺。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
             <tr><th>等级</th><th>概率</th><th>范围</th></tr>
@@ -2915,7 +2943,14 @@ function readRaw(){
 function saveOwned(){
   try{ localStorage.setItem(STORE,JSON.stringify(owned)); }catch(e){}
 }
-function markOwned(c){ owned[c.key]=1; saveOwned(); }
+function markOwned(c){
+  owned[c.key]=1; saveOwned();
+  /* 心愿卡若由其它途径抽到，自动从心愿单移除 */
+  if(typeof wishes!=='undefined'&&wishes.indexOf(c.key)>=0){
+    wishes=wishes.filter(function(k){ return k!==c.key; });
+    saveWishes(); renderWishes();
+  }
+}
 function isOwned(c){ return !!owned[c.key]; }
 function updateProgress(){
   var n=CARDS.filter(isOwned).length;
@@ -3177,7 +3212,7 @@ function playFlip(c,item,dup){
     burstParticles(!!item.gold,c.level);
     var isHigh=!!item.gold||c.level==='UR'||c.level==='HR';
     var isRare=c.level==='RR'||c.level==='SR'||c.level==='HR'||c.level==='UR';
-    sfx(isHigh?'ur':(isRare?'rare':'draw'));
+    sfx(isHigh?'ur':(item._wish?'star':(isRare?'rare':'draw')));
     if(isHigh)vib([25,45,90]); else if(isRare)vib([18,30]);
     var lead=item.t==='continent'?('<b>◆ 洲际绿卡 · '+esc(item.v)+'</b> · ')
       :(item.t==='country'?('<b>✦ 国家紫卡 · '+esc(item.v)+'</b> · ')
@@ -3190,7 +3225,9 @@ function playFlip(c,item,dup){
       ' · 进度 +'+gain+
       (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
       (item._wx?' · <span style="color:#bfdbfe">'+esc(item._wx)+' 加成</span>':'')+
+      (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
       (st.pending.length?' <span class="rl-tip">· '+(rarePause?'稀有卡已暂停 · 点击卡面继续开卡':'点击卡面继续开下一张')+'</span>':'');
+    if(item._wish)toast('♡ 心愿达成 · '+c.zh+'，已从心愿单移除');
     requestRealImage(c);
     flipBusy=false;
     syncNextHit();
@@ -3202,7 +3239,7 @@ function playFlip(c,item,dup){
 }
 function openPending(index){
   if(flipBusy)return;
-  var item=st.pending[index], c=item?resolveDrawCard(item):null;
+  var item=st.pending[index], c=item?wishBonus(item,resolveDrawCard(item)):null;
   if(!item){ autoOpenLeft=0; autoPaused=false; toast('暂无待开卡片'); return; }
   if(!c){ autoOpenLeft=0; autoPaused=false; toast('全部卡片已收集完成，暂无新卡可抽'); return; }
   autoPaused=false;
@@ -3374,6 +3411,7 @@ function matches(c){
   if(filter==='city'&&c.kind!=='city')return false;
   if(filter==='planet'&&c.kind!=='planet')return false;
   if(LEVELS.indexOf(filter)>=0&&c.level!==filter)return false;
+  if(onlyUnowned&&owned[c.key])return false;
   if(query&&(c.zh+' '+c.en+' '+c.country+' '+c.level).toLowerCase().indexOf(query)<0)return false;
   return true;
 }
@@ -3389,10 +3427,20 @@ function renderDex(){
   dex.innerHTML=html||'<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)">没有匹配的卡牌</div>';
   Array.prototype.forEach.call(dex.children,function(el,i){
     var c=list[i];if(!c)return;
+    if(!isOwned(c)){
+      var isWish=wishes.indexOf(c.key)>=0;
+      var wb=document.createElement('button');
+      wb.type='button'; wb.className='wish-add'+(isWish?' on':'');
+      wb.textContent=isWish?'♥':'♡';
+      wb.title=isWish?'取消心愿':'加入心愿单';
+      wb.onclick=function(e){ e.stopPropagation(); toggleWish(c.key); };
+      el.appendChild(wb);
+    }
     el.onclick=function(){if(isOwned(c))openModal(c);else toast('尚未收录 · 抽到后即可查看完整卡面');};
   });
   document.getElementById('dexCount').textContent='显示 '+list.length+' / '+CARDS.length+' 种 · 城市 '+ALL_CITY_DATA.length+' · 星球 '+PLANET_DATA.length+' · 星系 '+GALAXY_DATA.length;
   renderThemes();
+  renderRarBar();
   hydrateLazyImages();
 }
 /* 图鉴 3D 倾斜与高光跟随 */
@@ -3556,8 +3604,118 @@ function consumeGalaxyRewards(){
   setTimeout(function(){ toast('✦ 星系星尘兑换到账 · '+n+' 组卡包已加入待开'); },700);
 }
 
+/* ===== 心愿单：图鉴未收录卡可许愿，抽卡有 30% 概率优先命中 ===== */
+var WISH_KEY='siyyy_cards_wish_v1', WISH_MAX=3, wishes=[];
+function loadWishes(){
+  try{
+    var a=JSON.parse(localStorage.getItem(WISH_KEY)||'[]');
+    if(Array.isArray(a)) wishes=a.filter(function(k){ return !!BY_KEY[k]&&!owned[k]; }).slice(0,WISH_MAX);
+  }catch(e){ wishes=[]; }
+}
+function saveWishes(){ try{ localStorage.setItem(WISH_KEY,JSON.stringify(wishes)); }catch(e){} }
+function toggleWish(k){
+  if(!BY_KEY[k]||owned[k])return;
+  var i=wishes.indexOf(k);
+  if(i>=0){ wishes.splice(i,1); saveWishes(); renderWishes(); if(dexRendered)renderDex(); return; }
+  if(wishes.length>=WISH_MAX){ toast('♡ 心愿单最多 '+WISH_MAX+' 张 · 先取消一个再添加'); return; }
+  wishes.push(k); saveWishes(); sfx('star'); renderWishes(); if(dexRendered)renderDex();
+  toast('♡ 已加入心愿单 · 抽卡时有 30% 概率优先命中');
+}
+function renderWishes(){
+  var row=document.getElementById('wishRow'); if(!row)return;
+  if(!wishes.length){
+    row.innerHTML='<span style="color:var(--muted)">♡ 心愿单空 · 在图鉴未收录卡右上角点 ♡ 许愿（最多 '+WISH_MAX+' 张）</span>';
+    return;
+  }
+  row.innerHTML='<span>♡ 心愿单</span>'+wishes.map(function(k){
+    var c=BY_KEY[k];
+    return '<button class="wish-chip" type="button" data-k="'+esc(k)+'" title="点击取消心愿">'+esc(c?c.zh:k)+' <em>'+(c?c.level:'')+'</em> ×</button>';
+  }).join('');
+  Array.prototype.forEach.call(row.querySelectorAll('.wish-chip'),function(b){
+    b.onclick=function(){ toggleWish(b.getAttribute('data-k')); };
+  });
+}
+function wishBonus(item,c){
+  item._wish=false;
+  if(!wishes.length||!c||item.t==='continent'||item.t==='country'||item.gold)return c;
+  if(Math.random()>=0.30)return c;
+  var cand=wishes.map(function(k){ return BY_KEY[k]; }).filter(function(x){ return x&&!owned[x.key]; });
+  if(!cand.length)return c;
+  var pick=cand[Math.floor(Math.random()*cand.length)];
+  wishes=wishes.filter(function(k){ return k!==pick.key; });
+  saveWishes(); renderWishes();
+  item._wish=true;
+  return pick;
+}
+
+/* ===== 每日签到：连签 7 天循环，奖励 2/3/5/6/8/10/12 张 ===== */
+var CHECK_KEY='siyyy_cards_checkin_v1', CHECK_REWARDS=[2,3,5,6,8,10,12], ck={last:'',streak:0};
+function loadCheckin(){
+  try{ var o=JSON.parse(localStorage.getItem(CHECK_KEY)||'{}'); ck.last=o.last||''; ck.streak=Math.max(0,Number(o.streak)||0); }catch(e){}
+}
+function saveCheckin(){ try{ localStorage.setItem(CHECK_KEY,JSON.stringify(ck)); }catch(e){} }
+function dayStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2); }
+function checkinDone(){ return ck.last===dayStr(new Date()); }
+function renderCheckin(force){
+  var today=dayStr(new Date());
+  if(!force&&renderCheckin._day===today)return;
+  renderCheckin._day=today;
+  var box=document.getElementById('checkinBox'); if(!box)return;
+  var done=checkinDone(), cyc=ck.streak%7, shown=done?Math.max(1,cyc||7):cyc, cells='';
+  for(var i=1;i<=7;i++){
+    cells+='<span class="cday'+(i<=shown?' done':'')+(!done&&i===cyc+1?' today':'')+'">'+i+'</span>';
+  }
+  box.innerHTML='<span>每日签到 · 连签 <b>'+ck.streak+'</b> 天</span><span class="checkin-days">'+cells+'</span>'+
+    '<button class="abtn" type="button" id="checkinBtn"'+(done?' disabled':'')+'>'+(done?'今日已签到':'签到领 '+(CHECK_REWARDS[cyc]||2)+' 张')+'</button>';
+  var b=document.getElementById('checkinBtn');
+  if(b)b.onclick=function(){
+    if(checkinDone())return;
+    var t=new Date(), yest=new Date(t.getTime()-86400000);
+    ck.streak=(ck.last===dayStr(yest))?(ck.streak+1):1;
+    ck.last=dayStr(t);
+    var reward=CHECK_REWARDS[(ck.streak-1)%7]||2;
+    st.pending=st.pending.concat(makePack(reward));
+    st.packLeft+=reward;
+    saveCheckin(); saveState();
+    sfx('star'); vib([15,30,25]);
+    renderCheckin(true); updateStateUI(); renderPending();
+    toast('✦ 签到成功 · 连签 '+ck.streak+' 天，赠送 '+reward+' 张待开卡');
+  };
+}
+
+/* ===== 图鉴稀有度分布进度 + 只看未收录 ===== */
+var RAR_COLORS={C:'#94a3b8',U:'#67e8f9',R:'#4ade80',RR:'#c084fc',SR:'#a78bfa',HR:'#fde047',UR:'#fb923c'};
+var onlyUnowned=false;
+function renderRarBar(){
+  var bar=document.getElementById('rarBar'); if(!bar)return;
+  var cols={}; LEVELS.forEach(function(l){ cols[l]=[0,0]; });
+  CARDS.forEach(function(c){ if(cols[c.level]){ cols[c.level][1]++; if(isOwned(c))cols[c.level][0]++; } });
+  bar.innerHTML=LEVELS.map(function(l){
+    var a=cols[l], pct=a[1]?a[0]/a[1]*100:0;
+    return '<button class="rar-cell'+(filter===l?' on':'')+'" type="button" data-l="'+l+'">'+
+      '<span class="rt"><b>'+l+'</b><span>'+a[0]+'/'+a[1]+'</span></span>'+
+      '<span class="rbar"><i style="width:'+pct.toFixed(1)+'%;background:'+(RAR_COLORS[l]||'#67e8f9')+'"></i></span></button>';
+  }).join('');
+  Array.prototype.forEach.call(bar.querySelectorAll('.rar-cell'),function(b){
+    b.onclick=function(){
+      var l=b.getAttribute('data-l');
+      filter=(filter===l)?'all':l;
+      Array.prototype.forEach.call(document.querySelectorAll('#filters .fchip'),function(x){
+        x.classList.toggle('on',x.getAttribute('data-f')===filter);
+      });
+      renderDex();
+    };
+  });
+}
+
 /* 扩展按钮与初始化 */
 (function(){
+  var ub=document.getElementById('unownedBtn');
+  if(ub) ub.onclick=function(){
+    onlyUnowned=!onlyUnowned;
+    ub.classList.toggle('on',onlyUnowned);
+    renderDex();
+  };
   var pb=document.getElementById('passportBtn');
   if(pb) pb.onclick=function(){ sfx('click'); openPoster(); };
   var sb=document.getElementById('sfxBtn');
@@ -3568,8 +3726,10 @@ function consumeGalaxyRewards(){
     if(sfxOn)sfx('draw');
   };
 })();
-syncSfxBtn(); renderLucky(); renderThemes(); renderTitles(); loadWeather();
+loadWishes(); loadCheckin();
+syncSfxBtn(); renderLucky(); renderThemes(); renderTitles(); renderWishes(); renderCheckin(); loadWeather();
 setInterval(renderLucky,60000);
+setInterval(renderCheckin,60000);
 consumeGalaxyRewards();
 updateProgress();
 updateStateUI();
