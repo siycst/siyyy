@@ -542,7 +542,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <div class="acards">
         <div class="acard wide">
           <h3><i>01 /</i> 卡片等级与进度点</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 0 / U 0 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获赠 1 张卡；每 10 级额外获赠 1 张金卡。</p>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获赠 1 张卡；每 10 级额外获赠 1 张金卡。</p>
           <div class="aranks">
             <span class="arank r-C"><b>C</b><span>普通 · +0</span></span>
             <span class="arank r-U"><b>U</b><span>非凡 · +0</span></span>
@@ -3117,7 +3117,7 @@ function makePack(n){
   if(!st.gifted){ st.gifted=true; st.pending=makePack(10); st.packLeft=10; saveState(); }
 })();
 
-var XP_GAIN={C:0,U:0,R:1,RR:2,SR:3,HR:4,UR:5};
+var XP_GAIN={C:1,U:1,R:1,RR:2,SR:3,HR:4,UR:5};
 function xpGainOf(level){ var v=XP_GAIN[level]; return v==null?1:v; }
 var GOLD_CITY=CARDS.filter(function(c){return c.kind==='city'&&(c.level==='SR'||c.level==='HR');});
 var GOLD_PLANET=CARDS.filter(function(c){return c.kind==='planet'&&!c.galaxy;});
