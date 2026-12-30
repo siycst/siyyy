@@ -435,7 +435,6 @@ body.modal-open{overflow:hidden}
 .wx-nightfilm::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 19%,rgba(219,234,254,.32) 0 7px,rgba(165,199,255,.12) 18px,transparent 44px),radial-gradient(circle at 17% 24%,rgba(255,255,255,.65) 0 .8px,transparent 1.5px),radial-gradient(circle at 34% 15%,rgba(255,255,255,.5) 0 .7px,transparent 1.4px),radial-gradient(circle at 58% 30%,rgba(255,255,255,.55) 0 .8px,transparent 1.5px),radial-gradient(circle at 71% 11%,rgba(255,255,255,.48) 0 .7px,transparent 1.4px)}
 .wx-night .wx-veil{background:linear-gradient(180deg,rgba(30,41,80,.12),rgba(10,18,44,.22))}
 .wx-fog .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.34),rgba(148,163,184,.18));backdrop-filter:blur(.5px)}
-.wx-tag{position:absolute;z-index:7;left:9px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(4,8,18,.82);border:1px solid rgba(147,197,253,.5);font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#dbeafe;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .pcard.wx-isnight .pc-head{background:linear-gradient(180deg,rgba(24,32,52,.55),rgba(24,32,52,0))}
 .wx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none;opacity:1}
 .wx-now{margin-top:5px;padding:3px 7px;border-radius:6px;background:rgba(103,232,249,.07);border:1px solid rgba(103,232,249,.2);font-family:var(--mono);font-size:9px;line-height:1.35;color:#bae6fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4403,7 +4402,7 @@ function cardHTML(c,locked,gold,lazy,wxRt){
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
-      (wfx?(wfx.night?'<span class="wx-nightfilm"></span>':'')+'<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i></span>'+(wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':'')+'<span class="wx-tag">'+esc(wfx.label+(wfx.sub?' · '+wfx.sub:''))+'</span>':'')+
+      (wfx?(wfx.night?'<span class="wx-nightfilm"></span>':'')+'<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i></span>'+(wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':''):'')+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
       '<span class="pc-atag">'+esc(typeLabel)+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span><i class="lent-glare" aria-hidden="true"></i></div>'+
