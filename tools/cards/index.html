@@ -175,8 +175,6 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .pcard-back.gold .pb-count{background:#fde047}
 .pcard-back.continent .pb-count{background:#4ade80}
 .pcard-back.country .pb-count{background:#c084fc}
-.pcard.gold{border-color:rgba(253,224,71,.95)!important;background:linear-gradient(145deg,#fff7ed,#fbbf24 40%,#f59e0b 68%,#fde68a)!important;box-shadow:0 0 0 1px rgba(251,191,36,.5),0 20px 60px -18px rgba(251,191,36,.75)!important}
-.pcard.gold .pc-grade{background:linear-gradient(90deg,rgba(251,191,36,.32),rgba(253,224,71,.14),rgba(251,191,36,.28))}
 
 .flip.flipping{transform:rotateY(180deg)}
 .flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -4140,7 +4138,7 @@ function cardHTML(c,locked,gold,lazy){
   var stn=locked?0:starOf(c);
   var wfx=locked?null:wxEffectOf(c);
   var wnow=locked?null:wxNowOf(c);
-  var cls='pcard r-'+c.level+(locked?' locked':'')+(gold?' gold':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'');
+  var cls='pcard r-'+c.level+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'');
   return '<div class="'+cls+'">'+
     '<div class="pcard-inner">'+
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
@@ -4148,7 +4146,7 @@ function cardHTML(c,locked,gold,lazy){
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
       (wfx?'<span class="wx-veil"></span><span class="wx-tag">'+esc(wfx.label)+'</span>':'')+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
-      '<span class="pc-atag">'+(gold?'★ GOLD · ':'')+esc(typeLabel)+'</span>'+
+      '<span class="pc-atag">'+esc(typeLabel)+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span><i class="lent-glare" aria-hidden="true"></i></div>'+
       '<div class="pc-body">'+
         '<div class="pc-meta"><span>✦ '+esc(locked?'UNKNOWN':c.zh)+'</span><span>'+esc(locked?'???':c.en)+'</span></div>'+
@@ -4370,7 +4368,7 @@ var activePackStart=null;
 var PACK_RANK={gold:0,continent:1,country:2,normal:3};
 function pendingPackName(it){
   var t=pendingType(it);
-  return t==='gold'?'金卡'
+  return t==='gold'?'金卡包'
     :(t==='continent'?'洲际绿卡 · '+(it.v||'')
     :(t==='country'?'国家紫卡 · '+(it.v||'')
     :(it.bonus?'等级奖励卡':'普通卡包')));
@@ -4592,7 +4590,7 @@ function updatePackProgress(){
   var dots='';
   for(var i=0;i<packFlow.total;i++){
     var r=packFlow.results[i], cls='pp-dot';
-    if(r){ cls+=r.gold?' hi':(' lv-'+r.level); }
+    if(r){ cls+=' lv-'+r.level; }
     else if(i===packFlow.results.length&&packFlow.current&&!packFlow.flipped){ cls+=' cur'; }
     dots+='<i class="'+cls+'"></i>';
   }
@@ -4775,13 +4773,9 @@ var FX_TIER=[
   ['#fde68a','#fbbf24','#fff7ed','#f59e0b'],                /* HR 超稀有：琥珀金 */
   ['#fde047','#67e8f9','#f472b6','#a78bfa','#ffffff']       /* UR 究极 / 金卡：虹彩 */
 ];
-/* 演出档位严格跟随卡片等级；卡包类型只做保底提升（洲际≥SR 粉、国家≥RR 紫、金卡=UR 虹彩） */
+/* 演出档位完全跟随抽到的卡片等级（卡包只决定金色包体等外观，不影响卡面背板与特效） */
 function tierOfCard(item,c){
-  var t=ptRankOf(c.level);
-  if(item&&item.gold){ if(t<6)t=6; }
-  else if(item&&item.t==='continent'&&t<4)t=4;
-  else if(item&&item.t==='country'&&t<3)t=3;
-  return t;
+  return ptRankOf(c.level);
 }
 function resetStageToPack(){
   clearTimeout(flipTimer); clearTimeout(flowTimer); clearCardTimers();
@@ -4938,7 +4932,7 @@ function flipCurrent(){
   }
   var c=res.c, dup=res.dup;
   clearCardTimers(); fxClear(); splashHide(); dimTo(0);
-  front.innerHTML=cardHTML(c,false,!!item.gold);
+  front.innerHTML=cardHTML(c,false,false);
   requestRealImage(c);
   var tier=tierOfCard(item,c);
   var colors=FX_TIER[tier];
@@ -5050,7 +5044,7 @@ function flipCurrent(){
     });
     cardLater(T(1990),function(){
       sfx('ur');
-      splashGo(item.gold&&c.level!=='HR'&&c.level!=='UR'?'GOLD':c.level,'ur');
+      splashGo(c.level,(c.level||'ur').toLowerCase());
       flashGo('#ffffff');
       fxBand(holo,{duration:2.8,thick:.85,amp:26,alpha:.58});
       fxBand(holo.slice().reverse(),{duration:3,thick:.4,amp:18,alpha:.32,delay:.25});
@@ -5090,7 +5084,7 @@ function flipCurrent(){
 
   var lead=item.t==='continent'?('<b>◆ 洲际绿卡 · '+esc(item.v)+'</b> · ')
     :(item.t==='country'?('<b>✦ 国家紫卡 · '+esc(item.v)+'</b> · ')
-    :(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
+    :(item.gold?'<b>★ 金卡包</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
   var gain=(xpGainOf(c.level)||0)+(item._wx?1:0);
   if(item._lucky)gain*=2;
   var wnow=wxNowOf(c);
@@ -5146,9 +5140,9 @@ function finishPack(){
   });
   var names=order.filter(function(l){return counts[l];}).map(function(l){return '<b>'+l+'</b>×'+counts[l];});
   var n=packFlow.results.length;
-  resultLine.innerHTML='<b>✦ 本包 '+n+' 张已全部翻开</b> · 最高 <b>'+best+'</b>'+(gold?' · 金卡 '+gold+' 张':'')+
+  resultLine.innerHTML='<b>✦ 本包 '+n+' 张已全部翻开</b> · 最高 <b>'+best+'</b>'+(gold?'（含金卡包 '+gold+' 张）':'')+
     ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(st.pending.length?' · 点击「再开一包」继续':' · 暂无更多待开卡，等待领取新卡包')+'</span>';
-  if(gold||best==='UR'||best==='HR') sfx('level');
+  if(best==='UR'||best==='HR') sfx('level');
   updatePackProgress(); syncStageButtons(); syncNextHit();
 }
 function beginTear(auto){
@@ -5767,7 +5761,7 @@ function renderPending(){
   grid.innerHTML=packs.map(function(p){
     var it=p.it, t=p.type, n=p.count;
     var emblem=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
-    var label=t==='gold'?'GOLD · 金卡'
+    var label=t==='gold'?'GOLD · 金卡包'
       :(t==='continent'?'洲际绿卡 · '+esc(it.v)
       :(t==='country'?'国家紫卡 · '+esc(it.v)
       :(it.bonus?'等级奖励':'普通卡包')));
