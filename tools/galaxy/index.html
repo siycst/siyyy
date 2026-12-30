@@ -583,6 +583,20 @@ function audioCtx(){
   if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
   return AC;
 }
+/* 全局音效总线：统一提亮音量并经压缩器限幅，避免叠加音效削波失真 */
+var SFX_GAIN=2.8;
+var _sfxBus=null;
+function sfxOut(c){
+  if(_sfxBus&&_sfxBus.c===c)return _sfxBus.node;
+  try{
+    var g=c.createGain(); g.gain.value=SFX_GAIN;
+    var comp=c.createDynamicsCompressor();
+    comp.threshold.value=-8; comp.knee.value=8; comp.ratio.value=12; comp.attack.value=.003; comp.release.value=.2;
+    g.connect(comp); comp.connect(c.destination);
+    _sfxBus={c:c,node:g};
+    return g;
+  }catch(e){ return c.destination; }
+}
 function beep(c,freq,dur,type,vol,delay,toFreq){
   try{
     var t=c.currentTime+(delay||0);
@@ -591,7 +605,7 @@ function beep(c,freq,dur,type,vol,delay,toFreq){
     if(toFreq)o.frequency.exponentialRampToValueAtTime(toFreq,t+dur);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.012);
     g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.03);
+    o.connect(g); g.connect(sfxOut(c)); o.start(t); o.stop(t+dur+.03);
   }catch(e){}
 }
 function noiseBurst(c,dur,vol){
@@ -601,14 +615,14 @@ function noiseBurst(c,dur,vol){
     for(var i=0;i<len;i++) data[i]=(Math.random()*2-1)*(1-i/len);
     var src=c.createBufferSource(); src.buffer=buf;
     var g=c.createGain(); g.gain.setValueAtTime(vol||.12,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    src.connect(g); g.connect(c.destination); src.start(t);
+    src.connect(g); g.connect(sfxOut(c)); src.start(t);
   }catch(e){}
 }
 /* 爆炸音效：低频冲击波 + 白噪声炸裂 + 棕噪声土石轰鸣，经轻度失真，避免电子合成的“滴”声感 */
 function explosionSfx(c){
   try{
     var t0=c.currentTime, sr=c.sampleRate, i;
-    var master=c.createGain(); master.gain.value=.82; master.connect(c.destination);
+    var master=c.createGain(); master.gain.value=.82; master.connect(sfxOut(c));
     var shaper=c.createWaveShaper(), curve=new Float32Array(1024);
     for(i=0;i<1024;i++){ var x=i/511.5-1; curve[i]=Math.tanh(x*2.6)/Math.tanh(2.6); }
     shaper.curve=curve; shaper.oversample='2x'; shaper.connect(master);
