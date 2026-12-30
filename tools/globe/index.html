@@ -147,6 +147,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   letter-spacing:.03em;background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap}
 .tchip:hover{color:var(--text);border-color:rgba(103,232,249,.35)}
 .tchip.on{color:#e8f9ff;border-color:rgba(103,232,249,.55);background:rgba(103,232,249,.16);box-shadow:0 0 14px rgba(103,232,249,.12)}
+.tchip.scope{border-color:rgba(251,191,36,.5);color:#fde68a;background:rgba(251,191,36,.08)}
+.tchip.scope.all{color:#bae6fd;border-color:rgba(103,232,249,.5);background:rgba(103,232,249,.1)}
 
 .toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-8px);z-index:40;
   padding:8px 16px;border-radius:999px;background:rgba(13,18,34,.95);border:1px solid rgba(103,232,249,.4);
@@ -263,7 +265,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <input class="wf-search" id="wsearch" type="search" placeholder="搜索城市…" autocomplete="off">
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片，点击可看大图；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
+  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（国内默认仅显示省会，可在卡册标签栏切换全部/省会），点击可看大图；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -287,6 +289,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <button class="tchip" type="button" data-theme="peak">⛰ 世界之巅</button>
   <button class="tchip" type="button" data-theme="silk">🐫 丝路古道</button>
   <button class="tchip" type="button" data-theme="cosmos">✦ 星辰大海</button>
+  <button class="tchip scope" type="button" id="cnScopeChip" title="点击切换国内城市卡显示范围">🏙 国内：仅省会</button>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -1234,6 +1237,25 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     {id:'silk',match:function(c){return /(西安|敦煌|喀什|吐鲁番|乌鲁木齐|兰州|银川|撒马尔罕|布哈拉|伊斯坦布尔|大马士革|巴格达|德黑兰|伊斯法罕|开罗|亚历山大|雅典|罗马|威尼斯|塔什干|阿拉木图|设拉子|安塔利亚|卡帕多奇亚)/.test(c.zh);}}
   ];
   var CARD_THEME='all';
+  /* 国内城市卡显示范围：默认只显示省会 / 直辖市 / 港澳台，可切换显示全部国内城市（按本机保存） */
+  var CN_CAPITALS={'北京':1,'天津':1,'上海':1,'重庆':1,'石家庄':1,'太原':1,'呼和浩特':1,'沈阳':1,'长春':1,'哈尔滨':1,'南京':1,'杭州':1,'合肥':1,'福州':1,'南昌':1,'济南':1,'郑州':1,'武汉':1,'长沙':1,'广州':1,'南宁':1,'海口':1,'成都':1,'贵阳':1,'昆明':1,'拉萨':1,'西安':1,'兰州':1,'西宁':1,'银川':1,'乌鲁木齐':1,'中国香港':1,'香港':1,'中国澳门':1,'澳门':1,'中国台北':1,'台北':1,'台湾':1};
+  var CN_SCOPE_KEY='siyyy_globe_cnscope_v1';
+  var CN_SCOPE='capital';
+  try{ var _cns=localStorage.getItem(CN_SCOPE_KEY); if(_cns==='all'||_cns==='capital') CN_SCOPE=_cns; }catch(e){}
+  function isDomesticItem(item){
+    if(!item) return false;
+    var c=String(item.country||'');
+    return c==='中国'||c==='中国香港'||c==='中国澳门'||c==='中国台湾';
+  }
+  function cardMatchesScope(item){
+    if(CN_SCOPE==='all') return true;
+    if(!isDomesticItem(item)) return true;
+    var zh=String(item.zh||'');
+    if(CN_CAPITALS[zh]) return true;
+    var toks=zh.split(/[·•\s\/\-—（）()]+/);
+    for(var i=0;i<toks.length;i++){ if(CN_CAPITALS[toks[i]]) return true; }
+    return false;
+  }
   function cardMatchesTheme(item,id){
     if(!id||id==='all') return true;
     if(id==='cosmos') return false;
@@ -1244,7 +1266,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function themedCardCount(id){
     if(id==='cosmos') return 0;
-    return CARD_ITEMS.filter(function(it){ return cardMatchesTheme(it,id); }).length;
+    return CARD_ITEMS.filter(function(it){ return cardMatchesTheme(it,id)&&cardMatchesScope(it); }).length;
   }
   function cardScaleAt(height,near,nearV,far,farV){
     if(height<=near) return nearV;
@@ -1260,11 +1282,31 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     return Infinity;
   }
   var themeBarEl=document.getElementById('themeBar');
+  var cnScopeChip=document.getElementById('cnScopeChip');
+  function syncScopeChip(){
+    if(!cnScopeChip) return;
+    var all=CN_SCOPE==='all';
+    cnScopeChip.textContent=all?'🏙 国内：全部':'🏙 国内：仅省会';
+    cnScopeChip.classList.toggle('all',all);
+    cnScopeChip.title=all?'点击切换为仅显示省会城市':'点击切换为显示全部国内城市';
+  }
+  function setCnScope(v,announce){
+    CN_SCOPE=v==='all'?'all':'capital';
+    try{ localStorage.setItem(CN_SCOPE_KEY,CN_SCOPE); }catch(e){}
+    syncScopeChip();
+    updateCardClusters(true);
+    if(announce){
+      var total=CARD_ITEMS.length, shown=CN_SCOPE==='all'?total:CARD_ITEMS.filter(cardMatchesScope).length;
+      toast(CN_SCOPE==='all'?('国内城市卡 · 显示全部 '+total+' 张'):('国内城市卡 · 仅显示省会 '+shown+' / '+total+' 张'));
+    }
+  }
+  if(cnScopeChip){ cnScopeChip.addEventListener('click',function(){ setCnScope(CN_SCOPE==='all'?'capital':'all',true); }); }
   function syncThemeBar(){
     if(themeBarEl){
       themeBarEl.hidden=!layers.cards;
-      themeBarEl.querySelectorAll('.tchip').forEach(function(b){ b.classList.toggle('on', b.dataset.theme===CARD_THEME); });
+      themeBarEl.querySelectorAll('.tchip').forEach(function(b){ b.classList.toggle('on', !!b.dataset.theme && b.dataset.theme===CARD_THEME); });
     }
+    syncScopeChip();
   }
   function setCardTheme(id){
     CARD_THEME=id||'all';
@@ -1314,7 +1356,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
     CARD_ENTS.forEach(function(rec){
       rec.single=false;
-      if(!cardMatchesTheme(rec.item,CARD_THEME)){ rec.e.show=false; return; }
+      if(!cardMatchesTheme(rec.item,CARD_THEME)||!cardMatchesScope(rec.item)){ rec.e.show=false; return; }
       var pos=C.Cartesian3.fromDegrees(rec.item.lng,rec.item.lat,0);
       var win=null;
       try{ if(occluder.isPointVisible(pos)) win=C.SceneTransforms.worldToWindowCoordinates(scene,pos); }catch(e){}
@@ -1542,6 +1584,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!city)return;
     var found=CARD_ITEMS.find(function(it){ return it.zh===city; });
     if(found){
+      if(!cardMatchesScope(found)) setCnScope('all',false);
       if(!layers.cards){ layers.cards=true; var cb=document.getElementById('cardsBtn'); if(cb)cb.classList.add('on'); applyLayerVisibility(); }
       select('card',found.id);
       flyToCity(found.lng,found.lat);
