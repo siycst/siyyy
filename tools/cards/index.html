@@ -285,6 +285,10 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;margin:auto;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
 body.modal-open{overflow:hidden}
 .modal-inner .pcard{width:min(320px,46vw);aspect-ratio:340/476;flex:none}
+@media(min-width:901px){
+  .modal-inner.card-modal .pcard{height:min(448px,calc(100vh - 116px));width:auto;max-width:min(320px,46vw)}
+  .modal-inner.card-modal .modal-copy{max-height:calc(100vh - 96px);overflow-y:auto;padding-right:8px;scrollbar-width:thin}
+}
 .modal-copy{flex:1;min-width:0}
 .modal-copy .kicker{color:var(--rc,#67e8f9)}
 .modal-copy h3{margin:12px 0 4px;font-size:clamp(24px,3.4vw,38px)}
@@ -851,9 +855,9 @@ body.modal-open{overflow:hidden}
         </div>
       </div>
       <div class="hero-tools">
-        <button class="abtn" id="oddsBtn" type="button">◈ 概率与保底</button>
         <button class="abtn" id="passportBtn" type="button">✦ 分享护照</button>
         <button class="abtn" id="showcaseBtn" type="button">✦ 城市巡礼</button>
+        <button class="abtn" id="oddsBtn" type="button">◈ 概率与保底</button>
         <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
       </div>
       <div class="wish-row" id="wishRow"></div>
@@ -990,7 +994,7 @@ body.modal-open{overflow:hidden}
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭 / 夜景共 7 种，打雷也计入限定）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
-            <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报，均可保存图片分享。</li>
+            <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报（支持「换一批」随机换 9 座城市），均可保存图片分享。</li>
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与卡池货架领取互不影响。</li>
             <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通卡包 10 张混合随机卡（15 分钟补货）、洲际绿卡包 5 张（30 分钟）、国家紫卡包 3 张（1 小时）、金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。</li>
@@ -3884,21 +3888,27 @@ function drawPoster(themeId,opt){
 }
 /* ---- 世界城市巡礼分享海报：多城市真实照片合集 ---- */
 var SHOWCASE_CITIES=['杭州','京都','巴黎','圣托里尼','雷克雅未克','威尼斯','西安','布拉格','里约热内卢','开普敦','新加坡','纽约','伊斯坦布尔','三亚','悉尼'];
-function showcasePick(){
-  var out=[], seen={}, want=9;
-  function add(c){ if(!c||c.kind!=='city'||c.variant||seen[c.key])return; seen[c.key]=1; out.push(c); }
-  /* 已收集的城市卡优先（高稀有度优先），不足 9 座再用精选城市补齐，保证宣传海报始终丰富 */
-  CARDS.filter(function(c){ return c.kind==='city'&&isOwned(c); })
+function showcasePick(batch){
+  batch=batch||0;
+  var pool=[], seen={}, want=9;
+  function add(c){ if(!c||c.kind!=='city'||c.variant||seen[c.key])return; seen[c.key]=1; pool.push(c); }
+  /* 候选池：已收集城市（高稀有度优先）+ 精选城市 + 全部城市兜底，保证海报始终 9 座不同城市 */
+  CARDS.filter(function(c){ return c.kind==='city'&&!c.variant&&isOwned(c); })
     .sort(function(a,b){ return (LEVELS.indexOf(b.level)-LEVELS.indexOf(a.level))||(starOf(b)-starOf(a))||(a.no-b.no); })
-    .forEach(function(c){ if(out.length<want) add(c); });
+    .forEach(add);
   SHOWCASE_CITIES.forEach(function(n){
-    if(out.length>=want)return;
     var hit=null;
     for(var i=0;i<CARDS.length;i++){ if(CARDS[i].kind==='city'&&CARDS[i].zh===n){ hit=CARDS[i]; break; } }
     add(hit);
   });
-  for(var j=0;j<CARDS.length&&out.length<want;j++) add(CARDS[j]);
-  return out.slice(0,want);
+  for(var j=0;j<CARDS.length;j++) add(CARDS[j]);
+  if(!batch) return pool.slice(0,want);
+  /* 换一批：按批次种子洗牌后取前 9 座 */
+  var rnd=seeded('showcase|'+todayKey()+'|'+batch);
+  for(var k=pool.length-1;k>0;k--){
+    var r=Math.floor(rnd()*(k+1)), t=pool[k]; pool[k]=pool[r]; pool[r]=t;
+  }
+  return pool.slice(0,want);
 }
 function showcaseArt(c){
   return loadImageEl(makeCardArt(c),4000);
@@ -3978,7 +3988,7 @@ function drawShowcase(){
   var W=1080,H=1620;
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var g=cv.getContext('2d');
-  var cities=showcasePick();
+  var cities=showcasePick(showcaseBatch);
   return Promise.all(cities.map(showcaseLoad)).then(function(imgs){
     var ownedList=CARDS.filter(isOwned);
     var cityTotal=CARDS.filter(function(c){ return c.kind==='city'; }).length;
@@ -3990,7 +4000,7 @@ function drawShowcase(){
     var bg=g.createLinearGradient(0,0,W,H);
     bg.addColorStop(0,'#060b1e'); bg.addColorStop(.48,'#0c1636'); bg.addColorStop(1,'#050712');
     g.fillStyle=bg; g.fillRect(0,0,W,H);
-    var rnd=seeded('showcase|'+todayKey());
+    var rnd=seeded('showcase|'+todayKey()+'|'+showcaseBatch);
     for(var i=0;i<220;i++){
       var sx=rnd()*W, sy=rnd()*H, sr=rnd()*1.7+.3;
       g.fillStyle='rgba(210,228,255,'+(.12+rnd()*.55).toFixed(2)+')';
@@ -4089,18 +4099,25 @@ function showcaseLink(){ return posterBaseUrl()+'?showcase=1'; }
 function shareShowcase(url){
   sharePosterFile(url,'siyyy-city-atlas-'+todayKey()+'.png','世界城市巡礼 · siyyy.xyz',showcaseLink());
 }
-function openShowcase(){
+var showcaseBatch=0, showcaseSeq=0;
+function openShowcase(keepBatch){
+  if(!keepBatch)showcaseBatch=0;
   var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
+  mi.classList.remove('card-modal');
   mi.classList.add('poster-modal');
   mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">正在生成城市巡礼海报…<br><span style="font-size:11px;opacity:.65">正在加载城市真实照片，请稍候</span></div>';
   m.classList.add('show');
   document.body.classList.add('modal-open');
   document.getElementById('mclose').onclick=closeModal;
+  var my=++showcaseSeq;
   setTimeout(function(){
+    if(my!==showcaseSeq)return;
     var p; try{ p=drawShowcase(); }catch(e){ p=Promise.reject(e); }
     p.then(function(url){
+      if(my!==showcaseSeq)return;
       mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
-        '<div class="poster-wrap"><img src="'+url+'" alt="世界城市巡礼分享海报">'+
+        '<div class="poster-wrap"><div class="poster-stage"><img src="'+url+'" alt="世界城市巡礼分享海报">'+
+        '<button class="poster-shuffle" type="button" id="showcaseShuffle" title="随机换一批城市"><span aria-hidden="true">🎲</span> 换一批</button></div>'+
         '<div class="poster-acts"><a class="abtn" download="siyyy-city-atlas-'+todayKey()+'.png" href="'+url+'">保存图片</a>'+
         '<button class="abtn" type="button" id="showcaseCopy">复制链接</button>'+
         '<button class="abtn" type="button" id="showcaseShare">分享海报</button>'+
@@ -4109,7 +4126,9 @@ function openShowcase(){
       document.getElementById('showcaseClose').onclick=closeModal;
       document.getElementById('showcaseCopy').onclick=function(){ sfx('click'); copyLinkText(showcaseLink(),'已复制分享链接，打开即可看到城市巡礼'); };
       document.getElementById('showcaseShare').onclick=function(){ sfx('click'); shareShowcase(url); };
+      document.getElementById('showcaseShuffle').onclick=function(){ showcaseBatch=(showcaseBatch+1)%9999; sfx('flip'); openShowcase(true); };
     }).catch(function(){
+      if(my!==showcaseSeq)return;
       mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">生成失败，请稍后再试</div>';
       document.getElementById('mclose').onclick=closeModal;
     });
@@ -4175,6 +4194,7 @@ function openPoster(themeId, opts){
   posterTheme=themeId||'';
   posterBatch=Math.max(0,parseInt(opts.batch,10)||0);
   posterPinned=(opts.pinned&&opts.pinned.length)?opts.pinned.slice(0,4):null;
+  mi.classList.remove('card-modal');
   mi.classList.add('poster-modal');
   m.classList.add('show');
   document.body.classList.add('modal-open');
@@ -6194,6 +6214,7 @@ document.getElementById('dexSearch').addEventListener('input',function(){query=t
 var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
 function openModal(c){
   modalInner.classList.remove('poster-modal');
+  modalInner.classList.add('card-modal');
   loadWeather();
   var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':(c.variant?'LIMITED CITY CARD · 城市限定卡':'CITY CARD · 城市卡'));
   var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c), wnow=wxNowOf(c);
@@ -6520,6 +6541,7 @@ function bindSaveUI(){
 
 /* ---------- 2. 抽卡概率公示 + 保底计数 ---------- */
 function openInfoDialog(html){
+  modalInner.classList.remove('poster-modal','card-modal');
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+html;
   modal.classList.add('show'); document.body.classList.add('modal-open');
   var b=document.getElementById('mclose'); if(b)b.onclick=closeModal;
