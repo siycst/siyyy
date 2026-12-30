@@ -294,6 +294,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .modal{position:fixed;inset:0;z-index:60;display:none;padding:20px;background:rgba(2,4,10,.82);backdrop-filter:blur(8px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .modal.show{display:flex;align-items:flex-start;justify-content:center}
 .modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;margin:auto;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
+.pcard.sp .pc-atag{background:linear-gradient(100deg,#fde68a,#f472b6);color:#1c0a1f;font-weight:800;letter-spacing:.06em}
 /* 弹窗打开时锁死背景滚动：html 禁止滚动 + body 固定定位（兼容手机触摸滑动与 iOS） */
 html.scroll-lock,html.scroll-lock body{overflow:hidden!important;overscroll-behavior:none}
 html.scroll-lock body{position:fixed;left:0;right:0;width:100%}
@@ -1057,6 +1058,9 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
       <button class="fchip on" type="button" data-f="all">全部</button>
       <button class="fchip" type="button" data-f="city">城市卡</button>
       <button class="fchip" type="button" data-f="planet">星球卡</button>
+      <button class="fchip" type="button" data-f="landmark">地标卡</button>
+      <button class="fchip" type="button" data-f="country">国家/省份</button>
+      <button class="fchip" type="button" data-f="sp">异画卡</button>
       <button class="fchip" type="button" data-f="variant">限定卡</button>
       <button class="fchip" type="button" data-f="C">C</button>
       <button class="fchip" type="button" data-f="U">U</button>
@@ -2186,7 +2190,57 @@ var EXTRA_CITY_DATA = [
   ['林芝','Nyingchi','中国','U','alpine','dawn','桃花沟与南迦巴瓦峰在雅鲁藏布江畔'],
   ['山南','Shannan','中国','C','temples','gold','雍布拉康与羊卓雍措蓝湖'],
   ['昌都','Chamdo','中国','C','mountain','dawn','澜沧江源与强巴林寺'],
-  ['日喀则·珠峰','Everest Region','中国','R','alpine','dawn','世界之巅珠穆朗玛与绒布寺']
+  ['日喀则·珠峰','Everest Region','中国','R','alpine','dawn','世界之巅珠穆朗玛与绒布寺'],
+  ['天津','Tianjin','中国','HR','skyline','dusk','海河两岸的欧式洋楼与天津之眼隔水相望，五大道的百年小洋楼写满近代风云。'],
+  ['南宁','Nanning','中国','RR','garden','azure','半城绿树半城楼的绿城，邕江穿城而过，东盟风情与壮乡歌圩在此交融。'],
+  ['长白山','Changbai Mountain','中国','SR','alpine','azure','火山口积水成湖，天池像一块蓝宝石嵌在雪峰之间，是东北屋脊与满族圣山。'],
+  ['伊犁','Yili','中国','RR','steppe','gold','那拉提草原与霍城薰衣草铺展到天山脚下，被称为塞外江南。'],
+  ['阿尔山','Arxan','中国','R','alpine','gold','火山、天池、温泉与落叶松林挤在一座小城周围，秋天像打翻的调色盘。'],
+  ['五大连池','Wudalianchi','中国','R','volcano','dusk','十四座火山与五个串珠状堰塞湖，火山熔岩台地上长出新生的森林。'],
+  ['延吉','Yanji','中国','R','modern','dusk','双语招牌铺满街巷，冷面、烤肉与咖啡让这座边城成为东北美食坐标。'],
+  ['玉树','Yushu','中国','R','mountain','azure','三江源上的高原小城，嘉那玛尼石经堆在草原与雪山之间绵延成城。'],
+  ['阿里','Ngari','中国','SR','ancient','gold','冈仁波齐与玛旁雍错守望的世界屋脊的屋脊，古格王朝遗址静立土林之巅。'],
+  ['锡林浩特','Xilinhot','中国','R','steppe','azure','锡林郭勒草原上的明珠，风吹草低见牛羊，是离北京最近的大草原之一。'],
+  ['富士山','Mount Fuji','日本','HR','mountain','dawn','日本最高峰，近乎完美的圆锥形火山雪顶是无数画作与浮世绘的永恒主角。'],
+  ['冲绳','Okinawa','日本','RR','island','azure','琉球群岛上的亚热带海岛，珊瑚礁环绕着翡翠色海水，被称为日本的夏威夷。'],
+  ['函馆','Hakodate','日本','R','harbor','night','从函馆山俯瞰的弧形海湾与万家灯火，与香港、那不勒斯并称世界三大夜景。'],
+  ['小樽','Otaru','日本','R','canal','dusk','运河两岸的石造仓库与煤气灯，把明治时代的港口记忆封存进玻璃与八音盒里。'],
+  ['下龙湾','Ha Long Bay','越南','RR','island','dawn','近两千座石灰岩岛屿从碧绿海面拔起，被称为海上桂林。'],
+  ['顺化','Hue','越南','R','ancient','gold','香江穿过的阮朝古都，皇城、天姥寺与皇陵在雨雾中诉说着旧日时光。'],
+  ['大叻','Da Lat','越南','R','alpine','azure','海拔一千五百米的法式山城，松林、瀑布与四季花海被称为越南小巴黎。'],
+  ['沙巴','Sabah','马来西亚','R','island','dawn','京那巴鲁山下的热带乐土，海岛、雨林与日落并称沙巴三绝。'],
+  ['新山','Johor Bahru','马来西亚','R','modern','dusk','柔佛海峡对岸的南方门户，与新加坡隔水相望，老城区骑楼与主题乐园并存。'],
+  ['都柏林','Dublin','爱尔兰','RR','river','dusk','利菲河畔的文学之城，三一学院、圣殿酒吧与吉尼斯黑啤写满凯尔特的温度。'],
+  ['卢森堡','Luxembourg','卢森堡','RR','castle','azure','建在峡谷绝壁上的欧洲绿色心脏，老城石桥与要塞层层叠叠。'],
+  ['梵蒂冈','Vatican City','梵蒂冈','RR','cathedral','gold','全世界最小的国家，圣彼得大教堂的穹顶与壁画收藏着文艺复兴的巅峰。'],
+  ['安道尔','Andorra la Vella','安道尔','R','alpine','azure','比利牛斯山间的袖珍公国，雪山、免税店与罗马式教堂挤在三条山谷里。'],
+  ['列支敦士登','Vaduz','列支敦士登','R','castle','azure','阿尔卑斯山脚的君主立宪小国，瓦杜兹城堡俯视着整座首都。'],
+  ['卡塔尼亚','Catania','意大利','R','volcano','dusk','埃特纳火山脚下的巴洛克港城，黑色熔岩与白色石灰岩建筑相互映衬。'],
+  ['米克诺斯','Mykonos','希腊','RR','island','azure','爱琴海上最经典的蓝白小岛，风车、白墙与九重葛小巷蓝得晃眼。'],
+  ['贝加尔湖','Lake Baikal','俄罗斯','SR','alpine','dusk','世界上最深、最古老的淡水湖，冬季蓝冰与气泡冰让人仿佛置身外星球。'],
+  ['伊尔库茨克','Irkutsk','俄罗斯','R','river','dusk','贝加尔湖畔的西伯利亚巴黎，木刻楞老屋与教堂沿安加拉河排开。'],
+  ['海参崴','Vladivostok','俄罗斯','R','harbor','dusk','太平洋舰队驻扎的海港，金角湾大桥与雾中灯塔构成俄罗斯远东门户。'],
+  ['复活节岛','Easter Island','智利','SR','island','gold','拉帕努伊人留下的莫埃石像静静矗立在海边，是地球上最孤独的文明之谜。'],
+  ['乌鲁鲁','Uluru','澳大利亚','RR','desert','gold','澳洲中部的红色巨石，日出与日落时像燃烧般变幻色彩，是原住民的圣地。'],
+  ['霍巴特','Hobart','澳大利亚','R','harbor','azure','塔斯马尼亚首府，世界尽头般的港湾、萨拉曼卡集市与威灵顿山云海。'],
+  ['檀香山','Honolulu','美国','SR','island','azure','威基基海滩与钻石头山所在的夏威夷首府，草裙舞与冲浪的故乡。'],
+  ['休斯顿','Houston','美国','R','skyline','dusk','NASA 任务控制中心所在地，能源、航天与医疗让这座墨西哥湾都会活力十足。'],
+  ['达卡','Dhaka','孟加拉国','R','bazaar','dusk','恒河三角洲上的大城，人力三轮车与清真寺织成南亚最喧闹的街景。'],
+  ['廷布','Thimphu','不丹','SR','mountain','azure','世界上唯一没有红绿灯的首都，宗堡与经幡守望着喜马拉雅山国的幸福哲学。'],
+  ['乌代布尔','Udaipur','印度','RR','castle','dawn','皮丘拉湖上的白色水宫与湖宫酒店，让这座城被称为东方威尼斯。'],
+  ['卡拉奇','Karachi','巴基斯坦','R','harbor','dusk','阿拉伯海畔的巴基斯坦门户，克里夫顿海滩与真纳陵墓见证南亚金融中心的喧嚣。'],
+  ['喀布尔','Kabul','阿富汗','R','mountain','gold','兴都库什山围出的古老盆地，巴布尔花园与老巴扎仍在讲述丝绸之路的往事。'],
+  ['龙目岛','Lombok','印度尼西亚','R','island','azure','与巴厘岛隔海相望，林贾尼火山、粉红沙滩与吉利三岛保持原始宁静。'],
+  ['美娜多','Manado','印度尼西亚','R','island','azure','布纳肯海洋公园的珊瑚峭壁让它成为潜水者的天堂，被称为潜水界的麦加。'],
+  ['巴拉望','Palawan','菲律宾','R','island','azure','公主港地下河与爱妮岛石灰岩海湾，被称作菲律宾最后的生态处女地。'],
+  ['科罗尔','Koror','帕劳','R','island','azure','西太平洋上的帕劳门户，牛奶湖、水母湖与七彩珊瑚礁让人间仙境具象化。'],
+  ['努库阿洛法','Nuku\'alofa','汤加','R','island','dawn','南太平洋岛国汤加的首都，是地球上最早迎接新一天的国家之一，观鲸胜地。'],
+  ['富纳富提','Funafuti','图瓦卢','R','island','azure','全世界最小的国家之一，平均海拔不足五米，环礁湖像一枚漂浮的翡翠。'],
+  ['维克','Vik','冰岛','R','coast','dusk','冰岛最南端的小镇，黑沙滩、玄武岩柱与海蚀拱门在暴雨与极光下都极震撼。'],
+  ['卡罗维发利','Karlovy Vary','捷克','R','canal','gold','查理四世命名的温泉城，彩色巴洛克回廊沿泰普拉河蜿蜒，是捷克最优雅的度假地。'],
+  ['索菲亚','Sofia','保加利亚','R','domes','azure','欧亚交界的千年古城，亚历山大·涅夫斯基大教堂的金顶与罗马遗迹同城共存。'],
+  ['直布罗陀','Gibraltar','直布罗陀','R','harbor','azure','地中海与大西洋之间的巨岩门户，欧亚角灯塔与直布罗陀猕猴守着海峡入口。'],
+  ['内比都','Naypyidaw','缅甸','R','modern','azure','缅甸迁都后建起的花园城市，宽阔大道与金色佛塔并置，空旷而神秘。'],
 ];
 
 /* 星系 UR 卡：金卡最高奖 */
@@ -2219,7 +2273,39 @@ var PLANET_DATA = [
   ['比邻星 b','Proxima Centauri b','系外类地行星','exo','#fb7185','距地球约 4.24 光年的系外行星，位于半人马座比邻星的宜居带内。'],
   ['TRAPPIST-1e','TRAPPIST-1e','系外类地行星','exo','#a78bfa','TRAPPIST-1 系统中的岩石行星，大小与地球接近，同样落在宜居带。'],
   ['开普勒-186f','Kepler-186f','系外类地行星','exo','#67e8f9','约 500 光年外、首颗被确认位于宜居带内的地球尺寸系外行星。'],
-  ['HD 189733 b','HD 189733 b','系外热木星','exo','#3b82f6','距地约 64 光年的蓝色热木星，大气中硅酸盐颗粒如玻璃雨般横扫。']
+  ['HD 189733 b','HD 189733 b','系外热木星','exo','#3b82f6','距地约 64 光年的蓝色热木星，大气中硅酸盐颗粒如玻璃雨般横扫。'],
+  ['木卫一','Io','卫星','rocky','#f5d08a','木星最靠近内侧的伽利略卫星，四百多座活火山让它成为太阳系火山活动最剧烈的天体。','R'],
+  ['木卫二','Europa','卫星','ice','#bae6fd','冰壳下藏着比地球海洋还多的液态水，表面交织着红褐色裂纹，被视为寻找地外生命的头号候选。','HR'],
+  ['木卫三','Ganymede','卫星','rocky','#b8b0a2','太阳系最大的卫星，直径甚至超过水星，也是唯一拥有自身磁场的卫星。','R'],
+  ['木卫四','Callisto','卫星','moon','#8b8178','保存着四十亿年前最古老撞击坑的博物馆卫星，表面几乎没有地质活动。','R'],
+  ['土卫六','Titan','卫星','exo','#f0a94b','太阳系唯一拥有浓密大气的卫星，橙色雾霾下流淌着液态甲烷的河流与湖泊。','HR'],
+  ['土卫二','Enceladus','卫星','ice','#e0f2fe','南极裂缝喷出百公里高的水汽羽流，冰壳下的咸水海洋正在向外太空下雨。','HR'],
+  ['海卫一','Triton','卫星','ice','#cbd5e1','逆行绕海王星公转的奇怪卫星，表面有氮气间歇泉与哈密瓜皮地形，可能是被捕获的柯伊伯带天体。','HR'],
+  ['冥卫一','Charon','卫星','moon','#9ca3af','冥王星最大的卫星，与冥王星互相潮汐锁定，像一对在深空中共舞的双星。','R'],
+  ['谷神星','Ceres','矮行星','rocky','#a8a29e','小行星带中最大的天体，也是内太阳系唯一的矮行星，地下可能埋着冰与盐水。','R'],
+  ['灶神星','Vesta','矮行星','moon','#b0a89b','小行星带第二大天体，表面有巨大的撞击坑与玄武岩平原，曾被黎明号近距离拍摄。','R'],
+  ['天狼星','Sirius','恒星','sun','#bfdbfe','夜空中最亮的恒星，距离仅 8.6 光年，是一颗蓝白色主序星与白矮星组成的双星系统。','SR'],
+  ['参宿四','Betelgeuse','恒星','sun','#f97316','猎户座的红超巨星，直径可达太阳的数百倍，未来可能以一场超新星爆发谢幕。','SR'],
+  ['织女星','Vega','恒星','sun','#e0f2fe','夏季大三角之一，曾长期被用作星等零点标准，周围环绕着尘埃盘。','SR'],
+  ['比邻星','Proxima Centauri','恒星','sun','#fb7185','距离太阳最近的恒星，一颗暗淡的红矮星，其宜居带内藏着一颗类地行星比邻星 b。','SR'],
+  ['北极星','Polaris','恒星','sun','#fef3c7','当前最靠近北天极的亮星，几乎正对地轴，千百年来为航海者指引北方。','HR'],
+  ['南门二','Rigil Kentaurus','恒星','sun','#fde68a','离太阳系最近的恒星系统，由南门二 A、B 与比邻星三颗星组成。','HR'],
+  ['Kepler-452b','Kepler-452b','系外行星','exo','#86efac','被称为地球 2.0 的超级地球，公转周期约 385 天，位于恒星宜居带内。','SR'],
+  ['Ross 128b','Ross 128b','系外行星','exo','#fca5a5','距地球仅约 11 光年的温带岩质行星，是离我们最近的潜在宜居世界之一。','HR'],
+  ['GJ 1214b','GJ 1214b','系外行星','exo','#93c5fd','覆盖着全球性水蒸气大气或蒸汽海洋的超级地球，被称为水世界。','HR'],
+  ['巨蟹座 55 e','55 Cancri e','系外行星','exo','#67e8f9','被母恒星烤得通红的熔岩行星，科学家曾猜测它富含钻石，是超级地球研究的热点。','SR'],
+  ['猎户座大星云','Orion Nebula','星云','nebula','#fb7185','距地球最近的大质量恒星形成区，肉眼可见，中央四边形星团照亮整片云气。','UR'],
+  ['鹰状星云','Eagle Nebula','星云','nebula','#a78bfa','以创生之柱闻名，高耸的冷气体尘埃柱里正孕育着新生的恒星。','UR'],
+  ['蟹状星云','Crab Nebula','超新星遗迹','remnant','#67e8f9','公元 1054 年超新星爆发的遗迹，中心是一颗每秒自转约 30 圈的脉冲星。','HR'],
+  ['昴星团','Pleiades','疏散星团','cluster','#93c5fd','著名的七姊妹疏散星团，年轻炽热的蓝白恒星浸在蓝色反射星云中。','SR'],
+  ['半人马座 ω','Omega Centauri','球状星团','cluster','#fde68a','银河系最大最亮的球状星团，聚集着上千万颗古老恒星，可能是被吞并矮星系的残核。','SR'],
+  ['人马座 A*','Sagittarius A*','黑洞','blackhole','#fbbf24','银河系中心的超大质量黑洞，质量约为太阳的 430 万倍，2022 年拍下首张影像。','UR'],
+  ['M87 黑洞','M87*','黑洞','blackhole','#fb923c','室女座 A 星系中心的超大质量黑洞，2019 年成为人类首张被直接拍摄的黑洞。','UR'],
+  ['雪茄星系','Cigar Galaxy','星系','galaxy','#fcd9a2','剧烈星爆的星系，正与波德星系相互作用，中心喷出垂直于盘面的超级风。','UR'],
+  ['草帽星系','Sombrero Galaxy','星系','galaxy','#fcd9a2','明亮核球与一条横贯中心的暗尘带让它形似墨西哥草帽，中心藏有超大质量黑洞。','UR'],
+  ['风车星系','Pinwheel Galaxy','星系','galaxy','#93c5fd','正面朝向地球的大型旋涡星系，直径约 17 万光年，旋臂上布满明亮恒星形成区。','UR'],
+  ['玉夫座星系','Sculptor Galaxy','星系','galaxy','#c4b5fd','本星系群中星爆活动最剧烈的星系之一，尘埃带与明亮核区在南天十分醒目。','UR'],
+  ['触须星系','Antennae Galaxies','星系','galaxy','#c4b5fd','正在碰撞并合的星系对，潮汐甩出的两条长触须由恒星与气体组成。','UR'],
 ];
 
 /* ============================================================
@@ -2235,13 +2321,14 @@ ALL_CITY_DATA.forEach(function(r,i){
   CARDS.push(c); BY_KEY[c.key]=c;
 });
 PLANET_DATA.forEach(function(r,i){
-  var c={id:'p'+(i+1),key:'P|'+r[0],kind:'planet',zh:r[0],en:r[1],country:r[2],level:'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:ALL_CITY_DATA.length+i+1};
+  var c={id:'p'+(i+1),key:'P|'+r[0],kind:'planet',galaxy:r[3]==='galaxy',zh:r[0],en:r[1],country:r[2],level:r[6]||'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:ALL_CITY_DATA.length+i+1};
   CARDS.push(c); BY_KEY[c.key]=c;
 });
 GALAXY_DATA.forEach(function(r,i){
   var c={id:'g'+(i+1),key:'G|'+r[0],kind:'planet',galaxy:true,zh:r[0],en:r[1],country:r[2],level:'UR',scene:r[3],sky:'space',color:r[4],desc:r[5],no:ALL_CITY_DATA.length+PLANET_DATA.length+i+1};
   CARDS.push(c); BY_KEY[c.key]=c;
 });
+
 var BY_ID={}, BY_LEVEL={};
 CARDS.forEach(function(c){ BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c); });
 LEVELS.forEach(function(l){ if(!BY_LEVEL[l]) BY_LEVEL[l]=[]; });
@@ -2257,6 +2344,7 @@ var CONTINENT_OF=(function(){
     '南美洲':'乌拉圭 厄瓜多尔 哥伦比亚 圭亚那 巴西 委内瑞拉 玻利维亚 巴拉圭 秘鲁 智利 阿根廷 苏里南',
     '大洋洲':'澳大利亚 新西兰 巴布亚新几内亚 所罗门群岛 斐济 瓦努阿图 萨摩亚 基里巴斯 新喀里多尼亚 法属波利尼西亚 关岛 北马里亚纳群岛 汤加'
   };
+  g['欧洲']+=' 爱尔兰 梵蒂冈 列支敦士登 直布罗陀'; g['亚洲']+=' 不丹'; g['大洋洲']+=' 帕劳 图瓦卢';
   Object.keys(g).forEach(function(ct){ g[ct].split(/\s+/).forEach(function(k){ if(k)m[k]=ct; }); });
   return m;
 })();
@@ -2275,6 +2363,124 @@ CARDS.forEach(function(c){
 });
 var CONTINENT_POOL=CONTINENTS.filter(function(k){return BY_CONTINENT[k]&&BY_CONTINENT[k].length;});
 var COUNTRY_POOL=Object.keys(BY_COUNTRY).filter(function(k){return BY_COUNTRY[k].length>=3;});
+
+/* ============================================================
+ * 新卡种：地标卡 / 省级卡 / 国家卡
+ * ============================================================ */
+var LANDMARK_DATA = [
+  ['长城','Great Wall','中国','HR','mountain','gold','横亘北方的万里巨龙，敌楼与城墙沿着山脊起伏，是中华民族最著名的象征之一。'],
+  ['故宫','Forbidden City','中国','HR','ancient','gold','明清两代的皇家宫殿，红墙金瓦与九千余间房舍构成世界最大的木结构建筑群。'],
+  ['兵马俑','Terracotta Army','中国','HR','ancient','sand','秦始皇陵地下军阵，数千尊陶俑千人千面，被列为世界第八大奇迹。'],
+  ['布达拉宫','Potala Palace','中国','HR','ancient','azure','矗立在拉萨红山之上的宫堡式建筑群，白宫红宫层层叠叠直抵天际。'],
+  ['莫高窟','Mogao Caves','中国','SR','desert','sand','敦煌鸣沙山崖壁上的千年石窟，壁画与彩塑串起丝绸之路的信仰与艺术。'],
+  ['黄鹤楼','Yellow Crane Tower','中国','SR','pagoda','dusk','江南三大名楼之一，蛇山之巅的飞檐见证无数诗人题咏与江城烟火。'],
+  ['埃菲尔铁塔','Eiffel Tower','法国','HR','spire','dusk','巴黎战神广场旁的钢铁镂空塔，夜幕下每小时闪烁的灯光是花都最浪漫的符号。'],
+  ['卢浮宫','Louvre Museum','法国','SR','castle','dawn','世界最大的艺术博物馆之一，玻璃金字塔下收藏着蒙娜丽莎与断臂维纳斯。'],
+  ['吉萨金字塔','Great Pyramid of Giza','埃及','HR','pyramid','sand','古埃及法老的陵寝，四千五百年前的石砌奇迹至今仍让世人惊叹。'],
+  ['泰姬陵','Taj Mahal','印度','HR','domes','dawn','莫卧儿皇帝为爱妻建造的白色大理石陵墓，倒影映在水池里宛如一滴泪珠。'],
+  ['悉尼歌剧院','Sydney Opera House','澳大利亚','HR','harbor','azure','贝壳般的白色帆顶矗立在海港边，是二十世纪最具辨识度的建筑之一。'],
+  ['自由女神像','Statue of Liberty','美国','HR','harbor','dawn','高举火炬的铜像守望着纽约港，是无数移民踏上新大陆时看到的第一眼风景。'],
+  ['金门大桥','Golden Gate Bridge','美国','SR','bridge','dusk','横跨金门海峡的橘红色悬索桥，雾气从桥塔间漫过时美得惊心动魄。'],
+  ['罗马斗兽场','Colosseum','意大利','HR','ancient','gold','古罗马最大的椭圆形剧场，破损的拱券仍能让人想见角斗士登场的喧嚣。'],
+  ['比萨斜塔','Leaning Tower of Pisa','意大利','SR','cathedral','azure','教堂广场上倾斜的白色钟楼，伽利略传说中自由落体实验的发生地。'],
+  ['圣彼得大教堂','St. Peter’s Basilica','梵蒂冈','SR','cathedral','gold','文艺复兴建筑的巅峰之作，米开朗基罗设计的穹顶俯瞰整个梵蒂冈。'],
+  ['圣家族大教堂','Sagrada Família','西班牙','HR','cathedral','dusk','高迪未竟的旷世之作，森林般的石柱与彩色玻璃让阳光在穹顶流淌。'],
+  ['阿尔罕布拉宫','Alhambra','西班牙','SR','castle','sand','建在格拉纳达山丘上的摩尔人王宫，繁复的灰泥雕花与庭院水景如一千零一夜。'],
+  ['马丘比丘','Machu Picchu','秘鲁','HR','mountain','dawn','安第斯山脊上的印加古城，云雾散去时石墙与梯田在绝壁间浮现。'],
+  ['里约基督像','Christ the Redeemer','巴西','HR','mountain','azure','科科瓦多山顶张开双臂的巨型耶稣像，俯瞰着里约的海湾与贫民窟。'],
+  ['奇琴伊察','Chichen Itza','墨西哥','SR','pyramid','gold','玛雅文明最著名的阶梯金字塔，春分时蛇形光影沿台阶缓缓爬下。'],
+  ['吴哥窟','Angkor Wat','柬埔寨','HR','temples','dawn','热带雨林中的高棉石寺，五座莲花塔的剪影倒映在护城河上。'],
+  ['大本钟','Big Ben','英国','SR','spire','dusk','威斯敏斯特宫的哥特式钟楼，钟声与红色双层巴士是伦敦最经典的声响与画面。'],
+  ['伦敦塔桥','Tower Bridge','英国','SR','bridge','azure','横跨泰晤士河的双塔开启桥，桥面开启时仍能让大型船只缓缓通过。'],
+  ['巨石阵','Stonehenge','英国','SR','ancient','dawn','索尔兹伯里平原上的史前巨石环，夏至日出的光线正对祭坛石。'],
+  ['凡尔赛宫','Palace of Versailles','法国','HR','castle','gold','太阳王路易十四的宫殿，镜厅与几何园林把巴洛克的奢华推向极致。'],
+  ['克里姆林宫','Kremlin','俄罗斯','SR','castle','azure','莫斯科河畔的红墙城堡，洋葱顶教堂与宫墙塔楼构成俄罗斯的权力中心。'],
+  ['圣瓦西里大教堂','Saint Basil’s Cathedral','俄罗斯','HR','domes','dusk','红场上彩色洋葱顶的东正教堂，每个穹顶的纹样都独一无二。'],
+  ['蓝色清真寺','Blue Mosque','土耳其','SR','domes','azure','伊斯坦布尔的六塔清真寺，内壁数万块蓝色瓷砖在光线下泛着幽蓝。'],
+  ['圣索菲亚大教堂','Hagia Sophia','土耳其','SR','domes','gold','横跨拜占庭与奥斯曼两个帝国的穹顶建筑，巨大的圆顶仿佛悬浮在空中。'],
+  ['佩特拉古城','Petra','约旦','HR','ancient','sand','玫瑰色砂岩中凿出的纳巴泰古城，穿过峡谷后卡兹尼神殿骤然出现。'],
+  ['哈利法塔','Burj Khalifa','阿联酋','HR','skyline','night','世界第一高楼，828 米的塔身在迪拜夜空中如同一支银色钢笔。'],
+  ['帝国大厦','Empire State Building','美国','SR','skyline','night','纽约装饰艺术风格的摩天楼，顶层观景台是俯瞰曼哈顿夜景的经典位置。'],
+  ['尼亚加拉瀑布','Niagara Falls','加拿大','SR','river','azure','横跨美加边境的巨型瀑布，水雾与轰鸣让人隔着很远就能感受到它的力量。'],
+  ['大峡谷','Grand Canyon','美国','SR','desert','dusk','科罗拉多河切割出的巨大峡谷，层层岩壁记录着二十亿年的地质史。'],
+  ['大堡礁','Great Barrier Reef','澳大利亚','SR','coast','azure','世界最大的珊瑚礁群，从太空也能看见这片铺展在珊瑚海上的蓝绿色。'],
+  ['巴黎圣母院','Notre-Dame de Paris','法国','SR','cathedral','dusk','塞纳河畔的哥特式大教堂，玫瑰花窗与飞扶壁是法兰西的灵魂地标。'],
+  ['凯旋门','Arc de Triomphe','法国','SR','ancient','dusk','香榭丽舍大街尽头的巨型拱门，十二条大道以它为中心放射展开。'],
+  ['新天鹅堡','Neuschwanstein Castle','德国','HR','castle','azure','阿尔卑斯山间的白色童话城堡，是迪士尼睡美人城堡的灵感原型。'],
+  ['科隆大教堂','Cologne Cathedral','德国','SR','cathedral','azure','莱茵河畔的哥特式巨构，双塔尖顶用六百年时间才最终完工。'],
+  ['勃兰登堡门','Brandenburg Gate','德国','SR','ancient','azure','柏林的政治地标，新古典主义的砂岩城门见证了德意志的兴衰分合。'],
+  ['查理大桥','Charles Bridge','捷克','SR','bridge','dawn','布拉格伏尔塔瓦河上的石桥，三十尊圣像与桥头塔楼把清晨染成金色。'],
+  ['美泉宫','Schönbrunn Palace','奥地利','SR','castle','gold','哈布斯堡王朝的夏宫，黄色宫殿与巴洛克花园记录着茜茜公主的时代。'],
+  ['布达佩斯国会大厦','Hungarian Parliament','匈牙利','SR','domes','dusk','多瑙河畔的哥特复兴式国会大厦，夜晚亮灯时像一座浮在水上的金色宫殿。'],
+  ['帆船酒店','Burj Al Arab','阿联酋','SR','harbor','night','迪拜海岸外形似风帆的七星级酒店，是全球最奢华的度假地标之一。'],
+  ['帕特农神庙','Parthenon','希腊','SR','ancient','azure','雅典卫城山顶的古希腊神庙，多立克石柱与黄金比例至今仍是建筑典范。'],
+  ['庞贝古城','Pompeii','意大利','SR','ancient','gold','被维苏威火山灰掩埋的罗马古城，街道、壁画与面包房凝固在公元 79 年。'],
+];
+var PROVINCE_DATA = [
+  ['北京','Beijing','HR','ancient','gold','首都，千年古都的中轴线与现代大都市的天际线在此重叠。'],
+  ['天津','Tianjin','RR','modern','dusk','海河穿城的北方港口直辖市，洋楼、相声与煎饼果子都是它的名片。'],
+  ['河北','Hebei','RR','mountain','azure','环抱京津的燕赵大地，太行山与渤海湾之间散布着古城与长城。'],
+  ['山西','Shanxi','RR','ancient','gold','表里山河的三晋大地，古建、石窟与晋商大院冠绝全国。'],
+  ['内蒙古','Inner Mongolia','RR','steppe','azure','从呼伦贝尔到阿拉善的辽阔疆域，草原、沙漠与林海一望无际。'],
+  ['辽宁','Liaoning','R','harbor','dusk','东北唯一的沿海省份，大连港湾与沈阳故宫并立。'],
+  ['吉林','Jilin','R','alpine','azure','长白山与松花江滋养的黑土地，雾凇与林海是冬日的绝景。'],
+  ['黑龙江','Heilongjiang','RR','cathedral','night','中国最北的省份，冰雪大世界与北极村的极光令人神往。'],
+  ['上海','Shanghai','HR','skyline','night','魔都，外滩万国建筑与陆家嘴天际线隔着黄浦江对望。'],
+  ['江苏','Jiangsu','SR','canal','azure','水乡与园林密布的江南福地，苏州、南京、扬州各具风韵。'],
+  ['浙江','Zhejiang','SR','garden','azure','七山一水两分田，西湖、乌镇与东海海岛织成诗画江南。'],
+  ['安徽','Anhui','RR','mountain','azure','黄山归来不看岳，徽派白墙黛瓦散落在皖南山水间。'],
+  ['福建','Fujian','RR','coast','azure','八山一水一分田，土楼、鼓浪屿与武夷山连着海峡。'],
+  ['江西','Jiangxi','R','mountain','azure','庐山、井冈山与婺源，红色历史与田园风光并存。'],
+  ['山东','Shandong','SR','coast','gold','一山一水一圣人，泰山日出与胶东半岛的碧海相连。'],
+  ['河南','Henan','SR','ancient','gold','中华文明的重要发源地，洛阳、开封、安阳与少林寺串起中原五千年。'],
+  ['湖北','Hubei','RR','river','azure','千湖之省，长江与汉江交汇处的武汉是九省通衢。'],
+  ['湖南','Hunan','RR','mountain','dawn','三湘四水，张家界峰林、凤凰古城与橘子洲头各具风情。'],
+  ['广东','Guangdong','SR','skyline','dusk','岭南大地，广州骑楼与深圳速度、潮汕美食共同构成南国活力。'],
+  ['广西','Guangxi','RR','mountain','azure','桂林山水甲天下，漓江峰林与龙脊梯田在云雾中舒展。'],
+  ['海南','Hainan','RR','island','azure','热带海岛省份，三亚的椰风海韵与免税购物让人流连忘返。'],
+  ['重庆','Chongqing','SR','mountain','night','8D 魔幻山城，轻轨穿楼与洪崖洞的夜景在长江边层层叠叠。'],
+  ['四川','Sichuan','SR','alpine','azure','天府之国，九寨沟、峨眉山与火锅、大熊猫一起留住来客。'],
+  ['贵州','Guizhou','R','mountain','azure','喀斯特高原上的公园省，黄果树瀑布与千户苗寨藏于深山。'],
+  ['云南','Yunnan','SR','ancient','azure','彩云之南，大理、丽江、香格里拉与热带雨林在同一片土地。'],
+  ['西藏','Tibet','SR','ancient','azure','世界屋脊，布达拉宫、雪山圣湖与经幡构成离天空最近的地方。'],
+  ['陕西','Shaanxi','SR','ancient','gold','华夏文明的摇篮，西安城墙、兵马俑与秦岭太白山并存。'],
+  ['甘肃','Gansu','RR','desert','gold','河西走廊上的丝路长廊，敦煌莫高窟与张掖丹霞色彩斑斓。'],
+  ['青海','Qinghai','R','mountain','azure','三江之源，青海湖与茶卡盐湖的天空之镜令人失语。'],
+  ['宁夏','Ningxia','R','desert','gold','塞上江南，贺兰山下葡萄园与沙坡头的黄河大漠相依。'],
+  ['新疆','Xinjiang','SR','mountain','dawn','辽阔的西北疆域，天山、喀纳斯、伊犁草原与塔克拉玛干沙漠各占一角。'],
+  ['中国台湾','Taiwan, China','RR','island','azure','祖国宝岛台湾，日月潭、阿里山与垦丁的碧海蓝天令人向往。'],
+];
+var COUNTRY_EN = {"中国": "China", "美国": "United States", "日本": "Japan", "德国": "Germany", "英国": "United Kingdom", "法国": "France", "意大利": "Italy", "加拿大": "Canada", "印度": "India", "韩国": "South Korea", "澳大利亚": "Australia", "西班牙": "Spain", "巴西": "Brazil", "俄罗斯": "Russia", "墨西哥": "Mexico", "瑞士": "Switzerland", "新西兰": "New Zealand", "泰国": "Thailand", "印度尼西亚": "Indonesia", "马来西亚": "Malaysia", "葡萄牙": "Portugal", "土耳其": "Turkey", "菲律宾": "Philippines", "越南": "Vietnam", "希腊": "Greece", "荷兰": "Netherlands", "南非": "South Africa", "摩洛哥": "Morocco", "挪威": "Norway", "埃及": "Egypt", "沙特阿拉伯": "Saudi Arabia", "奥地利": "Austria", "阿根廷": "Argentina", "瑞典": "Sweden", "秘鲁": "Peru", "伊朗": "Iran", "波兰": "Poland", "芬兰": "Finland", "比利时": "Belgium", "玻利维亚": "Bolivia", "阿联酋": "United Arab Emirates", "肯尼亚": "Kenya", "以色列": "Israel", "缅甸": "Myanmar", "斯里兰卡": "Sri Lanka", "尼泊尔": "Nepal", "乌兹别克斯坦": "Uzbekistan", "哥伦比亚": "Colombia", "厄瓜多尔": "Ecuador", "智利": "Chile", "埃塞俄比亚": "Ethiopia", "坦桑尼亚": "Tanzania", "克罗地亚": "Croatia", "乌克兰": "Ukraine", "尼日利亚": "Nigeria", "捷克": "Czech Republic", "丹麦": "Denmark", "匈牙利": "Hungary", "柬埔寨": "Cambodia", "老挝": "Laos", "巴基斯坦": "Pakistan", "伊拉克": "Iraq", "约旦": "Jordan", "哈萨克斯坦": "Kazakhstan", "冰岛": "Iceland", "古巴": "Cuba", "突尼斯": "Tunisia", "塞尔维亚": "Serbia", "保加利亚": "Bulgaria", "罗马尼亚": "Romania", "叙利亚": "Syria", "利比亚": "Libya", "喀麦隆": "Cameroon", "加纳": "Ghana", "塞内加尔": "Senegal", "津巴布韦": "Zimbabwe", "马达加斯加": "Madagascar", "塞舌尔": "Seychelles", "危地马拉": "Guatemala", "委内瑞拉": "Venezuela", "新加坡": "Singapore", "朝鲜": "North Korea", "蒙古": "Mongolia", "黎巴嫩": "Lebanon", "卡塔尔": "Qatar", "阿曼": "Oman", "阿塞拜疆": "Azerbaijan", "格鲁吉亚": "Georgia", "亚美尼亚": "Armenia", "巴拿马": "Panama", "乌拉圭": "Uruguay", "阿尔及利亚": "Algeria", "卢森堡": "Luxembourg", "摩纳哥": "Monaco", "圣马力诺": "San Marino", "安道尔": "Andorra", "马耳他": "Malta", "爱沙尼亚": "Estonia", "拉脱维亚": "Latvia", "立陶宛": "Lithuania", "波黑": "Bosnia and Herzegovina", "斯洛文尼亚": "Slovenia", "斯洛伐克": "Slovakia", "白俄罗斯": "Belarus", "阿尔巴尼亚": "Albania", "北马其顿": "North Macedonia", "黑山": "Montenegro", "塞浦路斯": "Cyprus", "科威特": "Kuwait", "巴林": "Bahrain", "苏丹": "Sudan", "吉布提": "Djibouti", "索马里": "Somalia", "乌干达": "Uganda", "卢旺达": "Rwanda", "布隆迪": "Burundi", "刚果（金）": "Democratic Republic of the Congo", "刚果（布）": "Republic of the Congo", "加蓬": "Gabon", "马里": "Mali", "科特迪瓦": "Ivory Coast", "布基纳法索": "Burkina Faso", "尼日尔": "Niger", "贝宁": "Benin", "多哥": "Togo", "几内亚": "Guinea", "塞拉利昂": "Sierra Leone", "利比里亚": "Liberia", "毛里塔尼亚": "Mauritania", "纳米比亚": "Namibia", "博茨瓦纳": "Botswana", "赞比亚": "Zambia", "马拉维": "Malawi", "莫桑比克": "Mozambique", "毛里求斯": "Mauritius", "莱索托": "Lesotho", "斯威士兰": "Eswatini", "安哥拉": "Angola", "伯利兹": "Belize", "洪都拉斯": "Honduras", "萨尔瓦多": "El Salvador", "尼加拉瓜": "Nicaragua", "哥斯达黎加": "Costa Rica", "牙买加": "Jamaica", "海地": "Haiti", "多米尼加": "Dominican Republic", "巴哈马": "Bahamas", "巴巴多斯": "Barbados", "特立尼达和多巴哥": "Trinidad and Tobago", "巴拉圭": "Paraguay", "圭亚那": "Guyana", "苏里南": "Suriname", "斐济": "Fiji", "巴布亚新几内亚": "Papua New Guinea", "萨摩亚": "Samoa", "瓦努阿图": "Vanuatu", "所罗门群岛": "Solomon Islands", "基里巴斯": "Kiribati", "法罗群岛": "Faroe Islands", "文莱": "Brunei", "东帝汶": "East Timor", "孟加拉国": "Bangladesh", "马尔代夫": "Maldives", "吉尔吉斯斯坦": "Kyrgyzstan", "塔吉克斯坦": "Tajikistan", "土库曼斯坦": "Turkmenistan", "摩尔多瓦": "Moldova", "留尼汪": "Réunion", "新喀里多尼亚": "New Caledonia", "法属波利尼西亚": "French Polynesia", "关岛": "Guam", "北马里亚纳群岛": "Northern Mariana Islands", "爱尔兰": "Ireland", "梵蒂冈": "Vatican City", "列支敦士登": "Liechtenstein", "直布罗陀": "Gibraltar", "不丹": "Bhutan", "帕劳": "Palau", "图瓦卢": "Tuvalu"};
+var REGION_SCENES = ['skyline','modern','harbor','ancient','cathedral','mountain','coast','desert','garden','island','bridge','castle'];
+var REGION_SKIES = ['dawn','dusk','azure','gold','night'];
+(function buildRegionCards(){
+  LANDMARK_DATA.forEach(function(r,i){
+    var c={id:'l'+(i+1),key:'L|'+r[0],kind:'landmark',zh:r[0],en:r[1],country:r[2],level:r[3],scene:r[4],sky:r[5],desc:r[6],no:CARDS.length+1};
+    CARDS.push(c); BY_KEY[c.key]=c; BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c);
+  });
+  PROVINCE_DATA.forEach(function(r,i){
+    var c={id:'a'+(i+1),key:'A|'+r[0],kind:'province',zh:r[0],en:r[1],country:'中国',level:r[2],scene:r[3],sky:r[4],desc:r[5],no:CARDS.length+1};
+    CARDS.push(c); BY_KEY[c.key]=c; BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c);
+  });
+  var order=[], cnt={}, byZh={}, ali={'中国台湾':'中国','中国香港':'中国','中国澳门':'中国','印尼':'印度尼西亚'};
+  CARDS.forEach(function(c){
+    if(c.kind!=='city')return;
+    var cn=ali[c.country]||c.country;
+    if(!cnt[cn]){ cnt[cn]=0; order.push(cn); byZh[cn]=[]; }
+    cnt[cn]++; byZh[cn].push(c.zh);
+  });
+  order.forEach(function(cn,i){
+    if(cn==='中国台湾'||cn==='中国香港'||cn==='中国澳门')return;
+    var n=cnt[cn], lv=n>=25?'HR':(n>=8?'SR':(n>=3?'RR':'R'));
+    var sample=byZh[cn].slice(0,5).join('、')+(n>5?' 等':'');
+    var desc=n===1?('以一城之卡撑起的国度：'+sample+'，小而独特的风景值得被收进图鉴。'):
+      ('共收录 '+n+' 座城市卡构成的国家卡：'+sample+'，从山海到街巷都是它的名片。');
+    var col=(cn.length*7+i*3)%REGION_SCENES.length, ski=(cn.length*5+i*2)%REGION_SKIES.length;
+    var c={id:'n'+(i+1),key:'N|'+cn,kind:'country',zh:cn,en:COUNTRY_EN[cn]||cn,country:CONTINENT_OF[cn]||'世界',level:lv,scene:REGION_SCENES[col],sky:REGION_SKIES[ski],desc:desc,ncities:n,no:CARDS.length+1};
+    CARDS.push(c); BY_KEY[c.key]=c; BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c);
+  });
+})();
+
 
 /* ============================================================
  * 工具
@@ -2313,6 +2519,15 @@ function paintSky(g,c,rnd){
       g.fillStyle='rgba(226,240,255,'+(.18+rnd()*.72).toFixed(2)+')';
       g.beginPath();g.arc(sx,sy,sr,0,6.283);g.fill();
     }
+  }
+  if(c.scene==='nebula'||c.scene==='cluster'||c.scene==='remnant'||c.scene==='blackhole'){
+    // 深空天体：满幅星空，不画日月与云带
+    for(var ds=0;ds<240;ds++){
+      var dx=rnd()*W,dy=rnd()*H,dr=.4+rnd()*1.7;
+      g.fillStyle='rgba(226,240,255,'+(.15+rnd()*.7).toFixed(2)+')';
+      g.beginPath();g.arc(dx,dy,dr,0,6.283);g.fill();
+    }
+    return;
   }
   if(c.scene==='aurora'){
     for(var a=0;a<4;a++){
@@ -2879,8 +3094,128 @@ function drawGalaxyArt(g,c,rnd){
   g.restore();
   for(var s=0;s<90;s++){g.fillStyle='rgba(255,255,255,'+(.25+rnd()*.7).toFixed(2)+')';g.beginPath();g.arc(rnd()*W,rnd()*H,.5+rnd()*1.6,0,6.283);g.fill();}
 }
+function drawDeepArt(g,c,rnd){
+  var W=900,H=600,cx=450,cy=300,col=c.color||'#67e8f9';
+  paintSky(g,c,rnd);
+  g.save();
+  if(c.scene==='nebula'){
+    var pal=['#fb7185','#f472b6','#a78bfa','#67e8f9','#fde68a'];
+    for(var i=0;i<22;i++){
+      var a=rnd()*6.283,d=rnd()*210,px=cx+Math.cos(a)*d*1.25,py=cy+Math.sin(a)*d*.75,cc=pal[i%pal.length];
+      var ng=g.createRadialGradient(px,py,0,px,py,230);
+      ng.addColorStop(0,rgba(cc,.4));ng.addColorStop(.45,rgba(cc,.15));ng.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=ng;g.beginPath();g.arc(px,py,230,0,6.283);g.fill();
+    }
+    for(var pl=0;pl<3;pl++){
+      var pbx=cx-84+pl*92, pw=44+pl*10, phh=118+pl*36;
+      var pgd=g.createLinearGradient(0,cy-phh-20,0,cy+128);
+      pgd.addColorStop(0,'rgba(26,12,40,.46)'); pgd.addColorStop(.62,'rgba(12,7,26,.38)'); pgd.addColorStop(1,'rgba(4,6,16,0)');
+      g.fillStyle=pgd; g.beginPath();
+      g.moveTo(pbx-pw,cy+128);
+      g.bezierCurveTo(pbx-pw*1.1,cy+50,pbx-pw*.5,cy-10,pbx-pw*.72,cy-phh);
+      g.bezierCurveTo(pbx-pw*.25,cy-phh-28,pbx+pw*.36,cy-phh+12,pbx+pw*.48,cy-phh*.52);
+      g.bezierCurveTo(pbx+pw*.86,cy-phh*.06,pbx+pw*1.02,cy+56,pbx+pw,cy+128);
+      g.closePath(); g.fill();
+      g.strokeStyle='rgba(251,113,133,.22)'; g.lineWidth=2;
+      g.beginPath(); g.moveTo(pbx-pw*.72,cy-phh); g.bezierCurveTo(pbx-pw*.5,cy-10,pbx-pw*1.1,cy+50,pbx-pw,cy+128); g.stroke();
+    }
+    for(var st=0;st<12;st++){
+      var sx=cx+(rnd()-.5)*280,sy=cy+(rnd()-.5)*180,sg=g.createRadialGradient(sx,sy,0,sx,sy,28);
+      sg.addColorStop(0,'rgba(255,255,255,.95)');sg.addColorStop(.25,rgba(col,.55));sg.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=sg;g.beginPath();g.arc(sx,sy,28,0,6.283);g.fill();
+    }
+  } else if(c.scene==='cluster'){
+    var glob=c.country==='球状星团', n=glob?640:130, spread=glob?168:236;
+    var cg=g.createRadialGradient(cx,cy,0,cx,cy,spread*1.2);
+    cg.addColorStop(0,rgba(col,.42));cg.addColorStop(.5,rgba(col,.13));cg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=cg;g.beginPath();g.arc(cx,cy,spread*1.2,0,6.283);g.fill();
+    for(var s2=0;s2<n;s2++){
+      var aa=rnd()*6.283, rr=Math.pow(rnd(),glob?1.9:.62)*spread;
+      var px2=cx+Math.cos(aa)*rr, py2=cy+Math.sin(aa)*rr*.82;
+      g.fillStyle=rgba(s2%6===0?'#bae6fd':'#fff7e6',.35+rnd()*.65);
+      g.beginPath();g.arc(px2,py2,.8+rnd()*2.6,0,6.283);g.fill();
+    }
+  } else if(c.scene==='remnant'){
+    for(var f=0;f<7;f++){
+      g.strokeStyle=rgba(f%2?'#67e8f9':col,.34+rnd()*.24); g.lineWidth=3+rnd()*7;
+      g.beginPath();
+      for(var k2=0;k2<=28;k2++){
+        var ang=k2/28*6.283, rad=92+f*22+Math.sin(ang*3+f)*22;
+        var rx=cx+Math.cos(ang)*rad*1.16, ry=cy+Math.sin(ang)*rad*.84;
+        if(k2===0)g.moveTo(rx,ry); else g.lineTo(rx,ry);
+      }
+      g.closePath(); g.stroke();
+    }
+    var rg2=g.createRadialGradient(cx,cy,0,cx,cy,72);
+    rg2.addColorStop(0,rgba('#e0f2fe',.95));rg2.addColorStop(.4,rgba(col,.5));rg2.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=rg2; g.beginPath(); g.arc(cx,cy,72,0,6.283); g.fill();
+  } else {
+    for(var ring=0;ring<4;ring++){
+      g.save(); g.translate(cx,cy); g.rotate(-.36);
+      g.strokeStyle=rgba(ring%2?'#fde68a':col,.78-ring*.14); g.lineWidth=20-ring*3;
+      g.beginPath(); g.ellipse(0,0,156+ring*15,(156+ring*15)*.32,0,0,6.283); g.stroke();
+      g.restore();
+    }
+    var ph=g.createRadialGradient(cx,cy,80,cx,cy,250);
+    ph.addColorStop(0,rgba('#f59e0b',.36));ph.addColorStop(.5,rgba('#fb923c',.16));ph.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=ph; g.beginPath(); g.arc(cx,cy,250,0,6.283); g.fill();
+    g.fillStyle='#000'; g.beginPath(); g.arc(cx,cy,104,0,6.283); g.fill();
+    g.fillStyle='#03050c'; g.beginPath(); g.arc(cx,cy,94,0,6.283); g.fill();
+    g.strokeStyle='rgba(253,224,71,.55)'; g.lineWidth=3; g.beginPath(); g.arc(cx,cy,99,0,6.283); g.stroke();
+  }
+  g.restore();
+  for(var s3=0;s3<150;s3++){ g.fillStyle='rgba(255,255,255,'+(.25+rnd()*.7).toFixed(2)+')'; g.beginPath(); g.arc(rnd()*W,rnd()*H,.5+rnd()*1.6,0,6.283); g.fill(); }
+  var vg=g.createRadialGradient(450,300,150,450,300,560); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(2,4,12,.5)'); g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+function drawRegionArt(g,c,rnd){
+  var W=900,H=600,cx=450,cy=282,col=c.kind==='province'?'#f472b6':(c.kind==='country'?'#67e8f9':'#a78bfa');
+  paintSky(g,c,rnd);
+  var R=190;
+  var halo=g.createRadialGradient(cx,cy,R*.7,cx,cy,R*1.95);
+  halo.addColorStop(0,rgba(col,.34)); halo.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=halo; g.beginPath(); g.arc(cx,cy,R*1.95,0,6.283); g.fill();
+  g.save(); g.beginPath(); g.arc(cx,cy,R,0,6.283); g.clip();
+  var og=g.createRadialGradient(cx-R*.35,cy-R*.4,20,cx,cy,R*1.15);
+  og.addColorStop(0,'rgba(125,211,252,.95)'); og.addColorStop(.55,'rgba(29,78,216,.92)'); og.addColorStop(1,'rgba(4,10,28,.98)');
+  g.fillStyle=og; g.fillRect(cx-R,cy-R,R*2,R*2);
+  for(var b=0;b<7;b++){
+    var bx=cx+(rnd()-.5)*R*1.15, by=cy+(rnd()-.5)*R*1.1, br=26+rnd()*50;
+    g.fillStyle='rgba(52,211,153,'+(.42+rnd()*.3).toFixed(2)+')';
+    g.beginPath(); g.ellipse(bx,by,br*(1+rnd()*.7),br*.62,rnd()*3,0,6.283); g.fill();
+    g.beginPath(); g.ellipse(bx+br*.6,by+br*.35,br*.7,br*.42,rnd()*3,0,6.283); g.fill();
+  }
+  g.strokeStyle='rgba(255,255,255,.26)'; g.lineWidth=1.6;
+  for(var la=-60;la<=60;la+=30){
+    var ly=cy+Math.sin(la*Math.PI/180)*R, lw=Math.cos(la*Math.PI/180)*R;
+    g.beginPath(); g.ellipse(cx,ly,Math.max(2,lw),Math.max(2,lw*.16),0,0,6.283); g.stroke();
+  }
+  for(var lo=0;lo<6;lo++){
+    var rx=Math.max(3,R*Math.abs(Math.cos(lo*Math.PI/6)));
+    g.beginPath(); g.ellipse(cx,cy,rx,R,0,0,6.283); g.stroke();
+  }
+  g.restore();
+  g.strokeStyle=rgba(col,.85); g.lineWidth=3; g.beginPath(); g.arc(cx,cy,R,0,6.283); g.stroke();
+  for(var p=0;p<9;p++){
+    var pa=rnd()*6.283, pr=rnd()*R*.82, px=cx+Math.cos(pa)*pr, py=cy+Math.sin(pa)*pr;
+    var pg=g.createRadialGradient(px,py,0,px,py,12);
+    pg.addColorStop(0,'#fff'); pg.addColorStop(.35,rgba('#fde68a',.95)); pg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=pg; g.beginPath(); g.arc(px,py,12,0,6.283); g.fill();
+  }
+  g.textAlign='center';
+  g.fillStyle='rgba(255,255,255,.96)'; g.shadowColor='rgba(0,0,0,.65)'; g.shadowBlur=16;
+  g.font='900 62px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(c.zh,cx,524);
+  g.shadowBlur=0;
+  g.font='600 21px "SF Mono",Consolas,monospace';
+  g.fillStyle=rgba(col,.95);
+  g.fillText(String(c.en||'').toUpperCase().slice(0,26),cx,558);
+  g.font='700 19px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillStyle='rgba(255,255,255,.72)';
+  g.fillText(c.kind==='province'?'CHINA · 省级行政区':'COUNTRY · '+c.country,cx,64);
+  var vg=g.createRadialGradient(450,300,150,450,300,560); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(2,5,14,.48)'); g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
 function drawPlanetArt(g,c,rnd){
   if(c.scene==='galaxy'){ drawGalaxyArt(g,c,rnd); return; }
+  if(c.scene==='nebula'||c.scene==='cluster'||c.scene==='remnant'||c.scene==='blackhole'){ drawDeepArt(g,c,rnd); return; }
   var W=900,H=600,cx=450,cy=300,r=185;
   paintSky(g,c,rnd);
   // 星云
@@ -2970,7 +3305,9 @@ function makeCardArt(c){
   if(ART_CACHE[c.id])return ART_CACHE[c.id];
   var cv=document.createElement('canvas');cv.width=900;cv.height=600;
   var g=cv.getContext('2d'),rnd=seeded('siyyy-card-'+c.id);
-  if(c.kind==='planet')drawPlanetArt(g,c,rnd);else drawCityArt(g,c,rnd);
+  if(c.kind==='planet')drawPlanetArt(g,c,rnd);
+  else if(c.kind==='country'||c.kind==='province')drawRegionArt(g,c,rnd);
+  else drawCityArt(g,c,rnd);
   var url=cv.toDataURL('image/png');ART_CACHE[c.id]=url;return url;
 }
 
@@ -3611,6 +3948,57 @@ function variantCardOf(c,v){
     desc:c.desc+' · '+v.label,no:c.no,isVariant:true};
   VARIANT_BY_KEY[k]=o; return o;
 }
+
+/* ============================================================
+ * 异画 SP 卡：同一座城市的另一面（雪景 / 雨夜 / 雾霭 / 夜色）
+ * ============================================================ */
+var SP_WX_DEF={
+  thunder:{cls:'wx-thunder',label:'雷电限定',night:false},
+  snow:{cls:'wx-snow',label:'雪景限定',night:false},
+  snownight:{cls:'wx-snow',label:'雪夜限定',night:true},
+  rain:{cls:'wx-rain',label:'雨天限定',night:false},
+  rainnight:{cls:'wx-rain',label:'雨夜限定',night:true},
+  fog:{cls:'wx-fog',label:'雾霭限定',night:false},
+  night:{cls:'wx-night',label:'夜景限定',night:true}
+};
+var SP_DATA = [
+  ['北京','雪故宫','Forbidden City in Snow','HR','ancient','azure','snow','朱墙金瓦覆上白雪，角楼与护城河在冬日晨光里静默如画。'],
+  ['北京','长城暮色','Great Wall at Dusk','SR','mountain','dusk','','夕阳把长城染成金色，蜿蜒的城墙在山脊上投下长长的影子。'],
+  ['上海','外滩夜','The Bund at Night','SR','skyline','night','night','万国建筑群与陆家嘴灯光隔江辉映，是上海最经典的夜色。'],
+  ['上海','雨夜霓虹','Shanghai Neon Rain','SR','skyline','dusk','rainnight','雨丝落进霓虹里，外滩与南京路的灯火晕成一片彩色。'],
+  ['中国香港','维港雨夜','Victoria Harbour in Rain','SR','harbor','dusk','rainnight','雨夜中的维多利亚港，霓虹招牌与摩天楼倒影在水面碎成星点。'],
+  ['重庆','雾都','Foggy Mountain City','SR','mountain','dawn','fog','两江与层叠的吊脚楼隐在晨雾里，山城像一幅水墨长卷。'],
+  ['西安','长安夜','Chang’an by Night','SR','ancient','night','night','大雁塔与城墙在灯火中亮起，仿佛一秒穿越回盛唐长安。'],
+  ['苏州','烟雨','Suzhou in Misty Rain','RR','garden','azure','rain','细雨中的园林与水巷，假山、漏窗与乌篷船都氤氲成烟。'],
+  ['杭州','西湖雪','West Lake in Snow','SR','river','azure','snow','断桥残雪与雷峰塔相望，西湖在雪中安静得只剩风声。'],
+  ['桂林','烟雨漓江','Li River in Mist','RR','mountain','azure','rain','烟雨笼罩的喀斯特峰林倒映在漓江上，像行走在水墨画里。'],
+  ['南京','秦淮夜','Qinhuai River Night','SR','river','night','night','夫子庙的灯影映在秦淮河上，画舫与桨声灯影让人梦回金陵。'],
+  ['哈尔滨','冰雪世界','Harbin Ice and Snow World','HR','castle','night','snow','冰雕城堡在彩灯下晶莹剔透，松花江畔变成童话般的冰雪王国。'],
+  ['拉萨','星空','Lhasa Starry Night','SR','ancient','night','night','布达拉宫上空银河低垂，高原的夜空纯净得像被水洗过。'],
+  ['东京','樱花','Tokyo Cherry Blossoms','SR','garden','dawn','','樱花落满街头与河岸，东京的春天短暂而绚烂。'],
+  ['京都','红叶','Kyoto Autumn Leaves','HR','temples','dusk','','清水寺与岚山的枫叶红透山谷，古都的秋色浓得化不开。'],
+  ['巴黎','雨中铁塔','Eiffel Tower in Rain','RR','spire','dusk','rain','雨中的埃菲尔铁塔泛着灯光，塞纳河畔的街灯映出温柔的光晕。'],
+  ['伦敦','雾都','London Fog','RR','bridge','azure','fog','浓雾漫过泰晤士河与大本钟，伦敦的阴郁与优雅在此刻重叠。'],
+  ['纽约','时代广场夜','Times Square at Night','SR','skyline','night','night','巨型广告屏把黑夜照成白昼，时代广场是永不落幕的都市剧场。'],
+  ['罗马','斗兽场夜','Colosseum at Night','SR','ancient','night','night','月光与灯光洒在千年斗兽场的拱券上，古罗马的辉煌近在眼前。'],
+  ['雷克雅未克','极光雪夜','Iceland Aurora Snow Night','HR','coast','night','snownight','绿色极光在雪山与黑沙滩上空舞动，雪地反射着幽微的光。'],
+  ['圣托里尼','蓝顶日落','Santorini Blue Dome Sunset','HR','island','dusk','','蓝顶教堂与白色小屋面朝爱琴海，落日把整座岛染成蜜糖色。'],
+  ['迪拜','沙漠星河','Dubai Desert Milky Way','HR','desert','night','night','沙丘尽头是灯火通明的摩天城，头顶是沙漠中格外清晰的银河。'],
+];
+(function buildSPCards(){
+  SP_DATA.forEach(function(r,i){
+    var base=null;
+    for(var k=0;k<CARDS.length;k++){ if(CARDS[k].kind==='city'&&CARDS[k].zh===r[0]&&!CARDS[k].country.startsWith('中国台湾')){ base=CARDS[k]; break; } }
+    if(!base)return;
+    var zh=base.zh+'·'+r[1], key='S|'+zh;
+    if(BY_KEY[key])return;
+    var def=SP_WX_DEF[r[6]];
+    var c={id:'s'+(i+1),key:key,kind:'sp',sp:true,zh:zh,en:r[2],country:base.country,level:r[3],
+      scene:r[4],sky:r[5],desc:r[7]+' · 异画版',no:CARDS.length+1,spCity:base.zh,
+      variant:def?{id:r[6],cls:def.cls,label:def.label,night:def.night,iLv:2}:undefined};
+    CARDS.push(c); BY_KEY[key]=c; BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c);
+  });
+})();
 /* 图鉴总卡池 = 基础卡 + 全部城市限定版本；抽卡池 CARDS 保持不变 */
 var DEX_CARDS=[], DEX_BY_KEY={};
 CARDS.forEach(function(c){ DEX_CARDS.push(c); DEX_BY_KEY[c.key]=c; });
@@ -3891,7 +4279,12 @@ var THEMES=[
   {id:'ice',name:'冰雪极光',title:'极光猎人',icon:'❄',match:function(c){return c.kind==='city'&&/(冰岛|极光|冰川|雪|摩尔曼斯克|朗伊尔|雷克雅未克|特罗姆瑟|罗瓦涅米|努克|阿勒泰|哈尔滨|长白山|北海道|格陵兰|芬兰|挪威|瑞典)/.test(c.zh+c.country);}},
   {id:'peak',name:'世界之巅',title:'巅峰行者',icon:'⛰',match:function(c){return c.kind==='city'&&/(珠峰|珠穆朗玛|喜马拉雅|阿尔卑斯|马特洪|少女峰|富士山|乞力马扎罗|落基|安第斯|马丘比丘|乌尤尼|大峡谷|优胜美地|九寨|张家界|黄山|桂林|班夫|因特拉肯)/.test(c.zh);}},
   {id:'silk',name:'丝路古道',title:'丝路旅人',icon:'🐫',match:function(c){return c.kind==='city'&&/(西安|敦煌|喀什|吐鲁番|乌鲁木齐|兰州|银川|撒马尔罕|布哈拉|伊斯坦布尔|大马士革|巴格达|德黑兰|伊斯法罕|开罗|亚历山大|雅典|罗马|威尼斯|塔什干|阿拉木图|设拉子|安塔利亚|卡帕多奇亚)/.test(c.zh);}},
-  {id:'cosmos',name:'星辰大海',title:'星际收藏家',icon:'✦',match:function(c){return c.kind==='planet';}}
+  {id:'cosmos',name:'星辰大海',title:'星际收藏家',icon:'✦',match:function(c){return c.kind==='planet';}},
+  {id:'heritage',name:'世界遗产',title:'文明守望者',icon:'🏛',match:function(c){return c.kind==='landmark';}},
+  {id:'food',name:'美食之都',title:'人间老饕',icon:'🍜',match:function(c){return c.kind==='city'&&/(成都|重庆|广州|西安|长沙|武汉|南京|扬州|苏州|杭州|潮州|汕头|顺德|中国澳门|中国香港|乐山|兰州|乌鲁木齐|延吉|天津|北京|上海|东京|大阪|京都|首尔|釜山|曼谷|清迈|河内|胡志明|新加坡|槟城|吉隆坡|新德里|孟买|伊斯坦布尔|罗马|那不勒斯|巴黎|里昂|马德里|巴塞罗那|墨西哥城|利马|波哥大|台北|泉州|福州|厦门|青岛|哈尔滨|沈阳|大连|贵阳|昆明|南宁|海口|三亚|拉萨|顺德|顺德)/.test(c.zh);}},
+  {id:'canal',name:'运河港口',title:'大航海家',icon:'⚓',match:function(c){return c.kind==='city'&&/(威尼斯|阿姆斯特丹|鹿特丹|汉堡|伦敦|利物浦|上海|宁波|杭州|苏州|扬州|泉州|广州|中国香港|新加坡|安特卫普|布宜诺斯艾利斯|巴拿马|亚历山大|大连|青岛|厦门|舟山|釜山|横滨|神户|长崎|马赛|马六甲|斯德哥尔摩|哥本哈根|奥斯陆|赫尔辛基|里约热内卢|海参崴|函馆|小樽|都柏林|里斯本|波尔图|热那亚|那不勒斯|伊斯坦布尔|迪拜|孟买|加尔各答|天津|福州|烟台|威海|南通|连云港)/.test(c.zh);}},
+  {id:'campus',name:'名校古城',title:'学院派旅人',icon:'🎓',match:function(c){return c.kind==='city'&&/(剑桥|牛津|波士顿|海德堡|慕尼黑|柏林|巴黎|博洛尼亚|京都|奈良|北京|上海|中国香港|新加坡|东京|首尔|悉尼|墨尔本|多伦多|爱丁堡|都柏林|鲁汶|乌普萨拉|格拉斯哥|曼彻斯特|马德里|罗马|维也纳|布拉格|苏黎世|纽黑文|普林斯顿|斯坦福|伯克利)/.test(c.zh);}},
+  {id:'desert',name:'荒漠绿洲',title:'沙漠之舟',icon:'🏜',match:function(c){return c.kind==='city'&&/(敦煌|吐鲁番|喀什|撒哈拉|迪拜|阿布扎比|多哈|利雅得|开罗|卢克索|马拉喀什|瓦尔扎扎特|佩特拉|乌鲁鲁|阿塔卡马|乌尤尼|突尼斯|凯鲁万|大马士革|伊斯法罕|亚兹德|设拉子|喀布尔|卡拉奇|银川|中卫|张掖|酒泉|哈密|和田|阿克苏|库车|库尔勒|格尔木|德令哈|茶卡)/.test(c.zh);}}
 ];
 THEMES.forEach(function(t){ t.cards=CARDS.filter(t.match); });
 function themeProgress(t){ var n=0; t.cards.forEach(function(c){ if(owned[c.key])n++; }); return n; }
@@ -4653,6 +5046,8 @@ var PROVINCE_OF={
   '石河子':'新疆维吾尔自治区','克拉玛依':'新疆维吾尔自治区','哈密':'新疆维吾尔自治区','库尔勒':'新疆维吾尔自治区',
   '喀什':'新疆维吾尔自治区','丽江':'云南省','同仁':'青海省'
 };
+Object.assign(CARD_COORDS,{'天津':[39.08,117.2],'南宁':[22.82,108.37],'长白山':[42.0,128.06],'伊犁':[43.92,81.32],'阿尔山':[47.18,119.94],'五大连池':[48.71,126.2],'延吉':[42.9,129.51],'玉树':[33.0,97.01],'阿里':[32.5,80.1],'锡林浩特':[43.93,116.09],'富士山':[35.36,138.73],'冲绳':[26.21,127.68],'函馆':[41.77,140.73],'小樽':[43.19,140.99],'下龙湾':[20.91,107.18],'顺化':[16.46,107.59],'大叻':[11.94,108.44],'沙巴':[5.98,116.07],'新山':[1.49,103.74],'都柏林':[53.35,-6.26],'卢森堡':[49.61,6.13],'梵蒂冈':[41.9,12.45],'安道尔':[42.51,1.52],'列支敦士登':[47.14,9.52],'卡塔尼亚':[37.5,15.09],'米克诺斯':[37.45,25.33],'贝加尔湖':[53.5,108.0],'伊尔库茨克':[52.29,104.3],'海参崴':[43.12,131.89],'复活节岛':[-27.11,-109.35],'乌鲁鲁':[-25.34,131.04],'霍巴特':[-42.88,147.33],'檀香山':[21.31,-157.86],'休斯顿':[29.76,-95.37],'达卡':[23.81,90.41],'廷布':[27.47,89.64],'乌代布尔':[24.58,73.68],'卡拉奇':[24.86,67.01],'喀布尔':[34.53,69.17],'龙目岛':[-8.65,116.32],'美娜多':[1.47,124.84],'巴拉望':[9.74,118.73],'科罗尔':[7.34,134.48],'努库阿洛法':[-21.14,-175.2],'富纳富提':[-8.52,179.2],'维克':[63.42,-19.01],'卡罗维发利':[50.23,12.87],'索菲亚':[42.7,23.32],'直布罗陀':[36.14,-5.35],'内比都':[19.76,96.07]});
+Object.assign(PROVINCE_OF,{'天津':'天津市','南宁':'广西壮族自治区','长白山':'吉林省','伊犁':'新疆维吾尔自治区','阿尔山':'内蒙古自治区','五大连池':'黑龙江省','延吉':'吉林省','玉树':'青海省','阿里':'西藏自治区','锡林浩特':'内蒙古自治区'});
 function provinceOf(c){
   if(!c||c.kind!=='city'||c.country!=='中国')return '';
   return PROVINCE_OF[c.zh]||'';
@@ -4664,17 +5059,46 @@ function provinceShortOf(c){
   if(!short||short===c.zh||full===c.zh)return '';
   return short;
 }
+function cardTypeLabel(c){
+  if(c.sp)return '异画卡'; if(c.variant)return '限定卡'; if(c.galaxy)return '星系卡';
+  if(c.kind==='planet')return '星球卡'; if(c.kind==='landmark')return '地标卡';
+  if(c.kind==='country')return '国家卡'; if(c.kind==='province')return '省级卡'; return '城市卡';
+}
+function cardStat2(c){
+  if(c.sp)return c.level+' SP'; if(c.variant)return c.variant.label; if(c.galaxy)return c.level+' 星系';
+  if(c.kind==='planet')return c.level+' 星球';
+  if(c.kind==='landmark')return c.level+' 地标'; if(c.kind==='country')return c.level+' 国家';
+  if(c.kind==='province')return c.level+' 省份'; return 'CITY';
+}
+function cardCatLabel(c){
+  if(c.sp)return '异画'; if(c.kind==='planet')return '天体'; if(c.kind==='landmark')return '地标';
+  if(c.kind==='country')return '国家'; if(c.kind==='province')return '省级行政区'; return '城市';
+}
+function cardOwnerLabel(c){
+  if(c.kind==='planet')return '归属'; if(c.kind==='country')return '所属大洲'; if(c.kind==='province')return '国家';
+  if(c.kind==='landmark'||c.sp)return '所在国家'; return '国家 / 地区';
+}
+function cardModalKicker(c){
+  if(c.sp)return 'SP CARD · 异画卡';
+  if(c.variant)return 'LIMITED CITY CARD · 城市限定卡';
+  if(c.galaxy)return 'GALAXY CARD · 星系卡';
+  if(c.kind==='planet')return 'PLANET CARD · 星球卡';
+  if(c.kind==='landmark')return 'LANDMARK CARD · 地标卡';
+  if(c.kind==='country')return 'COUNTRY CARD · 国家卡';
+  if(c.kind==='province')return 'REGION CARD · 省级卡';
+  return 'CITY CARD · 城市卡';
+}
 function cardHTML(c,locked,gold,lazy,wxRt){
-  var typeLabel=c.variant?'限定卡':(c.galaxy?'星系卡':(c.kind==='planet'?'星球卡':'城市卡'));
+  var typeLabel=cardTypeLabel(c);
   var pshort=locked?'':provinceShortOf(c);
-  var stat2=c.variant?c.variant.label:(c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY'));
+  var stat2=cardStat2(c);
   var imgKey=c.baseKey||c.key;
   var img=locked?'':(lazy?ART_PLACEHOLDER:makeCardArt(c));
   var lazyAttr=(lazy&&!locked)?' data-lazy="'+esc(imgKey)+'"':'';
   var stn=locked?0:starOf(c);
   var wfx=locked?null:(wxRt||wxEffectOf(c));
   var wnow=locked?null:wxNowOf(c);
-  var cls='pcard r-'+c.level+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'')+(wfx&&wfx.night?' wx-isnight':'');
+  var cls='pcard r-'+c.level+(c.sp?' sp':'')+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'')+(wfx&&wfx.night?' wx-isnight':'');
   return '<div class="'+cls+'">'+
     '<div class="pcard-inner">'+
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
@@ -4688,8 +5112,8 @@ function cardHTML(c,locked,gold,lazy,wxRt){
         '<div class="pc-meta"><span>✦ '+esc(locked?'UNKNOWN':c.zh)+'</span><span>'+esc(locked?'???':c.en)+'</span></div>'+
         (wnow?'<div class="wx-now"><span class="wn-time" data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
         '<p class="pc-desc">'+esc(locked?'尚未收录这张卡牌，去抽卡试试运气吧。':c.desc)+'</p>'+
-        '<div class="pc-stats"><span>类别 <b>'+(c.kind==='planet'?'星球':'城市')+'</b></span>'+
-        '<span>'+(c.kind==='planet'?'归属':'地区')+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
+        '<div class="pc-stats"><span>类别 <b>'+cardCatLabel(c)+'</b></span>'+
+        '<span>'+cardOwnerLabel(c)+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
         '<span>编号 <b>'+pad(c.no,3)+'</b></span></div>'+
       '</div>'+
       '<div class="pc-grade"><span class="g-badge">'+esc(locked?'?':c.level)+'</span>'+
@@ -4811,9 +5235,9 @@ function makePack(n){
 
 var XP_GAIN={C:1,U:1,R:1,RR:2,SR:3,HR:4,UR:5};
 function xpGainOf(level){ var v=XP_GAIN[level]; return v==null?1:v; }
-var GOLD_CITY=CARDS.filter(function(c){return c.kind==='city'&&(c.level==='SR'||c.level==='HR');});
-var GOLD_PLANET=CARDS.filter(function(c){return c.kind==='planet'&&!c.galaxy;});
-var GOLD_GALAXY=CARDS.filter(function(c){return !!c.galaxy;});
+var GOLD_CITY=CARDS.filter(function(c){return (c.kind==='city'||c.kind==='sp'||c.kind==='landmark'||c.kind==='country'||c.kind==='province')&&(c.level==='SR'||c.level==='HR');});
+var GOLD_PLANET=CARDS.filter(function(c){return c.kind==='planet'&&!c.galaxy&&c.level==='UR';});
+var GOLD_GALAXY=CARDS.filter(function(c){return !!c.galaxy&&c.level==='UR';});
 function drawGoldCard(){
   var x=Math.random(), pool=x<0.08?GOLD_GALAXY:(x<0.32?GOLD_PLANET:GOLD_CITY);
   return pool[Math.floor(Math.random()*pool.length)];
@@ -5562,6 +5986,7 @@ function resolvePendingItem(item){
   /* 限定是独立卡牌：按抽卡瞬间的天气 / 昼夜生成单独的限定版本并累计重复 */
   loadWeather();
   var v=currentVariant(c), vc=v?variantCardOf(c,v):null, wxRt=v?wxRtOf(c,v):null;
+  if(c.sp&&c.variant)wxRt=wxStageRtForVariant(c);
   if(vc){
     if(isOwned(vc)){ exdata.dup[vc.key]=dupOf(vc)+1; saveExtra(); }
     markOwned(vc);
@@ -5569,7 +5994,7 @@ function resolvePendingItem(item){
   var gain=xpGainOf(c.level)||0;
   if(vc) gain+=1;
   if(isLucky(c)) gain*=2;
-  item._lucky=isLucky(c); item._wx=vc?v.label:''; item._wxRt=wxRt;
+  item._lucky=isLucky(c); item._wx=vc?v.label:(c.sp&&c.variant?c.variant.label:''); item._wxRt=wxRt;
   if(typeof flyXpBubble==='function')flyXpBubble(gain,c);
   st.xp+=gain;
   saveState();
@@ -6633,6 +7058,9 @@ function matches(c){
   if(filter==='city'&&c.kind!=='city')return false;
   if(filter==='planet'&&c.kind!=='planet')return false;
   if(filter==='variant'&&!c.variant)return false;
+  if(filter==='landmark'&&c.kind!=='landmark')return false;
+  if(filter==='country'&&c.kind!=='country'&&c.kind!=='province')return false;
+  if(filter==='sp'&&!c.sp)return false;
   if(LEVELS.indexOf(filter)>=0&&c.level!==filter)return false;
   if(themeFilter){ var t=themeById(themeFilter); if(!t||!t.match(c))return false; }
   if(onlyUnowned&&owned[c.key])return false;
@@ -6783,7 +7211,7 @@ function openModal(c){
   modalInner.classList.remove('poster-modal');
   modalInner.classList.add('card-modal');
   loadWeather();
-  var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':(c.variant?'LIMITED CITY CARD · 城市限定卡':'CITY CARD · 城市卡'));
+  var kind=cardModalKicker(c);
   var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c), wnow=wxNowOf(c);
   var co=CARD_COORDS[c.zh], wNow=WX_MAP[c.zh];
   if(!co&&wNow&&typeof wNow.lat==='number')co=[wNow.lat,wNow.lng];
@@ -6806,7 +7234,7 @@ function openModal(c){
     '<h3>'+esc(c.zh)+(pshort?' <span class="modal-prov">'+esc(pshort)+'</span>':'')+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
     '<p>'+esc(c.desc)+'</p>'+
     '<div class="mkv"><div><span>卡片等级</span><b style="color:var(--rc)">'+esc(c.level)+' · '+esc(LEVEL_CN[c.level])+'</b></div>'+
-    '<div><span>'+(c.kind==='planet'?'天体类别':'国家 / 地区')+'</span><b>'+esc(c.country)+'</b></div>'+
+    '<div><span>'+cardOwnerLabel(c)+'</span><b>'+esc(c.country)+'</b></div>'+
     '<div><span>稀有星级</span><b>'+esc(LEVEL_STARS[c.level])+'</b></div>'+
     '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(DEX_CARDS.length,3)+'</b></div></div>'+
     extra+
@@ -7420,7 +7848,7 @@ function radarHTML(c){
   }
   var list=data.map(function(d){ return '<div><span>'+d.name+'</span><b>'+d.val+'</b></div>'; }).join('');
   var sum=Math.round(data.reduce(function(a,b){ return a+b.val; },0)/n);
-  return '<div class="radar-box"><h4>◈ '+(c.galaxy?'星系':(c.kind==='planet'?'星球':'城市'))+'档案 · 六维评估</h4>'+
+  return '<div class="radar-box"><h4>◈ '+(c.galaxy?'星系':(c.kind==='planet'?'星球':(c.kind==='landmark'?'地标':(c.kind==='country'?'国家':(c.kind==='province'?'省份':(c.sp?'异画':'城市'))))))+'档案 · 六维评估</h4>'+
     '<div class="radar-wrap"><svg width="208" height="200" viewBox="0 0 208 200" aria-label="六维雷达图">'+rings+spokes+
     '<polygon points="'+vp.join(' ')+'" fill="rgba(103,232,249,.2)" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'+dots+labels+'</svg>'+
     '<div><div class="radar-list">'+list+'</div><div class="radar-note">综合评分 <b style="color:'+col+'">'+sum+'</b> / 100 · 稀有度 '+esc(c.level)+' · 编号 No.'+pad(c.no,3)+'</div></div></div>'+
