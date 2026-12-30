@@ -452,6 +452,94 @@ body.modal-open{overflow:hidden}
   .hero-tools .abtn{font-size:10px;padding:7px 11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* ===== 100bcards 式开包：实体卡包 + 右滑撕开 + 逐张翻面 ===== */
+.stage{padding-bottom:26px}
+.stage.mode-pack .flip,.stage.mode-card .packwrap{display:none}
+.packwrap{display:flex;flex-direction:column;align-items:center;gap:14px;position:relative;z-index:5}
+.pouch{--tear:0;position:relative;width:min(268px,66vw);height:420px;border-radius:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  transform:translate3d(calc(var(--tear)*14px),calc(var(--tear)*-8px),0) rotate(calc(var(--tear)*2deg));
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .35s;will-change:transform;
+  filter:drop-shadow(0 26px 46px rgba(0,0,0,.66)) drop-shadow(0 0 26px rgba(103,232,249,.12))}
+.pouch.dragging{transition:none;cursor:grabbing}
+.pouch.empty{opacity:.55;filter:grayscale(.5) drop-shadow(0 20px 36px rgba(0,0,0,.6));cursor:default}
+.pouch.swap{animation:pouchSwap .48s cubic-bezier(.2,.8,.2,1)}
+@keyframes pouchSwap{0%{transform:perspective(900px) rotateY(-16deg) scale(.92);filter:brightness(1.3)}55%{transform:perspective(900px) rotateY(6deg) scale(1.035)}100%{transform:none}}
+.pouch-body{position:absolute;inset:0;border-radius:18px;overflow:hidden;border:1px solid rgba(124,159,255,.42);
+  background:radial-gradient(120% 70% at 16% 10%,rgba(103,232,249,.22),transparent 56%),radial-gradient(110% 70% at 86% 88%,rgba(167,139,250,.24),transparent 60%),linear-gradient(158deg,#1c2750 0%,#0c1330 48%,#151b3c 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 -44px 60px -30px rgba(0,0,0,.8)}
+.pouch-body::before{content:"";position:absolute;inset:9px;border-radius:12px;border:1px solid rgba(147,197,253,.22);pointer-events:none}
+.pouch-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px);opacity:.55}
+.pouch.torn .pouch-body::before{border-top:2px dotted rgba(186,230,253,.55)}
+.pouch-cap{position:absolute;left:0;right:0;top:0;height:42px;border-radius:18px 18px 0 0;z-index:6;
+  background:linear-gradient(180deg,#2b3c80,#17214c);border:1px solid rgba(147,197,253,.5);border-bottom:1px dashed rgba(186,230,253,.65);
+  display:flex;align-items:center;justify-content:center;gap:8px;transform-origin:left top;
+  transform:translate3d(calc(var(--tear)*132px),calc(var(--tear)*-26px),0) rotate(calc(var(--tear)*24deg));opacity:calc(1 - var(--tear)*.25);
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .45s;box-shadow:inset 0 4px 0 rgba(255,255,255,.1)}
+.pouch.dragging .pouch-cap{transition:none}
+.pouch-cap::before{content:"";position:absolute;top:-1px;left:9px;right:9px;height:7px;background:repeating-linear-gradient(90deg,transparent 0 4px,#050812 4px 7px);border-radius:10px 10px 0 0}
+.pouch-cap::after{content:"";position:absolute;right:-7px;top:9px;width:16px;height:16px;border-radius:50%;border:1px solid rgba(186,230,253,.6);background:rgba(8,12,24,.7)}
+.cap-grip{width:14px;height:14px;border-radius:50%;border:1px solid rgba(186,230,253,.65);position:relative;flex:none}
+.cap-grip::before,.cap-grip::after{content:"";position:absolute;left:50%;top:50%;background:rgba(186,230,253,.75)}
+.cap-grip::before{width:8px;height:1px;transform:translate(-50%,-50%)}
+.cap-grip::after{width:1px;height:8px;transform:translate(-50%,-50%)}
+.cap-txt{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#bfdbfe;white-space:nowrap}
+.pouch.torn .pouch-cap{transform:translate3d(150%,-38px,0) rotate(34deg);opacity:0}
+.pouch-brand{position:absolute;top:58px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:rgba(191,219,254,.72)}
+.pouch-brand span{color:#67e8f9}
+.pouch-emblem{position:absolute;top:94px;left:50%;transform:translateX(-50%);width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:46px;color:#e0f2fe;border:2px solid rgba(103,232,249,.55);
+  background:radial-gradient(circle at 50% 40%,rgba(103,232,249,.22),transparent 70%);box-shadow:0 0 42px rgba(103,232,249,.35),inset 0 0 26px rgba(167,139,250,.25)}
+.pouch-name{position:absolute;top:230px;left:12px;right:12px;text-align:center;font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.05em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pouch-meta{position:absolute;top:258px;left:8px;right:8px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#93c5fd}
+.pouch-no{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:rgba(148,163,184,.72)}
+.pouch-shine{position:absolute;inset:-45% -25%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.18) 47%,rgba(167,139,250,.22) 52%,transparent 62%);transform:translateX(-45%);animation:pouchSheen 4.6s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+@keyframes pouchSheen{0%,55%{transform:translateX(-45%)}85%,100%{transform:translateX(45%)}}
+.pouch.gold .pouch-body{background:radial-gradient(120% 70% at 16% 10%,rgba(253,224,71,.28),transparent 56%),radial-gradient(110% 70% at 86% 88%,rgba(251,146,60,.26),transparent 60%),linear-gradient(158deg,#3a2b0c 0%,#1c1404 50%,#2a1e08 100%);border-color:rgba(253,224,71,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -44px 60px -30px rgba(0,0,0,.8),0 0 46px -8px rgba(251,191,36,.55)}
+.pouch.gold .pouch-cap{background:linear-gradient(180deg,#8a6413,#4a3208);border-color:rgba(253,224,71,.75);border-bottom-color:rgba(253,224,71,.8)}
+.pouch.gold .pouch-emblem{border-color:#fde68a;color:#fde68a;background:radial-gradient(circle at 50% 40%,rgba(251,191,36,.28),transparent 70%);box-shadow:0 0 42px rgba(251,191,36,.5),inset 0 0 26px rgba(251,191,36,.25)}
+.pouch.gold .cap-txt,.pouch.gold .pouch-meta{color:#fde68a}
+.pouch.gold .pouch-brand span{color:#fde68a}
+.pouch.continent .pouch-body{background:radial-gradient(120% 70% at 16% 10%,rgba(34,197,94,.28),transparent 56%),radial-gradient(110% 70% at 86% 88%,rgba(16,185,129,.22),transparent 60%),linear-gradient(158deg,#0a2a1a 0%,#04170e 50%,#082316 100%);border-color:rgba(74,222,128,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 -44px 60px -30px rgba(0,0,0,.8),0 0 42px -8px rgba(74,222,128,.5)}
+.pouch.continent .pouch-cap{background:linear-gradient(180deg,#1a5c38,#0c3620);border-color:rgba(74,222,128,.7)}
+.pouch.continent .pouch-emblem{border-color:#86efac;color:#86efac;background:radial-gradient(circle at 50% 40%,rgba(34,197,94,.26),transparent 70%);box-shadow:0 0 42px rgba(74,222,128,.45),inset 0 0 26px rgba(34,197,94,.24)}
+.pouch.continent .cap-txt,.pouch.continent .pouch-meta{color:#86efac}
+.pouch.continent .pouch-brand span{color:#86efac}
+.pouch.country .pouch-body{background:radial-gradient(120% 70% at 16% 10%,rgba(192,132,252,.28),transparent 56%),radial-gradient(110% 70% at 86% 88%,rgba(168,85,247,.24),transparent 60%),linear-gradient(158deg,#241240 0%,#130824 50%,#1e0e34 100%);border-color:rgba(192,132,252,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 -44px 60px -30px rgba(0,0,0,.8),0 0 42px -8px rgba(192,132,252,.5)}
+.pouch.country .pouch-cap{background:linear-gradient(180deg,#5b2d8f,#351a58);border-color:rgba(192,132,252,.75)}
+.pouch.country .pouch-emblem{border-color:#d8b4fe;color:#d8b4fe;background:radial-gradient(circle at 50% 40%,rgba(168,85,247,.28),transparent 70%);box-shadow:0 0 42px rgba(192,132,252,.45),inset 0 0 26px rgba(168,85,247,.25)}
+.pouch.country .cap-txt,.pouch.country .pouch-meta{color:#d8b4fe}
+.pouch.country .pouch-brand span{color:#d8b4fe}
+.stage.tear .burst{opacity:1;transform:scale(.72)}
+.stage.opening .burst{opacity:1;transform:scale(.8)}
+.stage.opening .pouch{animation:pouchBurst .34s ease-out forwards}
+@keyframes pouchBurst{0%{transform:scale(1);opacity:1}45%{transform:scale(1.05);opacity:1;filter:brightness(1.5)}100%{transform:scale(.8);opacity:0;filter:brightness(2)}}
+.pack-hint{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#93c5fd;text-align:center;line-height:1.5}
+.pack-hint i{font-style:normal;display:inline-block;color:#67e8f9;font-size:13px;animation:hintSlide 1.3s ease-in-out infinite}
+@keyframes hintSlide{50%{transform:translateX(6px)}}
+.flip.deal{animation:cardDeal .46s cubic-bezier(.2,.85,.25,1) both}
+@keyframes cardDeal{0%{opacity:0;transform:translateY(46px) scale(.84) rotateZ(-2.4deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+.pack-progress{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:9;display:none;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;max-width:94vw;
+  font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;pointer-events:none}
+.pack-progress.show{display:flex}
+.pp-dots{display:inline-flex;align-items:center;gap:4px}
+.pp-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);box-sizing:border-box}
+.pp-dot.done{background:#67e8f9;border-color:#67e8f9;box-shadow:0 0 8px rgba(103,232,249,.7)}
+.pp-dot.gold{background:#fde047;border-color:#fde047;box-shadow:0 0 8px rgba(253,224,71,.75)}
+.pp-dot.hi{background:#f472b6;border-color:#f472b6;box-shadow:0 0 10px rgba(244,114,182,.85)}
+.pp-dot.cur{border-color:#fde68a;background:rgba(253,230,138,.35);animation:ppPulse 1.1s ease-in-out infinite}
+@keyframes ppPulse{50%{transform:scale(1.45)}}
+@media(max-width:620px){
+  .stage{padding-bottom:22px}
+  .pouch{width:min(236px,64vw);height:368px}
+  .pouch-brand{top:50px}
+  .pouch-emblem{top:80px;width:94px;height:94px;font-size:38px}
+  .pouch-name{top:198px;font-size:12.5px}
+  .pouch-meta{top:224px;font-size:9.5px}
+  .pouch-no{bottom:18px;font-size:7.5px}
+  .pack-hint{font-size:9.5px;padding:0 10px}
+  .pack-progress{font-size:9px;gap:6px}
+  .pp-dot{width:6px;height:6px}
+}
 </style>
 <link rel="stylesheet" href="../../assets/nav.css">
 </head>
@@ -502,21 +590,38 @@ body.modal-open{overflow:hidden}
       <div class="wish-row" id="wishRow"></div>
     </div>
 
-    <section class="stage" id="stage" aria-live="polite">
+    <section class="stage mode-pack" id="stage" aria-live="polite">
       <div class="burst" aria-hidden="true"></div>
       <div class="beam" aria-hidden="true"></div>
       <div class="particles" id="particles" aria-hidden="true"></div>
-      <div class="flip" id="flip" role="button" tabindex="0" aria-label="点击抽卡">
-        <div class="face back"><div class="cardback" id="cardBack"><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO DRAW · 点击抽卡</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
+
+      <div class="packwrap" id="packWrap">
+        <div class="pouch" id="pouch" role="button" tabindex="0" aria-label="向右拖动撕开卡包">
+          <div class="pouch-body">
+            <div class="pouch-brand">SIYYY<span>.XYZ</span></div>
+            <div class="pouch-emblem" id="pouchEmblem">✦</div>
+            <div class="pouch-name" id="pouchName">普通卡包</div>
+            <div class="pouch-meta" id="pouchMeta">共 1 包 · 10 张</div>
+            <div class="pouch-no" id="pouchNo">WORLD CARD PACK</div>
+            <div class="pouch-shine" aria-hidden="true"></div>
+          </div>
+          <div class="pouch-cap" id="pouchCap" aria-hidden="true"><span class="cap-grip"></span><span class="cap-txt">PULL → 向右撕开</span></div>
+        </div>
+        <div class="pack-hint" id="packHint"><i>→</i> 向右拖动卡包撕开封口，或直接点击卡包</div>
+      </div>
+
+      <div class="flip" id="flip" role="button" tabindex="0" aria-label="点击卡面翻面">
+        <div class="face back"><div class="cardback" id="cardBack"><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO FLIP · 轻点卡面翻面</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
         <div class="face front" id="front"></div>
       </div>
-      <button class="next-hit" id="nextHit" type="button" aria-label="点击卡面，继续开下一张" hidden></button>
+      <button class="next-hit" id="nextHit" type="button" aria-label="点击卡面翻开下一张" hidden></button>
+      <div class="pack-progress" id="packProgress" aria-hidden="true"></div>
     </section>
     <div class="drawbar stage-bar">
-      <button class="drawbtn" id="drawOne" type="button">✦ 抽取一张</button>
-      <button class="drawbtn alt" id="openAllBtn" type="button">⚡ 一次开 10 张</button>
+      <button class="drawbtn" id="drawOne" type="button">✦ 撕开卡包</button>
+      <button class="drawbtn alt" id="openAllBtn" type="button">⚡ 自动开一包</button>
     </div>
-    <div class="result-line" id="resultLine">点击卡片，翻开第一张。</div>
+    <div class="result-line" id="resultLine">向右拖动上方卡包撕开封口，翻开你的第一张卡。</div>
     <div class="dex-progress" id="dexProgress">
       <div class="progress-box">
         <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
@@ -527,7 +632,7 @@ body.modal-open{overflow:hidden}
 
     <div class="section-title pending-title">
       <h2>待开卡片 <b id="pendingCount">0</b> 张</h2>
-      <span id="pendingSub">点击任意卡背即可抽取</span>
+      <span id="pendingSub">每 10 张为一包 · 点卡包切换 · 右滑撕开</span>
     </div>
     <div class="pending-grid" id="pendingGrid"></div>
   </section>
@@ -563,7 +668,7 @@ body.modal-open{overflow:hidden}
       <div class="ahead">
         <div class="kicker">ABOUT · 集卡说明</div>
         <h2>把世界与星海，收进一册卡</h2>
-        <p class="alead">收录全球一千余座城市与太阳系、星系天体。城市卡按知名度分为 C → U → R → RR → SR → HR（不分 UR），星球与星系皆为 UR。首次进入即赠十张待开卡，点击卡片翻开属于你的那一张。</p>
+        <p class="alead">收录全球一千余座城市与太阳系、星系天体。城市卡按知名度分为 C → U → R → RR → SR → HR（不分 UR），星球与星系皆为 UR。首次进入即赠 100 张待开卡（10 包 × 10 张）；在上方卡包处向右拖动或点击撕开封口，包内卡片逐张居中弹出，轻点卡面翻面。</p>
       </div>
 
       <div class="acards">
@@ -584,7 +689,7 @@ body.modal-open{overflow:hidden}
         <div class="acard">
           <h3><i>02 /</i> 领取与抽卡节奏</h3>
           <ul>
-            <li>首次进入赠送 <b>10 张待开卡</b>，显示在抽卡页下方「待开卡片」区，点卡背或大卡即可抽取，也可点「⚡ 一次开 10 张」<b>每轮最多开 10 张</b>，再点一次开下 10 张；途中开到 <b>RR 及以上稀有度</b> 自动暂停，点击卡面继续本轮剩余张数。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击任意一包可切换当前要开的卡包。</li>
+            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>RR 及以上稀有度</b>自动暂停，点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
             <li>每 <b>5 分钟</b>可领取一组 <b>10 张混合随机卡</b>：可能开出普通白卡、洲际绿卡、国家紫卡或金卡，稀有度越高概率越低；领取后进入 5 分钟倒计时，倒计时按本机时间保存，刷新页面不会重置；卡包不会累计叠加，到点后点击「领取 10 张」开启新一轮。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷雨 / 雾霭 / 夜景共 7 种），独立收录、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
@@ -2653,6 +2758,7 @@ function sfx(kind){
   else if(kind==='level'){ [659,880,1319].forEach(function(f,i){ beep(c,f,.3,'sine',.11,i*.09); }); }
   else if(kind==='click') beep(c,680,.05,'sine',.045);
   else if(kind==='star') beep(c,880,.18,'sine',.08,0,1760);
+  else if(kind==='tear'){ noiseBurst(c,.22,.09,.01); beep(c,260,.14,'triangle',.05,0,620); }
   else if(kind==='boom'){ beep(c,120,.5,'sawtooth',.13,0,36); noiseBurst(c,.6,.15,0); }
 }
 function vib(p){ if(!sfxOn||!navigator.vibrate)return; try{ navigator.vibrate(p); }catch(e){} }
@@ -3652,9 +3758,9 @@ function updateProgress(){
   document.getElementById('ownedBar').style.width=(n/CARDS.length*100).toFixed(1)+'%';
 }
 
-/* 玩法状态：首次赠十张、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
+/* 玩法状态：新用户赠 100 张（老用户一次性补发）、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
 var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=300000, PACK_SIZE=10;
-var st={gifted:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0};
+var st={gifted:false,gift100:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0};
 var claimWasReady=true;
 function isSpecialItem(p){
   if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
@@ -3665,6 +3771,7 @@ function loadState(){
     var raw=JSON.parse(localStorage.getItem(STATE_STORE)||'{}');
     if(raw&&typeof raw==='object'){
       st.gifted=!!raw.gifted;
+      st.gift100=!!raw.gift100;
       st.pending=Array.isArray(raw.pending)?raw.pending.filter(function(p){
         return p&&(BY_KEY[p.k]||isSpecialItem(p));
       }).map(function(p){ if(p.gold&&!p.t)p.t='gold'; return p; }):[];
@@ -3706,10 +3813,6 @@ function makePack(n){
   for(var i=0;i<n;i++) arr.push({k:drawOneCard(i===n-1?'RR':null).key,pack:true});
   return arr;
 }
-(function initState(){
-  loadState();
-  if(!st.gifted){ st.gifted=true; st.pending=makePack(10); st.packLeft=10; saveState(); }
-})();
 
 var XP_GAIN={C:1,U:1,R:1,RR:2,SR:3,HR:4,UR:5};
 function xpGainOf(level){ var v=XP_GAIN[level]; return v==null?1:v; }
@@ -3739,6 +3842,16 @@ function makeClaimPack(n,opts){
   }
   return arr;
 }
+/* 新用户默认赠送 100 张待开卡；老用户首次打开新版也一次性补发 100 张 */
+(function initState(){
+  loadState();
+  if(!st.gift100){
+    st.pending=st.pending.concat(makePack(100));
+    st.gift100=true; st.gifted=true;
+    st.packLeft=Math.max(st.packLeft||0,100);
+    saveState();
+  }else if(!st.gifted){ st.gifted=true; saveState(); }
+})();
 /* 升级礼包：每升 1 级随机 5 张；升到第 10 的整数级改为 5 张无白卡且至少 1 张金卡 */
 function grantLevelRewards(){
   var gifts=[], up=0, gold=0;
@@ -3879,11 +3992,19 @@ function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
 
 var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine'),nextHit=document.getElementById('nextHit');
-var flipTimer=null, flipBusy=false, batchRemaining=0, autoPaused=false;
-/* 一键开卡时抽到这些稀有度（RR 及以上）会自动暂停，等用户点击后继续 */
+var pouchEl=document.getElementById('pouch'),packProgress=document.getElementById('packProgress');
+var flipTimer=null, flowTimer=null, flowBusy=false;
+/* 100bcards 式开包流程：实体卡包 → 向右拖拽撕开 → 包内逐张出卡 → 轻点翻面 → 本包合计 */
+var packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false};
+/* 连翻时抽到这些稀有度会自动暂停，等用户点击继续 */
 var AUTO_PAUSE_LEVELS=['RR','SR','HR','UR'];
+function stageMode(mode){
+  stage.classList.toggle('mode-pack',mode==='pack');
+  stage.classList.toggle('mode-card',mode==='card');
+  syncNextHit();
+}
 function syncNextHit(){
-  nextHit.hidden=!(flip.classList.contains('flipping')&&st.pending.length>0);
+  nextHit.hidden=!(stage.classList.contains('mode-card')&&!flowBusy);
 }
 var PT_COLORS=['#67e8f9','#a78bfa','#f472b6','#fde047','#ffffff'];
 var PT_TIERS=[
@@ -3939,20 +4060,229 @@ function burstParticles(isGold,level){
   clearTimeout(burstParticles._t);
   burstParticles._t=setTimeout(function(){box.innerHTML='';},1650);
 }
-function playFlip(c,item,dup){
-  flipBusy=true;
+function pendingBackType(it){ return pendingType(it); }
+function setCardBackFor(it){
+  var back=document.getElementById('cardBack'); if(!back)return;
+  var t=pendingBackType(it);
+  back.className='cardback'+(t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':'')));
+  var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel');
+  if(em)em.textContent=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
+  if(lb)lb.textContent=t==='gold'?'GOLD PACK · 点击翻开金卡':(t==='continent'?'CONTINENT · 点击翻开绿卡':(t==='country'?'COUNTRY · 点击翻开紫卡':'TAP TO FLIP · 轻点卡面翻面'));
+}
+function pouchTypeClass(t){ return t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':'')); }
+function setPouchText(p){
+  var t=p?p.type:'', it=p?p.it:null;
+  var em=document.getElementById('pouchEmblem'); if(em)em.textContent=p?(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'))):'○';
+  var nm=document.getElementById('pouchName'); if(nm)nm.textContent=p?pendingPackName(it):'暂无卡包';
+  var mt=document.getElementById('pouchMeta'); if(mt)mt.textContent=p?((p.packTotal>1?('第 '+p.packNo+' / '+p.packTotal+' 包'):'共 1 包')+' · '+p.count+' 张'):'每 5 分钟可领取一组 · 签到也有赠卡';
+  var hint=document.getElementById('packHint');
+  if(hint)hint.innerHTML=p?'<i>→</i> 向右拖动卡包撕开封口，或直接点击卡包':'<i>·</i> 暂无待开卡片，等待领取新卡包';
+  var no=document.getElementById('pouchNo');
+  if(no)no.textContent=p?('NO.'+pad(p.packNo*PACK_SIZE-PACK_SIZE+1,3)+' · WORLD CARD PACK'):'SIYYY.XYZ';
+}
+/* 上方卡包与卡背同步当前选中的待开卡包（包视图空闲时才刷新外观，避免打断拖拽/撕开动画） */
+function syncStageBack(){
+  var p=currentPack(), t=p?p.type:'', it=p?p.it:null;
+  if(!flowBusy&&!packFlow.active&&!packFlow.finished&&stage.classList.contains('mode-pack')){
+    if(pouchEl&&!pouchEl.classList.contains('dragging')){
+      pouchEl.className='pouch'+(p?pouchTypeClass(t):' empty')+(pouchEl.classList.contains('torn')?' torn':'');
+    }
+    setPouchText(p);
+    var back=document.getElementById('cardBack');
+    if(back){
+      var keepSwap=back.classList.contains('swap');
+      back.className='cardback'+(p?pouchTypeClass(t):'')+(keepSwap?' swap':'');
+    }
+    var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel');
+    if(em)em.textContent=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
+    if(lb)lb.textContent=t==='gold'?'GOLD PACK · 金卡':(t==='continent'?'CONTINENT · 洲际绿卡':(t==='country'?'COUNTRY · 国家紫卡':(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO TEAR · 撕开卡包')));
+  }
+  var sp=document.getElementById('stagePending'); if(sp)sp.textContent=st.pending.length;
+}
+function syncStageButtons(){
+  var d=document.getElementById('drawOne'), a=document.getElementById('openAllBtn');
+  if(!d||!a)return;
+  var has=st.pending.length>0, mode=stage.classList.contains('mode-card');
+  if(!mode && !packFlow.finished){
+    d.textContent='✦ 撕开卡包'; a.textContent='⚡ 自动开一包';
+    d.disabled=a.disabled=(!has||flowBusy||packFlow.active);
+    if(!has&&!flowBusy){ d.textContent='✦ 暂无卡包'; }
+    return;
+  }
+  if(packFlow.active){
+    var left=packFlow.total-packFlow.results.length;
+    if(packFlow.auto&&!packFlow.paused){
+      d.textContent='… 正在连翻'; a.textContent='⚡ 连翻中（剩 '+left+'）';
+      d.disabled=a.disabled=true; return;
+    }
+    if(packFlow.paused){
+      d.textContent=!packFlow.flipped?('✦ 翻开第 '+(packFlow.results.length+1)+' 张'):'⟶ 下一张';
+      a.textContent='⚡ 继续连翻（剩 '+left+'）';
+    }else if(!packFlow.flipped){
+      d.textContent='✦ 翻开第 '+(packFlow.results.length+1)+' / '+packFlow.total+' 张';
+      a.textContent='⚡ 连翻本包';
+    }else{
+      d.textContent=(left>0?'⟶ 下一张（剩 '+left+' 张）':'⟶ 查看本包合计');
+      a.textContent='⚡ 连翻剩余';
+    }
+    d.disabled=a.disabled=flowBusy;
+    return;
+  }
+  /* 本包已开完 */
+  d.textContent=has?'✦ 再开一包':'✦ 已全部开完';
+  a.textContent=has?'⚡ 再开一包并连翻':'✦ 已全部开完';
+  d.disabled=a.disabled=(!has||flowBusy);
+}
+function updatePackProgress(){
+  if(!packFlow.active&&!packFlow.finished){ packProgress.classList.remove('show'); packProgress.innerHTML=''; return; }
+  var dots='';
+  for(var i=0;i<packFlow.total;i++){
+    var r=packFlow.results[i], cls='pp-dot';
+    if(r){ cls+=(r.gold||r.level==='UR'||r.level==='HR')?' hi':((r.level==='SR'||r.level==='RR')?' gold':' done'); }
+    else if(i===packFlow.results.length&&packFlow.current&&!packFlow.flipped){ cls+=' cur'; }
+    dots+='<i class="'+cls+'"></i>';
+  }
+  var txt;
+  if(packFlow.finished) txt='本包 '+packFlow.total+' 张 · 已全部翻开';
+  else if(packFlow.current){
+    txt=packFlow.flipped?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击卡面继续'):('第 '+(packFlow.results.length+1)+' / '+packFlow.total+' 张 · 轻点卡面翻面');
+  }else txt='本包 '+packFlow.total+' 张';
+  packProgress.innerHTML='<span>'+txt+'</span><span class="pp-dots">'+dots+'</span>';
+  packProgress.classList.add('show');
+}
+function resetStageToPack(){
+  clearTimeout(flipTimer); clearTimeout(flowTimer);
+  flowBusy=false;
+  packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false};
+  stage.classList.remove('hit','ultra','tear','opening');
+  flip.classList.remove('flipping','charge','deal');
+  front.innerHTML='';
   nextHit.hidden=true;
+  stageMode('pack');
+  if(pouchEl){ pouchEl.classList.remove('torn','dragging'); pouchEl.style.setProperty('--tear','0'); }
+  packProgress.classList.remove('show'); packProgress.innerHTML='';
+  updatePackProgress(); syncStageButtons();
+}
+/* 抽到卡：结算收录 / 星级 / 等级 / 限定，供逐张翻面时调用 */
+function resolvePendingItem(item){
+  var idx=st.pending.indexOf(item);
+  if(idx<0) return null;
+  var c=wishBonus(item,resolveDrawCard(item));
+  if(!c) return null;
+  st.pending.splice(idx,1);
+  if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
+  var dup=isOwned(c);
+  if(dup){ exdata.dup[c.key]=dupOf(c)+1; saveExtra(); }
+  markOwned(c);
+  checkThemes();
+  /* 限定是独立卡牌：按抽卡瞬间的天气 / 昼夜生成单独的限定版本并累计重复 */
+  loadWeather();
+  var v=currentVariant(c), vc=v?variantCardOf(c,v):null;
+  if(vc){
+    if(isOwned(vc)){ exdata.dup[vc.key]=dupOf(vc)+1; saveExtra(); }
+    markOwned(vc);
+  }
+  var gain=xpGainOf(c.level)||0;
+  if(vc) gain+=1;
+  if(isLucky(c)) gain*=2;
+  item._lucky=isLucky(c); item._wx=vc?v.label:'';
+  st.xp+=gain;
+  saveState();
+  grantLevelRewards();
+  rollSpecialCards();
+  updateProgress(); updateStateUI(); renderPending();
+  if(dexRendered)renderDex();
+  return {c:c,dup:dup};
+}
+/* 撕开封口（拖拽到位 / 点击 / 按钮都会走到这里） */
+function completeTear(auto){
+  if(flowBusy||packFlow.active) return;
+  if(!st.pending.length){ toast(claimReady()?'有 1 组卡包待领取，点击「领取 10 张」后开卡':'暂无待开卡片 · 下一组 '+fmtCd(nextClaimIn())+' 后可领取'); return; }
+  var p=currentPack();
+  if(!p){ toast('暂无待开卡片'); return; }
+  if(pouchEl){ pouchEl.classList.add('torn'); pouchEl.classList.remove('dragging'); pouchEl.style.setProperty('--tear','1'); }
+  flowBusy=true;
+  nextHit.hidden=true;
+  stage.classList.remove('hit','ultra');
+  sfx('charge'); beepTear(); vib([12,22]);
+  resultLine.innerHTML='正在撕开 <b>'+esc(pendingPackName(p.it))+(p.packTotal>1?' 第'+p.packNo+'包':'')+'</b> · 共 '+p.count+' 张…';
+  syncStageButtons();
+  clearTimeout(flowTimer);
+  flowTimer=setTimeout(function(){ startPackCards(p,!!auto); },430);
+}
+function beepTear(){ if(typeof sfxOn==='undefined')return; try{ sfx('tear'); }catch(e){} }
+function startPackCards(p,auto){
+  var q=[];
+  p.indices.forEach(function(i){ var it=st.pending[i]; if(it)q.push(it); });
+  if(!q.length){ resetStageToPack(); syncStageBack(); return; }
+  packFlow={active:true,finished:false,queue:q,total:q.length,dealt:0,current:null,flipped:false,results:[],auto:!!auto,paused:false};
+  stage.classList.add('opening');
+  flowBusy=true;
+  sfx('draw'); vib(16);
+  clearTimeout(flowTimer);
+  flowTimer=setTimeout(function(){
+    stage.classList.remove('opening');
+    stageMode('card');
+    flowBusy=false;
+    dealNext();
+  },340);
+}
+/* 从卡包中弹出一张卡背，等待轻点翻面 */
+function dealNext(){
+  if(!packFlow.active) return;
+  clearTimeout(flipTimer); clearTimeout(flowTimer);
+  while(packFlow.dealt<packFlow.queue.length&&st.pending.indexOf(packFlow.queue[packFlow.dealt])<0) packFlow.dealt++;
+  if(packFlow.dealt>=packFlow.queue.length||packFlow.results.length>=packFlow.total){ finishPack(); return; }
+  var item=packFlow.queue[packFlow.dealt];
+  packFlow.current=item; packFlow.flipped=false; flowBusy=true;
+  stage.classList.remove('hit','ultra');
+  flip.classList.remove('flipping','charge','deal');
+  front.innerHTML='';
+  setCardBackFor(item);
+  stageMode('card');
+  void flip.offsetWidth;
+  flip.classList.add('deal');
+  nextHit.hidden=true;
+  sfx('click');
+  resultLine.innerHTML='本包第 <b>'+(packFlow.results.length+1)+' / '+packFlow.total+'</b> 张 · 轻点卡面翻开';
+  updatePackProgress(); syncStageButtons();
   clearTimeout(flipTimer);
-  sfx('charge');
-  stage.classList.remove('hit','charge','ultra');
+  flipTimer=setTimeout(function(){
+    flip.classList.remove('deal');
+    flowBusy=false;
+    if(packFlow.auto&&!packFlow.paused){ flipCurrent(); return; }
+    syncStageButtons();
+    syncNextHit();
+  },470);
+}
+/* 轻点卡面：翻面 + 收录 + 粒子/出货仪式 */
+function flipCurrent(){
+  if(flowBusy||!packFlow.active||!packFlow.current||packFlow.flipped) return;
+  var item=packFlow.current;
+  if(st.pending.indexOf(item)<0){ packFlow.dealt++; packFlow.current=null; dealNext(); return; }
+  packFlow.dealt++;
+  packFlow.flipped=true;
+  flip.classList.remove('deal');
+  flowBusy=true;
+  var res=resolvePendingItem(item);
+  if(!res||!res.c){
+    toast('全部卡片已收集完成，暂无新卡可抽');
+    packFlow.dealt=packFlow.queue.length; packFlow.current=null; flowBusy=false; finishPack(); return;
+  }
+  var c=res.c, dup=res.dup;
+  stage.classList.remove('hit','ultra');
   flip.classList.remove('flipping','charge');
   front.innerHTML=cardHTML(c,false,!!item.gold);
+  requestRealImage(c);
+  updatePackProgress(); syncStageButtons();
+  sfx('charge');
   flip.classList.add('charge');
+  clearTimeout(flipTimer);
   flipTimer=setTimeout(function(){
     flip.classList.remove('charge');
+    void flip.offsetWidth;
     flip.classList.add('flipping');
     var _rank=Math.max(ptRankOf(c.level),item.gold?5:0);
-    stage.classList.remove('ultra');
     if(_rank>=4||item.gold||c.level==='UR'||c.level==='HR')stage.classList.add('hit');
     if(_rank>=5||item.gold)stage.classList.add('ultra');
     burstParticles(!!item.gold,c.level);
@@ -3963,10 +4293,10 @@ function playFlip(c,item,dup){
     var lead=item.t==='continent'?('<b>◆ 洲际绿卡 · '+esc(item.v)+'</b> · ')
       :(item.t==='country'?('<b>✦ 国家紫卡 · '+esc(item.v)+'</b> · ')
       :(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
-    var rarePause=item._auto&&batchRemaining>0&&AUTO_PAUSE_LEVELS.indexOf(c.level)>=0;
     var gain=(xpGainOf(c.level)||0)+(item._wx?1:0);
     if(item._lucky)gain*=2;
     var wnow=wxNowOf(c);
+    var left=packFlow.total-packFlow.results.length-1;
     resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
       ' · 进度 +'+gain+
@@ -3974,85 +4304,106 @@ function playFlip(c,item,dup){
       (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
       (item._wx?' · <span style="color:#bfdbfe">✦ 限定「'+esc(item._wx)+'」+1</span>':'')+
       (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
-      (st.pending.length?' <span class="rl-tip">· '+(rarePause?'稀有卡已暂停 · 点击卡面继续本轮（剩 '+batchRemaining+' 张）':(batchRemaining>0?'本轮还剩 '+batchRemaining+' 张':'点击卡面继续开下一张'))+'</span>':'');
+      (left>0?' <span class="rl-tip">· 点击卡面翻开下一张（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计</span>');
     if(item._wish)toast('♡ 心愿达成 · '+c.zh+'，已从心愿单移除');
-    requestRealImage(c);
-    flipBusy=false;
-    syncNextHit();
-    if(item._auto&&batchRemaining>0){
-      if(rarePause){ autoPaused=true; toast('✦ '+c.level+' 稀有卡 · 本轮已暂停，点击卡面继续（剩 '+batchRemaining+' 张）'); }
-      else setTimeout(autoOpenNext,160);
-    } else if(!st.pending.length){ batchRemaining=0; autoPaused=false; }
-  },270);
+    packFlow.results.push({level:c.level,gold:!!item.gold,zh:c.zh,wx:item._wx||''});
+    var rarePause=packFlow.auto&&packFlow.results.length<packFlow.total&&AUTO_PAUSE_LEVELS.indexOf(c.level)>=0;
+    if(rarePause){
+      packFlow.paused=true;
+      toast('✦ '+c.level+' 稀有卡 · 连翻已暂停，点击「继续连翻」接着翻本包');
+    }
+    updatePackProgress();
+    clearTimeout(flipTimer);
+    flipTimer=setTimeout(function(){
+      flowBusy=false;
+      if(packFlow.results.length>=packFlow.total){ finishPack(); return; }
+      syncStageButtons();
+      syncNextHit();
+      if(packFlow.auto&&!packFlow.paused){
+        clearTimeout(flowTimer);
+        flowTimer=setTimeout(dealNext,170);
+      }
+    },780);
+  },250);
 }
-function openPending(index,fromBatch){
-  if(flipBusy)return;
-  var item=st.pending[index], c=item?wishBonus(item,resolveDrawCard(item)):null;
-  if(!item){ batchRemaining=0; autoPaused=false; toast('暂无待开卡片'); return; }
-  if(!c){ batchRemaining=0; autoPaused=false; toast('全部卡片已收集完成，暂无新卡可抽'); return; }
-  if(fromBatch){
-    if(batchRemaining<=0){ batchRemaining=0; autoPaused=false; return; }
-    batchRemaining--;
-  }else{ batchRemaining=0; }
-  autoPaused=false;
-  var _packs=buildPendingPacks(), _start=index;
-  for(var _i=0;_i<_packs.length;_i++){ if(_packs[_i].indices.indexOf(index)>=0){ _start=_packs[_i].start; break; } }
-  activePackStart=_start;
-  st.pending.splice(index,1);
-  if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
-  var dup=isOwned(c);
-  if(dup){ exdata.dup[c.key]=dupOf(c)+1; saveExtra(); }
-  markOwned(c);
-  checkThemes();
-  /* 限定是独立卡牌：按抽卡瞬间的天气 / 昼夜生成单独的限定版本并累计重复 */
-  loadWeather();
-  var v=currentVariant(c), vc=v?variantCardOf(c,v):null;
-  var vDup=false;
-  if(vc){
-    vDup=isOwned(vc);
-    if(vDup){ exdata.dup[vc.key]=dupOf(vc)+1; saveExtra(); }
-    markOwned(vc);
+/* 本包合计 */
+function finishPack(){
+  clearTimeout(flipTimer); clearTimeout(flowTimer);
+  flowBusy=false;
+  packFlow.active=false; packFlow.finished=true; packFlow.auto=false; packFlow.paused=false;
+  var order=['C','U','R','RR','SR','HR','UR'], counts={}, gold=0, best='C', bestOrder=-1;
+  packFlow.results.forEach(function(r){
+    counts[r.level]=(counts[r.level]||0)+1;
+    if(r.gold)gold++;
+    var o=order.indexOf(r.level); if(o>bestOrder){bestOrder=o;best=r.level;}
+  });
+  var names=order.filter(function(l){return counts[l];}).map(function(l){return '<b>'+l+'</b>×'+counts[l];});
+  var n=packFlow.results.length;
+  resultLine.innerHTML='<b>✦ 本包 '+n+' 张已全部翻开</b> · 最高 <b>'+best+'</b>'+(gold?' · 金卡 '+gold+' 张':'')+
+    ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(st.pending.length?' · 点击「再开一包」继续':' · 暂无更多待开卡，等待领取新卡包')+'</span>';
+  if(gold||best==='UR'||best==='HR') sfx('level');
+  updatePackProgress(); syncStageButtons(); syncNextHit();
+}
+function beginTear(auto){
+  if(flowBusy) return;
+  if(packFlow.finished||stage.classList.contains('mode-card')){
+    resetStageToPack();
+    syncStageBack();
   }
-  var gain=xpGainOf(c.level)||0;
-  if(vc) gain+=1;
-  if(isLucky(c)) gain*=2;
-  item._lucky=isLucky(c); item._wx=vc?v.label:''; item._auto=!!fromBatch;
-  st.xp+=gain;
-  saveState();
-  grantLevelRewards();
-  rollSpecialCards();
-  updateProgress();updateStateUI();renderPending();
-  if(dexRendered)renderDex();
-  playFlip(c,item,dup);
+  if(!st.pending.length){
+    toast(claimReady()?'有 1 组卡包待领取，点击「领取 10 张」后开卡':'暂无待开卡片 · 下一组 '+fmtCd(nextClaimIn())+' 后可领取');
+    return;
+  }
+  completeTear(auto);
 }
-function autoOpenNext(){
-  if(batchRemaining<=0||!st.pending.length){ batchRemaining=0; autoPaused=false; return; }
-  if(flipBusy){ setTimeout(autoOpenNext,140); return; }
-  var idx=activePackIndex();
-  if(idx>=0)openPending(idx,true);
+function beginNextPack(auto){
+  resetStageToPack(); syncStageBack();
+  clearTimeout(flowTimer);
+  flowTimer=setTimeout(function(){ beginTear(auto); },70);
 }
-/* 稀有卡暂停后，点击卡面 / 抽取一张即接着开本轮剩下的卡 */
-function resumeAutoOpen(){
-  if(!autoPaused)return false;
-  autoPaused=false;
-  if(batchRemaining<=0||!st.pending.length){ batchRemaining=0; return false; }
-  autoOpenNext();
-  return true;
+/* 主按钮 / 点击卡面：按当前阶段推进（撕包 → 翻面 → 下一张 → 再开一包） */
+function stagePrimaryAction(){
+  if(flowBusy) return;
+  if(stage.classList.contains('mode-pack')){ beginTear(false); return; }
+  if(packFlow.active){
+    if(packFlow.auto&&!packFlow.paused) return;
+    if(packFlow.paused){ packFlow.auto=false; packFlow.paused=false; }
+    if(!packFlow.flipped){ flipCurrent(); return; }
+    if(packFlow.results.length<packFlow.total){ dealNext(); return; }
+    return;
+  }
+  if(packFlow.finished){
+    if(st.pending.length) beginNextPack(false);
+    else toast(claimReady()?'有 1 组卡包待领取，点击「领取 10 张」后开卡':'暂无待开卡片 · 下一组 '+fmtCd(nextClaimIn())+' 后可领取');
+  }
 }
-/* 点击下方卡包即选为当前待开卡包，上方翻回卡背并同步该包背面状态、播放切换特效 */
+/* 自动开一包 / 连翻本包 / 继续连翻 */
+function stageAutoAction(){
+  if(flowBusy) return;
+  if(stage.classList.contains('mode-pack')){
+    beginTear(true); return;
+  }
+  if(packFlow.active){
+    if(packFlow.auto&&!packFlow.paused) return;
+    packFlow.auto=true; packFlow.paused=false;
+    if(!packFlow.flipped){ flipCurrent(); return; }
+    if(packFlow.results.length<packFlow.total){ dealNext(); return; }
+    return;
+  }
+  if(packFlow.finished){
+    if(st.pending.length) beginNextPack(true); else toast('暂无待开卡片');
+    return;
+  }
+  beginTear(true);
+}
+/* 点击下方卡包即选为当前要开的卡包，上方回到该卡包的实体卡包状态 */
 function selectPack(start){
   if(start==null||start==='')return;
   start=Number(start);
-  if(isNaN(start)||activePackStart===start)return;
-  batchRemaining=0; autoPaused=false;
+  if(isNaN(start))return;
+  if(activePackStart===start&&!packFlow.active&&!packFlow.finished&&stage.classList.contains('mode-pack'))return;
+  resetStageToPack();
   activePackStart=start;
-  /* 若上次已翻开卡面，先清掉正面与开卡特效，让上方明确回到新卡包的背面 */
-  clearTimeout(flipTimer);
-  flipBusy=false;
-  flip.classList.remove('flipping','charge');
-  stage.classList.remove('hit');
-  nextHit.hidden=true;
-  front.innerHTML='';
   syncStageBack();
   var back=document.getElementById('cardBack');
   if(back){
@@ -4060,27 +4411,70 @@ function selectPack(start){
     clearTimeout(selectPack._t);
     selectPack._t=setTimeout(function(){back.classList.remove('swap');},600);
   }
+  if(pouchEl){ pouchEl.classList.remove('swap'); void pouchEl.offsetWidth; pouchEl.classList.add('swap'); clearTimeout(selectPack._p); selectPack._p=setTimeout(function(){pouchEl.classList.remove('swap');},520); }
   var p=currentPack();
-  resultLine.innerHTML=p?('已选 <b>'+esc(pendingPackName(p.it))+(p.packTotal>1?' 第'+p.packNo+'包':'')+'</b> · '+p.count+' 张 · 点击卡面开卡'):'点击卡面开卡';
+  resultLine.innerHTML=p?('已选 <b>'+esc(pendingPackName(p.it))+(p.packTotal>1?' 第'+p.packNo+'包':'')+'</b> · '+p.count+' 张 · 向右拖动或点击卡包撕开'):'点击卡包撕开';
   sfx('click'); vib(10);
   renderPending(); updateStateUI();
   try{ stage.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
 }
-/* 上方大卡背同步当前选中的待开卡包：颜色、徽记、标签与该卡包背面一致 */
-function syncStageBack(){
-  var back=document.getElementById('cardBack');
-  if(!back)return;
-  var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel'), pk=document.getElementById('stagePack');
-  var p=currentPack(), t=p?p.type:'', it=p?p.it:null;
-  var keepSwap=back.classList.contains('swap');
-  back.className='cardback'+(t?' '+t:'')+(keepSwap?' swap':'');
-  if(em)em.textContent=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
-  if(lb)lb.textContent=t==='gold'?'GOLD PACK · 金卡'
-    :(t==='continent'?'CONTINENT · 洲际绿卡'
-    :(t==='country'?'COUNTRY · 国家紫卡'
-    :(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO DRAW · 点击抽卡')));
-  if(pk)pk.textContent=p?('当前：'+pendingPackName(it)+(p.packTotal>1?' 第'+p.packNo+'包':'')+' · '+p.count+' 张'):'';
-}
+/* 实体卡包拖拽撕口 */
+(function initPouchDrag(){
+  if(!pouchEl)return;
+  var startX=0,startY=0,drag=false,active=false,vertical=false,lastP=0,pointerId=null;
+  function setTear(p){ pouchEl.style.setProperty('--tear',p.toFixed(3)); }
+  pouchEl.addEventListener('pointerdown',function(e){
+    if(flowBusy||packFlow.active||packFlow.finished) return;
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    if(!st.pending.length) return;
+    startX=e.clientX; startY=e.clientY; drag=true; active=false; vertical=false; lastP=0; pointerId=e.pointerId;
+    try{ pouchEl.setPointerCapture(pointerId); }catch(err){}
+  });
+  pouchEl.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-startX, dy=e.clientY-startY;
+    if(!active&&!vertical){
+      if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){ vertical=true; drag=false; return; }
+      if(Math.abs(dx)>8){ active=true; pouchEl.classList.add('dragging'); sfx('click'); }
+    }
+    if(!active) return;
+    lastP=Math.max(0,Math.min(1,dx/96));
+    setTear(lastP);
+    if(lastP>=0.96&&!pouchEl.classList.contains('torn')){
+      pouchEl.classList.add('torn');
+      vib(18);
+    }else if(lastP<0.9){
+      pouchEl.classList.remove('torn');
+    }
+  });
+  function finish(e){
+    if(!drag) return;
+    drag=false;
+    pouchEl.classList.remove('dragging');
+    try{ pouchEl.releasePointerCapture(pointerId); }catch(err){}
+    if(!pouchEl) return;
+    if(active){
+      if(lastP>=0.96){ completeTear(false); }
+      else { setTear(0); pouchEl.classList.remove('torn'); sfx('click'); }
+    }else if(!vertical){
+      completeTear(false);
+    }
+    active=false;
+  }
+  pouchEl.addEventListener('pointerup',finish);
+  pouchEl.addEventListener('pointercancel',function(){
+    if(!drag) return;
+    drag=false; active=false; pouchEl.classList.remove('dragging'); pouchEl.classList.remove('torn'); setTear(0);
+  });
+  pouchEl.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(!flowBusy&&!packFlow.active&&!packFlow.finished) completeTear(false); }
+  });
+})();
+document.getElementById('drawOne').onclick=stagePrimaryAction;
+document.getElementById('openAllBtn').onclick=stageAutoAction;
+nextHit.onclick=stagePrimaryAction;
+flip.addEventListener('click',stagePrimaryAction);
+flip.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stagePrimaryAction(); } });
 function renderPending(){
   var grid=document.getElementById('pendingGrid');
   var packs=buildPendingPacks();
@@ -4124,42 +4518,17 @@ function updateStateUI(){
   if(box)box.hidden=false;
   claim.disabled=!ready;
   claim.textContent=ready?('领取 '+PACK_SIZE+' 张'):'等待 '+fmtCd(nxt);
-  document.getElementById('stagePending').textContent=st.pending.length;
-  syncStageBack();
   document.getElementById('pendingCount').textContent=st.pending.length;
+  syncStageBack();
   var nGold=st.pending.filter(function(p){return p.t==='gold';}).length;
   var nGreen=st.pending.filter(function(p){return p.t==='continent';}).length;
   var nPurple=st.pending.filter(function(p){return p.t==='country';}).length;
   var sp=(nGold||nGreen||nPurple)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple):'';
   document.getElementById('pendingSub').textContent=st.pending.length
-    ?('每 10 张为一包 · 点击卡包切换上方卡背 · 点击上方卡面或「抽取一张」开卡'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':'')+
-      (batchRemaining>0?(' · 本轮还剩 '+batchRemaining+' 张'+(autoPaused?'（已暂停，点卡面继续）':'')):''))
+    ?('每 10 张为一包 · 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'暂无待开卡片 · 每 5 分钟可领取一组卡包';
-  var ab=document.getElementById('openAllBtn');
-  if(ab)ab.textContent=batchRemaining>0?('⚡ 继续本轮（'+batchRemaining+'）'):(st.pending.length>=10?'⚡ 一次开 10 张':'⚡ 开 '+st.pending.length+' 张');
-  document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
-  if(typeof syncNextHit==='function')syncNextHit();
+  syncStageButtons();
 }
-function triggerDraw(){
-  if(flipBusy)return;
-  if(resumeAutoOpen())return;
-  if(!st.pending.length){ toast(claimReady()?'有 1 组卡包待领取，点击「领取 10 张」后开卡':'暂无待开卡片 · 下一组 '+fmtCd(nextClaimIn())+' 后可领取'); return; }
-  var idx=activePackIndex();
-  if(idx>=0)openPending(idx,false);
-}
-document.getElementById('drawOne').onclick=triggerDraw;
-nextHit.onclick=triggerDraw;
-flip.addEventListener('click',triggerDraw);
-flip.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();triggerDraw();}});
-document.getElementById('openAllBtn').onclick=function(){
-  if(flipBusy)return;
-  if(!st.pending.length){ toast('暂无待开卡片'); return; }
-  if(batchRemaining>0){ if(autoPaused)resumeAutoOpen(); return; }
-  batchRemaining=Math.min(st.pending.length,10);
-  autoPaused=false;
-  var idx=activePackIndex();
-  if(idx>=0)openPending(idx,true);
-};
 document.getElementById('claimTen').onclick=function(){
   if(!claimReady()){ toast('下一组卡包还需等待 '+fmtCd(nextClaimIn())); return; }
   var pack=makeClaimPack(PACK_SIZE);
