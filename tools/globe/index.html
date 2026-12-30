@@ -1759,13 +1759,35 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       });
       viewer.imageryLayers.removeAll();
       /* 高 DPI 渲染 + 抗锯齿 + 更精细的瓦片误差阈值，提升地球与底图清晰度 */
-      viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2);
+      var RES_BASE = Math.min(window.devicePixelRatio || 1, 2);
+      var RES_STEPS = [RES_BASE, Math.min(RES_BASE, 1.5), Math.min(RES_BASE, 1.15), .85].filter(function(v, i, a){ return i === 0 || v < a[i-1]; });
+      var resIdx = 0;
+      viewer.resolutionScale = RES_STEPS[resIdx];
       viewer.scene.globe.maximumScreenSpaceError = 1.2;
       viewer.scene.globe.tileCacheSize = 400;
       try { viewer.scene.postProcessStages.fxaa.enabled = true; } catch (e) {}
       window.addEventListener('resize', function(){
-        try { viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2); } catch (e) {}
+        RES_BASE = Math.min(window.devicePixelRatio || 1, 2);
+        RES_STEPS = [RES_BASE, Math.min(RES_BASE, 1.5), Math.min(RES_BASE, 1.15), .85].filter(function(v, i, a){ return i === 0 || v < a[i-1]; });
+        resIdx = Math.min(resIdx, RES_STEPS.length - 1);
+        try { viewer.resolutionScale = RES_STEPS[resIdx]; } catch (e) {}
       });
+      /* 帧率自适应：连续掉帧时逐级降低渲染分辨率，优先保住拖拽/缩放的流畅度 */
+      (function(){
+        var qLast = 0, qAcc = 0, qN = 0;
+        viewer.scene.postRender.addEventListener(function(){
+          var now = performance.now();
+          if (qLast) { var df = now - qLast; if (df > 0 && df < 250) { qAcc += df; qN++; } }
+          qLast = now;
+          if (qN >= 50) {
+            var avg = qAcc / qN; qAcc = 0; qN = 0;
+            if (avg > 34 && resIdx < RES_STEPS.length - 1) {
+              resIdx++;
+              try { viewer.resolutionScale = RES_STEPS[resIdx]; } catch (e) {}
+            }
+          }
+        });
+      })();
       var ctrl = viewer.scene.screenSpaceCameraController;
       ctrl.inertiaSpin = .92;
       ctrl.inertiaTranslate = .9;
