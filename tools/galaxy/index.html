@@ -604,10 +604,56 @@ function noiseBurst(c,dur,vol){
     src.connect(g); g.connect(c.destination); src.start(t);
   }catch(e){}
 }
+/* 爆炸音效：低频冲击波 + 白噪声炸裂 + 棕噪声土石轰鸣，经轻度失真，避免电子合成的“滴”声感 */
+function explosionSfx(c){
+  try{
+    var t0=c.currentTime, sr=c.sampleRate, i;
+    var master=c.createGain(); master.gain.value=.82; master.connect(c.destination);
+    var shaper=c.createWaveShaper(), curve=new Float32Array(1024);
+    for(i=0;i<1024;i++){ var x=i/511.5-1; curve[i]=Math.tanh(x*2.6)/Math.tanh(2.6); }
+    shaper.curve=curve; shaper.oversample='2x'; shaper.connect(master);
+    function noiseLayer(dur,type,f0,f1,vol,delay,q){
+      var len=Math.max(1,Math.round(sr*dur)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0);
+      for(var j=0;j<len;j++) ch[j]=Math.random()*2-1;
+      var src=c.createBufferSource(); src.buffer=buf;
+      var f=c.createBiquadFilter(); f.type=type; f.Q.value=q||.7;
+      var t=t0+(delay||0);
+      f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+      var g=c.createGain();
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      src.connect(f); f.connect(g); g.connect(shaper); src.start(t);
+    }
+    /* 近场炸裂：短促白噪声 */
+    noiseLayer(.38,'bandpass',2600,240,.5,0,.55);
+    /* 中频爆裂 */
+    noiseLayer(.85,'bandpass',620,140,.3,.04,.5);
+    /* 棕噪声滚雷轰鸣（低通缓慢下潜，带振幅起伏） */
+    (function(){
+      var dur=2.5, len=Math.max(1,Math.round(sr*dur)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0), lp=0;
+      for(var j=0;j<len;j++){
+        var w=Math.random()*2-1; lp=lp*.93+w*.07;
+        var tt=j/len, att=Math.min(1,tt*16), dec=Math.pow(1-tt,1.7);
+        ch[j]=(lp*3.2+w*.16)*att*dec*(.7+.3*Math.sin(tt*29+Math.random()*1.2));
+      }
+      var src=c.createBufferSource(); src.buffer=buf;
+      var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(640,t0+.03); f.frequency.exponentialRampToValueAtTime(68,t0+dur);
+      var g=c.createGain(); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.46,t0+.05); g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+      src.connect(f); f.connect(g); g.connect(shaper); src.start(t0);
+    })();
+    /* 低频冲击波下潜 + 二次余震 */
+    [[125,27,1.05,.55,0],[64,23,1.6,.3,.08]].forEach(function(L){
+      var o=c.createOscillator(), g=c.createGain(), t=t0+L[4];
+      o.type='sine'; o.frequency.setValueAtTime(L[0],t); o.frequency.exponentialRampToValueAtTime(L[1],t+L[2]);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(L[3],t+.016); g.gain.exponentialRampToValueAtTime(.0001,t+L[2]);
+      o.connect(g); g.connect(shaper); o.start(t); o.stop(t+L[2]+.05);
+    });
+  }catch(e){}
+}
 function sfx(kind){
   if(!sfxOn)return;
   var c=audioCtx(); if(!c)return;
-  if(kind==='boom'){ beep(c,110,.55,'sawtooth',.13,0,32); noiseBurst(c,.65,.15); }
+  if(kind==='boom'){ explosionSfx(c); }
   else if(kind==='star'){ beep(c,880,.16,'sine',.08,0,1660); }
   else if(kind==='level'){ [659,880,1319].forEach(function(f,i){ beep(c,f,.3,'sine',.11,i*.09); }); }
   else if(kind==='click') beep(c,680,.05,'sine',.04);
@@ -2074,7 +2120,7 @@ function turnToObj(o){
 function flyToObj(o){
   if (o===observer){ toast('当前观测点已是 '+o.zh); return; }
   if (warp && !warp.switched && warp.target===o) return;
-  warp={t:0,dur:1.55,target:o,prev:observer,switched:false};
+  warp={t:0,dur:2.8,target:o,prev:observer,switched:false};
 }
 function updateObserverUI(){
   var tag=document.getElementById('obsTag'), title=document.getElementById('obsTitle');
