@@ -454,7 +454,6 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 
   <section class="view on" id="view-draw" role="tabpanel">
     <div class="hero compact">
-      <div class="kicker">WORLD &amp; COSMOS CARD ATLAS · 1000+ CARDS</div>
       <h1>把世界与星海，收进一册卡</h1>
       <div class="progress-row">
         <div class="progress-box">
@@ -468,7 +467,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
         </div>
       </div>
       <div class="cooldown" id="cooldownBox">
-        <span>可领卡包 <b id="bankNum">0</b> 组（<b id="bankCards">0</b> 张）· <span id="cdTip">下一组 <b>10:00</b> 后可领取</span></span>
+        <span>可领卡包 <b id="bankNum">0</b> 组（<b id="bankCards">0</b> 张）· <span id="cdTip">下一组 <b>05:00</b> 后可领取</span></span>
         <button class="abtn" id="claimTen" type="button" disabled>等待领取</button>
       </div>
       <div class="hero-tools">
@@ -542,7 +541,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <div class="acards">
         <div class="acard wide">
           <h3><i>01 /</i> 卡片等级与进度点</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获赠 1 张卡；每 10 级额外获赠 1 张金卡。</p>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获赠 <b>5 张随机卡</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低）；每升到第 10 的整数级，改赠 <b>5 张随机卡</b>，不含普通白卡且至少 1 张金卡。</p>
           <div class="aranks">
             <span class="arank r-C"><b>C</b><span>普通 · +0</span></span>
             <span class="arank r-U"><b>U</b><span>非凡 · +0</span></span>
@@ -558,13 +557,13 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
           <h3><i>02 /</i> 领取与抽卡节奏</h3>
           <ul>
             <li>首次进入赠送 <b>10 张待开卡</b>，显示在抽卡页下方「待开卡片」区，点卡背或大卡即可抽取，也可点「⚡ 一次开 10 张」<b>每轮最多开 10 张</b>，再点一次开下 10 张；途中开到 <b>RR 及以上稀有度</b> 自动暂停，点击卡面继续本轮剩余张数。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击任意一包可切换当前要开的卡包。</li>
-            <li>每 <b>10 分钟</b>可领取一组 <b>10 张</b>卡包：领取后进入 10 分钟倒计时，倒计时按本机时间保存，刷新页面不会重置；卡包不会累计叠加，到点后点击「领取 10 张」开启新一轮。</li>
+            <li>每 <b>5 分钟</b>可领取一组 <b>10 张混合随机卡</b>：可能开出普通白卡、洲际绿卡、国家紫卡或金卡，稀有度越高概率越低；领取后进入 5 分钟倒计时，倒计时按本机时间保存，刷新页面不会重置；卡包不会累计叠加，到点后点击「领取 10 张」开启新一轮。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷雨 / 雾霭 / 夜景共 7 种），独立收录、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应基础卡后自动发放专属称号与 10 张卡包奖励。</li>
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「收藏护照」可生成个人收藏长图保存分享。</li>
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
-            <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与 10 分钟卡包领取互不影响。</li>
+            <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与 5 分钟卡包领取互不影响。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
@@ -2980,8 +2979,25 @@ function openPoster(){
 }
 
 var ART_PLACEHOLDER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+/* 中国省会 / 自治区首府 / 直辖市 → 所属省级行政区 */
+var PROVINCE_OF={
+  '北京':'北京市','天津':'天津市','上海':'上海市','重庆':'重庆市',
+  '石家庄':'河北省','太原':'山西省','呼和浩特':'内蒙古自治区','沈阳':'辽宁省',
+  '长春':'吉林省','哈尔滨':'黑龙江省','南京':'江苏省','杭州':'浙江省',
+  '合肥':'安徽省','福州':'福建省','南昌':'江西省','济南':'山东省',
+  '郑州':'河南省','武汉':'湖北省','长沙':'湖南省','广州':'广东省',
+  '南宁':'广西壮族自治区','海口':'海南省','成都':'四川省','贵阳':'贵州省',
+  '昆明':'云南省','拉萨':'西藏自治区','西安':'陕西省','兰州':'甘肃省',
+  '西宁':'青海省','银川':'宁夏回族自治区','乌鲁木齐':'新疆维吾尔自治区',
+  '中国香港':'中国香港特别行政区','中国澳门':'中国澳门特别行政区'
+};
+function provinceOf(c){
+  if(!c||c.kind!=='city'||c.country!=='中国')return '';
+  return PROVINCE_OF[c.zh]||'';
+}
 function cardHTML(c,locked,gold,lazy){
   var meta=c.galaxy?['星系卡',c.country]:(c.kind==='planet'?['星球卡',c.country]:['城市卡'+(c.variant?' · '+c.variant.label:''),c.country]);
+  var prov=locked?'':provinceOf(c);
   var stat2=c.variant?c.variant.label:(c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY'));
   var imgKey=c.baseKey||c.key;
   var img=locked?'':(lazy?ART_PLACEHOLDER:makeCardArt(c));
@@ -3004,7 +3020,7 @@ function cardHTML(c,locked,gold,lazy){
         (wnow?'<div class="wx-now"><span class="wn-time">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
         '<p class="pc-desc">'+esc(locked?'尚未收录这张卡牌，去抽卡试试运气吧。':c.desc)+'</p>'+
         '<div class="pc-stats"><span>类别 <b>'+(c.kind==='planet'?'星球':'城市')+'</b></span>'+
-        '<span>'+(c.kind==='planet'?'归属':'地区')+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
+        '<span>'+(c.kind==='planet'?'归属':(prov?'省份':'地区'))+' <b>'+esc(locked?'???':(prov?prov.replace(/(维吾尔|回族|壮族)?自治区$|特别行政区$|市$|省$/,''):c.country))+'</b></span>'+
         '<span>编号 <b>'+pad(c.no,3)+'</b></span></div>'+
       '</div>'+
       '<div class="pc-grade"><span class="g-badge">'+esc(locked?'?':c.level)+'</span>'+
@@ -3058,8 +3074,8 @@ function updateProgress(){
   document.getElementById('ownedBar').style.width=(n/CARDS.length*100).toFixed(1)+'%';
 }
 
-/* 玩法状态：首次赠十张、每 10 分钟可领取一组十张卡包（不累计）、等级进度、金卡 */
-var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=600000, PACK_SIZE=10;
+/* 玩法状态：首次赠十张、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
+var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=300000, PACK_SIZE=10;
 var st={gifted:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0};
 var claimWasReady=true;
 function isSpecialItem(p){
@@ -3076,7 +3092,7 @@ function loadState(){
       }).map(function(p){ if(p.gold&&!p.t)p.t='gold'; return p; }):[];
       st.packLeft=Number(raw.packLeft)||0;
       st.cooldownUntil=Number(raw.cooldownUntil)||0;
-      /* 旧累计进度迁移：有存量卡包则立即可领 1 组，否则从上次进度点起算 10 分钟 */
+      /* 旧累计进度迁移：有存量卡包则立即可领 1 组，否则沿用上次领取时间戳（现冷却 5 分钟） */
       var now0=Date.now();
       st.claimAt=Number(raw.claimAt)||0;
       if(!st.claimAt){
@@ -3126,27 +3142,40 @@ function drawGoldCard(){
   var x=Math.random(), pool=x<0.08?GOLD_GALAXY:(x<0.32?GOLD_PLANET:GOLD_CITY);
   return pool[Math.floor(Math.random()*pool.length)];
 }
-/* 升级礼包：每次升级随机赠送若干张（1~5 张，整十级额外 +2），并保留每 10 级一张金卡 */
-var LEVEL_GIFT_WEIGHTS=[[1,42],[2,30],[3,16],[4,8],[5,4]];
-function rollLevelGiftCount(level){
-  var n=pickWeighted(LEVEL_GIFT_WEIGHTS);
-  if(level%10===0)n+=2;
-  return Math.max(1,n);
+/* 混合随机卡：白卡（普通卡）> 洲际绿卡 > 国家紫卡 > 金卡，稀有度越高概率越低 */
+var MIX_WEIGHTS=[['white',91],['green',5],['purple',3],['gold',1]];
+function rollMixItem(opts){
+  opts=opts||{};
+  var types=MIX_WEIGHTS.filter(function(w){ return !(opts.noWhite&&w[0]==='white'); });
+  var t=pickWeighted(types);
+  if(t==='gold')return {k:drawGoldCard().key,gold:true,t:'gold',bonus:!!opts.bonus};
+  if(t==='green')return {t:'continent',v:pickContinent(),bonus:!!opts.bonus};
+  if(t==='purple')return {t:'country',v:pickCountry(),bonus:!!opts.bonus};
+  return {k:drawOneCard().key,pack:true,bonus:!!opts.bonus};
 }
+function makeClaimPack(n,opts){
+  var arr=[], o=opts||{};
+  for(var i=0;i<n;i++) arr.push(rollMixItem(o));
+  if(o.guaranteeGold&&!arr.some(function(x){return x.gold;})){
+    arr[Math.floor(Math.random()*arr.length)]={k:drawGoldCard().key,gold:true,t:'gold',bonus:!!o.bonus};
+  }
+  return arr;
+}
+/* 升级礼包：每升 1 级随机 5 张；升到第 10 的整数级改为 5 张无白卡且至少 1 张金卡 */
 function grantLevelRewards(){
   var gifts=[], up=0, gold=0;
   while(st.xp>=10){
     st.xp-=10; st.level++; up++;
-    var cnt=rollLevelGiftCount(st.level);
-    for(var g=0;g<cnt;g++) gifts.push({k:drawOneCard().key,bonus:true});
-    var want=Math.floor(st.level/10);
-    while(st.goldClaimed<want){ st.goldClaimed++; gold++; gifts.push({k:drawGoldCard().key,gold:true,bonus:true}); }
+    var ten=(st.level%10===0);
+    var pack=makeClaimPack(5, ten?{noWhite:true,guaranteeGold:true,bonus:true}:{bonus:true});
+    pack.forEach(function(p){ if(p.gold)gold++; gifts.push(p); });
   }
   if(gifts.length){
+    st.goldClaimed+=gold;
     st.pending=st.pending.concat(gifts);
     saveState();
     if(typeof sfx==='function')sfx('level');
-    toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获赠 '+gifts.length+' 张卡'+(gold?'（含 '+gold+' 张金卡）':''));
+    toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获赠 '+gifts.length+' 张随机卡'+(gold?'（含 '+gold+' 张金卡）':''));
   }
 }
 /* 定向待开卡：洲际绿卡 / 国家紫卡，随机掉落、爆率低且随等级升高而衰减 */
@@ -3259,7 +3288,7 @@ function rollSpecialCards(){
     toast('✦ 获得洲际绿卡 · '+continent+'（仅可开出'+continent+'城市）');
   }
 }
-/* 卡包领取：每 10 分钟可领取 1 组（10 张），不累计叠加；到点后按钮可点 */
+/* 卡包领取：每 5 分钟可领取 1 组（10 张混合随机卡），不累计叠加；到点后按钮可点 */
 function claimReady(){ return Date.now()>=st.claimAt; }
 function nextClaimIn(){ return Math.max(0, st.claimAt-Date.now()); }
 function syncClaim(showToast){
@@ -3452,7 +3481,7 @@ function renderPending(){
       (n>1?'<span class="pb-count">'+n+'</span>':'')+
       '<div class="pb-emblem">'+emblem+'</div>'+
       '<span class="pb-tag">'+label+'</span></div>';
-  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 每 10 分钟可领取一组卡包，领取后即可开卡</div>';
+  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 每 5 分钟可领取一组卡包，领取后即可开卡</div>';
   Array.prototype.forEach.call(grid.children,function(el){
     var pi=el.getAttribute('data-pi');
     if(pi==null)return;
@@ -3469,7 +3498,7 @@ function updateStateUI(){
   var tip=document.getElementById('cdTip');
   var nxt=nextClaimIn();
   if(tip){
-    tip.innerHTML=ready?('卡包已就绪 · 每 10 分钟可领取 1 组')
+    tip.innerHTML=ready?('卡包已就绪 · 每 5 分钟可领取 1 组')
       :('下一组 <b>'+fmtCd(nxt)+'</b> 后可领取');
   }
   document.getElementById('bankNum').textContent=ready?1:0;
@@ -3487,7 +3516,7 @@ function updateStateUI(){
   document.getElementById('pendingSub').textContent=st.pending.length
     ?('每 10 张为一包 · 点击卡包切换上方卡背 · 点击上方卡面或「抽取一张」开卡'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':'')+
       (batchRemaining>0?(' · 本轮还剩 '+batchRemaining+' 张'+(autoPaused?'（已暂停，点卡面继续）':'')):''))
-    :'暂无待开卡片 · 每 10 分钟可领取一组卡包';
+    :'暂无待开卡片 · 每 5 分钟可领取一组卡包';
   var ab=document.getElementById('openAllBtn');
   if(ab)ab.textContent=batchRemaining>0?('⚡ 继续本轮（'+batchRemaining+'）'):(st.pending.length>=10?'⚡ 一次开 10 张':'⚡ 开 '+st.pending.length+' 张');
   document.getElementById('drawOne').disabled=document.getElementById('openAllBtn').disabled=(st.pending.length===0);
@@ -3515,7 +3544,9 @@ document.getElementById('openAllBtn').onclick=function(){
 };
 document.getElementById('claimTen').onclick=function(){
   if(!claimReady()){ toast('下一组卡包还需等待 '+fmtCd(nextClaimIn())); return; }
-  st.pending=st.pending.concat(makePack(PACK_SIZE));
+  var pack=makeClaimPack(PACK_SIZE);
+  st.goldClaimed+=pack.filter(function(p){return p.gold;}).length;
+  st.pending=st.pending.concat(pack);
   st.packLeft=PACK_SIZE;
   st.claimAt=Date.now()+COOLDOWN_MS;
   claimWasReady=true;
@@ -3564,7 +3595,11 @@ function renderPager(total){
 }
 function renderDex(){
   dexRendered=true;
-  dexFiltered=DEX_CARDS.filter(matches);
+  /* 已抽中的卡优先，并按图鉴序号升序排列，避免翻很多页才看到已收录卡 */
+  dexFiltered=DEX_CARDS.filter(matches).sort(function(a,b){
+    var oa=isOwned(a)?0:1, ob=isOwned(b)?0:1;
+    return (oa-ob)||((a.no||0)-(b.no||0))||((a.key||'')<(b.key||'')?-1:((a.key||'')>(b.key||'')?1:0));
+  });
   var total=dexFiltered.length, pages=Math.max(1,Math.ceil(total/DEX_PAGE));
   if(dexPage>pages)dexPage=pages;
   var start=(dexPage-1)*DEX_PAGE, list=dexFiltered.slice(start,start+DEX_PAGE), html='';
@@ -3653,11 +3688,13 @@ function openModal(c){
   var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c), wnow=wxNowOf(c);
   var co=CARD_COORDS[c.zh], wNow=WX_MAP[c.zh];
   if(!co&&wNow&&typeof wNow.lat==='number')co=[wNow.lat,wNow.lng];
+  var prov=provinceOf(c);
   var relThemes=THEMES.filter(function(t){ return t.match(c); });
   var sameName=CARDS.filter(function(x){ return x.zh===c.zh&&x.key!==c.key; });
   var extra='';
-  if(co||wnow||relThemes.length||isLucky(c)||sameName.length){
+  if(co||wnow||prov||relThemes.length||isLucky(c)||sameName.length){
     extra='<div class="mkv">'+
+      (prov?'<div><span>所属省份</span><b>'+esc(prov)+'</b></div>':'')+
       (co?'<div><span>地理坐标</span><b>'+Math.abs(co[0]).toFixed(2)+'°'+(co[0]>=0?'N':'S')+' · '+Math.abs(co[1]).toFixed(2)+'°'+(co[1]>=0?'E':'W')+'</b></div>':'')+
       (wnow?'<div><span>当地时间 / 天气</span><b>◷ '+esc(wnow.hm||'--:--')+' · '+esc(wnow.text)+'</b></div>':'')+
       (relThemes.length?'<div><span>所属主题</span><b>'+relThemes.map(function(t){ return t.icon+t.name+' '+themeProgress(t)+'/'+t.cards.length; }).join(' · ')+'</b></div>':'')+
