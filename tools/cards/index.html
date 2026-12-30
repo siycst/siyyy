@@ -4696,7 +4696,8 @@ function stageMode(mode){
   syncNextHit();
 }
 function syncNextHit(){
-  nextHit.hidden=!(stage.classList.contains('mode-card')&&!flowBusy);
+  var allDone=packFlow.total>0&&packFlow.results.length>=packFlow.total;
+  nextHit.hidden=!(stage.classList.contains('mode-card')&&!flowBusy&&packFlow.active&&!packFlow.finished&&!allDone);
 }
 var PT_COLORS=['#67e8f9','#a78bfa','#f472b6','#fde047','#ffffff'];
 var PT_TIERS=[
@@ -4823,9 +4824,10 @@ function syncStageButtons(){
     d.disabled=flowBusy; a.disabled=false;
     return;
   }
-  /* 本包已开完 */
-  d.textContent=has?'✦ 再开一包':'✦ 已全部开完';
-  a.textContent=has?'⚡ 再开一包并连翻':'✦ 已全部开完';
+  /* 本包已开完：不自动开下一包，只提供「回到未拆卡包」或「去待开区选包」 */
+  var pkLeft=buildPendingPacks().length;
+  d.textContent=has?'✦ 下一包手动开':'✦ 已全部开完';
+  a.textContent=has?('▦ 待开区选包（'+pkLeft+' 包）'):'✦ 已全部开完';
   d.disabled=a.disabled=(!has||flowBusy);
 }
 function updatePackProgress(){
@@ -5386,9 +5388,10 @@ function finishPack(){
   var names=order.filter(function(l){return counts[l];}).map(function(l){return '<b>'+l+'</b>×'+counts[l];});
   var n=packFlow.results.length;
   resultLine.innerHTML='<b>✦ 本包 '+n+' 张已全部翻开</b> · 最高 <b>'+best+'</b>'+(gold?'（含金卡包 '+gold+' 张）':'')+
-    ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(st.pending.length?' · 点击「再开一包」继续':' · 暂无更多待开卡，等待领取新卡包')+'</span>';
+    ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(st.pending.length?' · 下一包已保留在下方待开区，不会自动开':' · 暂无更多待开卡，等待领取新卡包')+'</span>';
+  activePackStart=null;
   if(best==='UR'||best==='HR') sfx('level');
-  updatePackProgress(); syncStageButtons(); syncNextHit();
+  updatePackProgress(); renderPending(); syncStageBack(); pack3dApply(); syncStageButtons(); syncNextHit();
 }
 function beginTear(auto){
   if(flowBusy) return;
@@ -5409,13 +5412,18 @@ function beginTear(auto){
   }
   completeTear(auto);
 }
+function backToPackStage(){
+  if(flowBusy)return;
+  resetStageToPack(); syncStageBack(); pack3dApply(); renderPending(); updateStateUI();
+  if(st.pending.length){
+    resultLine.innerHTML='已回到待开卡包 · 剩余 '+buildPendingPacks().length+' 包都在下方「待开卡片」区 · 请手动拖动或点击卡包撕开';
+  }
+}
 function beginNextPack(auto){
-  resetStageToPack(); syncStageBack();
-  clearTimeout(flowTimer);
-  flowTimer=setTimeout(function(){ beginTear(auto); },70);
+  backToPackStage();
 }
 /* 主按钮 / 点击卡面：按当前阶段推进（撕包 → 翻开 → 下一张 → 再开一包） */
-function stagePrimaryAction(){
+function stagePrimaryAction(explicit){
   if(flowBusy) return;
   if(stage.classList.contains('mode-pack')){ beginTear(false); return; }
   if(packFlow.active){
@@ -5424,8 +5432,10 @@ function stagePrimaryAction(){
     return;
   }
   if(packFlow.finished){
-    if(st.pending.length) beginNextPack(false);
-    else toast('暂无待开卡片 · 到下方「卡池货架」领取卡包后即可开卡');
+    if(st.pending.length){
+      if(explicit) backToPackStage();
+      else toast('本包已开完 · 下一包在下方「待开卡片」中，等你手动开启');
+    } else toast('暂无待开卡片 · 到下方「卡池货架」领取卡包后即可开卡');
   }
 }
 /* 自动开一包 / 连翻本包 / 继续连翻 */
@@ -5440,7 +5450,11 @@ function stageAutoAction(){
     return;
   }
   if(packFlow.finished){
-    if(st.pending.length) beginNextPack(true); else toast('暂无待开卡片');
+    if(st.pending.length){
+      var pt=document.querySelector('.pending-title')||document.getElementById('pendingGrid');
+      if(pt)try{pt.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+      toast('下一包在下方「待开卡片」中，点击卡包或回到舞台手动撕开');
+    } else toast('暂无待开卡片');
     return;
   }
   beginTear(true);
@@ -5628,7 +5642,7 @@ void main(){
   vec3 Nw=normalize(uM*N);
   bool inner=Nw.z<0.;
   if(inner)Nw=-Nw;
-  vec3 alb=vSide>0.?texture2D(uTex,uv).rgb:texture2D(uTexB,vec2(1.-uv.x,uv.y)).rgb;
+  vec3 alb=vSide>0.?texture2D(uTex,vec2(uv.x,uv.y*.72119140625)).rgb:texture2D(uTexB,vec2(1.-uv.x,uv.y*.72119140625)).rgb;
   vec3 L1=normalize(vec3(-.5,.75,.8)),L2=normalize(vec3(.75,.15,.5)),V=vec3(0.,0.,1.);
   float diff=.5+.5*max(dot(Nw,L1),0.)+.12*max(dot(Nw,L2),0.);
   float sp=pow(max(dot(Nw,normalize(L1+V)),0.),70.)*1.1+pow(max(dot(Nw,normalize(L2+V)),0.),22.)*.22;
@@ -5684,8 +5698,9 @@ function p3dFit(x,text,maxW,size,weight,family){
   return s;
 }
 function p3dLabel(info,back){
-  var W=832,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;
+  var W=1024,H=1477,c=document.createElement('canvas');c.width=W;c.height=H;
   var x=c.getContext('2d'),sk=pack3dSkin(info.type);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.scale(W/832,H/1200);
   var SANS='system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
   var MONO='ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace';
   var g=x.createLinearGradient(0,0,W*.7,H);
@@ -5752,40 +5767,44 @@ function p3dLabel(info,back){
   /* 卡包名 */
   var nm=String(info.name||'');
   x.textAlign='center';
-  var ns=p3dFit(x,nm,660,48,'800',SANS);
+  var ns=p3dFit(x,nm,680,56,'800',SANS);
   x.font='800 '+ns+'px '+SANS;
   x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;x.fillStyle=sk.ink;
   x.fillText(nm,W/2,742);
   x.shadowBlur=0;x.shadowColor='transparent';
   /* 副信息 */
-  x.fillStyle=p3dRgba(sk.sub,.92);x.font='600 24px '+MONO;
-  p3dSpaced(x,String(info.meta||''),W/2,806,1.5);
+  x.fillStyle=p3dRgba(sk.sub,.95);x.font='600 26px '+MONO;
+  p3dSpaced(x,String(info.meta||''),W/2,808,1.5);
   /* 底部分隔与编号 */
   var lg=x.createLinearGradient(150,0,W-150,0);
   lg.addColorStop(0,p3dRgba(sk.line,0));lg.addColorStop(.5,p3dRgba(sk.line,.5));lg.addColorStop(1,p3dRgba(sk.line,0));
   x.fillStyle=lg;x.fillRect(150,1002,W-300,1.6);
-  x.fillStyle=p3dRgba(sk.sub,.82);x.font='600 19px '+MONO;
-  p3dSpaced(x,String(info.no||''),W/2,1060,3);
+  x.fillStyle=p3dRgba(sk.sub,.88);x.font='600 21px '+MONO;
+  p3dSpaced(x,String(info.no||''),W/2,1062,3);
   return c;
 }
 function p3dSquare(info,back){
-  var sq=document.createElement('canvas');sq.width=sq.height=1024;
-  var sx=sq.getContext('2d');
-  sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';
-  sx.drawImage(p3dLabel(info,back),0,0,1024,1024);
+  /* 标签原生 1024x1477（与包体 UV 1:1.4423 一致），1:1 放进 POT 1024x2048，不缩放不压扁 */
+  var sq=document.createElement('canvas');sq.width=1024;sq.height=2048;
+  var sx=sq.getContext('2d');sx.clearRect(0,0,1024,2048);
+  sx.drawImage(p3dLabel(info,back),0,0);
   return sq;
 }
 function p3dUpload(){
   var gl=PACK3D.gl,info=PACK3D.info;if(!gl||!info)return;
+  var ext=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+  var maxAniso=ext?(gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||4):0;
   [false,true].forEach(function(back,i){
     var src=p3dSquare(info,back);
     gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,PACK3D.tex[i]);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(ext&&maxAniso)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,maxAniso));
   });
 }
 function pack3dFallback(){
@@ -5812,7 +5831,7 @@ function pack3dInit(){
     gl.bindAttribLocation(prog,0,'aP');gl.linkProgram(prog);
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'link');
     gl.useProgram(prog);
-    var NU=44,NV=72,verts=[],sides=[1,-1],si,j,i,u0,u1,v0,v1;
+    var NU=64,NV=96,verts=[],sides=[1,-1],si,j,i,u0,u1,v0,v1;
     for(si=0;si<2;si++){
       var side=sides[si];
       for(j=0;j<NV;j++)for(i=0;i<NU;i++){
@@ -5858,9 +5877,6 @@ function pack3dFrame(now){
   PACK3D.raf=0;
   if(!PACK3D.ok)return;
   if(!stage.classList.contains('mode-pack')||document.hidden)return;
-  if((fxLowPower||window.innerWidth<=600)&&PACK3D.lastDraw&&now-PACK3D.lastDraw<32){
-    PACK3D.raf=requestAnimationFrame(pack3dFrame); return;
-  }
   PACK3D.lastDraw=now;
   try{ drawPack3d(now); }catch(err){}
   PACK3D.raf=requestAnimationFrame(pack3dFrame);
@@ -5890,8 +5906,9 @@ function pack3dReset(){ PACK3D.tear=0; PACK3D.flyStart=0; PACK3D.face=0; PACK3D.
 function drawPack3d(now){
   var c=PACK3D.canvas,gl=PACK3D.gl,u=PACK3D.u;
   if(!c||!gl)return;
-  var dpr=Math.min(window.devicePixelRatio||1,(fxLowPower||window.innerWidth<=600)?1.5:2);
+  var dpr=Math.min(window.devicePixelRatio||1,3);
   var w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
+  var maxDim=Math.max(w,h);if(maxDim>2600){var sc=2600/maxDim;w=Math.round(w*sc);h=Math.round(h*sc);}
   if(w&&h&&(c.width!==w||c.height!==h)){c.width=w;c.height=h;}
   if(!c.width||!c.height)return;
   var t=now/1000,dt=Math.min(.05,Math.max(0,(now-(PACK3D.last||now))/1000));PACK3D.last=now;
@@ -5994,7 +6011,7 @@ function drawPack3d(now){
     if(performance.now()<blockClickUntil){ e.preventDefault(); e.stopImmediatePropagation(); }
   },true);
 })();
-document.getElementById('drawOne').onclick=stagePrimaryAction;
+document.getElementById('drawOne').onclick=function(){stagePrimaryAction(true);};
 document.getElementById('openAllBtn').onclick=stageAutoAction;
 nextHit.onclick=stagePrimaryAction;
 flip.addEventListener('click',stagePrimaryAction);
