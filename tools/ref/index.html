@@ -23,19 +23,21 @@ p{margin:0;color:var(--muted);line-height:1.9;font-size:15px}
 .back{display:inline-flex;margin-top:28px;padding:12px 26px;border-radius:999px;background:linear-gradient(100deg,#67e8f9,#a78bfa);color:#04060c;font-weight:600;text-decoration:none;font-size:14px}
 @media(max-width:620px){.topbar{position:static}.links a{padding:6px 8px;font-size:10px}}
 </style>
+<link rel="stylesheet" href="../../assets/nav.css">
+<style>.sxbar{z-index:10}</style>
 </head>
 <body>
 <div class="nebula" aria-hidden="true"></div>
-<header class="topbar">
-  <div class="brand">SIYYY.XYZ</div>
-  <div class="links">
-    <a href="../../">首页</a>
-    <a href="../cards/">集卡</a>
-    <a href="../globe/">地球</a>
-    <a href="../galaxy/">星系</a>
-    <a href="../">星灯</a>
-    <a href="../kit/">工具箱</a>
-  </div>
+<header class="sxbar">
+  <a class="sxbar-brand" href="../../" aria-label="SIYYY.XYZ 首页"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/></svg><span>SIYYY<em>.XYZ</em></span></a>
+  <nav class="sxbar-links" aria-label="主导航">
+  <a href="../../" class="active">首页</a>
+  <a href="../cards/">集卡</a>
+  <a href="../globe/">地球</a>
+  <a href="../galaxy/">星系</a>
+  <a href="../">星灯</a>
+  <a href="../kit/">工具箱</a>
+  </nav>
 </header>
 <main>
   <div class="box">
