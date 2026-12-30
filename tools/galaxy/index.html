@@ -2192,7 +2192,7 @@ canvas.addEventListener('pointermove',function(e){
   if (drag){
     var dx=e.clientX-lastX, dy=e.clientY-lastY;
     if (Math.hypot(e.clientX-downX,e.clientY-downY)>5) moved=true;
-    yaw-=dx*.0055; pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.0055));
+    yaw-=dx*.0030; pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.0028));
     lastX=e.clientX; lastY=e.clientY; hideHover();
   } else {
     var hit=pick(e.clientX,e.clientY);
