@@ -893,8 +893,9 @@ var hovered=null, selected=null, listCat='all', listQuery='';
 var drag=false, moved=false, downX=0, downY=0, lastX=0, lastY=0;
 var flyTarget=null;
 
+var QUAL=1;   /* 画质自适应系数：掉帧时自动下调渲染分辨率与尘埃数量 */
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,3);
+  DPR=Math.max(.8,Math.min(window.devicePixelRatio||1,3)*QUAL);
   W=window.innerWidth; H=window.innerHeight;
   canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
   canvas.style.width=W+'px'; canvas.style.height=H+'px';
@@ -1310,6 +1311,7 @@ function drawMotes3D(){
   var b=cameraBasis(), fv=focal();
   ctx.save();
   for(var i=0;i<MOTES3D.length;i++){
+    if(QUAL<.86&&(i&1)) continue;
     var m=MOTES3D[i], c=camSpace(m.p,b);
     if(c.z<12||c.z>1000) continue;
     var k=fv/c.z, x=cx+c.x*k, y=cy-c.y*k;
@@ -2398,9 +2400,14 @@ function drawMeteors(now,dt){
 }
 
 /* ===== 动画循环 ===== */
-var last=performance.now();
+var last=performance.now(), qAcc=0, qN=0;
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000); last=now;
+  if(dt>0&&dt<.25){ qAcc+=dt; qN++; }
+  if(qN>=45){
+    var qAvg=qAcc/qN; qAcc=0; qN=0;
+    if(qAvg>1/33&&QUAL>.63){ QUAL=Math.max(.63,QUAL*.82); resize(); }
+  }
   if (flyTarget){
     var k=Math.min(1,dt*4.5);
     yaw+=(flyTarget.yaw-yaw)*k; pitch+=(flyTarget.pitch-pitch)*k;
