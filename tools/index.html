@@ -204,22 +204,24 @@ body{overflow:hidden}
   *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
 }
 </style>
+<link rel="stylesheet" href="../assets/nav.css">
+<style>.sxbar{z-index:30}</style>
 </head>
 <body>
 <div class="nebula" aria-hidden="true"></div>
 <canvas id="sky" aria-label="夜空星灯，点击星星查看留言"></canvas>
 <div class="noise" aria-hidden="true"></div>
 
-<header class="topbar">
-  <div class="brand">SIYYY.XYZ / 星灯</div>
-  <div class="nav-links" style="display:flex;gap:6px;align-items:center">
-    <a href="../">首页</a>
-    <a href="./" class="active">星灯</a>
-    <a href="kit/">工具箱</a>
-    <a href="globe/">地球</a>
-    <a href="galaxy/">星系</a>
-    <a href="cards/">集卡</a>
-  </div>
+<header class="sxbar">
+  <a class="sxbar-brand" href="../" aria-label="SIYYY.XYZ 首页"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/></svg><span>SIYYY<em>.XYZ</em></span></a>
+  <nav class="sxbar-links" aria-label="主导航">
+  <a href="../">首页</a>
+  <a href="cards/">集卡</a>
+  <a href="globe/">地球</a>
+  <a href="galaxy/">星系</a>
+  <a href="./" class="active">星灯</a>
+  <a href="kit/">工具箱</a>
+  </nav>
 </header>
 
 <div class="intro" aria-hidden="true">
