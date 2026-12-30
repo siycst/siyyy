@@ -388,35 +388,58 @@ body.modal-open{overflow:hidden}
 .theme-chip.on b{color:#67e8f9}
 .pcard.holo .pc-art::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.34) 42%,rgba(103,232,249,.22) 50%,rgba(244,114,182,.22) 58%,transparent 75%);mix-blend-mode:screen;animation:foil 4.2s linear infinite;background-size:260% 260%}
 .pc-star{position:absolute;z-index:5;right:8px;top:8px;padding:2px 6px;border-radius:6px;background:rgba(4,8,18,.82);border:1px solid rgba(253,224,71,.6);font-size:9px;color:#fde68a;letter-spacing:.06em}
-.wx-veil{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;overflow:hidden}
-.wx-rain .wx-veil{
-  background:
-    repeating-linear-gradient(107deg,rgba(186,230,253,.52) 0 1px,transparent 1px 9px),
-    repeating-linear-gradient(107deg,rgba(125,211,252,.22) 0 2px,transparent 2px 15px),
-    linear-gradient(180deg,rgba(30,58,110,.32),rgba(8,18,44,.46));
-  background-size:48px 72px,76px 108px,100% 100%;
-  animation:wxRainA .72s linear infinite;
-}
-.wx-rain .wx-veil::after{
-  content:"";position:absolute;inset:-40%;
-  background:
-    radial-gradient(ellipse 2px 9px at 18% 22%,rgba(224,242,254,.75),transparent 70%),
-    radial-gradient(ellipse 2px 11px at 62% 40%,rgba(186,230,253,.65),transparent 70%),
-    radial-gradient(ellipse 1.5px 8px at 84% 14%,rgba(224,242,254,.6),transparent 70%),
-    radial-gradient(ellipse 2px 10px at 36% 74%,rgba(147,197,253,.6),transparent 70%);
-  background-size:74px 96px,108px 126px,88px 112px,96px 118px;
-  transform:rotate(17deg);
-  animation:wxRainB .95s linear infinite;
-}
-.wx-snow .wx-veil{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.85) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.75) 0 1.5px,transparent 2px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.7) 0 1px,transparent 2px);background-size:46px 46px,58px 58px,38px 38px;animation:wxSnow 3.4s linear infinite}
-.wx-thunder .wx-veil{background:linear-gradient(180deg,rgba(147,197,253,.18),rgba(250,204,21,.1) 55%,rgba(30,41,59,.4));animation:wxFlash 2.8s infinite}
-.wx-night .wx-veil{background:linear-gradient(180deg,rgba(10,20,60,.36),rgba(6,12,38,.24) 55%,rgba(1,4,16,.58))}
-.wx-fog .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.26),rgba(148,163,184,.12));backdrop-filter:blur(.4px)}
-@keyframes wxRainA{to{background-position:-34px 96px,-48px 144px,0 0}}
-@keyframes wxRainB{to{transform:rotate(17deg) translate(-16px,42px)}}
-@keyframes wxSnow{to{background-position:0 46px,0 58px,0 38px}}
-@keyframes wxFlash{0%,88%,100%{opacity:.62}90%{opacity:1}92%{opacity:.55}94%{opacity:.95}}
-.wx-tag{position:absolute;z-index:4;left:9px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(4,8,18,.8);border:1px solid rgba(147,197,253,.45);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:#bfdbfe}
+.wx-veil{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(15,23,42,.46) 0%,rgba(30,41,65,.2) 26%,rgba(30,58,110,.06) 56%,rgba(15,23,42,.3) 100%)}
+.wx-veil .wx-l{position:absolute;inset:-42%;pointer-events:none;background-repeat:repeat;will-change:transform}
+.wx-splash{position:absolute;left:-10%;right:-10%;bottom:-6%;height:34%;pointer-events:none;opacity:0}
+.wx-splash::after{content:"";position:absolute;inset:0}
+.wx-splash,.wx-splash::after{background-image:radial-gradient(ellipse 13px 3.4px at 26px 20px,transparent 0 52%,rgba(224,242,254,.78) 68%,rgba(186,230,253,.2) 84%,transparent 100%),radial-gradient(ellipse 9px 2.6px at 84px 30px,transparent 0 50%,rgba(224,242,254,.65) 68%,transparent 92%),radial-gradient(ellipse 11px 3px at 40px 26px,transparent 0 54%,rgba(224,242,254,.7) 70%,transparent 94%),radial-gradient(ellipse 8px 2.2px at 118px 14px,transparent 0 50%,rgba(186,230,253,.62) 68%,transparent 92%);background-size:128px 46px,164px 58px;background-repeat:repeat;animation:wxSplashPop var(--sp-d,.85s) ease-out infinite}
+.wx-splash::after{animation-delay:calc(var(--sp-d,.85s) * -.5)}
+/* 雨：三层不规则水珠 + 底部溅落涟漪，近大远小、速度分层 */
+.wx-rain .wx-l1,.wx-thunder .wx-l1{background-image:radial-gradient(ellipse 1.24px 11.5px at 18.2px 42.5px,rgba(238,248,255,0.72) 0%,rgba(191,226,255,0.40) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1.2px 12px at 36px 58.3px,rgba(238,248,255,0.82) 0%,rgba(191,226,255,0.45) 36%,rgba(147,197,253,0.15) 64%,transparent 82%),radial-gradient(ellipse 1.35px 11px at 65.1px 59px,rgba(238,248,255,0.76) 0%,rgba(191,226,255,0.42) 36%,rgba(147,197,253,0.14) 64%,transparent 82%),radial-gradient(ellipse 1.39px 12.8px at 106.9px 19.8px,rgba(238,248,255,0.85) 0%,rgba(191,226,255,0.47) 36%,rgba(147,197,253,0.15) 64%,transparent 82%),radial-gradient(ellipse 1.39px 10.3px at 17.1px 130.4px,rgba(238,248,255,0.76) 0%,rgba(191,226,255,0.42) 36%,rgba(147,197,253,0.14) 64%,transparent 82%),radial-gradient(ellipse 1.06px 10.2px at 48.3px 77.1px,rgba(238,248,255,0.94) 0%,rgba(191,226,255,0.52) 36%,rgba(147,197,253,0.17) 64%,transparent 82%),radial-gradient(ellipse 1.16px 8.8px at 62.9px 96.2px,rgba(238,248,255,0.95) 0%,rgba(191,226,255,0.52) 36%,rgba(147,197,253,0.17) 64%,transparent 82%),radial-gradient(ellipse 1.19px 12.3px at 89.9px 92.4px,rgba(238,248,255,0.80) 0%,rgba(191,226,255,0.44) 36%,rgba(147,197,253,0.14) 64%,transparent 82%);background-size:112px 150px;animation:wxRainL1 var(--r1,.82s) linear infinite}
+.wx-rain .wx-l2,.wx-thunder .wx-l2{background-image:radial-gradient(ellipse 0.98px 8.4px at 7.9px 0.5px,rgba(238,248,255,0.74) 0%,rgba(191,226,255,0.41) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1.22px 6.8px at 40.7px 12px,rgba(238,248,255,0.82) 0%,rgba(191,226,255,0.45) 36%,rgba(147,197,253,0.15) 64%,transparent 82%),radial-gradient(ellipse 1.23px 8.7px at 52.9px 17.2px,rgba(238,248,255,0.73) 0%,rgba(191,226,255,0.40) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1.19px 8px at 87px 13.3px,rgba(238,248,255,0.71) 0%,rgba(191,226,255,0.39) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1px 9px at 8.7px 66px,rgba(238,248,255,0.78) 0%,rgba(191,226,255,0.43) 36%,rgba(147,197,253,0.14) 64%,transparent 82%),radial-gradient(ellipse 1.18px 8.5px at 38.9px 54.1px,rgba(238,248,255,0.70) 0%,rgba(191,226,255,0.39) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 0.98px 9.4px at 53.8px 71.9px,rgba(238,248,255,0.62) 0%,rgba(191,226,255,0.34) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 1.15px 6.7px at 82px 49.3px,rgba(238,248,255,0.60) 0%,rgba(191,226,255,0.33) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 1.05px 7.1px at 17.5px 115.2px,rgba(238,248,255,0.56) 0%,rgba(191,226,255,0.31) 36%,rgba(147,197,253,0.10) 64%,transparent 82%);background-size:92px 122px;animation:wxRainL2 var(--r2,.64s) linear infinite}
+.wx-rain .wx-l3,.wx-thunder .wx-l3{background-image:radial-gradient(ellipse 1.03px 6.1px at 9.7px 29.4px,rgba(238,248,255,0.57) 0%,rgba(191,226,255,0.31) 36%,rgba(147,197,253,0.10) 64%,transparent 82%),radial-gradient(ellipse 0.83px 5.8px at 34px 30.5px,rgba(238,248,255,0.65) 0%,rgba(191,226,255,0.36) 36%,rgba(147,197,253,0.12) 64%,transparent 82%),radial-gradient(ellipse 0.87px 5.2px at 43.6px 3.3px,rgba(238,248,255,0.65) 0%,rgba(191,226,255,0.36) 36%,rgba(147,197,253,0.12) 64%,transparent 82%),radial-gradient(ellipse 0.89px 5.2px at 71.4px 10.3px,rgba(238,248,255,0.60) 0%,rgba(191,226,255,0.33) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 0.99px 6.3px at 8.7px 55.6px,rgba(238,248,255,0.61) 0%,rgba(191,226,255,0.34) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 1.1px 4.3px at 26.2px 43.3px,rgba(238,248,255,0.45) 0%,rgba(191,226,255,0.25) 36%,rgba(147,197,253,0.08) 64%,transparent 82%),radial-gradient(ellipse 0.98px 5.9px at 43px 44.5px,rgba(238,248,255,0.44) 0%,rgba(191,226,255,0.24) 36%,rgba(147,197,253,0.08) 64%,transparent 82%),radial-gradient(ellipse 1.07px 6.1px at 62.6px 40.5px,rgba(238,248,255,0.55) 0%,rgba(191,226,255,0.30) 36%,rgba(147,197,253,0.10) 64%,transparent 82%),radial-gradient(ellipse 0.99px 4.5px at 7.9px 74.7px,rgba(238,248,255,0.48) 0%,rgba(191,226,255,0.26) 36%,rgba(147,197,253,0.09) 64%,transparent 82%),radial-gradient(ellipse 0.94px 4.7px at 26px 77.6px,rgba(238,248,255,0.52) 0%,rgba(191,226,255,0.29) 36%,rgba(147,197,253,0.09) 64%,transparent 82%),radial-gradient(ellipse 0.92px 5.7px at 48.5px 70.2px,rgba(238,248,255,0.46) 0%,rgba(191,226,255,0.25) 36%,rgba(147,197,253,0.08) 64%,transparent 82%),radial-gradient(ellipse 1.05px 4.3px at 61px 81.2px,rgba(238,248,255,0.60) 0%,rgba(191,226,255,0.33) 36%,rgba(147,197,253,0.11) 64%,transparent 82%);background-size:76px 96px;animation:wxRainL3 var(--r3,.96s) linear infinite}
+/* 雨强度：小 / 中 / 大 */
+.wx-veil.wx-rain.wx-i1,.wx-veil.wx-thunder.wx-i1{--r1:1.35s;--r2:1.06s;--r3:1.5s;--sp-d:1.45s;--sp-a:.38;background:linear-gradient(180deg,rgba(15,23,42,.26),rgba(30,58,110,.03) 45%,rgba(15,23,42,.16))}
+.wx-veil.wx-i1 .wx-l1{opacity:.12}.wx-veil.wx-i1 .wx-l2{opacity:.38}.wx-veil.wx-i1 .wx-l3{opacity:.58}
+.wx-veil.wx-i1 .wx-splash{--sp-a:.34}
+.wx-veil.wx-rain.wx-i2,.wx-veil.wx-thunder.wx-i2{--r1:.84s;--r2:.66s;--r3:.98s;--sp-d:.88s;--sp-a:.72}
+.wx-veil.wx-i2 .wx-l1{opacity:.62}.wx-veil.wx-i2 .wx-l2{opacity:.76}.wx-veil.wx-i2 .wx-l3{opacity:.85}
+.wx-veil.wx-rain.wx-i3,.wx-veil.wx-thunder.wx-i3{--r1:.48s;--r2:.37s;--r3:.58s;--sp-d:.5s;--sp-a:.95;background:linear-gradient(180deg,rgba(12,20,38,.64) 0%,rgba(22,36,66,.32) 34%,rgba(30,58,110,.14) 62%,rgba(10,22,48,.44))}
+.wx-veil.wx-i3 .wx-l1{opacity:.98}.wx-veil.wx-i3 .wx-l2{opacity:1}.wx-veil.wx-i3 .wx-l3{opacity:.95}
+@keyframes wxRainL1{0%{transform:rotate(11deg) translate3d(0,-150px,0)}50%{transform:rotate(11deg) translate3d(4px,-75px,0)}100%{transform:rotate(11deg) translate3d(0,0,0)}}
+@keyframes wxRainL2{0%{transform:rotate(11deg) translate3d(0,-122px,0)}50%{transform:rotate(11deg) translate3d(-3px,-61px,0)}100%{transform:rotate(11deg) translate3d(0,0,0)}}
+@keyframes wxRainL3{0%{transform:rotate(11deg) translate3d(0,-96px,0)}100%{transform:rotate(11deg) translate3d(0,0,0)}}
+@keyframes wxSplashPop{0%{transform:scale(.84) translateY(4px);opacity:0}32%{opacity:var(--sp-a,.72)}100%{transform:scale(1.14) translateY(-3px);opacity:0}}
+/* 雪：多层柔边雪花横向摇摆飘落 */
+.wx-snow .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.24),rgba(241,245,249,.05) 48%,rgba(203,213,225,.22))}
+.wx-snow .wx-splash,.wx-snow .wx-splash::after{display:none}
+.wx-snow .wx-l1{background-image:radial-gradient(circle at 14.3px 10px,rgba(255,255,255,0.96) 0 2.2495px,rgba(240,248,255,1.31) 4.09px,transparent 6.3395px),radial-gradient(circle at 49.8px 31.2px,rgba(255,255,255,0.96) 0 2.376px,rgba(240,248,255,1.38) 4.32px,transparent 6.696px),radial-gradient(circle at 80.9px 1.8px,rgba(255,255,255,0.96) 0 3.025px,rgba(240,248,255,1.76) 5.5px,transparent 8.525px),radial-gradient(circle at 115px 15.8px,rgba(255,255,255,0.96) 0 1.9305px,rgba(240,248,255,1.12) 3.51px,transparent 5.4405px),radial-gradient(circle at 17.6px 122.5px,rgba(255,255,255,0.96) 0 2.4915px,rgba(240,248,255,1.45) 4.53px,transparent 7.0215px),radial-gradient(circle at 44.9px 97.2px,rgba(255,255,255,0.96) 0 2.673px,rgba(240,248,255,1.56) 4.86px,transparent 7.533px),radial-gradient(circle at 82.6px 133.7px,rgba(255,255,255,0.96) 0 2.068px,rgba(240,248,255,1.20) 3.76px,transparent 5.828px);background-size:120px 156px;animation:wxSnowL1 var(--s1,5.8s) linear infinite}
+.wx-snow .wx-l2{background-image:radial-gradient(circle at 18.1px 10.7px,rgba(255,255,255,0.90) 0 1.8755px,rgba(240,248,255,1.09) 3.41px,transparent 5.2855px),radial-gradient(circle at 40.3px 12.3px,rgba(255,255,255,0.90) 0 1.7655px,rgba(240,248,255,1.03) 3.21px,transparent 4.9755px),radial-gradient(circle at 52.7px 0.5px,rgba(255,255,255,0.90) 0 1.4245px,rgba(240,248,255,0.83) 2.59px,transparent 4.0145px),radial-gradient(circle at 82.4px 12.5px,rgba(255,255,255,0.90) 0 1.7435px,rgba(240,248,255,1.01) 3.17px,transparent 4.9135px),radial-gradient(circle at 13.1px 53.9px,rgba(255,255,255,0.90) 0 1.76px,rgba(240,248,255,1.02) 3.2px,transparent 4.96px),radial-gradient(circle at 30.5px 47.7px,rgba(255,255,255,0.90) 0 1.8755px,rgba(240,248,255,1.09) 3.41px,transparent 5.2855px),radial-gradient(circle at 60.5px 72.3px,rgba(255,255,255,0.90) 0 1.6115px,rgba(240,248,255,0.94) 2.93px,transparent 4.5415px),radial-gradient(circle at 90.7px 68.8px,rgba(255,255,255,0.90) 0 1.9965px,rgba(240,248,255,1.16) 3.63px,transparent 5.6265px),radial-gradient(circle at 7.1px 86.6px,rgba(255,255,255,0.90) 0 1.727px,rgba(240,248,255,1.00) 3.14px,transparent 4.867px),radial-gradient(circle at 37.7px 106.3px,rgba(255,255,255,0.90) 0 1.7325px,rgba(240,248,255,1.01) 3.15px,transparent 4.8825px);background-size:94px 124px;animation:wxSnowL2 var(--s2,4.4s) linear infinite}
+.wx-snow .wx-l3{background-image:radial-gradient(circle at 4.3px 9.5px,rgba(255,255,255,0.78) 0 1.287px,rgba(240,248,255,0.75) 2.34px,transparent 3.627px),radial-gradient(circle at 24.5px 6.7px,rgba(255,255,255,0.78) 0 1.463px,rgba(240,248,255,0.85) 2.66px,transparent 4.123px),radial-gradient(circle at 39.1px 3.4px,rgba(255,255,255,0.78) 0 1.353px,rgba(240,248,255,0.79) 2.46px,transparent 3.813px),radial-gradient(circle at 67.4px 16.2px,rgba(255,255,255,0.78) 0 1.4685px,rgba(240,248,255,0.85) 2.67px,transparent 4.1385px),radial-gradient(circle at 14.8px 34.4px,rgba(255,255,255,0.78) 0 1.364px,rgba(240,248,255,0.79) 2.48px,transparent 3.844px),radial-gradient(circle at 24.3px 44.8px,rgba(255,255,255,0.78) 0 1.43px,rgba(240,248,255,0.83) 2.6px,transparent 4.03px),radial-gradient(circle at 50.5px 24.1px,rgba(255,255,255,0.78) 0 1.3805px,rgba(240,248,255,0.80) 2.51px,transparent 3.8905px),radial-gradient(circle at 62.1px 27.5px,rgba(255,255,255,0.78) 0 1.1055px,rgba(240,248,255,0.64) 2.01px,transparent 3.1155px),radial-gradient(circle at 4.1px 69.2px,rgba(255,255,255,0.78) 0 1.2925px,rgba(240,248,255,0.75) 2.35px,transparent 3.6425px),radial-gradient(circle at 22.9px 65.1px,rgba(255,255,255,0.78) 0 1.045px,rgba(240,248,255,0.61) 1.9px,transparent 2.945px),radial-gradient(circle at 43.3px 49.5px,rgba(255,255,255,0.78) 0 1.4465px,rgba(240,248,255,0.84) 2.63px,transparent 4.0765px),radial-gradient(circle at 60px 61.7px,rgba(255,255,255,0.78) 0 1.5125px,rgba(240,248,255,0.88) 2.75px,transparent 4.2625px),radial-gradient(circle at 5.8px 89.6px,rgba(255,255,255,0.78) 0 1.485px,rgba(240,248,255,0.86) 2.7px,transparent 4.185px),radial-gradient(circle at 26.5px 91.3px,rgba(255,255,255,0.78) 0 1.155px,rgba(240,248,255,0.67) 2.1px,transparent 3.255px);background-size:72px 96px;animation:wxSnowL3 var(--s3,3.4s) linear infinite}
+.wx-veil.wx-snow.wx-i1{--s1:8.6s;--s2:7.2s;--s3:5.8s;background:linear-gradient(180deg,rgba(203,213,225,.12),rgba(241,245,249,.02) 50%,rgba(203,213,225,.1))}
+.wx-veil.wx-snow.wx-i1 .wx-l1{opacity:0}.wx-veil.wx-snow.wx-i1 .wx-l2{opacity:.52}.wx-veil.wx-snow.wx-i1 .wx-l3{opacity:.66}
+.wx-veil.wx-snow.wx-i2{--s1:5.8s;--s2:4.4s;--s3:3.4s}
+.wx-veil.wx-snow.wx-i2 .wx-l1{opacity:.86}.wx-veil.wx-snow.wx-i2 .wx-l2{opacity:.9}.wx-veil.wx-snow.wx-i2 .wx-l3{opacity:.88}
+.wx-veil.wx-snow.wx-i3{--s1:3.2s;--s2:2.4s;--s3:1.85s;background:linear-gradient(180deg,rgba(226,232,240,.36),rgba(241,245,249,.12) 50%,rgba(226,232,240,.34))}
+.wx-veil.wx-snow.wx-i3 .wx-l1{opacity:1;animation-name:wxSnowStorm1}.wx-veil.wx-snow.wx-i3 .wx-l2{opacity:1;animation-name:wxSnowStorm2}.wx-veil.wx-snow.wx-i3 .wx-l3{opacity:1}
+@keyframes wxSnowL1{0%{transform:translate3d(0,-156px,0)}25%{transform:translate3d(12px,-117px,0)}50%{transform:translate3d(-6px,-78px,0)}75%{transform:translate3d(10px,-39px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes wxSnowL2{0%{transform:translate3d(0,-124px,0)}30%{transform:translate3d(-11px,-87px,0)}65%{transform:translate3d(9px,-43px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes wxSnowL3{0%{transform:translate3d(0,-96px,0)}50%{transform:translate3d(7px,-48px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes wxSnowStorm1{0%{transform:translate3d(0,-156px,0)}25%{transform:translate3d(28px,-117px,0)}50%{transform:translate3d(-8px,-78px,0)}75%{transform:translate3d(24px,-39px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes wxSnowStorm2{0%{transform:translate3d(0,-124px,0)}30%{transform:translate3d(22px,-87px,0)}65%{transform:translate3d(-14px,-43px,0)}100%{transform:translate3d(0,0,0)}}
+/* 雷电：暴雨 + 分叉闪电 + 同步频闪 */
+.wx-bolt{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background-repeat:no-repeat;background-position:66% -6%;background-size:52% 92%;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 260'><g fill='none' stroke='%23e0f2fe' stroke-linecap='round' stroke-linejoin='round'><path d='M70 0 L48 74 L66 80 L38 168 L56 170 L32 256' stroke-width='5'/><path d='M53 66 L24 112 L14 150 M60 82 L88 128 L96 164 M44 166 L18 206' stroke-width='2.6' opacity='.85'/></g><path d='M70 0 L48 74 L66 80 L38 168 L56 170 L32 256' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/></svg>");filter:drop-shadow(0 0 6px rgba(125,211,252,.95)) drop-shadow(0 0 18px rgba(96,165,250,.75));animation:wxBoltStrike 4.4s linear infinite}
+.wx-flash{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 62% 18%,rgba(240,249,255,.8),rgba(147,197,253,.42) 45%,rgba(147,197,253,.12) 100%);mix-blend-mode:screen;opacity:0;animation:wxFlashPop 4.4s linear infinite}
+@keyframes wxBoltStrike{0%,1.8%,3.8%,5.4%,7.2%,9.6%,12%,44%,100%{opacity:0;background-position:66% -6%}2.2%,5.9%{opacity:1}10%{opacity:.92}45%{opacity:0;background-position:26% -4%}88%{opacity:0;background-position:78% -8%}}
+@keyframes wxFlashPop{0%,1.8%,4%,5.4%,7.4%,9.6%,12.4%,100%{opacity:0}2.2%,5.9%{opacity:.78}10.1%{opacity:.5}}
+/* 夜晚：灰色夜膜（压暗降饱和）+ 月光与细星 */
+.wx-nightfilm{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(48,58,80,.46) 0%,rgba(38,48,70,.38) 46%,rgba(20,28,50,.62) 100%);backdrop-filter:saturate(.6) brightness(.86);-webkit-backdrop-filter:saturate(.6) brightness(.86)}
+.wx-nightfilm::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 19%,rgba(219,234,254,.32) 0 7px,rgba(165,199,255,.12) 18px,transparent 44px),radial-gradient(circle at 17% 24%,rgba(255,255,255,.65) 0 .8px,transparent 1.5px),radial-gradient(circle at 34% 15%,rgba(255,255,255,.5) 0 .7px,transparent 1.4px),radial-gradient(circle at 58% 30%,rgba(255,255,255,.55) 0 .8px,transparent 1.5px),radial-gradient(circle at 71% 11%,rgba(255,255,255,.48) 0 .7px,transparent 1.4px)}
+.wx-night .wx-veil{background:linear-gradient(180deg,rgba(30,41,80,.12),rgba(10,18,44,.22))}
+.wx-fog .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.34),rgba(148,163,184,.18));backdrop-filter:blur(.5px)}
+.wx-tag{position:absolute;z-index:7;left:9px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(4,8,18,.82);border:1px solid rgba(147,197,253,.5);font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#dbeafe;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.pcard.wx-isnight .pc-head{background:linear-gradient(180deg,rgba(24,32,52,.55),rgba(24,32,52,0))}
+.wx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:46;pointer-events:none}
 .wx-now{margin-top:5px;padding:3px 7px;border-radius:6px;background:rgba(103,232,249,.07);border:1px solid rgba(103,232,249,.2);font-family:var(--mono);font-size:9px;line-height:1.35;color:#bae6fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-now .wn-time{color:#fde68a;font-weight:700;margin-right:5px}
 .dex .wx-now{font-size:8px;padding:2px 5px}
@@ -891,6 +914,7 @@ body.modal-open{overflow:hidden}
       <div class="flash" id="fxFlash" aria-hidden="true"></div>
       <div class="card-splash" id="cardSplash" aria-hidden="true"><b id="splashText"></b><u></u></div>
       <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+      <canvas class="wx-canvas" id="wxCanvas" aria-hidden="true"></canvas>
     </section>
     <div class="drawbar stage-bar">
       <button class="drawbtn" id="drawOne" type="button">✦ 撕开卡包</button>
@@ -972,7 +996,7 @@ body.modal-open{overflow:hidden}
           <ul>
             <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>RR 及以上稀有度</b>自动暂停，点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
-            <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷雨 / 雾霭 / 夜景共 7 种），独立收录、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
+            <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭 / 夜景共 7 种，打雷也计入限定）。抽中限定时，翻牌瞬间会按当地当时天气播放专属限定效果（雨 / 雪按小、中、大分强度，雷电有分叉闪电与雷声，夜晚覆灰色夜膜），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报，均可保存图片分享。</li>
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
@@ -3110,6 +3134,7 @@ function sfx(kind){
     else if(kind==='star'){ auBell(c,880,.22,.07,0); auBell(c,1318.5,.3,.05,.05); auHiss(c,.22,.03,.02,3200); }
     else if(kind==='tear'){ auHiss(c,.3,.09,0,1400); auHiss(c,.18,.05,.09,2600); auThump(c,240,90,.18,.08,0); }
     else if(kind==='boom'){ auThump(c,140,36,.55,.15,0); auHiss(c,.6,.12,0,600); auPad(c,55,.5,.06,0); }
+    else if(kind==='thunder'){ auThump(c,115,28,.78,.18,0); auHiss(c,.85,.15,0,480); auHiss(c,.5,.08,.12,320); auThump(c,92,26,.65,.12,.24); }
     else if(kind==='flip'){ auHiss(c,.09,.035,0,2200); auThump(c,420,300,.07,.05,0); auBell(c,740,.12,.035,.01); }
     else if(kind==='swell'){ auPad(c,150,.8,.08,0); auPad(c,225,.7,.045,.08); auHiss(c,.55,.035,.05,1000); }
     else if(kind==='nav'){ auThump(c,500,360,.05,.035,0); }
@@ -3261,22 +3286,68 @@ function wxNowOf(c){
   if(!hm&&!w)return null;
   return {hm:hm,text:[w&&w.icon,w&&w.t,w&&w.cond].filter(Boolean).join(' ')||'实况待更新'};
 }
-/* 7 种天气 / 昼夜限定：每种都是独立收藏卡，不随实时天气改变 */
+/* 7 种天气 / 昼夜限定：每种都是独立收藏卡，不随实时天气改变；强度与夜膜按抽卡当时实况叠加 */
 var WX_VARIANTS=[
-  {id:'thunder',cls:'wx-thunder',label:'雷雨限定',night:false,match:function(cond,night){return /雷/.test(cond);}},
-  {id:'snow',cls:'wx-snow',label:'雪景限定',night:false,match:function(cond,night){return /雪|冰|霰|雹/.test(cond)&&!night;}},
-  {id:'snownight',cls:'wx-snow',label:'雪夜限定',night:true,match:function(cond,night){return /雪|冰|霰|雹/.test(cond)&&night;}},
-  {id:'rain',cls:'wx-rain',label:'雨天限定',night:false,match:function(cond,night){return /雨/.test(cond)&&!night;}},
-  {id:'rainnight',cls:'wx-rain',label:'雨夜限定',night:true,match:function(cond,night){return /雨/.test(cond)&&night;}},
-  {id:'fog',cls:'wx-fog',label:'雾霭限定',night:false,match:function(cond,night){return /雾|霾|沙|尘/.test(cond);}},
-  {id:'night',cls:'wx-night',label:'夜景限定',night:true,match:function(cond,night){return !cond&&night;}}
+  {id:'thunder',cls:'wx-thunder',label:'雷电限定',night:false,iLv:2,match:function(cond,night){return /雷|闪电/.test(cond);}},
+  {id:'snow',cls:'wx-snow',label:'雪景限定',night:false,iLv:2,match:function(cond,night){return /雪|霰|冰雹/.test(cond)&&!night;}},
+  {id:'snownight',cls:'wx-snow',label:'雪夜限定',night:true,iLv:2,match:function(cond,night){return /雪|霰|冰雹/.test(cond)&&night;}},
+  {id:'rain',cls:'wx-rain',label:'雨天限定',night:false,iLv:2,match:function(cond,night){return /雨/.test(cond)&&!night;}},
+  {id:'rainnight',cls:'wx-rain',label:'雨夜限定',night:true,iLv:2,match:function(cond,night){return /雨/.test(cond)&&night;}},
+  {id:'fog',cls:'wx-fog',label:'雾霭限定',night:false,iLv:2,match:function(cond,night){return /雾|霾|沙|尘/.test(cond);}},
+  {id:'night',cls:'wx-night',label:'夜景限定',night:true,iLv:2,match:function(cond,night){return !cond&&night;}}
 ];
+function isNightHour(c){
+  var lh=cityLocalHour(c);
+  return lh!=null&&(lh<5.5||lh>=18.5);
+}
 function currentVariant(c){
   if(!c||c.kind!=='city')return null;
   var w=WX_MAP[c.zh], cond=w&&w.cond?String(w.cond):'';
-  var lh=cityLocalHour(c), night=(lh!=null&&(lh<5.5||lh>=18.5));
+  var night=isNightHour(c);
   for(var i=0;i<WX_VARIANTS.length;i++) if(WX_VARIANTS[i].match(cond,night))return WX_VARIANTS[i];
   return null;
+}
+function variantKindOf(v){
+  if(!v)return '';
+  if(v.cls==='wx-rain')return 'rain';
+  if(v.cls==='wx-snow')return 'snow';
+  if(v.cls==='wx-thunder')return 'thunder';
+  if(v.cls==='wx-fog')return 'fog';
+  return 'night';
+}
+/* 雨/雪/雷小、中、大强度：1 小 · 2 中 · 3 大 */
+function wxIntensityOf(cond,kind){
+  cond=String(cond||'');
+  if(kind==='thunder'){
+    if(/强雷暴|冰雹|暴雨|大雨/.test(cond))return 3;
+    return 2;
+  }
+  if(kind==='snow'){
+    if(/大雪|暴雪|强阵雪/.test(cond))return 3;
+    if(/小雪|雪粒|细雪/.test(cond))return 1;
+    return 2;
+  }
+  if(kind==='rain'){
+    if(/大雨|暴雨|强阵雨|强冻雨/.test(cond))return 3;
+    if(/浓毛毛雨/.test(cond))return 2;
+    if(/小雨|小阵雨|毛毛雨|细雨|轻/.test(cond))return 1;
+    return 2;
+  }
+  return 2;
+}
+function wxSubLabel(kind,lv){
+  if(kind==='rain')return ['','小雨','中雨','大雨'][lv]||'';
+  if(kind==='snow')return ['','小雪','中雪','大雪'][lv]||'';
+  if(kind==='thunder')return ['','弱雷电','雷电','强雷暴'][lv]||'';
+  return '';
+}
+/* 抽卡瞬间的限定效果参数（固定这一瞬间的强度与昼夜，翻牌时按它演出） */
+function wxRtOf(c,v){
+  if(!c||!v)return null;
+  var w=WX_MAP[c.zh]||{}, cond=w.cond?String(w.cond):'', kind=variantKindOf(v);
+  var night=v.night||isNightHour(c);
+  var lv=(kind==='rain'||kind==='snow'||kind==='thunder')?wxIntensityOf(cond,kind):(v.iLv||2);
+  return {cls:v.cls,iCls:'wx-i'+lv,iLv:lv,night:night,label:v.label,kind:kind,sub:wxSubLabel(kind,lv)};
 }
 var VARIANT_BY_KEY={};
 function variantCardOf(c,v){
@@ -3296,8 +3367,195 @@ CARDS.forEach(function(c){
   WX_VARIANTS.forEach(function(v){ var vc=variantCardOf(c,v); DEX_CARDS.push(vc); DEX_BY_KEY[vc.key]=vc; });
 });
 function wxEffectOf(c){
-  if(c&&c.variant)return {cls:c.variant.cls,label:c.variant.label,night:c.variant.night};
+  if(c&&c.variant){
+    var v=c.variant, kind=variantKindOf(v), lv=v.iLv||2;
+    return {cls:v.cls,iCls:'wx-i'+lv,iLv:lv,label:v.label,night:!!v.night,kind:kind,sub:''};
+  }
   return null;
+}
+
+/* ===== 抽中限定时的舞台天气演出（全屏画布，按小/中/大强度与夜晚驱动） ===== */
+var WX_STAGE={cv:null,ctx:null,raf:0,last:0,rt:null,drops:[],flakes:[],splashes:[],bolts:[],motes:[],fogBlobs:[],flash:0,flashX:.5,flashY:.3,nextBolt:0,chainAt:0,w:0,h:0,dpr:1,fogSpr:null};
+function wxStageResize(){
+  var st=WX_STAGE, cv=st.cv; if(!cv)return;
+  st.dpr=Math.min(1.75,window.devicePixelRatio||1);
+  st.w=window.innerWidth||document.documentElement.clientWidth||360;
+  st.h=window.innerHeight||document.documentElement.clientHeight||640;
+  cv.width=Math.max(1,Math.round(st.w*st.dpr));
+  cv.height=Math.max(1,Math.round(st.h*st.dpr));
+}
+window.addEventListener('resize',function(){ if(WX_STAGE.rt)wxStageResize(); });
+function wxStageStop(){
+  var st=WX_STAGE;
+  st.rt=null; st.drops=[]; st.flakes=[]; st.splashes=[]; st.bolts=[]; st.motes=[]; st.fogBlobs=[]; st.flash=0;
+  if(st.raf){ cancelAnimationFrame(st.raf); st.raf=0; }
+  if(st.ctx&&st.cv){ st.ctx.setTransform(1,0,0,1,0,0); st.ctx.clearRect(0,0,st.cv.width,st.cv.height); }
+}
+function wxStageFogSprite(){
+  var st=WX_STAGE; if(st.fogSpr)return st.fogSpr;
+  var c=document.createElement('canvas'); c.width=240; c.height=160;
+  var g=c.getContext('2d'), gr=g.createRadialGradient(120,80,6,120,80,110);
+  gr.addColorStop(0,'rgba(226,232,240,.5)'); gr.addColorStop(.55,'rgba(203,213,225,.22)'); gr.addColorStop(1,'rgba(203,213,225,0)');
+  g.fillStyle=gr; g.fillRect(0,0,240,160);
+  st.fogSpr=c; return c;
+}
+function wxBoltSegs(x0,y0,x1,y1){
+  var segs=[], main=[[x0,y0]], n=18, dx=x1-x0, dy=y1-y0, i;
+  for(i=1;i<n;i++){
+    var t=i/n;
+    main.push([x0+dx*t+(Math.random()-.5)*(46*(1-t*.45)), y0+dy*t]);
+  }
+  main.push([x1,y1]); segs.push(main);
+  for(var b=0;b<5;b++){
+    var k=2+Math.floor(Math.random()*(n-4)), p=main[k], dir=Math.random()<.5?-1:1;
+    var ex=p[0]+dir*(40+Math.random()*110), ey=p[1]+50+Math.random()*150, br=[p];
+    for(var j=1;j<=6;j++){ var q=j/6; br.push([p[0]+(ex-p[0])*q+(Math.random()-.5)*20, p[1]+(ey-p[1])*q]); }
+    segs.push(br);
+  }
+  return segs;
+}
+function wxStageSpawnBolt(now){
+  var st=WX_STAGE, w=st.w, h=st.h;
+  var x0=w*(.12+Math.random()*.76), y1=h*(.42+Math.random()*.32), x1=x0+(Math.random()-.5)*w*.14;
+  st.bolts.push({segs:wxBoltSegs(x0,-8,x1,y1),t0:now,life:.52});
+  st.flash=1; st.flashX=x0/w; st.flashY=y1/h*.7;
+  sfx('thunder');
+}
+function wxStageStart(rt){
+  wxStageStop();
+  if(!rt)return;
+  var cv=document.getElementById('wxCanvas'); if(!cv)return;
+  var st=WX_STAGE;
+  st.cv=cv; st.ctx=cv.getContext('2d'); st.rt=rt;
+  wxStageResize();
+  var lv=rt.iLv||2, reduced=(typeof fxReduced==='function'&&fxReduced()), scale=(reduced ? 0.5 : 1);
+  var i, n;
+  if(rt.kind==='rain'||rt.kind==='thunder'){
+    n=Math.round([0,68,145,265][lv]*scale);
+    var v0=[0,560,820,1220][lv], v1=[0,840,1200,1740][lv], wind=[0,.08,.14,.2][lv];
+    for(i=0;i<n;i++){
+      var vy=v0+Math.random()*(v1-v0);
+      st.drops.push({x:Math.random()*(st.w+200)-100,y:Math.random()*st.h,vy:vy,vx:vy*wind,len:[0,15,23,34][lv]*(0.75+Math.random()*.5),w:lv===3?1.35:(lv===2?1.1:.9),a:.2+Math.random()*.38,gy:st.h*(.8+Math.random()*.19)});
+    }
+  }else if(rt.kind==='snow'){
+    n=Math.round([0,26,64,132][lv]*scale);
+    for(i=0;i<n;i++){
+      st.flakes.push({x:Math.random()*st.w,y:Math.random()*st.h,r:(lv===1?1.3+Math.random()*1.6:lv===2?1.8+Math.random()*2.4:2.4+Math.random()*3.4),vy:(lv===1?30+Math.random()*24:lv===2?46+Math.random()*36:74+Math.random()*54),amp:(14+Math.random()*20)*(lv===3?1.7:1),ph:Math.random()*6.28,wind:(lv===3?34:lv===2?14:6)*(Math.random()*.6+.7),a:.5+Math.random()*.45});
+    }
+  }else{
+    if(rt.kind==='fog'){
+      n=Math.round(10*scale);
+      for(i=0;i<n;i++)st.fogBlobs.push({x:Math.random()*st.w,y:st.h*(.2+Math.random()*.75),sp:12+Math.random()*22,sc:1.8+Math.random()*2.2,a:.22+Math.random()*.22});
+    }else{
+      for(i=0;i<26;i++)st.motes.push({x:Math.random()*st.w,y:Math.random()*st.h,vy:-8-Math.random()*16,r:.9+Math.random()*1.6,ph:Math.random()*6.28,a:.25+Math.random()*.5});
+    }
+  }
+  st.nextBolt=(rt.kind==='thunder') ? 0.42 : 0;
+  st.chainAt=0;
+  st.last=performance.now();
+  st.raf=requestAnimationFrame(wxStageTick);
+}
+function wxStageTick(now){
+  var st=WX_STAGE, rt=st.rt;
+  if(!rt||!st.ctx){ st.raf=0; return; }
+  var c=st.ctx, w=st.w, h=st.h, dt=Math.min(.06,Math.max(.001,(now-st.last)/1000));
+  st.last=now;
+  c.setTransform(st.dpr,0,0,st.dpr,0,0);
+  c.clearRect(0,0,w,h);
+  /* 夜晚暗灰膜 */
+  if(rt.night){
+    var ng=c.createRadialGradient(w*.5,h*.42,30,w*.5,h*.5,Math.max(w,h)*.78);
+    ng.addColorStop(0,'rgba(52,62,84,.34)'); ng.addColorStop(.55,'rgba(28,36,58,.48)'); ng.addColorStop(1,'rgba(10,15,30,.64)');
+    c.fillStyle=ng; c.fillRect(0,0,w,h);
+  }
+  var i, p;
+  if(st.drops.length){
+    c.lineCap='round';
+    for(i=0;i<st.drops.length;i++){
+      p=st.drops[i]; p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if(p.y>p.gy){
+        if(st.splashes.length<160&&Math.random()<.55)st.splashes.push({x:p.x,y:p.gy,age:0,life:.36+Math.random()*.22,maxR:(rt.iLv===1?7:rt.iLv===3?20:13)*(0.7+Math.random()*.6)});
+        p.y=-20-Math.random()*80; p.x=Math.random()*(w+160)-80;
+      }
+      if(p.x<-30){ p.x+=w+60; } else if(p.x>w+30){ p.x-=w+60; }
+      c.strokeStyle='rgba(196,226,255,'+p.a.toFixed(3)+')';
+      c.lineWidth=p.w; c.beginPath();
+      c.moveTo(p.x-p.vx*.022,p.y-p.vy*.022); c.lineTo(p.x,p.y); c.stroke();
+    }
+    for(i=st.splashes.length-1;i>=0;i--){
+      var sp=st.splashes[i]; sp.age+=dt;
+      if(sp.age>=sp.life){ st.splashes.splice(i,1); continue; }
+      var q=sp.age/sp.life;
+      c.strokeStyle='rgba(214,238,255,'+((1-q)*.5).toFixed(3)+')'; c.lineWidth=1;
+      c.beginPath(); c.ellipse(sp.x,sp.y,sp.maxR*(.25+q*.75),sp.maxR*.24*(.25+q*.75),0,0,Math.PI*2); c.stroke();
+    }
+  }
+  if(st.flakes.length){
+    for(i=0;i<st.flakes.length;i++){
+      p=st.flakes[i]; p.y+=p.vy*dt; p.x+=(p.wind+Math.sin(now*.0013+p.ph)*p.amp)*dt;
+      if(p.y>h+12){ p.y=-12; p.x=Math.random()*w; }
+      if(p.x>w+14)p.x=-14; else if(p.x<-14)p.x=w+14;
+      c.fillStyle='rgba(255,255,255,'+(p.a*.2).toFixed(3)+')';
+      c.beginPath(); c.arc(p.x,p.y,p.r*1.9,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(255,255,255,'+p.a.toFixed(3)+')';
+      c.beginPath(); c.arc(p.x,p.y,p.r,0,Math.PI*2); c.fill();
+    }
+  }
+  if(st.fogBlobs.length){
+    var fs=wxStageFogSprite();
+    for(i=0;i<st.fogBlobs.length;i++){
+      p=st.fogBlobs[i]; p.x+=p.sp*dt; if(p.x>w+260)p.x=-260;
+      c.globalAlpha=p.a; c.drawImage(fs,p.x-120*p.sc,p.y-80*p.sc,240*p.sc,160*p.sc);
+    }
+    c.globalAlpha=1;
+  }
+  if(st.motes.length){
+    for(i=0;i<st.motes.length;i++){
+      p=st.motes[i]; p.y+=p.vy*dt; p.x+=Math.sin(now*.0009+p.ph)*12*dt;
+      if(p.y<-10){ p.y=h+10; p.x=Math.random()*w; }
+      var tw=.55+.45*Math.sin(now*.004+p.ph);
+      c.fillStyle='rgba(186,230,253,'+(p.a*tw*.22).toFixed(3)+')';
+      c.beginPath(); c.arc(p.x,p.y,p.r*3.2,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(240,249,255,'+(p.a*tw).toFixed(3)+')';
+      c.beginPath(); c.arc(p.x,p.y,p.r,0,Math.PI*2); c.fill();
+    }
+  }
+  /* 雷电：持续补雷 + 分叉闪电与辉光 */
+  if(rt.kind==='thunder'){
+    st.nextBolt-=dt;
+    if(st.nextBolt<=0){
+      wxStageSpawnBolt(now);
+      st.nextBolt=(rt.iLv>=3?1.05+Math.random()*1.35:2.0+Math.random()*2.1);
+      if(rt.iLv>=3&&Math.random()<.45)st.chainAt=now+150+Math.random()*120;
+    }
+    if(st.chainAt&&now>=st.chainAt){ st.chainAt=0; wxStageSpawnBolt(now); }
+    st.flash=Math.max(0,st.flash-dt*3.6);
+    for(i=st.bolts.length-1;i>=0;i--){
+      var b=st.bolts[i], age=(now-b.t0)/1000;
+      if(age<0)continue;
+      if(age>b.life){ st.bolts.splice(i,1); continue; }
+      var ba=age<.06?1:age<.12?.28:age<.2?.95:Math.max(0,1-(age-.2)/.32);
+      for(var pass=0;pass<3;pass++){
+        c.lineJoin='round'; c.lineCap='round';
+        c.strokeStyle=pass===0?'rgba(96,165,250,'+(.2*ba).toFixed(3)+')':pass===1?'rgba(165,213,255,'+(.58*ba).toFixed(3)+')':'rgba(255,255,255,'+ba.toFixed(3)+')';
+        c.lineWidth=pass===0?11:pass===1?3.6:1.4;
+        for(var sgi=0;sgi<b.segs.length;sgi++){
+          if(sgi>0&&pass===0)continue;
+          var seg=b.segs[sgi]; c.beginPath(); c.moveTo(seg[0][0],seg[0][1]);
+          for(var pi=1;pi<seg.length;pi++)c.lineTo(seg[pi][0],seg[pi][1]);
+          c.stroke();
+        }
+      }
+    }
+    if(st.flash>0){
+      var fg=c.createRadialGradient(w*st.flashX,h*st.flashY,20,w*st.flashX,h*st.flashY,Math.max(w,h)*.9);
+      fg.addColorStop(0,'rgba(240,249,255,'+(st.flash*.5).toFixed(3)+')');
+      fg.addColorStop(.4,'rgba(165,213,255,'+(st.flash*.22).toFixed(3)+')');
+      fg.addColorStop(1,'rgba(147,197,253,0)');
+      c.fillStyle=fg; c.fillRect(0,0,w,h);
+    }
+  }
+  st.raf=requestAnimationFrame(wxStageTick);
 }
 
 /* ---- 每日幸运城市（按日期本地时间稳定随机）---- */
@@ -4092,7 +4350,7 @@ function provinceShortOf(c){
   if(!short||short===c.zh||full===c.zh)return '';
   return short;
 }
-function cardHTML(c,locked,gold,lazy){
+function cardHTML(c,locked,gold,lazy,wxRt){
   var typeLabel=c.variant?'限定卡':(c.galaxy?'星系卡':(c.kind==='planet'?'星球卡':'城市卡'));
   var pshort=locked?'':provinceShortOf(c);
   var stat2=c.variant?c.variant.label:(c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY'));
@@ -4100,15 +4358,15 @@ function cardHTML(c,locked,gold,lazy){
   var img=locked?'':(lazy?ART_PLACEHOLDER:makeCardArt(c));
   var lazyAttr=(lazy&&!locked)?' data-lazy="'+esc(imgKey)+'"':'';
   var stn=locked?0:starOf(c);
-  var wfx=locked?null:wxEffectOf(c);
+  var wfx=locked?null:(wxRt||wxEffectOf(c));
   var wnow=locked?null:wxNowOf(c);
-  var cls='pcard r-'+c.level+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'');
+  var cls='pcard r-'+c.level+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'')+(wfx&&wfx.night?' wx-isnight':'');
   return '<div class="'+cls+'">'+
     '<div class="pcard-inner">'+
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
-      (wfx?'<span class="wx-veil"></span><span class="wx-tag">'+esc(wfx.label)+'</span>':'')+
+      (wfx?(wfx.night?'<span class="wx-nightfilm"></span>':'')+'<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i><i class="wx-splash"></i></span>'+(wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':'')+'<span class="wx-tag">'+esc(wfx.label+(wfx.sub?' · '+wfx.sub:''))+'</span>':'')+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
       '<span class="pc-atag">'+esc(typeLabel)+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span><i class="lent-glare" aria-hidden="true"></i></div>'+
@@ -4773,7 +5031,7 @@ function resetStageToPack(){
   if(front)front.innerHTML='';
   if(nextHit)nextHit.hidden=true;
   renderDeck(0,0);
-  fxClear(); dimTo(0); splashHide();
+  fxClear(); wxStageStop(); dimTo(0); splashHide();
   var foil=document.getElementById('cardFoil'); if(foil)foil.className='card-foil';
   var tw=document.getElementById('cardTwinkles'); if(tw)tw.innerHTML='';
   var fl=document.getElementById('fxFlash'); if(fl)fl.classList.remove('go');
@@ -4798,7 +5056,7 @@ function resolvePendingItem(item){
   checkThemes();
   /* 限定是独立卡牌：按抽卡瞬间的天气 / 昼夜生成单独的限定版本并累计重复 */
   loadWeather();
-  var v=currentVariant(c), vc=v?variantCardOf(c,v):null;
+  var v=currentVariant(c), vc=v?variantCardOf(c,v):null, wxRt=v?wxRtOf(c,v):null;
   if(vc){
     if(isOwned(vc)){ exdata.dup[vc.key]=dupOf(vc)+1; saveExtra(); }
     markOwned(vc);
@@ -4806,7 +5064,7 @@ function resolvePendingItem(item){
   var gain=xpGainOf(c.level)||0;
   if(vc) gain+=1;
   if(isLucky(c)) gain*=2;
-  item._lucky=isLucky(c); item._wx=vc?v.label:'';
+  item._lucky=isLucky(c); item._wx=vc?v.label:''; item._wxRt=wxRt;
   if(typeof flyXpBubble==='function')flyXpBubble(gain,c);
   st.xp+=gain;
   saveState();
@@ -4814,7 +5072,7 @@ function resolvePendingItem(item){
   rollSpecialCards();
   updateProgress(); updateStateUI(); renderPending();
   if(dexRendered)renderDex();
-  return {c:c,dup:dup};
+  return {c:c,dup:dup,vc:vc,wxRt:wxRt};
 }
 /* 撕开封口（拖拽到位 / 点击 / 按钮都会走到这里） */
 function completeTear(auto){
@@ -4822,7 +5080,7 @@ function completeTear(auto){
   if(!st.pending.length){ toast('暂无待开卡片 · 到下方「卡池货架」领取卡包后即可开卡'); return; }
   var p=currentPack();
   if(!p){ toast('暂无待开卡片'); return; }
-  clearCardTimers(); fxClear(); splashHide(); dimTo(0);
+  clearCardTimers(); fxClear(); wxStageStop(); splashHide(); dimTo(0);
   stage.classList.remove('grabbing');
   if(pouchEl){ pouchEl.classList.add('torn'); pouchEl.classList.remove('dragging','gripped'); pouchEl.style.setProperty('--tear','1'); pouchEl.style.setProperty('--shine','1'); }
   pack3dFly();
@@ -4868,7 +5126,7 @@ function dealNext(){
   stage.removeAttribute('data-tier');
   if(flip){ flip.className='flip hold'; flip.removeAttribute('style'); }
   front.innerHTML=''; setCardBackFor(item);
-  fxClear(); dimTo(0); splashHide();
+  fxClear(); wxStageStop(); dimTo(0); splashHide();
   var foil=document.getElementById('cardFoil'); if(foil)foil.className='card-foil';
   var tw=document.getElementById('cardTwinkles'); if(tw)tw.innerHTML='';
   renderDeck(packFlow.total-packFlow.results.length-1,packFlow.total);
@@ -4915,9 +5173,9 @@ function flipCurrent(){
     toast('全部卡片已收集完成，暂无新卡可抽');
     packFlow.dealt=packFlow.queue.length; packFlow.current=null; flowBusy=false; finishPack(); return;
   }
-  var c=res.c, dup=res.dup;
-  clearCardTimers(); fxClear(); splashHide(); dimTo(0);
-  front.innerHTML=cardHTML(c,false,false);
+  var c=res.c, dup=res.dup, wxRt=res.wxRt||null, showC=(wxRt&&res.vc)?res.vc:c;
+  clearCardTimers(); fxClear(); wxStageStop(); splashHide(); dimTo(0);
+  front.innerHTML=cardHTML(showC,false,false,false,wxRt||undefined);
   requestRealImage(c);
   var tier=tierOfCard(item,c);
   var colors=FX_TIER[tier];
@@ -4939,6 +5197,7 @@ function flipCurrent(){
     stage.classList.add('lit');
     flip.classList.remove('hold');
     flip.classList.add('reveal-'+tier);
+    if(wxRt)wxStageStart(wxRt);
   }
   var revealWait=620*k;
   if(tier===0){
@@ -5079,7 +5338,7 @@ function flipCurrent(){
     ' · 进度 +'+gain+
     (wnow?' · <span style="color:#bae6fd"><span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span> · '+esc(wnow.text)+'</span>':'')+
     (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
-    (item._wx?' · <span style="color:#bfdbfe">✦ 限定「'+esc(item._wx)+'」+1</span>':'')+
+    (item._wx?' · <span style="color:#7dd3fc;font-weight:700">✦ 限定「'+esc(item._wx)+(wxRt&&wxRt.sub?' · '+wxRt.sub:'')+'」</span>':'')+
     (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
     (left>0?' <span class="rl-tip">· 点击或滑动卡面继续（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计</span>');
   if(item._wish)toast('♡ 心愿达成 · '+c.zh+'，已从心愿单移除');
@@ -5116,6 +5375,7 @@ function doneReveal(){
 function finishPack(){
   clearTimeout(flipTimer); clearTimeout(flowTimer);
   flowBusy=false;
+  /* 保留最后一张限定卡的天气舞台效果，直到切下一张或重开卡包 */
   packFlow.active=false; packFlow.finished=true; packFlow.auto=false; packFlow.paused=false; packFlow.current=null;
   var order=['C','U','R','RR','SR','HR','UR'], counts={}, gold=0, best='C', bestOrder=-1;
   packFlow.results.forEach(function(r){
