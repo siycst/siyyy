@@ -269,7 +269,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   <button class="cbtn on" id="labelBtn" type="button">名称标签</button>
   <button class="cbtn on" id="nebulaBtn" type="button">星云</button>
   <button class="cbtn on" id="earthBtn" type="button" title="显示/隐藏当前观测点天体">地球</button>
-  <button class="cbtn on" id="debrisBtn" type="button">残留物</button>
+  <button class="cbtn on" id="debrisBtn" type="button">陨石</button>
   <button class="cbtn on" id="stationBtn" type="button">空间站</button>
   <button class="cbtn" id="spinBtn" type="button">缓慢自转</button>
   <button class="cbtn" id="showerBtn" type="button">☄ 召唤流星雨</button>
@@ -995,7 +995,7 @@ function buildNebula(){
   NEB_PUFFS=[];
   /* 斜向银河尘埃带：沿倾斜大圆分布，带厚度扰动 */
   var tilt=.52, roll=.45;
-  for (var j=0;j<52;j++){
+  for (var j=0;j<30;j++){
     var a=j/52*6.283+(r()-.5)*.1, off=(r()-.5)*.42;
     var bx=Math.cos(a), by=Math.sin(a)*Math.sin(tilt)+off*Math.cos(tilt), bz=Math.sin(a)*Math.cos(tilt)-off*Math.sin(tilt);
     var y2=by*Math.cos(roll)-bz*Math.sin(roll), z2=by*Math.sin(roll)+bz*Math.cos(roll);
@@ -1003,7 +1003,7 @@ function buildNebula(){
       alpha:.22+r()*.26, spin:r()*6.283, depth:.4+r()*.85});
   }
   /* 全天散布的远景云团与近景薄纱 */
-  for (var n=0;n<34;n++){
+  for (var n=0;n<18;n++){
     var u=r()*2-1, phi=r()*6.283, sq=Math.sqrt(1-u*u);
     NEB_PUFFS.push({dir:{x:sq*Math.cos(phi),y:u,z:sq*Math.sin(phi)}, rad:.22+r()*.38,
       spr:Math.floor(r()*NEB_SPRITES.length), alpha:.15+r()*.22, spin:r()*6.283, depth:.35+r()*1.05});
@@ -1089,40 +1089,243 @@ function sceneProject(v, scale){
   var pr=projectDir(norm(v));
   return {x:pr.x, y:pr.y, z:pr.f, p:Math.max(.5,Math.min(1.6,.55+zoom*.55)), vis:pr.vis};
 }
-var DEBRIS=(function(){
-  var r=seeded('deep-space-remnants'), a=[];
-  for (var i=0;i<76;i++){
-    var belt=i<48, ang=r()*6.283, rad=belt?(.62+r()*.62):(.45+r()*1.35);
-    var lat=belt?(r()-.5)*.22:(r()-.5)*1.15, tilt=.38;
-    var x=Math.cos(ang)*rad, z=Math.sin(ang)*rad, y=lat;
-    var y2=y*Math.cos(tilt)-z*Math.sin(tilt), z2=y*Math.sin(tilt)+z*Math.cos(tilt);
-    var sides=5+Math.floor(r()*3), shape=[];
-    for (var s=0;s<sides;s++){ var sa=s/sides*6.283, sr=.68+r()*.48; shape.push([Math.cos(sa)*sr,Math.sin(sa)*sr]); }
-    a.push({v:{x:x,y:y2,z:z2}, size:belt?(1.6+r()*4.2):(2+r()*5.5), shape:shape,
-      panel:i%7===0, spin:r()*6.283, spinSpd:(r()-.5)*.85, alpha:.32+r()*.5});
-  }
-  return a;
+/* ===== 3D 太空遨游场景：体积云团、旋转陨石与近景尘埃 ===== */
+var FIELD_B=1500, FIELD_L=FIELD_B*2;
+var camPos={x:0,y:0,z:0}, fieldT=0, fieldInited=false;
+var CLOUDS3D=[], ROCKS3D=[], MOTES3D=[], CLOUD_SPR=null;
+var FIELD_LIGHT=norm({x:-.48,y:.72,z:-.55});
+var ICO_V=(function(){
+  var t=(1+Math.sqrt(5))/2;
+  var a=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],
+         [0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+  return a.map(function(v){ return norm({x:v[0],y:v[1],z:v[2]}); });
 })();
-function drawDebris(front){
-  if (!showDebris) return;
-  for (var i=0;i<DEBRIS.length;i++){
-    var d=DEBRIS[i], pr=sceneProject(d.v,155);
-    if ((pr.z>=0)!==front || !pr.vis) continue;
-    if (pr.x<-30||pr.x>W+30||pr.y<-30||pr.y>H+30) continue;
-    var sz=Math.max(1.1,d.size*pr.p*Math.min(1.5,.7+zoom*.45));
-    ctx.save(); ctx.translate(pr.x,pr.y); ctx.rotate(d.spin+debrisT*d.spinSpd); ctx.globalAlpha=front?d.alpha:d.alpha*.55;
-    if (d.panel){
-      ctx.fillStyle='#1e3a8a'; ctx.strokeStyle='rgba(103,232,249,.6)'; ctx.lineWidth=.7;
-      ctx.fillRect(-sz*1.6,-sz*.55,sz*3.2,sz*1.1); ctx.strokeRect(-sz*1.6,-sz*.55,sz*3.2,sz*1.1);
-      ctx.beginPath(); ctx.moveTo(0,-sz*.55); ctx.lineTo(0,sz*.55); ctx.stroke();
-    } else {
-      ctx.fillStyle='#64748b'; ctx.strokeStyle='rgba(253,230,138,.45)'; ctx.lineWidth=.7;
-      ctx.beginPath();
-      d.shape.forEach(function(pt,j){ if(j===0) ctx.moveTo(pt[0]*sz,pt[1]*sz); else ctx.lineTo(pt[0]*sz,pt[1]*sz); });
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+var ICO_F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],
+  [10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],
+  [6,2,10],[8,6,7],[9,8,1]];
+function randDir3(r){
+  var u=r()*2-1, a=r()*6.283, s=Math.sqrt(Math.max(0,1-u*u));
+  return {x:s*Math.cos(a), y:u, z:s*Math.sin(a)};
+}
+function wrapCoord(v,c){
+  return c + (((v-c+FIELD_B)%FIELD_L+FIELD_L)%FIELD_L) - FIELD_B;
+}
+function wrapFieldObj(o){
+  o.p.x=wrapCoord(o.p.x,camPos.x);
+  o.p.y=wrapCoord(o.p.y,camPos.y);
+  o.p.z=wrapCoord(o.p.z,camPos.z);
+}
+function initField3D(){
+  if(fieldInited) return;
+  fieldInited=true;
+  var r=seeded('space-roam-3d-v1');
+  /* 体积云团：每团由多个带深度的 3D 云絮组成，随相机移动产生真视差 */
+  for(var i=0;i<14;i++){
+    var dir=randDir3(r), dist=480+r()*960, R=92+r()*118, puffs=[];
+    for(var j=0;j<6;j++){
+      var off=randDir3(r), od=Math.pow(r(),.55)*R*.86;
+      puffs.push({ox:off.x*od, oy:off.y*od*.72, oz:off.z*od, r:R*(.32+r()*.42), a:.2+r()*.24});
     }
-    ctx.restore();
+    CLOUDS3D.push({p:{x:dir.x*dist,y:dir.y*dist,z:dir.z*dist}, R:R,
+      pal:Math.floor(r()*NEB_PALS.length), puffs:puffs, phase:r()*6.283, spin:(r()-.5)*.05});
   }
+  /* 陨石碎片：二十面体径向扰动生成不规则岩块，逐面受光 + 真 3D 翻滚 */
+  var rockCols=['#8892a3','#9c8f80','#717b8c','#96795f','#aebdd0','#67707d'];
+  for(var k=0;k<34;k++){
+    var d2=randDir3(r), near=k<9;
+    var dist2=near?(115+r()*270):(350+Math.pow(r(),.85)*1100);
+    var size=near?(3.4+r()*4.0):(3.6+r()*10.5);
+    var verts=ICO_V.map(function(v){
+      var m=.72+r()*.5;
+      return {x:v.x*m*(.85+r()*.3), y:v.y*m*(.85+r()*.3), z:v.z*m*(.85+r()*.3)};
+    });
+    ROCKS3D.push({p:{x:d2.x*dist2,y:d2.y*dist2,z:d2.z*dist2}, size:size, verts:verts,
+      col:rockCols[k%rockCols.length], rx:r()*6.283, ry:r()*6.283, rz:r()*6.283,
+      vx:(r()-.5)*.5, vy:(r()-.5)*.6, vz:(r()-.5)*.35});
+  }
+  /* 近景尘埃：细小冰晶/尘埃颗粒，飞行时向镜头外掠过 */
+  for(var m=0;m<150;m++){
+    var d3=randDir3(r), dist3=26+Math.pow(r(),1.5)*900;
+    MOTES3D.push({p:{x:d3.x*dist3,y:d3.y*dist3,z:d3.z*dist3}, size:.55+r()*1.45, a:.18+r()*.5,
+      c:r()<.25?'#67e8f9':(r()<.5?'#fde68a':'#e2e8ff')});
+  }
+}
+function updateField3D(dt){
+  if(!fieldInited) initField3D();
+  if(!dt) dt=0;
+  fieldT+=dt;
+  var b=cameraBasis(), spd=30;
+  camPos.x+=b.fwd.x*spd*dt; camPos.y+=b.fwd.y*spd*dt; camPos.z+=b.fwd.z*spd*dt;
+  for(var i=0;i<CLOUDS3D.length;i++) wrapFieldObj(CLOUDS3D[i]);
+  for(var j=0;j<ROCKS3D.length;j++) wrapFieldObj(ROCKS3D[j]);
+  for(var k=0;k<MOTES3D.length;k++) wrapFieldObj(MOTES3D[k]);
+}
+function camSpace(p,b){
+  b=b||cameraBasis();
+  var dx=p.x-camPos.x, dy=p.y-camPos.y, dz=p.z-camPos.z;
+  return {
+    x:dx*b.right.x+dy*b.right.y+dz*b.right.z,
+    y:dx*b.up.x+dy*b.up.y+dz*b.up.z,
+    z:dx*b.fwd.x+dy*b.fwd.y+dz*b.fwd.z
+  };
+}
+function cloudSprites(){
+  if(CLOUD_SPR) return CLOUD_SPR;
+  CLOUD_SPR=NEB_PALS.map(function(pal,pi){
+    return [0,1,2].map(function(si){
+      var S=256, c=document.createElement('canvas'); c.width=c.height=S;
+      var g=c.getContext('2d'), rr=seeded('neb-cloud-'+pi+'-'+si);
+      var baseA=[.28,.37,.48][si];
+      for(var i=0;i<22;i++){
+        var ang=rr()*6.283, d=Math.pow(rr(),.72)*74;
+        var x=128+Math.cos(ang)*d, y=128+Math.sin(ang)*d*.85;
+        var rad=26+rr()*46, col=pal[i%pal.length];
+        var gr=g.createRadialGradient(x,y,0,x,y,rad);
+        gr.addColorStop(0,rgba(col,baseA*(.55+rr()*.45)));
+        gr.addColorStop(.45,rgba(col,baseA*.28));
+        gr.addColorStop(1,'rgba(0,0,0,0)');
+        g.fillStyle=gr; g.beginPath(); g.arc(x,y,rad,0,6.283); g.fill();
+      }
+      if(si===2){
+        var hg=g.createRadialGradient(104,96,0,104,96,86);
+        hg.addColorStop(0,'rgba(255,255,255,.30)');
+        hg.addColorStop(.5,'rgba(255,255,255,.07)');
+        hg.addColorStop(1,'rgba(255,255,255,0)');
+        g.fillStyle=hg; g.fillRect(0,0,S,S);
+      }
+      return c;
+    });
+  });
+  return CLOUD_SPR;
+}
+function drawClouds3D(){
+  if(!showNebula) return;
+  if(!fieldInited) initField3D();
+  var b=cameraBasis(), fv=focal(), sprites=cloudSprites(), vis=[];
+  for(var i=0;i<CLOUDS3D.length;i++){
+    var o=CLOUDS3D[i], c=camSpace(o.p,b);
+    if(c.z<o.R*.55) continue;
+    var k=fv/c.z, sr=Math.min(760,o.R*k), sx=cx+c.x*k, sy=cy-c.y*k;
+    if(sx+sr<-60||sx-sr>W+60||sy+sr<-60||sy-sr>H+60) continue;
+    var fade=Math.min(1,Math.max(0,(c.z-o.R*.9)/(o.R*1.5)));
+    if(fade<=.02) continue;
+    vis.push({o:o,c:c,fade:fade});
+  }
+  vis.sort(function(a,b2){ return b2.c.z-a.c.z; });
+  ctx.save();
+  ctx.globalCompositeOperation='screen';
+  for(var v=0;v<vis.length;v++){
+    var o=vis[v].o, c=vis[v].c, fade=vis[v].fade, spr=sprites[o.pal];
+    var ang=fieldT*o.spin+o.phase, ca=Math.cos(ang), sa=Math.sin(ang), list=[];
+    for(var j=0;j<o.puffs.length;j++){
+      var pf=o.puffs[j];
+      var ox=pf.ox*ca-pf.oz*sa, oz=pf.ox*sa+pf.oz*ca, oy=pf.oy;
+      var z=c.z+oz;
+      if(z<30) continue;
+      var kk=fv/z;
+      var x=cx+(c.x+ox)*kk, y=cy-(c.y+oy)*kk;
+      var rad=Math.min(540,pf.r*kk*2.8);
+      if(rad<6||x+rad<0||x-rad>W||y+rad<0||y-rad>H) continue;
+      var light=(ox*-.35+oy*.6+oz*-.25)/o.R;
+      list.push({x:x,y:y,r:rad,z:z,a:pf.a*fade,si:light>.22?2:(light>-.18?1:0)});
+    }
+    list.sort(function(a,b2){ return b2.z-a.z; });
+    for(var q=0;q<list.length;q++){
+      var p=list[q];
+      ctx.globalAlpha=Math.min(.72,p.a*1.55);
+      ctx.drawImage(spr[p.si],p.x-p.r,p.y-p.r,p.r*2,p.r*2);
+    }
+  }
+  ctx.restore();
+  ctx.globalAlpha=1;
+}
+function shadeRgb(hex,f,add){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.min(255,Math.round(((n>>16)&255)*f+add));
+  var g=Math.min(255,Math.round(((n>>8)&255)*f+add));
+  var b=Math.min(255,Math.round((n&255)*f+add));
+  return 'rgb('+r+','+g+','+b+')';
+}
+function drawRocks3D(){
+  if(!showDebris) return;
+  if(!fieldInited) initField3D();
+  var b=cameraBasis(), fv=focal(), list=[];
+  var lx=FIELD_LIGHT.x*b.right.x+FIELD_LIGHT.y*b.right.y+FIELD_LIGHT.z*b.right.z;
+  var ly=FIELD_LIGHT.x*b.up.x+FIELD_LIGHT.y*b.up.y+FIELD_LIGHT.z*b.up.z;
+  var lz=FIELD_LIGHT.x*b.fwd.x+FIELD_LIGHT.y*b.fwd.y+FIELD_LIGHT.z*b.fwd.z;
+  for(var i=0;i<ROCKS3D.length;i++){
+    var o=ROCKS3D[i], c=camSpace(o.p,b);
+    if(c.z<16) continue;
+    var k=fv/c.z, sr=o.size*k*1.6;
+    var sx=cx+c.x*k, sy=cy-c.y*k;
+    if(sx+sr<0||sx-sr>W||sy+sr<0||sy-sr>H) continue;
+    list.push({o:o,c:c});
+  }
+  list.sort(function(a,b2){ return b2.c.z-a.c.z; });
+  for(var q=0;q<list.length;q++){
+    var o=list[q].o, c=list[q].c;
+    var rx=o.rx+fieldT*o.vx, ry=o.ry+fieldT*o.vy, rz=o.rz+fieldT*o.vz;
+    var ca=Math.cos(rx), sa=Math.sin(rx), cb=Math.cos(ry), sb=Math.sin(ry), cc=Math.cos(rz), sc=Math.sin(rz);
+    var cv=[], sv=[], bad=false;
+    for(var vi=0;vi<o.verts.length;vi++){
+      var vt=o.verts[vi], x=vt.x*o.size, y=vt.y*o.size, z=vt.z*o.size;
+      var x1=x*cb+z*sb, z1=-x*sb+z*cb;
+      var y2=y*ca-z1*sa, z2=y*sa+z1*ca;
+      var x3=x1*cc-y2*sc, y3=x1*sc+y2*cc;
+      var px=c.x+x3*b.right.x+y3*b.right.y+z2*b.right.z;
+      var py=c.y+x3*b.up.x+y3*b.up.y+z2*b.up.z;
+      var pz=c.z+x3*b.fwd.x+y3*b.fwd.y+z2*b.fwd.z;
+      if(pz<8){ bad=true; break; }
+      cv.push({x:px,y:py,z:pz});
+      sv.push({x:cx+px*(fv/pz), y:cy-py*(fv/pz)});
+    }
+    if(bad) continue;
+    for(var fi=0;fi<ICO_F.length;fi++){
+      var f=ICO_F[fi], a=cv[f[0]], b3=cv[f[1]], c3=cv[f[2]];
+      var ux=b3.x-a.x, uy=b3.y-a.y, uz=b3.z-a.z;
+      var vx=c3.x-a.x, vy=c3.y-a.y, vz=c3.z-a.z;
+      var nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+      var nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
+      var fx=(a.x+b3.x+c3.x)/3, fy=(a.y+b3.y+c3.y)/3, fz=(a.z+b3.z+c3.z)/3;
+      var ox=fx-c.x, oy=fy-c.y, oz=fz-c.z;
+      if(nx*ox+ny*oy+nz*oz<0){ nx=-nx; ny=-ny; nz=-nz; }
+      if(nx*fx+ny*fy+nz*fz>=0) continue;
+      var ndl=Math.max(0,nx*lx+ny*ly+nz*lz);
+      var lum=.18+.92*ndl;
+      var spec=Math.pow(ndl,5)*130;
+      var p0=sv[f[0]], p1=sv[f[1]], p2=sv[f[2]];
+      ctx.fillStyle=shadeRgb(o.col,lum,spec);
+      ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.closePath(); ctx.fill();
+      if(ndl>.45){
+        ctx.strokeStyle='rgba(255,255,255,'+(.05+ndl*.08).toFixed(3)+')'; ctx.lineWidth=.6; ctx.stroke();
+      }
+    }
+  }
+}
+function drawMotes3D(){
+  if(!showDebris) return;
+  if(!fieldInited) initField3D();
+  var b=cameraBasis(), fv=focal();
+  ctx.save();
+  for(var i=0;i<MOTES3D.length;i++){
+    var m=MOTES3D[i], c=camSpace(m.p,b);
+    if(c.z<12||c.z>1000) continue;
+    var k=fv/c.z, x=cx+c.x*k, y=cy-c.y*k;
+    if(x<-20||x>W+20||y<-20||y>H+20) continue;
+    var rad=Math.max(.45,m.size*k*.9);
+    var a=Math.min(.78,m.a*Math.min(1,c.z/110)*Math.max(0,1-c.z/1000)*1.5);
+    if(a<=.01) continue;
+    ctx.globalAlpha=a; ctx.fillStyle=m.c;
+    ctx.beginPath(); ctx.arc(x,y,rad,0,6.283); ctx.fill();
+    if(c.z<280){
+      var dx=x-cx, dy=y-cy, dl=Math.hypot(dx,dy)||1;
+      var len=Math.min(16,26/(c.z*.02+1));
+      ctx.strokeStyle=m.c; ctx.lineWidth=Math.max(.35,rad*.65);
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-dx/dl*len,y-dy/dl*len); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.globalAlpha=1;
 }
 function drawOrbitRing(tilt, col){
   ctx.save(); ctx.setLineDash([3,7]); ctx.strokeStyle=col; ctx.lineWidth=1;
@@ -1741,7 +1944,8 @@ function render(){
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
   var b=cameraBasis();
   drawDomeStars(b); drawNebula(b);
-  drawGrid(); drawConstellations(); drawDebris(true);
+  drawClouds3D(); drawRocks3D(); drawMotes3D();
+  drawGrid(); drawConstellations();
   projected=OBJS.filter(function(o){return o!==observer;}).map(function(o){ return {o:o,pr:project(o,b)}; });
   projected.sort(function(a,b2){ return b2.pr.len-a.pr.len; });
   projected.forEach(function(it){ drawObject(it.o,it.pr); });
@@ -2215,6 +2419,7 @@ function frame(now){
     }
     if (warp.t>=warp.dur) warp=null;
   }
+  updateField3D(dt);
   render();
   drawMeteors(now,dt);
   requestAnimationFrame(frame);
