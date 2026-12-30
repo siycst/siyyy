@@ -862,7 +862,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }
   }
   /* 交通列表：国内显示 12306 列车 + 实时航班，国际显示实时航班 */
-  var transportSeq=0, transportCache={};
+  var transportSeq=0, transportCache={}, transportPending={};
   function transportRows(list, kind){
     if(!list||!list.length)return '';
     return list.map(function(x){
@@ -893,10 +893,13 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         '<div class="tmore">数据仅供参考，实际班次请以铁路 / 航司官方为准。</div>';
     }
     if(transportCache[ck]){ paint(transportCache[ck]); return; }
+    if(transportPending[ck])return;
+    transportPending[ck]=true;
     try{
       var d=await fetchLive('/api/transport?city='+encodeURIComponent(city));
       transportCache[ck]=d; paint(d);
     }catch(e){ paint(null,'交通数据加载失败，请稍后重试'); }
+    finally{ delete transportPending[ck]; }
   }
   function select(type,id){
     selected = {type:type,id:id};
@@ -1487,15 +1490,31 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function applyDeepLink(){
     if(deepLinkDone||!viewer)return;
     deepLinkDone=true;
-    var city=new URLSearchParams(location.search).get('city');
+    var q=new URLSearchParams(location.search), city=q.get('city');
     if(!city)return;
     var found=CARD_ITEMS.find(function(it){ return it.zh===city; });
     if(found){
+      if(!layers.cards){ layers.cards=true; var cb=document.getElementById('cardsBtn'); if(cb)cb.classList.add('on'); applyLayerVisibility(); }
       select('card',found.id);
       flyToCity(found.lng,found.lat);
-      toast('已定位到收藏城市 · '+found.zh);
+      toast('已飞到收藏城市 · '+found.zh);
+      return;
+    }
+    /* 未收录的城市也按已知坐标飞过去，方便从图鉴直接定位 */
+    var lat=Number(q.get('lat')), lng=Number(q.get('lng'));
+    if(!isFinite(lat)||!isFinite(lng)||!lat||!lng){
+      var co=CARD_COORDS[city];
+      if(co){ lat=co[0]; lng=co[1]; }
+      else{
+        var w=WEATHER.find(function(x){ return x.city===city||x.name===city; });
+        if(w&&typeof w.lat==='number'&&typeof w.lng==='number'){ lat=w.lat; lng=w.lng; }
+      }
+    }
+    if(isFinite(lat)&&isFinite(lng)&&lat&&lng){
+      flyToCity(lng,lat);
+      toast('已飞到 '+city+(CARD_ITEMS.length?' · 该城市尚未收录':''));
     }else{
-      toast('地图上还没有收录「'+city+'」的城市卡');
+      toast('暂未找到「'+city+'」的地理坐标');
     }
   }
   var routePlaying=false, routeStop=false, routeDot=null, routeIdx=0;
