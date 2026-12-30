@@ -439,7 +439,7 @@ body.modal-open{overflow:hidden}
 .wx-fog .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.34),rgba(148,163,184,.18));backdrop-filter:blur(.5px)}
 .wx-tag{position:absolute;z-index:7;left:9px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(4,8,18,.82);border:1px solid rgba(147,197,253,.5);font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#dbeafe;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .pcard.wx-isnight .pc-head{background:linear-gradient(180deg,rgba(24,32,52,.55),rgba(24,32,52,0))}
-.wx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:46;pointer-events:none}
+.wx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none;opacity:1}
 .wx-now{margin-top:5px;padding:3px 7px;border-radius:6px;background:rgba(103,232,249,.07);border:1px solid rgba(103,232,249,.2);font-family:var(--mono);font-size:9px;line-height:1.35;color:#bae6fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-now .wn-time{color:#fde68a;font-weight:700;margin-right:5px}
 .dex .wx-now{font-size:8px;padding:2px 5px}
@@ -996,7 +996,7 @@ body.modal-open{overflow:hidden}
           <ul>
             <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>RR 及以上稀有度</b>自动暂停，点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
-            <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭 / 夜景共 7 种，打雷也计入限定）。抽中限定时，翻牌瞬间会按当地当时天气播放专属限定效果（雨 / 雪按小、中、大分强度，雷电有分叉闪电与雷声，夜晚覆灰色夜膜），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
+            <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭 / 夜景共 7 种，打雷也计入限定）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报，均可保存图片分享。</li>
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
@@ -3375,7 +3375,7 @@ function wxEffectOf(c){
 }
 
 /* ===== 抽中限定时的舞台天气演出（全屏画布，按小/中/大强度与夜晚驱动） ===== */
-var WX_STAGE={cv:null,ctx:null,raf:0,last:0,rt:null,drops:[],flakes:[],splashes:[],bolts:[],motes:[],fogBlobs:[],flash:0,flashX:.5,flashY:.3,nextBolt:0,chainAt:0,w:0,h:0,dpr:1,fogSpr:null};
+var WX_STAGE={cv:null,ctx:null,raf:0,last:0,t0:0,dur:3000,rt:null,drops:[],flakes:[],splashes:[],bolts:[],motes:[],fogBlobs:[],flash:0,flashX:.5,flashY:.3,nextBolt:0,chainAt:0,w:0,h:0,dpr:1,fogSpr:null};
 function wxStageResize(){
   var st=WX_STAGE, cv=st.cv; if(!cv)return;
   st.dpr=Math.min(1.75,window.devicePixelRatio||1);
@@ -3387,9 +3387,21 @@ function wxStageResize(){
 window.addEventListener('resize',function(){ if(WX_STAGE.rt)wxStageResize(); });
 function wxStageStop(){
   var st=WX_STAGE;
-  st.rt=null; st.drops=[]; st.flakes=[]; st.splashes=[]; st.bolts=[]; st.motes=[]; st.fogBlobs=[]; st.flash=0;
+  st.rt=null; st.t0=0; st.drops=[]; st.flakes=[]; st.splashes=[]; st.bolts=[]; st.motes=[]; st.fogBlobs=[]; st.flash=0;
   if(st.raf){ cancelAnimationFrame(st.raf); st.raf=0; }
-  if(st.ctx&&st.cv){ st.ctx.setTransform(1,0,0,1,0,0); st.ctx.clearRect(0,0,st.cv.width,st.cv.height); }
+  if(st.ctx&&st.cv){ st.ctx.setTransform(1,0,0,1,0,0); st.ctx.clearRect(0,0,st.cv.width,st.cv.height); st.cv.style.opacity='1'; }
+}
+/* 图鉴限定卡全屏演出参数：夜晚属性跟随该限定卡本身，强度优先参考当前实况，否则标准强度 */
+function wxStageRtForVariant(vc){
+  if(!vc||!vc.variant)return null;
+  var v=vc.variant, kind=variantKindOf(v), lv=v.iLv||2, sub='';
+  var w=(typeof WX_MAP!=='undefined'&&WX_MAP[vc.zh])?WX_MAP[vc.zh]:null;
+  var cond=w&&w.cond?String(w.cond):'';
+  if(kind==='rain'&&/雨/.test(cond))lv=wxIntensityOf(cond,'rain');
+  else if(kind==='snow'&&/雪|霰|冰雹/.test(cond))lv=wxIntensityOf(cond,'snow');
+  else if(kind==='thunder'&&/雷|闪电/.test(cond))lv=wxIntensityOf(cond,'thunder');
+  sub=wxSubLabel(kind,lv);
+  return {cls:v.cls,iCls:'wx-i'+lv,iLv:lv,night:!!v.night,label:v.label,kind:kind,sub:sub};
 }
 function wxStageFogSprite(){
   var st=WX_STAGE; if(st.fogSpr)return st.fogSpr;
@@ -3453,11 +3465,16 @@ function wxStageStart(rt){
   st.nextBolt=(rt.kind==='thunder') ? 0.42 : 0;
   st.chainAt=0;
   st.last=performance.now();
+  st.t0=st.last; st.dur=3000;
+  cv.style.opacity='1';
   st.raf=requestAnimationFrame(wxStageTick);
 }
 function wxStageTick(now){
   var st=WX_STAGE, rt=st.rt;
   if(!rt||!st.ctx){ st.raf=0; return; }
+  var el=now-st.t0;
+  if(el>=st.dur){ wxStageStop(); return; }
+  if(st.cv)st.cv.style.opacity=el<180?(el/180).toFixed(3):(el>st.dur-600?Math.max(0,(st.dur-el)/600).toFixed(3):'1');
   var c=st.ctx, w=st.w, h=st.h, dt=Math.min(.06,Math.max(.001,(now-st.last)/1000));
   st.last=now;
   c.setTransform(st.dpr,0,0,st.dpr,0,0);
@@ -6229,6 +6246,8 @@ function openModal(c){
     '</div>';
   modal.classList.add('show');
   document.body.classList.add('modal-open');
+  wxStageStop();
+  if(c.variant)wxStageStart(wxStageRtForVariant(c));
   if(typeof attachRadar==='function')attachRadar(c);
   /* 弹窗内容插入后再套用真实图，保证与图鉴列表使用同一张图片 */
   requestRealImage(c);
@@ -6238,7 +6257,7 @@ function openModal(c){
   var gb=document.getElementById('globeBtn');
   if(gb) gb.onclick=function(){ location.href='../globe/?city='+encodeURIComponent(c.zh)+(co?('&lat='+co[0]+'&lng='+co[1]):''); };
 }
-function closeModal(){modal.classList.remove('show');document.body.classList.remove('modal-open');}
+function closeModal(){modal.classList.remove('show');document.body.classList.remove('modal-open');wxStageStop();}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
 
