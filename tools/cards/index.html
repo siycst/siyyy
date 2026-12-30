@@ -4467,7 +4467,7 @@ function updateProgress(){
 
 /* 玩法状态：新用户赠 100 张（老用户一次性补发）、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
 var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=300000, PACK_SIZE=10;
-var st={gifted:false,gift100:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0,lvGifts:0};
+var st={gifted:false,gift100:false,limitGift:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0,lvGifts:0};
 var claimWasReady=true;
 function isSpecialItem(p){
   if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
@@ -4479,6 +4479,7 @@ function loadState(){
     if(raw&&typeof raw==='object'){
       st.gifted=!!raw.gifted;
       st.gift100=!!raw.gift100;
+      st.limitGift=!!raw.limitGift;
       st.pending=Array.isArray(raw.pending)?raw.pending.filter(function(p){
         return p&&(BY_KEY[p.k]||isSpecialItem(p));
       }).map(function(p){ if(p.gold&&!p.t)p.t='gold'; return p; }):[];
@@ -4579,6 +4580,26 @@ function grantLevelGiftCards(n,lvBase){
     st.packLeft=Math.max(st.packLeft||0,100);
     saveState();
   }else if(!st.gifted){ st.gifted=true; saveState(); }
+  /* 限定卡赠送：新老用户一次性赠送每个限定类型各 1 张（城市限定，随机任意城市；已有的类型不重复送） */
+  if(!st.limitGift){
+    var cityPool=CARDS.filter(function(c){ return c.kind==='city'; });
+    if(cityPool.length){
+      WX_VARIANTS.forEach(function(v){
+        var has=false;
+        Object.keys(owned).forEach(function(k){
+          var vc=VARIANT_BY_KEY[k];
+          if(vc&&vc.variant&&vc.variant.id===v.id)has=true;
+        });
+        if(has)return;
+        var city=cityPool[Math.floor(Math.random()*cityPool.length)];
+        var vc=variantCardOf(city,v);
+        if(vc)owned[vc.key]=1;
+      });
+      saveOwned();
+    }
+    st.limitGift=true;
+    saveState();
+  }
   /* 宝箱已下线：旧存档未开启的等级宝箱一次性折算成赠卡放入待开区 */
   if(st.chests>0){
     var left=st.chests, topLv=st.level, startLv=Math.max(1,topLv-left+1);
