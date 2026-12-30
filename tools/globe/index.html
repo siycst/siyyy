@@ -757,12 +757,30 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       var cd = findObj('card', selected.id);
       if(!cd){ detailEl.innerHTML=''; return; }
       if(!cd._hero) cd._hero=drawCardHero(cd,cd._img||null);
+      /* 城市名片：当地时间 / 时差 / 实时天气 / 距北京大圆距离 */
+      var wNow=null;
+      for(var wi=0;wi<WEATHER.length;wi++){
+        if(WEATHER[wi].city===cd.zh||WEATHER[wi].name===cd.zh){ wNow=WEATHER[wi]; break; }
+      }
+      var tz=Math.round(cd.lng/15), diff=tz-8;
+      var lm=((Math.floor(Date.now()/60000)+tz*60)%1440+1440)%1440;
+      var lhh=(Math.floor(lm/60)<10?'0':'')+Math.floor(lm/60), lmm=(lm%60<10?'0':'')+(lm%60);
+      var rad=Math.PI/180, bLat=39.9042*rad;
+      var dcos=Math.sin(bLat)*Math.sin(cd.lat*rad)+Math.cos(bLat)*Math.cos(cd.lat*rad)*Math.cos((cd.lng-116.4074)*rad);
+      var km=Math.round(6371*Math.acos(Math.max(-1,Math.min(1,dcos))));
+      var wxText=wNow?String([wNow.icon||'',wNow.t||'',wNow.cond||''].filter(Boolean).join(' ')).trim():'暂未获取';
       html = '<img id="cardBigImg" src="'+cd._hero+'" alt="'+esc(cd.zh)+'城市卡">'+
         '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭卡片">✕</button>'+
         '<div class="kicker">COLLECTED CARD · '+esc(cd.no)+'</div>'+
         '<div class="ctitle">✦ '+esc(cd.zh)+'</div>'+
         '<div class="cen">'+esc(cd.country)+' · '+cd.lat.toFixed(2)+'°N, '+cd.lng.toFixed(2)+'°E</div>'+
         '<p class="cintro">这张城市卡已收录到你的世界卡册，按城市真实坐标固定在地球上。转动地球或拉近，可以看到其它已抽到的城市卡。</p>'+
+        '<div class="kv">'+
+          '<div><span>当地时间</span><b>'+lhh+':'+lmm+'</b></div>'+
+          '<div><span>与北京时差</span><b>'+(diff>0?'快 '+diff+' 小时':(diff<0?'慢 '+Math.abs(diff)+' 小时':'相同'))+'</b></div>'+
+          '<div><span>实时天气</span><b>'+esc(wxText)+'</b></div>'+
+          '<div><span>距北京直线距离</span><b>'+km.toLocaleString()+' km</b></div>'+
+        '</div>'+
         '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cdex">打开集卡页</button></div></div>';
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
