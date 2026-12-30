@@ -129,14 +129,14 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .flip{position:relative;width:min(340px,86vw);aspect-ratio:340/476;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.72,.2,1);cursor:pointer}
 .flip:hover .cardback{box-shadow:0 0 54px -12px rgba(167,139,250,.85)}
 /* 已翻开卡面的透明点击层：避开 3D 翻转元素的命中问题，点击即可继续开下一张 */
-.next-hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);aspect-ratio:340/476;padding:0;border:0;border-radius:20px;background:transparent;cursor:pointer;z-index:8}
+.next-hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);aspect-ratio:340/476;padding:0;border:0;border-radius:20px;background:transparent;cursor:pointer;z-index:8;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .next-hit[hidden]{display:none}
 .next-hit:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 .stage-bar{margin:0 auto 14px}
 .rl-tip{color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em}
 .flip.charge .face.back{transform:translateY(-14px) scale(1.04)}
 .cb-pending{position:absolute;bottom:58px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#fde68a}
-.cb-pack{position:absolute;bottom:84px;left:0;right:0;padding:0 16px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-pack{position:absolute;bottom:84px;left:0;right:0;padding:0 16px;text-align:center;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cardback{animation:cbPulse 3.2s ease-in-out infinite}
 @keyframes cbPulse{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(103,232,249,.55)}}
 .cooldown{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto 0;padding:10px 18px;border-radius:999px;border:1px solid rgba(251,191,36,.32);background:rgba(251,191,36,.07);font-family:var(--mono);font-size:11px;color:#fde68a}
@@ -224,9 +224,55 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .g-stars{font-size:9px;color:var(--rc);letter-spacing:-.05em;white-space:nowrap}
 
 .cardback{border-radius:20px;height:100%;border:2px solid rgba(103,232,249,.5);background:radial-gradient(circle at 50% 42%,rgba(167,139,250,.32),transparent 55%),repeating-linear-gradient(45deg,#0a1022 0 12px,#0d1429 12px 24px);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 22px 60px -26px rgba(0,0,0,.9)}
-.cardback::before{content:"";position:absolute;inset:12px;border:1px solid rgba(103,232,249,.28);border-radius:12px}
+.cardback::before{content:"";position:absolute;inset:12px;border:1px solid rgba(103,232,249,.28);border-radius:12px;z-index:2;pointer-events:none}
 .cb-emblem{width:104px;height:104px;border-radius:50%;border:2px solid rgba(103,232,249,.55);display:grid;place-items:center;font-size:42px;color:#e0f2fe;box-shadow:0 0 34px rgba(103,232,249,.35),inset 0 0 24px rgba(167,139,250,.25)}
 .cb-label{position:absolute;bottom:26px;font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:rgba(186,230,253,.7)}
+.cardback>.cb-emblem,.cardback>.cb-label,.cardback>.cb-pack,.cardback>.cb-pending{z-index:1}
+/* v35 卡背主题纹样：随卡包主题变化 */
+.cb-pattern{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:18px;overflow:hidden}
+.cb-pattern::before,.cb-pattern::after{content:"";position:absolute;inset:0}
+/* 普通卡包：星图 + 轨道环 + 斜纹 */
+.cb-pattern::before{background:
+  radial-gradient(1.5px 1.5px at 18% 22%,rgba(186,230,253,.85),transparent 60%),
+  radial-gradient(1.2px 1.2px at 78% 16%,rgba(255,255,255,.8),transparent 60%),
+  radial-gradient(1.6px 1.6px at 86% 44%,rgba(147,197,253,.75),transparent 60%),
+  radial-gradient(1.2px 1.2px at 26% 62%,rgba(196,181,253,.8),transparent 60%),
+  radial-gradient(1.4px 1.4px at 66% 78%,rgba(186,230,253,.7),transparent 60%),
+  radial-gradient(1.1px 1.1px at 12% 82%,rgba(255,255,255,.7),transparent 60%),
+  radial-gradient(1.3px 1.3px at 90% 74%,rgba(196,181,253,.76),transparent 60%),
+  repeating-radial-gradient(circle at 50% 44%,transparent 0 44px,rgba(103,232,249,.1) 45px 46px)}
+.cb-pattern::after{background:repeating-linear-gradient(45deg,rgba(103,232,249,.05) 0 12px,transparent 12px 24px)}
+/* 金卡包：金色日耀放射 + 菱形烫金网格 */
+.cardback.gold .cb-pattern::before{background:
+  repeating-conic-gradient(from 0deg at 50% 44%,rgba(253,224,71,.16) 0 6deg,transparent 6deg 12deg),
+  radial-gradient(circle at 50% 44%,rgba(253,224,71,.32),transparent 60%)}
+.cardback.gold .cb-pattern::after{background:
+  repeating-linear-gradient(45deg,rgba(253,224,71,.1) 0 1.5px,transparent 1.5px 18px),
+  repeating-linear-gradient(-45deg,rgba(253,224,71,.1) 0 1.5px,transparent 1.5px 18px)}
+/* 洲际绿卡：经纬地球网格 + 翠绿光环 */
+.cardback.continent .cb-pattern::before{background:
+  radial-gradient(circle at 50% 44%,transparent 0 58px,rgba(134,239,172,.22) 59px 60px,transparent 61px 88px,rgba(74,222,128,.14) 89px 90px,transparent 91px),
+  repeating-linear-gradient(0deg,transparent 0 24px,rgba(134,239,172,.11) 24px 25px),
+  repeating-linear-gradient(90deg,transparent 0 24px,rgba(134,239,172,.09) 24px 25px)}
+.cardback.continent .cb-pattern::after{background:radial-gradient(circle at 50% 44%,rgba(34,197,94,.36),transparent 64%)}
+/* 国家紫卡：皇家菱格 + 紫晶星芒 */
+.cardback.country .cb-pattern::before{background:
+  repeating-conic-gradient(from 45deg at 50% 44%,rgba(216,180,254,.14) 0 11deg,transparent 11deg 22deg),
+  repeating-linear-gradient(135deg,rgba(216,180,254,.07) 0 2px,transparent 2px 20px)}
+.cardback.country .cb-pattern::after{background:
+  radial-gradient(circle at 50% 44%,rgba(192,132,252,.34),transparent 62%),
+  radial-gradient(2px 2px at 22% 24%,rgba(233,213,255,.9),transparent 60%),
+  radial-gradient(1.6px 1.6px at 80% 70%,rgba(233,213,255,.8),transparent 60%),
+  radial-gradient(1.4px 1.4px at 74% 20%,rgba(255,255,255,.7),transparent 60%)}
+/* 限定卡包：极光棱环 */
+.cardback.limit .cb-pattern::before{background:
+  conic-gradient(from 0deg at 50% 44%,rgba(103,232,249,.26),rgba(167,139,250,.24),rgba(244,114,182,.22),rgba(103,232,249,.26)),
+  repeating-radial-gradient(circle at 50% 44%,transparent 0 34px,rgba(165,243,252,.16) 35px 36px)}
+.cardback.limit .cb-pattern::after{background:radial-gradient(circle at 50% 44%,transparent 30%,rgba(4,10,24,.5) 100%)}
+/* 卡背主题名：翻开后把卡包主题写在卡背中央下方 */
+.stage.mode-card .cardback .cb-pending{display:none}
+.stage.mode-card .cardback .cb-pack{bottom:54px;font-size:13px;font-weight:700;letter-spacing:.16em}
+.stage.mode-card .cardback .cb-label{bottom:30px}
 /* 选中待开卡片后，上方大卡背同步该卡包的背面状态 */
 .cardback.gold{border-color:rgba(253,224,71,.85);background:radial-gradient(circle at 50% 42%,rgba(251,191,36,.42),transparent 58%),repeating-linear-gradient(45deg,#1c1506 0 12px,#241b08 12px 24px);box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(251,191,36,.62);animation:cbPulseGold 3.2s ease-in-out infinite}
 .cardback.gold::before{border-color:rgba(253,224,71,.34)}
@@ -251,7 +297,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 @keyframes cbPulseLimit{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(103,232,249,.7)}}
 .cardback.swap{animation:cbSwap .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes cbSwap{0%{transform:perspective(900px) rotateY(-18deg) scale(.9);filter:brightness(1.35)}55%{transform:perspective(900px) rotateY(7deg) scale(1.045);filter:brightness(1.12)}100%{transform:none;filter:none}}
-.cardback.swap::after{content:'';position:absolute;inset:-45% -80%;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.42) 50%,transparent 64%);transform:translateX(-70%);animation:cbSheen .56s ease-out;pointer-events:none}
+.cardback.swap::after{content:'';position:absolute;inset:-45% -80%;z-index:3;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.42) 50%,transparent 64%);transform:translateX(-70%);animation:cbSheen .56s ease-out;pointer-events:none}
 @keyframes cbSheen{0%{transform:translateX(-75%)}100%{transform:translateX(75%)}}
 .cardback.swap .cb-emblem{animation:cbEmb .46s ease-out}
 @keyframes cbEmb{0%{transform:scale(.55) rotate(-25deg);opacity:.3}60%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
@@ -654,7 +700,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .pouch.no-gl .pouch-body,.pouch.no-gl .pouch-cap{display:block}
 
 /* —— 卡片舞台 —— */
-.card-scene{position:relative;display:grid;place-items:center;width:min(340px,86vw);aspect-ratio:340/476;z-index:3;perspective:1200px}
+.card-scene{position:relative;display:grid;place-items:center;width:min(340px,86vw);aspect-ratio:340/476;z-index:3;perspective:1200px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .stage.mode-pack .card-scene{display:none}
 .stage.mode-card .packwrap{display:none}
 .card-rays{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;z-index:-2;pointer-events:none;opacity:0;transform:translate(-50%,-50%);border-radius:50%;
@@ -727,6 +773,11 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 @keyframes cvSway{0%,42%,100%{transform:rotateX(0deg) rotateY(0deg);--mx:130%}58%{transform:rotateX(2deg) rotateY(-7deg);--mx:80%}80%{transform:rotateX(-1.5deg) rotateY(7deg);--mx:5%}}
 .flip.tilting .card-turn{animation:none!important;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .08s linear}
 .flip.rest .card-turn{animation:none!important;transform:rotateX(0deg) rotateY(0deg);transition:transform .45s cubic-bezier(.2,.8,.2,1),--mx .45s;--mx:130%}
+/* v35 翻开后的卡：左右拖动 360° 旋转查看卡面 / 卡背 */
+.flip.spin{cursor:grab}
+.flip.spin.dragging{cursor:grabbing}
+.flip.spin .card-turn{animation:none!important;transform:translateZ(0) rotateY(var(--cspin,0deg));transition:none}
+.flip.spin .card-sheen{opacity:.35}
 
 .card-sheen{position:absolute;inset:0;border-radius:20px;z-index:3;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.32) 43%,rgba(255,255,255,.07) 50%,transparent 58%) no-repeat;
@@ -1001,7 +1052,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <i class="card-edge e1" aria-hidden="true"></i>
             <i class="card-edge e2" aria-hidden="true"></i>
             <i class="card-edge e3" aria-hidden="true"></i>
-            <div class="face back"><div class="cardback" id="cardBack"><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO FLIP · 轻点卡面翻面</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
+            <div class="face back"><div class="cardback" id="cardBack"><div class="cb-pattern" aria-hidden="true"></div><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO FLIP · 轻点卡面翻面</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
             <div class="face front" id="front"></div>
             <div class="card-sheen" aria-hidden="true"></div>
             <div class="card-foil" id="cardFoil" aria-hidden="true"></div>
@@ -5522,6 +5573,8 @@ function setCardBackFor(it){
   var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel');
   if(em)em.textContent=t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')));
   if(lb)lb.textContent=t==='limit'?'LIMITED · 点击翻开限定卡':(t==='gold'?'GOLD PACK · 点击翻开金卡':(t==='continent'?'CONTINENT · 点击翻开绿卡':(t==='country'?'COUNTRY · 点击翻开紫卡':'TAP TO FLIP · 轻点卡面翻面')));
+  var pk=document.getElementById('stagePack'); if(pk)pk.textContent=pendingPackName(it);
+  back.setAttribute('data-pack',t);
 }
 function pouchTypeClass(t){ return t==='limit'?' limit':(t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':''))); }
 function setPouchText(p){
@@ -5543,6 +5596,7 @@ function syncStageBack(){
       pouchEl.className='pouch'+(p?pouchTypeClass(t):' empty')+(pouchEl.classList.contains('torn')?' torn':'');
     }
     setPouchText(p);
+    var pkEl=document.getElementById('stagePack'); if(pkEl)pkEl.textContent=p?pendingPackName(p.it):'';
     var back=document.getElementById('cardBack');
     if(back){
       var keepSwap=back.classList.contains('swap');
@@ -5599,7 +5653,7 @@ function updatePackProgress(){
   if(packFlow.finished) txt='本包 '+packFlow.total+' 张 · 已全部翻开';
   else if(packFlow.current){
     var curNo=Math.min(packFlow.total,Math.max(1,packFlow.results.length+(packFlow.flipped?0:1)));
-    txt=(packFlow.flipped&&packFlow.presented)?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击或滑动卡面继续')
+    txt=(packFlow.flipped&&packFlow.presented)?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击继续 · 左右拖动可旋转卡面')
       :('第 '+curNo+' / '+packFlow.total+' 张 · 正在翻开…'+(revealSkip?'（点击屏幕加速）':''));
   }else txt='本包 '+packFlow.total+' 张';
   packProgress.innerHTML='<span>'+txt+'</span><span class="pp-dots">'+dots+'</span>';
@@ -5941,6 +5995,7 @@ function resetStageToPack(){
   stage.style.removeProperty('--sus-d');
   stage.classList.remove('hit','ultra','tear','opening','lit','grabbing','suspending');
   stage.removeAttribute('data-tier');
+  if(typeof cardSpinReset==='function')cardSpinReset();
   if(flip){ flip.className='flip hold'; flip.removeAttribute('style'); }
   if(front)front.innerHTML='';
   if(nextHit)nextHit.hidden=true;
@@ -6059,6 +6114,7 @@ function dealNext(){
   if(pityNear()){ try{ sfx('heartbeat'); vib(18); }catch(e){} }
   stage.classList.remove('lit');
   stage.removeAttribute('data-tier');
+  if(typeof cardSpinReset==='function')cardSpinReset();
   if(flip){ flip.className='flip hold'; flip.removeAttribute('style'); }
   front.innerHTML=''; setCardBackFor(item);
   fxClear(); wxStageStop(); dimTo(0); splashHide();
@@ -6298,7 +6354,7 @@ function flipCurrent(){
     (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
     (item._wx?' · <span style="color:#7dd3fc;font-weight:700">✦ 限定「'+esc(item._wx)+(wxRt&&wxRt.sub?' · '+wxRt.sub:'')+'」</span>':'')+
     (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
-    (left>0?' <span class="rl-tip">· 点击或滑动卡面继续（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计</span>');
+    (left>0?' <span class="rl-tip">· 点击卡面继续 · 左右拖动可 360° 旋转看卡背（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计 · 左右拖动可 360° 旋转看卡背</span>');
   if(item._wish)toast('♡ 心愿达成 · '+c.zh+'，已从心愿单移除');
   packFlow.results.push({level:c.level,gold:!!item.gold,zh:c.zh,wx:item._wx||'',isNew:!dup,gain:gain,tier:tier,wxRt:wxRt||null,card:showC});
   packFlow.lastLevel=c.level;
@@ -6325,6 +6381,7 @@ function doneReveal(){
   if(!packFlow.active) return;
   flowBusy=false;
   revealSkip=null; packFlow.presented=false; susStop();
+  var cbLb=document.getElementById('cbLabel'); if(cbLb)cbLb.textContent='↔ 左右拖动旋转 · 点击继续';
   var total=packFlow.total, got=packFlow.results.length;
   if(packFlow.auto&&got<total&&AUTO_PAUSE_LEVELS.indexOf(packFlow.lastLevel)>=0){
     packFlow.paused=true;
@@ -6939,7 +6996,7 @@ function drawPack3d(now){
   if(!flip)return;
   var restTimer=0;
   function canTilt(){
-    return stage.classList.contains('mode-card')&&!flowBusy&&!flip.classList.contains('hold')&&!fxReduced()&&
+    return stage.classList.contains('mode-card')&&!flowBusy&&!flip.classList.contains('hold')&&!flip.classList.contains('spin')&&!fxReduced()&&
       !(window.matchMedia&&matchMedia('(hover: none)').matches);
   }
   flip.addEventListener('pointermove',function(e){
@@ -6962,45 +7019,89 @@ function drawPack3d(now){
   }
   ['pointerleave','pointerup','pointercancel'].forEach(function(t){ flip.addEventListener(t,resetTilt); });
 })();
-/* 左右滑动切换下一张（点击交给 stagePrimaryAction） */
-(function initCardSwipe(){
+/* v35 翻开后的卡：左右拖动 360° 旋转（点击卡面仍继续下一张） */
+var cardSpinReset=null, cardSpinNudge=null;
+(function initCardSpin(){
   var scene=document.getElementById('cardScene'); if(!scene||!flip)return;
-  var gs=null, blockClickUntil=0;
-  function canSwipe(){ return stage.classList.contains('mode-card')&&!flowBusy&&packFlow.active&&packFlow.flipped; }
+  var spin={id:null,x:0,y:0,angle:0,horiz:false,lastX:0,lastT:0,vel:0,dragging:false,raf:0,block:0};
+  var SPIN_K=.7; /* 每拖动 1px 旋转的角度 */
+  function canSpin(){ return stage.classList.contains('mode-card')&&!flowBusy&&packFlow.active&&packFlow.flipped&&!flip.classList.contains('hold'); }
+  function stopInertia(){ if(spin.raf){ cancelAnimationFrame(spin.raf); spin.raf=0; } }
+  function applyAngle(a){
+    spin.angle=a;
+    flip.style.setProperty('--cspin',a.toFixed(2)+'deg');
+  }
+  function ensureSpin(){
+    if(flip.classList.contains('spin'))return;
+    flip.classList.remove('tilting','rest');
+    ['--rx','--ry'].forEach(function(n){ flip.style.removeProperty(n); });
+    flip.classList.add('spin');
+  }
+  function inertia(){
+    if(Math.abs(spin.vel)<.06){ spin.raf=0; spin.vel=0; return; }
+    applyAngle(spin.angle+spin.vel);
+    spin.vel*=.94;
+    spin.raf=requestAnimationFrame(inertia);
+  }
+  cardSpinReset=function(){
+    stopInertia();
+    spin.id=null; spin.horiz=false; spin.dragging=false; spin.angle=0; spin.vel=0;
+    if(flip){ flip.classList.remove('spin','dragging'); flip.style.removeProperty('--cspin'); }
+  };
+  cardSpinNudge=function(deg){
+    if(!canSpin())return false;
+    stopInertia(); ensureSpin();
+    applyAngle(spin.angle+deg);
+    return true;
+  };
   scene.addEventListener('pointerdown',function(e){
-    if(e.button!==0||e.isPrimary===false||!canSwipe())return;
-    gs={id:e.pointerId,x:e.clientX,y:e.clientY,horiz:false};
+    if(e.button!==0||e.isPrimary===false||!canSpin())return;
+    stopInertia();
+    spin.id=e.pointerId; spin.x=e.clientX; spin.y=e.clientY; spin.lastX=e.clientX; spin.lastT=performance.now();
+    spin.horiz=false; spin.dragging=false; spin.vel=0;
   });
   window.addEventListener('pointermove',function(e){
-    if(!gs||gs.id!==e.pointerId)return;
-    var dx=e.clientX-gs.x, dy=e.clientY-gs.y;
-    if(!gs.horiz){
-      if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
-      if(Math.abs(dx)<=Math.abs(dy)*1.2){ gs=null; return; }
-      gs.horiz=true;
+    if(spin.id!==e.pointerId)return;
+    var dx=e.clientX-spin.x, dy=e.clientY-spin.y;
+    if(!spin.horiz){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+      if(Math.abs(dx)<=Math.abs(dy)*1.1){ spin.id=null; return; } /* 竖向：交还页面滚动 */
+      spin.horiz=true; spin.dragging=true;
+      ensureSpin(); flip.classList.add('dragging');
+      spin.lastX=e.clientX; spin.lastT=performance.now();
+      applyAngle(spin.angle+dx*SPIN_K);
+      spin.x=e.clientX;
+      return;
     }
-    if(fxReduced())return;
-    flip.style.transform='translate3d('+dx.toFixed(1)+'px,'+(dy*.25).toFixed(1)+'px,0) rotate('+Math.max(-12,Math.min(12,dx*.075)).toFixed(2)+'deg)';
+    if(!spin.dragging)return;
+    var now=performance.now(), dt=Math.max(8,now-spin.lastT);
+    var step=(e.clientX-spin.lastX)*SPIN_K;
+    applyAngle(spin.angle+step);
+    var v=step/dt*16.7;
+    spin.vel=spin.vel*.55+Math.max(-26,Math.min(26,v))*.45;
+    spin.lastX=e.clientX; spin.lastT=now;
   },{passive:true});
-  function endSwipe(e){
-    if(!gs||gs.id!==e.pointerId)return;
-    var dx=e.clientX-gs.x, dy=e.clientY-gs.y, horiz=gs.horiz; gs=null;
-    if(!horiz)return;
-    flip.style.removeProperty('transform');
-    blockClickUntil=performance.now()+350;
-    if(e.type==='pointerup'&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2&&canSwipe()) advanceCard(dx<0?1:-1);
+  function endSpin(e){
+    if(spin.id!==e.pointerId)return;
+    var wasDrag=spin.dragging;
+    spin.id=null; spin.dragging=false;
+    if(!wasDrag)return;
+    flip.classList.remove('dragging');
+    spin.block=performance.now()+320;
+    if(e.type==='pointerup'&&Math.abs(spin.vel)>.25){ stopInertia(); spin.raf=requestAnimationFrame(inertia); }
+    else { spin.vel=0; }
   }
-  window.addEventListener('pointerup',endSwipe,{passive:true});
-  window.addEventListener('pointercancel',endSwipe,{passive:true});
+  window.addEventListener('pointerup',endSpin,{passive:true});
+  window.addEventListener('pointercancel',endSpin,{passive:true});
   scene.addEventListener('click',function(e){
-    if(performance.now()<blockClickUntil){ e.preventDefault(); e.stopImmediatePropagation(); }
+    if(performance.now()<spin.block){ e.preventDefault(); e.stopImmediatePropagation(); }
   },true);
 })();
 document.getElementById('drawOne').onclick=function(){stagePrimaryAction(true);};
 document.getElementById('openAllBtn').onclick=stageAutoAction;
 nextHit.onclick=stagePrimaryAction;
 flip.addEventListener('click',stagePrimaryAction);
-flip.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stagePrimaryAction(); } });
+flip.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stagePrimaryAction(); return; } if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ if(cardSpinNudge&&cardSpinNudge(e.key==='ArrowLeft'?-36:36)) e.preventDefault(); } });
 stage.addEventListener('click',function(e){
   if(flowBusy&&revealSkip&&packFlow.active&&packFlow.flipped&&!(e.target&&e.target.closest&&e.target.closest('#flip'))) revealSkip();
 });
