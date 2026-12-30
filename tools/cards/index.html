@@ -175,6 +175,12 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .pcard-back.gold .pb-count{background:#fde047}
 .pcard-back.continent .pb-count{background:#4ade80}
 .pcard-back.country .pb-count{background:#c084fc}
+.pcard-back.limit{border-color:rgba(103,232,249,.9);background:radial-gradient(circle at 50% 42%,rgba(103,232,249,.36),transparent 58%),radial-gradient(circle at 62% 68%,rgba(167,139,250,.28),transparent 62%),repeating-linear-gradient(45deg,#071426 0 10px,#0b1a33 10px 20px);box-shadow:0 0 24px -6px rgba(103,232,249,.65)}
+.pcard-back.limit::before,.pcard-back.limit::after{border-color:rgba(103,232,249,.5);background:#071426}
+.pcard-back.limit .pb-emblem{border-color:#67e8f9;color:#67e8f9}
+.pcard-back.limit .pb-tag{color:#a5f3fc}
+.pcard-back.limit .pb-count{background:#67e8f9}
+.pcard-back.limit .pb-packno{border-color:rgba(103,232,249,.65);color:#a5f3fc}
 
 .flip.flipping{transform:rotateY(180deg)}
 .flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -235,9 +241,14 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .cardback.country::before{border-color:rgba(192,132,252,.36)}
 .cardback.country .cb-emblem{border-color:#d8b4fe;color:#d8b4fe;box-shadow:0 0 34px rgba(192,132,252,.42),inset 0 0 24px rgba(168,85,247,.22)}
 .cardback.country .cb-label,.cardback.country .cb-pack{color:#d8b4fe}
+.cardback.limit{border-color:rgba(103,232,249,.9);background:radial-gradient(circle at 50% 42%,rgba(103,232,249,.36),transparent 58%),repeating-linear-gradient(45deg,#071426 0 12px,#0b1a33 12px 24px);box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 46px -10px rgba(103,232,249,.6);animation:cbPulseLimit 3.2s ease-in-out infinite}
+.cardback.limit::before{border-color:rgba(103,232,249,.36)}
+.cardback.limit .cb-emblem{border-color:#67e8f9;color:#67e8f9;box-shadow:0 0 34px rgba(103,232,249,.42),inset 0 0 24px rgba(167,139,250,.22)}
+.cardback.limit .cb-label,.cardback.limit .cb-pack{color:#a5f3fc}
 @keyframes cbPulseGold{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(251,191,36,.7)}}
 @keyframes cbPulseGreen{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(74,222,128,.68)}}
 @keyframes cbPulsePurple{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(192,132,252,.68)}}
+@keyframes cbPulseLimit{50%{box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 52px -8px rgba(103,232,249,.7)}}
 .cardback.swap{animation:cbSwap .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes cbSwap{0%{transform:perspective(900px) rotateY(-18deg) scale(.9);filter:brightness(1.35)}55%{transform:perspective(900px) rotateY(7deg) scale(1.045);filter:brightness(1.12)}100%{transform:none;filter:none}}
 .cardback.swap::after{content:'';position:absolute;inset:-45% -80%;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.42) 50%,transparent 64%);transform:translateX(-70%);animation:cbSheen .56s ease-out;pointer-events:none}
@@ -525,6 +536,12 @@ body.modal-open{overflow:hidden}
 .pouch.country .pouch-emblem{border-color:#d8b4fe;color:#d8b4fe;background:radial-gradient(circle at 50% 40%,rgba(168,85,247,.28),transparent 70%);box-shadow:0 0 42px rgba(192,132,252,.45),inset 0 0 26px rgba(168,85,247,.25)}
 .pouch.country .cap-txt,.pouch.country .pouch-meta{color:#d8b4fe}
 .pouch.country .pouch-brand span{color:#d8b4fe}
+.pouch.limit{--glow:#67e8f9;--glow2:#e0f2fe}
+.pouch.limit .pouch-body{background:radial-gradient(120% 70% at 16% 10%,rgba(103,232,249,.28),transparent 56%),radial-gradient(110% 70% at 86% 88%,rgba(167,139,250,.24),transparent 60%),linear-gradient(158deg,#0a2238 0%,#05111f 50%,#0a1c30 100%);border-color:rgba(103,232,249,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -44px 60px -30px rgba(0,0,0,.8),0 0 44px -8px rgba(103,232,249,.55)}
+.pouch.limit .pouch-cap{background:linear-gradient(180deg,#16607a,#0b3144);border-color:rgba(103,232,249,.75)}
+.pouch.limit .pouch-emblem{border-color:#a5f3fc;color:#a5f3fc;background:radial-gradient(circle at 50% 40%,rgba(103,232,249,.28),transparent 70%);box-shadow:0 0 42px rgba(103,232,249,.48),inset 0 0 26px rgba(103,232,249,.24)}
+.pouch.limit .cap-txt,.pouch.limit .pouch-meta{color:#a5f3fc}
+.pouch.limit .pouch-brand span{color:#a5f3fc}
 .stage.tear .burst{opacity:1;transform:scale(.72)}
 .stage.opening .burst{opacity:1;transform:scale(.8)}
 .stage.opening .pouch{animation:pouchBurst .34s ease-out forwards}
@@ -4467,7 +4484,7 @@ function updateProgress(){
 
 /* 玩法状态：新用户赠 100 张（老用户一次性补发）、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
 var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=300000, PACK_SIZE=10;
-var st={gifted:false,gift100:false,limitGift:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0,lvGifts:0};
+var st={gifted:false,gift100:false,limitPack:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0,lvGifts:0};
 var claimWasReady=true;
 function isSpecialItem(p){
   if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
@@ -4479,9 +4496,9 @@ function loadState(){
     if(raw&&typeof raw==='object'){
       st.gifted=!!raw.gifted;
       st.gift100=!!raw.gift100;
-      st.limitGift=!!raw.limitGift;
+      st.limitPack=!!raw.limitPack;
       st.pending=Array.isArray(raw.pending)?raw.pending.filter(function(p){
-        return p&&(BY_KEY[p.k]||isSpecialItem(p));
+        return p&&(BY_KEY[p.k]||VARIANT_BY_KEY[p.k]||isSpecialItem(p));
       }).map(function(p){ if(p.gold&&!p.t)p.t='gold'; return p; }):[];
       st.packLeft=Number(raw.packLeft)||0;
       st.cooldownUntil=Number(raw.cooldownUntil)||0;
@@ -4580,24 +4597,17 @@ function grantLevelGiftCards(n,lvBase){
     st.packLeft=Math.max(st.packLeft||0,100);
     saveState();
   }else if(!st.gifted){ st.gifted=true; saveState(); }
-  /* 限定卡赠送：新老用户一次性赠送每个限定类型各 1 张（城市限定，随机任意城市；已有的类型不重复送） */
-  if(!st.limitGift){
+  /* 限定卡赠送：新老用户一次性获赠「限定卡包」——每个限定类型各 1 张（随机任意城市），进入待开区由用户自己撕包翻开 */
+  if(!st.limitPack){
     var cityPool=CARDS.filter(function(c){ return c.kind==='city'; });
     if(cityPool.length){
       WX_VARIANTS.forEach(function(v){
-        var has=false;
-        Object.keys(owned).forEach(function(k){
-          var vc=VARIANT_BY_KEY[k];
-          if(vc&&vc.variant&&vc.variant.id===v.id)has=true;
-        });
-        if(has)return;
         var city=cityPool[Math.floor(Math.random()*cityPool.length)];
         var vc=variantCardOf(city,v);
-        if(vc)owned[vc.key]=1;
+        if(vc)st.pending.push({k:vc.key,limit:true});
       });
-      saveOwned();
     }
-    st.limitGift=true;
+    st.limitPack=true;
     saveState();
   }
   /* 宝箱已下线：旧存档未开启的等级宝箱一次性折算成赠卡放入待开区 */
@@ -4657,6 +4667,7 @@ function drawTargeted(item){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function pendingType(it){
+  if(it.limit)return 'limit';
   if(it.t==='continent')return 'continent';
   if(it.t==='country')return 'country';
   if(it.gold)return 'gold';
@@ -4665,13 +4676,14 @@ function pendingType(it){
 function pendingGroupKey(it){ return pendingType(it)+'|'+(it.v||''); }
 /* 待开卡包：每 10 张打成一包，例如 46 张 → 10×4 + 6×1 共 5 包 */
 var activePackStart=null;
-var PACK_RANK={gold:0,continent:1,country:2,normal:3};
+var PACK_RANK={limit:0,gold:1,continent:2,country:3,normal:4};
 function pendingPackName(it){
   var t=pendingType(it);
-  return t==='gold'?'金卡包'
+  return t==='limit'?'限定卡包'
+    :(t==='gold'?'金卡包'
     :(t==='continent'?'洲际绿卡 · '+(it.v||'')
     :(t==='country'?'国家紫卡 · '+(it.v||'')
-    :(it.bonus?'等级奖励卡':'普通卡包')));
+    :(it.bonus?'等级奖励卡':'普通卡包'))));
 }
 function buildPendingPacks(){
   var groups={}, order=[];
@@ -4819,15 +4831,15 @@ function pendingBackType(it){ return pendingType(it); }
 function setCardBackFor(it){
   var back=document.getElementById('cardBack'); if(!back)return;
   var t=pendingBackType(it);
-  back.className='cardback'+(t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':'')));
+  back.className='cardback'+(t==='limit'?' limit':(t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':''))));
   var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel');
-  if(em)em.textContent=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
-  if(lb)lb.textContent=t==='gold'?'GOLD PACK · 点击翻开金卡':(t==='continent'?'CONTINENT · 点击翻开绿卡':(t==='country'?'COUNTRY · 点击翻开紫卡':'TAP TO FLIP · 轻点卡面翻面'));
+  if(em)em.textContent=t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')));
+  if(lb)lb.textContent=t==='limit'?'LIMITED · 点击翻开限定卡':(t==='gold'?'GOLD PACK · 点击翻开金卡':(t==='continent'?'CONTINENT · 点击翻开绿卡':(t==='country'?'COUNTRY · 点击翻开紫卡':'TAP TO FLIP · 轻点卡面翻面')));
 }
-function pouchTypeClass(t){ return t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':'')); }
+function pouchTypeClass(t){ return t==='limit'?' limit':(t==='gold'?' gold':(t==='continent'?' continent':(t==='country'?' country':''))); }
 function setPouchText(p){
   var t=p?p.type:'', it=p?p.it:null;
-  var em=document.getElementById('pouchEmblem'); if(em)em.textContent=p?(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'))):'○';
+  var em=document.getElementById('pouchEmblem'); if(em)em.textContent=p?(t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')))):'○';
   var nm=document.getElementById('pouchName'); if(nm)nm.textContent=p?pendingPackName(it):'暂无卡包';
   var mt=document.getElementById('pouchMeta'); if(mt)mt.textContent=p?((p.packTotal>1?('第 '+p.packNo+' / '+p.packTotal+' 包'):'共 1 包')+' · '+p.count+' 张'):'到卡池货架领取卡包 · 签到也有赠卡';
   var hint=document.getElementById('packHint');
@@ -4850,8 +4862,8 @@ function syncStageBack(){
       back.className='cardback'+(p?pouchTypeClass(t):'')+(keepSwap?' swap':'');
     }
     var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel');
-    if(em)em.textContent=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
-    if(lb)lb.textContent=t==='gold'?'GOLD PACK · 金卡':(t==='continent'?'CONTINENT · 洲际绿卡':(t==='country'?'COUNTRY · 国家紫卡':(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO TEAR · 撕开卡包')));
+    if(em)em.textContent=t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')));
+    if(lb)lb.textContent=t==='limit'?'LIMITED · 限定卡包':(t==='gold'?'GOLD PACK · 金卡':(t==='continent'?'CONTINENT · 洲际绿卡':(t==='country'?'COUNTRY · 国家紫卡':(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO TEAR · 撕开卡包'))));
   }
   var sp=document.getElementById('stagePending'); if(sp)sp.textContent=st.pending.length;
 }
@@ -5105,6 +5117,22 @@ function resetStageToPack(){
 function resolvePendingItem(item){
   var idx=st.pending.indexOf(item);
   if(idx<0) return null;
+  if(item.limit){
+    var lc=DEX_BY_KEY[item.k]||VARIANT_BY_KEY[item.k];
+    if(!lc) return null;
+    st.pending.splice(idx,1);
+    var ldup=isOwned(lc);
+    if(ldup){ exdata.dup[lc.key]=dupOf(lc)+1; saveExtra(); }
+    markOwned(lc);
+    var lwxRt=wxStageRtForVariant(lc);
+    item._lucky=false; item._wx=lc.variant?lc.variant.label:''; item._wxRt=lwxRt;
+    st.xp+=xpGainOf(lc.level)+1;
+    saveState();
+    grantLevelRewards();
+    updateProgress(); updateStateUI(); renderPending();
+    if(dexRendered)renderDex();
+    return {c:lc,dup:ldup,vc:lc,wxRt:lwxRt};
+  }
   var c=wishBonus(item,resolveDrawCard(item));
   if(!c) return null;
   st.pending.splice(idx,1);
@@ -5945,12 +5973,12 @@ function pack3dApply(){
   var t=p?(p.type||''):'empty',it=p?p.it:null;
   var info={
     type:t,
-    glyph:!p?'○':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'))),
+    glyph:!p?'○':(t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')))),
     name:p&&typeof pendingPackName==='function'?pendingPackName(it):'暂无卡包',
     meta:p?((p.packTotal>1?('第 '+p.packNo+' / '+p.packTotal+' 包'):'共 1 包')+' · '+p.count+' 张'):'SIYYY.XYZ',
     no:p&&typeof pad==='function'?('NO.'+pad(p.packNo*PACK_SIZE-PACK_SIZE+1,3)+' · WORLD CARD PACK'):'WORLD CARD PACK'
   };
-  PACK3D.glow=t==='gold'?[1,.72,.24]:(t==='continent'?[.34,.92,.56]:(t==='country'?[.76,.52,1]:(t==='empty'?[.4,.45,.55]:[.46,.62,1])));
+  PACK3D.glow=t==='gold'?[1,.72,.24]:(t==='continent'?[.34,.92,.56]:(t==='country'?[.76,.52,1]:(t==='limit'?[.36,.82,1]:(t==='empty'?[.4,.45,.55]:[.46,.62,1]))));
   var key=t+'|'+info.name+'|'+info.meta+'|'+info.no;
   if(key!==PACK3D.key){
     PACK3D.key=key;PACK3D.info=info;
@@ -6080,11 +6108,12 @@ function renderPending(){
   var curStart=activePackIndex();
   grid.innerHTML=packs.map(function(p){
     var it=p.it, t=p.type, n=p.count;
-    var emblem=t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'));
-    var label=t==='gold'?'GOLD · 金卡包'
+    var emblem=t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')));
+    var label=t==='limit'?'LIMITED · 限定卡包'
+      :(t==='gold'?'GOLD · 金卡包'
       :(t==='continent'?'洲际绿卡 · '+esc(it.v)
       :(t==='country'?'国家紫卡 · '+esc(it.v)
-      :(it.bonus?'等级奖励':'普通卡包')));
+      :(it.bonus?'等级奖励':'普通卡包'))));
     var active=p.start===curStart;
     return '<div class="pcard-back '+t+(n>1?' stacked':'')+(active?' active':'')+'" data-pi="'+p.start+'" role="button" tabindex="0" aria-label="切换到第'+p.packNo+'包（'+n+' 张）">'+
       (active?'<span class="pb-active">当前卡包</span>':'')+
@@ -6111,7 +6140,8 @@ function updateStateUI(){
   var nGold=st.pending.filter(function(p){return p.t==='gold';}).length;
   var nGreen=st.pending.filter(function(p){return p.t==='continent';}).length;
   var nPurple=st.pending.filter(function(p){return p.t==='country';}).length;
-  var sp=(nGold||nGreen||nPurple)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple):'';
+  var nLimit=st.pending.filter(function(p){return p.limit;}).length;
+  var sp=(nGold||nGreen||nPurple||nLimit)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple+(nLimit?' / 限定 '+nLimit:'')):'';
   document.getElementById('pendingSub').textContent=st.pending.length
     ?('每 10 张为一包 · 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'暂无待开卡片 · 到卡池货架领取卡包';
