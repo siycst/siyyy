@@ -2660,7 +2660,7 @@ function syncSfxBtn(){ var b=document.getElementById('sfxBtn'); if(b)b.textConte
 /* ---- 天气与昼夜限定卡面 ---- */
 var WX_MAP={}, wxLoaded=0, wxNowUTC=0, wxInflight=false, wxRetryAt=0, wxCtrl=null;
 function refreshWxNow(){ var d=new Date(); wxNowUTC=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600; }
-refreshWxNow(); setInterval(refreshWxNow,30000);
+refreshWxNow(); setInterval(refreshWxNow,10000);
 /* 天气请求与图片队列一样做单飞去重：网络没回来之前连点不会重复发请求，失败后 20 秒内不再重试 */
 function loadWeather(force){
   var now=Date.now();
@@ -2678,6 +2678,7 @@ function loadWeather(force){
     var map={};
     arr.forEach(function(w){ if(w.city)map[w.city]=w; if(w.name)map[w.name]=w; });
     WX_MAP=map; wxLoaded=Date.now();
+    if(typeof refreshClockNodes==='function')refreshClockNodes();
     if(typeof dexRendered!=='undefined'&&dexRendered)renderDex();
   }).catch(function(){ wxRetryAt=Date.now()+20000; }).then(done,done);
 }
@@ -2686,15 +2687,111 @@ function cityLng(c){
   var co=CARD_COORDS[c.zh]; if(co)return co[1];
   var w=WX_MAP[c.zh]; return (w&&typeof w.lng==='number')?w.lng:null;
 }
+/* 时区表：单时区国家直接映射；多时区大国按经纬度选择主要时区 */
+var TZ_BY_COUNTRY={
+  '中国':'Asia/Shanghai','中国台湾':'Asia/Taipei','中国香港':'Asia/Hong_Kong','中国澳门':'Asia/Macau',
+  '日本':'Asia/Tokyo','韩国':'Asia/Seoul','朝鲜':'Asia/Pyongyang','蒙古':'Asia/Ulaanbaatar',
+  '新加坡':'Asia/Singapore','泰国':'Asia/Bangkok','越南':'Asia/Ho_Chi_Minh','菲律宾':'Asia/Manila',
+  '马来西亚':'Asia/Kuala_Lumpur','印度':'Asia/Kolkata','斯里兰卡':'Asia/Colombo','尼泊尔':'Asia/Kathmandu',
+  '孟加拉国':'Asia/Dhaka','马尔代夫':'Indian/Maldives','巴基斯坦':'Asia/Karachi','伊朗':'Asia/Tehran',
+  '伊拉克':'Asia/Baghdad','沙特阿拉伯':'Asia/Riyadh','阿联酋':'Asia/Dubai','卡塔尔':'Asia/Qatar',
+  '科威特':'Asia/Kuwait','巴林':'Asia/Bahrain','阿曼':'Asia/Muscat','约旦':'Asia/Amman',
+  '黎巴嫩':'Asia/Beirut','叙利亚':'Asia/Damascus','以色列':'Asia/Jerusalem','土耳其':'Europe/Istanbul',
+  '塞浦路斯':'Asia/Nicosia','格鲁吉亚':'Asia/Tbilisi','亚美尼亚':'Asia/Yerevan','阿塞拜疆':'Asia/Baku',
+  '哈萨克斯坦':'Asia/Almaty','乌兹别克斯坦':'Asia/Tashkent','吉尔吉斯斯坦':'Asia/Bishkek','塔吉克斯坦':'Asia/Dushanbe',
+  '土库曼斯坦':'Asia/Ashgabat','柬埔寨':'Asia/Phnom_Penh','缅甸':'Asia/Yangon','老挝':'Asia/Vientiane',
+  '文莱':'Asia/Brunei','东帝汶':'Asia/Dili','英国':'Europe/London','法国':'Europe/Paris',
+  '德国':'Europe/Berlin','意大利':'Europe/Rome','西班牙':'Europe/Madrid','葡萄牙':'Europe/Lisbon',
+  '荷兰':'Europe/Amsterdam','比利时':'Europe/Brussels','卢森堡':'Europe/Luxembourg','瑞士':'Europe/Zurich',
+  '奥地利':'Europe/Vienna','捷克':'Europe/Prague','匈牙利':'Europe/Budapest','波兰':'Europe/Warsaw',
+  '斯洛伐克':'Europe/Bratislava','斯洛文尼亚':'Europe/Ljubljana','克罗地亚':'Europe/Zagreb','波黑':'Europe/Sarajevo',
+  '塞尔维亚':'Europe/Belgrade','黑山':'Europe/Podgorica','阿尔巴尼亚':'Europe/Tirane','北马其顿':'Europe/Skopje',
+  '希腊':'Europe/Athens','保加利亚':'Europe/Sofia','罗马尼亚':'Europe/Bucharest','摩尔多瓦':'Europe/Chisinau',
+  '乌克兰':'Europe/Kyiv','白俄罗斯':'Europe/Minsk','爱沙尼亚':'Europe/Tallinn','拉脱维亚':'Europe/Riga',
+  '立陶宛':'Europe/Vilnius','芬兰':'Europe/Helsinki','瑞典':'Europe/Stockholm','挪威':'Europe/Oslo',
+  '丹麦':'Europe/Copenhagen','冰岛':'Atlantic/Reykjavik','马耳他':'Europe/Malta','摩纳哥':'Europe/Monaco',
+  '安道尔':'Europe/Andorra','圣马力诺':'Europe/San_Marino','法罗群岛':'Atlantic/Faroe',
+  '古巴':'America/Havana','牙买加':'America/Jamaica','海地':'America/Port-au-Prince','多米尼加':'America/Santo_Domingo',
+  '巴哈马':'America/Nassau','巴巴多斯':'America/Barbados','特立尼达和多巴哥':'America/Port_of_Spain','危地马拉':'America/Guatemala',
+  '伯利兹':'America/Belize','洪都拉斯':'America/Tegucigalpa','萨尔瓦多':'America/El_Salvador','尼加拉瓜':'America/Managua',
+  '哥斯达黎加':'America/Costa_Rica','巴拿马':'America/Panama','哥伦比亚':'America/Bogota','委内瑞拉':'America/Caracas',
+  '圭亚那':'America/Guyana','苏里南':'America/Paramaribo','厄瓜多尔':'America/Guayaquil','秘鲁':'America/Lima',
+  '玻利维亚':'America/La_Paz','巴拉圭':'America/Asuncion','智利':'America/Santiago','阿根廷':'America/Argentina/Buenos_Aires',
+  '乌拉圭':'America/Montevideo','新西兰':'Pacific/Auckland','斐济':'Pacific/Fiji','巴布亚新几内亚':'Pacific/Port_Moresby',
+  '萨摩亚':'Pacific/Apia','瓦努阿图':'Pacific/Efate','所罗门群岛':'Pacific/Guadalcanal','基里巴斯':'Pacific/Tarawa',
+  '新喀里多尼亚':'Pacific/Noumea','法属波利尼西亚':'Pacific/Tahiti','关岛':'Pacific/Guam','北马里亚纳群岛':'Pacific/Saipan',
+  '埃及':'Africa/Cairo','利比亚':'Africa/Tripoli','突尼斯':'Africa/Tunis','阿尔及利亚':'Africa/Algiers',
+  '摩洛哥':'Africa/Casablanca','毛里塔尼亚':'Africa/Nouakchott','马里':'Africa/Bamako','尼日尔':'Africa/Niamey',
+  '苏丹':'Africa/Khartoum','埃塞俄比亚':'Africa/Addis_Ababa','吉布提':'Africa/Djibouti','索马里':'Africa/Mogadishu',
+  '肯尼亚':'Africa/Nairobi','乌干达':'Africa/Kampala','卢旺达':'Africa/Kigali','布隆迪':'Africa/Bujumbura',
+  '坦桑尼亚':'Africa/Dar_es_Salaam','刚果（金）':'Africa/Kinshasa','刚果（布）':'Africa/Brazzaville','加蓬':'Africa/Libreville',
+  '喀麦隆':'Africa/Douala','尼日利亚':'Africa/Lagos','加纳':'Africa/Accra','塞内加尔':'Africa/Dakar',
+  '科特迪瓦':'Africa/Abidjan','布基纳法索':'Africa/Ouagadougou','贝宁':'Africa/Porto-Novo','多哥':'Africa/Lome',
+  '几内亚':'Africa/Conakry','塞拉利昂':'Africa/Freetown','利比里亚':'Africa/Monrovia','纳米比亚':'Africa/Windhoek',
+  '博茨瓦纳':'Africa/Gaborone','津巴布韦':'Africa/Harare','赞比亚':'Africa/Lusaka','马拉维':'Africa/Blantyre',
+  '莫桑比克':'Africa/Maputo','马达加斯加':'Indian/Antananarivo','毛里求斯':'Indian/Mauritius','塞舌尔':'Indian/Mahe',
+  '莱索托':'Africa/Maseru','斯威士兰':'Africa/Mbabane','安哥拉':'Africa/Luanda','留尼汪':'Indian/Reunion',
+  '南非':'Africa/Johannesburg'
+};
+var WXCARD_BY_ZH=null, TZ_FMT_CACHE={};
+function wxCardByZh(zh){
+  if(!WXCARD_BY_ZH){
+    WXCARD_BY_ZH={};
+    for(var i=0;i<DEX_CARDS.length;i++){ var x=DEX_CARDS[i]; if(x.kind==='city'&&!WXCARD_BY_ZH[x.zh])WXCARD_BY_ZH[x.zh]=x; }
+  }
+  return WXCARD_BY_ZH[zh]||null;
+}
+function tzOfCity(c){
+  if(!c)return null;
+  var ct=c.country;
+  if(ct==='中国')return 'Asia/Shanghai';
+  var co=CARD_COORDS[c.zh]||(WX_MAP[c.zh]?[WX_MAP[c.zh].lat,WX_MAP[c.zh].lng]:null);
+  var lat=co?co[0]:0, lng=co?co[1]:0;
+  if(ct==='美国'){ return lng<-150?'Pacific/Honolulu':(lat>58?'America/Anchorage':(lng<-114?'America/Los_Angeles':(lng<-101?'America/Denver':(lng<-86?'America/Chicago':'America/New_York')))); }
+  if(ct==='加拿大'){ return lng<-118?'America/Vancouver':(lng<-95?'America/Winnipeg':'America/Toronto'); }
+  if(ct==='澳大利亚'){ return lng<120?'Australia/Perth':(lng<138?'Australia/Darwin':(lng<141?'Australia/Adelaide':'Australia/Sydney')); }
+  if(ct==='巴西'){ return lng<-55?'America/Manaus':'America/Sao_Paulo'; }
+  if(ct==='墨西哥'){ return lng>-90?'America/Cancun':'America/Mexico_City'; }
+  if(ct==='印度尼西亚'){ return lng>115?'Asia/Makassar':'Asia/Jakarta'; }
+  if(ct==='俄罗斯'){ return lng<25?'Europe/Kaliningrad':(lng<50?'Europe/Moscow':(lng<75?'Asia/Yekaterinburg':(lng<100?'Asia/Krasnoyarsk':(lng<125?'Asia/Irkutsk':'Asia/Vladivostok')))); }
+  return TZ_BY_COUNTRY[ct]||null;
+}
+function tzHM(tz){
+  if(!tz)return '';
+  try{
+    var fmt=TZ_FMT_CACHE[tz];
+    if(!fmt){ fmt=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}); TZ_FMT_CACHE[tz]=fmt; }
+    var parts=fmt.formatToParts(new Date()), hh='', mm='';
+    for(var i=0;i<parts.length;i++){
+      if(parts[i].type==='hour')hh=parts[i].value;
+      else if(parts[i].type==='minute')mm=parts[i].value;
+    }
+    if(hh!==''&&mm!=='')return pad(parseInt(hh,10)%24,2)+':'+mm;
+  }catch(e){}
+  return '';
+}
 function cityLocalHour(c){
-  var lng=cityLng(c); if(lng==null)return null;
-  var h=(wxNowUTC+lng/15)%24; if(h<0)h+=24; return h;
+  var hm=cityLocalHM(c); if(!hm)return null;
+  return parseInt(hm.slice(0,2),10)+parseInt(hm.slice(3,5),10)/60;
 }
 function cityLocalHM(c){
-  var h=cityLocalHour(c); if(h==null)return '';
+  if(!c)return '';
+  var hm=tzHM(tzOfCity(c));
+  if(hm)return hm;
+  var lng=cityLng(c); if(lng==null)return '';
+  var h=(wxNowUTC+lng/15)%24; if(h<0)h+=24;
   var hh=Math.floor(h), mm=Math.floor((h-hh)*60);
   return pad(hh,2)+':'+pad(mm,2);
 }
+function refreshClockNodes(){
+  var nodes=document.querySelectorAll('[data-wxzh]');
+  for(var i=0;i<nodes.length;i++){
+    var el=nodes[i], zh=el.getAttribute('data-wxzh');
+    var c=wxCardByZh(zh); var hm=c?cityLocalHM(c):'';
+    if(hm) el.textContent=(el.getAttribute('data-pfx')==='1'?'◷ ':'')+hm;
+  }
+}
+setInterval(function(){ refreshWxNow(); refreshClockNodes(); },5000);
 /* 所有城市卡都展示当地时间与实况天气 */
 function wxNowOf(c){
   if(!c||c.kind!=='city')return null;
@@ -3365,14 +3462,104 @@ var ART_PLACEHOLDER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAAL
 /* 中国省会 / 自治区首府 / 直辖市 → 所属省级行政区 */
 var PROVINCE_OF={
   '北京':'北京市','天津':'天津市','上海':'上海市','重庆':'重庆市',
-  '石家庄':'河北省','太原':'山西省','呼和浩特':'内蒙古自治区','沈阳':'辽宁省',
-  '长春':'吉林省','哈尔滨':'黑龙江省','南京':'江苏省','杭州':'浙江省',
-  '合肥':'安徽省','福州':'福建省','南昌':'江西省','济南':'山东省',
-  '郑州':'河南省','武汉':'湖北省','长沙':'湖南省','广州':'广东省',
-  '南宁':'广西壮族自治区','海口':'海南省','成都':'四川省','贵阳':'贵州省',
-  '昆明':'云南省','拉萨':'西藏自治区','西安':'陕西省','兰州':'甘肃省',
-  '西宁':'青海省','银川':'宁夏回族自治区','乌鲁木齐':'新疆维吾尔自治区',
-  '中国香港':'中国香港特别行政区','中国澳门':'中国澳门特别行政区'
+  '中国香港':'中国香港特别行政区','中国澳门':'中国澳门特别行政区','石家庄':'河北省','唐山':'河北省',
+  '秦皇岛':'河北省','邯郸':'河北省','保定':'河北省','张家口':'河北省',
+  '承德':'河北省','沧州':'河北省','廊坊':'河北省','衡水':'河北省',
+  '邢台':'河北省','太原':'山西省','运城':'山西省','临汾':'山西省',
+  '大同':'山西省','长治':'山西省','晋城':'山西省','朔州':'山西省',
+  '晋中':'山西省','忻州':'山西省','吕梁':'山西省','阳泉':'山西省',
+  '平遥':'山西省','呼和浩特':'内蒙古自治区','包头':'内蒙古自治区','鄂尔多斯':'内蒙古自治区',
+  '赤峰':'内蒙古自治区','通辽':'内蒙古自治区','呼伦贝尔':'内蒙古自治区','乌兰察布':'内蒙古自治区',
+  '巴彦淖尔':'内蒙古自治区','乌海':'内蒙古自治区','锡林郭勒':'内蒙古自治区','阿拉善':'内蒙古自治区',
+  '满洲里':'内蒙古自治区','额尔古纳':'内蒙古自治区','根河':'内蒙古自治区','二连浩特':'内蒙古自治区',
+  '沈阳':'辽宁省','大连':'辽宁省','鞍山':'辽宁省','抚顺':'辽宁省',
+  '本溪':'辽宁省','丹东':'辽宁省','锦州':'辽宁省','营口':'辽宁省',
+  '阜新':'辽宁省','辽阳':'辽宁省','盘锦':'辽宁省','铁岭':'辽宁省',
+  '朝阳':'辽宁省','葫芦岛':'辽宁省','兴城':'辽宁省','长春':'吉林省',
+  '吉林':'吉林省','延边':'吉林省','四平':'吉林省','通化':'吉林省',
+  '白山':'吉林省','松原':'吉林省','白城':'吉林省','辽源':'吉林省',
+  '珲春':'吉林省','哈尔滨':'黑龙江省','齐齐哈尔':'黑龙江省','牡丹江':'黑龙江省',
+  '佳木斯':'黑龙江省','大庆':'黑龙江省','绥化':'黑龙江省','鸡西':'黑龙江省',
+  '鹤岗':'黑龙江省','双鸭山':'黑龙江省','伊春':'黑龙江省','七台河':'黑龙江省',
+  '黑河':'黑龙江省','漠河':'黑龙江省','抚远':'黑龙江省','绥芬河':'黑龙江省',
+  '南京':'江苏省','苏州':'江苏省','无锡':'江苏省','常州':'江苏省',
+  '南通':'江苏省','徐州':'江苏省','扬州':'江苏省','镇江':'江苏省',
+  '泰州':'江苏省','盐城':'江苏省','淮安':'江苏省','连云港':'江苏省',
+  '宿迁':'江苏省','昆山':'江苏省','江阴':'江苏省','张家港':'江苏省',
+  '常熟':'江苏省','太仓':'江苏省','宜兴':'江苏省','溧阳':'江苏省',
+  '周庄':'江苏省','同里':'江苏省','杭州':'浙江省','宁波':'浙江省',
+  '温州':'浙江省','绍兴':'浙江省','嘉兴':'浙江省','湖州':'浙江省',
+  '台州':'浙江省','金华':'浙江省','衢州':'浙江省','丽水':'浙江省',
+  '舟山':'浙江省','义乌':'浙江省','东阳':'浙江省','诸暨':'浙江省',
+  '余姚':'浙江省','慈溪':'浙江省','乐清':'浙江省','瑞安':'浙江省',
+  '温岭':'浙江省','临海':'浙江省','乌镇':'浙江省','西塘':'浙江省',
+  '南浔':'浙江省','千岛湖':'浙江省','莫干山':'浙江省','合肥':'安徽省',
+  '芜湖':'安徽省','安庆':'安徽省','滁州':'安徽省','阜阳':'安徽省',
+  '蚌埠':'安徽省','淮南':'安徽省','淮北':'安徽省','铜陵':'安徽省',
+  '池州':'安徽省','宣城':'安徽省','亳州':'安徽省','宿州':'安徽省',
+  '黄山':'安徽省','西递':'安徽省','宏村':'安徽省','福州':'福建省',
+  '厦门':'福建省','泉州':'福建省','漳州':'福建省','莆田':'福建省',
+  '三明':'福建省','南平':'福建省','龙岩':'福建省','宁德':'福建省',
+  '南昌':'江西省','赣州':'江西省','九江':'江西省','上饶':'江西省',
+  '宜春':'江西省','抚州':'江西省','景德镇':'江西省','萍乡':'江西省',
+  '新余':'江西省','鹰潭':'江西省','婺源':'江西省','济南':'山东省',
+  '青岛':'山东省','烟台':'山东省','威海':'山东省','潍坊':'山东省',
+  '淄博':'山东省','临沂':'山东省','济宁':'山东省','德州':'山东省',
+  '聊城':'山东省','滨州':'山东省','菏泽':'山东省','枣庄':'山东省',
+  '东营':'山东省','日照':'山东省','曲阜':'山东省','邹城':'山东省',
+  '青州':'山东省','蓬莱':'山东省','长岛':'山东省','郑州':'河南省',
+  '洛阳':'河南省','开封':'河南省','南阳':'河南省','新乡':'河南省',
+  '许昌':'河南省','焦作':'河南省','安阳':'河南省','商丘':'河南省',
+  '周口':'河南省','驻马店':'河南省','平顶山':'河南省','信阳':'河南省',
+  '漯河':'河南省','濮阳':'河南省','鹤壁':'河南省','三门峡':'河南省',
+  '武汉':'湖北省','宜昌':'湖北省','襄阳':'湖北省','荆州':'湖北省',
+  '黄石':'湖北省','十堰':'湖北省','孝感':'湖北省','荆门':'湖北省',
+  '黄冈':'湖北省','咸宁':'湖北省','随州':'湖北省','恩施':'湖北省',
+  '长沙':'湖南省','株洲':'湖南省','湘潭':'湖南省','衡阳':'湖南省',
+  '岳阳':'湖南省','常德':'湖南省','郴州':'湖南省','邵阳':'湖南省',
+  '益阳':'湖南省','永州':'湖南省','怀化':'湖南省','娄底':'湖南省',
+  '张家界':'湖南省','吉首':'湖南省','凤凰':'湖南省','广州':'广东省',
+  '深圳':'广东省','佛山':'广东省','东莞':'广东省','珠海':'广东省',
+  '中山':'广东省','惠州':'广东省','汕头':'广东省','湛江':'广东省',
+  '江门':'广东省','肇庆':'广东省','茂名':'广东省','揭阳':'广东省',
+  '梅州':'广东省','清远':'广东省','韶关':'广东省','河源':'广东省',
+  '阳江':'广东省','潮州':'广东省','云浮':'广东省','顺德':'广东省',
+  '开平':'广东省','台山':'广东省','南宁':'广西壮族自治区','桂林':'广西壮族自治区',
+  '柳州':'广西壮族自治区','北海':'广西壮族自治区','梧州':'广西壮族自治区','玉林':'广西壮族自治区',
+  '百色':'广西壮族自治区','河池':'广西壮族自治区','钦州':'广西壮族自治区','防城港':'广西壮族自治区',
+  '贺州':'广西壮族自治区','贵港':'广西壮族自治区','来宾':'广西壮族自治区','崇左':'广西壮族自治区',
+  '阳朔':'广西壮族自治区','凭祥':'广西壮族自治区','东兴':'广西壮族自治区','海口':'海南省',
+  '三亚':'海南省','儋州':'海南省','琼海':'海南省','万宁':'海南省',
+  '文昌':'海南省','五指山':'海南省','陵水':'海南省','成都':'四川省',
+  '绵阳':'四川省','德阳':'四川省','宜宾':'四川省','泸州':'四川省',
+  '乐山':'四川省','南充':'四川省','自贡':'四川省','攀枝花':'四川省',
+  '眉山':'四川省','广元':'四川省','遂宁':'四川省','内江':'四川省',
+  '达州':'四川省','巴中':'四川省','资阳':'四川省','阿坝':'四川省',
+  '甘孜':'四川省','凉山':'四川省','阿坝·九寨沟':'四川省','都江堰':'四川省',
+  '青城山':'四川省','阆中':'四川省','峨眉山':'四川省','江油':'四川省',
+  '广汉':'四川省','稻城':'四川省','康定':'四川省','理塘':'四川省',
+  '色达':'四川省','若尔盖':'四川省','贵阳':'贵州省','遵义':'贵州省',
+  '六盘水':'贵州省','安顺':'贵州省','毕节':'贵州省','铜仁':'贵州省',
+  '黔东南':'贵州省','黔南':'贵州省','黔西南':'贵州省','昆明':'云南省',
+  '大理':'云南省','曲靖':'云南省','玉溪':'云南省','保山':'云南省',
+  '昭通':'云南省','临沧':'云南省','红河':'云南省','文山':'云南省',
+  '楚雄':'云南省','德宏':'云南省','西双版纳':'云南省','香格里拉':'云南省',
+  '腾冲':'云南省','瑞丽':'云南省','建水':'云南省','元阳':'云南省',
+  '弥勒':'云南省','拉萨':'西藏自治区','日喀则':'西藏自治区','林芝':'西藏自治区',
+  '山南':'西藏自治区','昌都':'西藏自治区','日喀则·珠峰':'西藏自治区','西安':'陕西省',
+  '宝鸡':'陕西省','咸阳':'陕西省','渭南':'陕西省','榆林':'陕西省',
+  '汉中':'陕西省','安康':'陕西省','商洛':'陕西省','铜川':'陕西省',
+  '韩城':'陕西省','华阴':'陕西省','神木':'陕西省','兰州':'甘肃省',
+  '天水':'甘肃省','嘉峪关':'甘肃省','酒泉':'甘肃省','张掖':'甘肃省',
+  '武威':'甘肃省','平凉':'甘肃省','庆阳':'甘肃省','定西':'甘肃省',
+  '陇南':'甘肃省','临夏':'甘肃省','甘南':'甘肃省','夏河':'甘肃省',
+  '敦煌':'甘肃省','西宁':'青海省','海东':'青海省','格尔木':'青海省',
+  '德令哈':'青海省','茶卡':'青海省','祁连':'青海省','银川':'宁夏回族自治区',
+  '石嘴山':'宁夏回族自治区','吴忠':'宁夏回族自治区','固原':'宁夏回族自治区','中卫':'宁夏回族自治区',
+  '乌鲁木齐':'新疆维吾尔自治区','吐鲁番':'新疆维吾尔自治区','伊宁':'新疆维吾尔自治区','喀纳斯':'新疆维吾尔自治区',
+  '阿勒泰':'新疆维吾尔自治区','阿克苏':'新疆维吾尔自治区','库车':'新疆维吾尔自治区','和田':'新疆维吾尔自治区',
+  '石河子':'新疆维吾尔自治区','克拉玛依':'新疆维吾尔自治区','哈密':'新疆维吾尔自治区','库尔勒':'新疆维吾尔自治区',
+  '喀什':'新疆维吾尔自治区','丽江':'云南省','同仁':'青海省'
 };
 function provinceOf(c){
   if(!c||c.kind!=='city'||c.country!=='中国')return '';
@@ -3386,7 +3573,7 @@ function provinceShortOf(c){
   return short;
 }
 function cardHTML(c,locked,gold,lazy){
-  var meta=c.galaxy?['星系卡',c.country]:(c.kind==='planet'?['星球卡',c.country]:['城市卡'+(c.variant?' · '+c.variant.label:''),c.country]);
+  var typeLabel=c.variant?'限定卡':(c.galaxy?'星系卡':(c.kind==='planet'?'星球卡':'城市卡'));
   var pshort=locked?'':provinceShortOf(c);
   var stat2=c.variant?c.variant.label:(c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY'));
   var imgKey=c.baseKey||c.key;
@@ -3403,11 +3590,11 @@ function cardHTML(c,locked,gold,lazy){
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
       (wfx?'<span class="wx-veil"></span><span class="wx-tag">'+esc(wfx.label)+'</span>':'')+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
-      '<span class="pc-atag">'+(gold?'★ GOLD · ':'')+esc(meta[0])+' · '+esc(locked?'???':meta[1])+'</span>'+
+      '<span class="pc-atag">'+(gold?'★ GOLD · ':'')+esc(typeLabel)+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span></div>'+
       '<div class="pc-body">'+
         '<div class="pc-meta"><span>✦ '+esc(locked?'UNKNOWN':c.zh)+'</span><span>'+esc(locked?'???':c.en)+'</span></div>'+
-        (wnow?'<div class="wx-now"><span class="wn-time">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
+        (wnow?'<div class="wx-now"><span class="wn-time" data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
         '<p class="pc-desc">'+esc(locked?'尚未收录这张卡牌，去抽卡试试运气吧。':c.desc)+'</p>'+
         '<div class="pc-stats"><span>类别 <b>'+(c.kind==='planet'?'星球':'城市')+'</b></span>'+
         '<span>'+(c.kind==='planet'?'归属':'地区')+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
@@ -3782,7 +3969,7 @@ function playFlip(c,item,dup){
     resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
       ' · 进度 +'+gain+
-      (wnow?' · <span style="color:#bae6fd">◷ '+esc(wnow.hm||'--:--')+' · '+esc(wnow.text)+'</span>':'')+
+      (wnow?' · <span style="color:#bae6fd"><span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span> · '+esc(wnow.text)+'</span>':'')+
       (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
       (item._wx?' · <span style="color:#bfdbfe">✦ 限定「'+esc(item._wx)+'」+1</span>':'')+
       (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
@@ -4125,7 +4312,7 @@ function openModal(c){
   if(co||wnow||relThemes.length||isLucky(c)||sameName.length){
     extra='<div class="mkv">'+
       (co?'<div><span>地理坐标</span><b>'+Math.abs(co[0]).toFixed(2)+'°'+(co[0]>=0?'N':'S')+' · '+Math.abs(co[1]).toFixed(2)+'°'+(co[1]>=0?'E':'W')+'</b></div>':'')+
-      (wnow?'<div><span>当地时间 / 天气</span><b>◷ '+esc(wnow.hm||'--:--')+' · '+esc(wnow.text)+'</b></div>':'')+
+      (wnow?'<div><span>当地时间 / 天气</span><b><span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span> · '+esc(wnow.text)+'</b></div>':'')+
       (relThemes.length?'<div><span>所属主题</span><b>'+relThemes.map(function(t){ return t.icon+t.name+' '+themeProgress(t)+'/'+t.cards.length; }).join(' · ')+'</b></div>':'')+
       (isLucky(c)?'<div><span>今日幸运</span><b style="color:#fde68a">✦ 进度 ×2</b></div>':'')+
       (sameName.length?'<div><span>同名城市卡</span><b>'+sameName.map(function(x){ return esc(x.country)+' '+x.level; }).join(' · ')+'</b></div>':'')+
@@ -4142,7 +4329,7 @@ function openModal(c){
     '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(DEX_CARDS.length,3)+'</b></div></div>'+
     extra+
     '<div class="synthbox"><span>重复卡 <b>'+d+'</b> 张 · 闪星 <b>★'+s+'</b>'+(wfx?' · 限定「'+esc(wfx.label)+'」':'')+
-    (wnow?' · ◷ '+esc(wnow.hm||'--:--'):'')+'</span>'+
+    (wnow?' · <span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>':'')+'</span>'+
     (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
         :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+
     '<button class="abtn" id="globeBtn" type="button">◈ 飞到这里</button>'+
