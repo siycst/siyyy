@@ -695,6 +695,103 @@ body.modal-open{overflow:hidden}
   .packwrap,.stage-halo,.stage-orbit i,.stage-shadow,.card-turn,.card-rays,.card-pool i,.card-aura,.card-twinkles i{animation:none!important}
 }
 
+
+/* ===== v11 借鉴合集：概率/货架/宝箱/成就/雷达/存档/光栅 ===== */
+.abtn.danger{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.1);color:#fecaca}
+.abtn.danger:hover{border-color:#f87171;background:rgba(248,113,113,.2)}
+.hero-tools{flex-wrap:wrap}
+/* 货架 */
+.market-title{margin-top:26px}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;padding:0 2px 22px}
+.mk-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,15,32,.85));overflow:hidden}
+.mk-card.gold{border-color:rgba(253,224,71,.45)}.mk-card.continent{border-color:rgba(74,222,128,.42)}.mk-card.country{border-color:rgba(192,132,252,.45)}
+.mk-canvas{width:92px;height:auto;aspect-ratio:104/150;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.mk-name{font-family:var(--mono);font-size:11px;color:#e0f2fe;letter-spacing:.04em}
+.mk-meta{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.mk-timer{font-family:var(--mono);font-size:10px;color:#93c5fd}
+.mk-btn{margin-top:2px;cursor:pointer;padding:7px 16px;border-radius:999px;border:1px solid rgba(103,232,249,.4);background:rgba(103,232,249,.12);color:#e0f2fe;font-family:var(--mono);font-size:11px;transition:.2s}
+.mk-btn:hover:not(:disabled){background:rgba(103,232,249,.24);border-color:var(--cyan)}
+.mk-btn:disabled{opacity:.55;cursor:default}
+.mk-card.gold .mk-btn{border-color:rgba(253,224,71,.5);background:rgba(251,191,36,.14);color:#fde68a}
+.mk-card.continent .mk-btn{border-color:rgba(74,222,128,.45);background:rgba(34,197,94,.12);color:#bbf7d0}
+.mk-card.country .mk-btn{border-color:rgba(192,132,252,.5);background:rgba(168,85,247,.14);color:#e9d5ff}
+/* 待开卡包里的迷你 3D 风小卡包 */
+.pcard-back.has-mini{background:transparent;border-color:transparent;box-shadow:none}
+.pcard-back.has-mini::before,.pcard-back.has-mini::after{display:none}
+.pcard-back.has-mini .pb-emblem{display:none}
+.pcard-back .mini-pack{position:absolute;left:6%;top:2%;width:88%;height:auto;aspect-ratio:104/150;z-index:1;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.pcard-back.has-mini .pb-tag,.pcard-back.has-mini .pb-packno,.pcard-back.has-mini .pb-count,.pcard-back.has-mini .pb-active{z-index:2}
+/* 3D 宝箱 */
+.chest-layer{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(3,6,16,.78);backdrop-filter:blur(6px)}
+.chest-layer[hidden]{display:none}
+.chest-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 34px 24px;border-radius:26px;border:1px solid rgba(253,224,71,.35);background:radial-gradient(120% 90% at 50% 10%,rgba(251,191,36,.16),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.96),rgba(6,9,22,.98));box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.chest-halo{position:absolute;left:50%;top:38%;width:320px;height:320px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.28),transparent 62%);pointer-events:none;animation:haloBreath 3.2s ease-in-out infinite}
+.chest3d{position:relative;width:180px;height:150px;perspective:700px;cursor:pointer}
+.chest-base,.chest-lid{position:absolute;left:0;width:180px;transform-style:preserve-3d}
+.chest-base{top:52px;height:92px;border-radius:8px 8px 14px 14px;background:linear-gradient(180deg,#b47a2a,#7a4a14 55%,#4c2c0a);border:2px solid #f5cf6b;box-shadow:inset 0 6px 12px rgba(255,255,255,.25),inset 0 -10px 16px rgba(0,0,0,.45),0 16px 26px rgba(0,0,0,.55)}
+.chest-base .band,.chest-lid .band{position:absolute;left:50%;top:0;bottom:0;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,#8a5a16,#fde68a 45%,#a86f1d);border-left:1px solid rgba(0,0,0,.25);border-right:1px solid rgba(0,0,0,.25)}
+.chest-base .lock{position:absolute;left:50%;top:28px;width:30px;height:34px;transform:translateX(-50%);border-radius:7px;background:linear-gradient(180deg,#fff3c4,#f5c542 55%,#b07a16);border:1px solid #6b4a10;box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:2}
+.chest-base .lock::after{content:"";position:absolute;left:50%;top:12px;width:7px;height:10px;transform:translateX(-50%);border-radius:4px;background:#4a2e08}
+.chest-lid{top:2px;height:58px;border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,#e0a748,#a86a1c 60%,#7a4a14);border:2px solid #f5cf6b;transform-origin:50% 100%;transform:rotateX(0deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1);box-shadow:inset 0 6px 12px rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.35);z-index:3}
+.chest-glow{position:absolute;left:50%;top:56px;width:170px;height:60px;transform:translateX(-50%) scale(.6);border-radius:50%;background:radial-gradient(ellipse,rgba(255,244,190,.95),rgba(253,224,71,.4) 45%,transparent 72%);opacity:0;pointer-events:none;transition:opacity .3s}
+.chest3d.open .chest-lid{transform:translateY(-22px) rotateX(-112deg)}
+.chest3d.open .chest-glow{opacity:1;transform:translateX(-50%) scale(1.25);transition:opacity .35s .15s,transform .5s .15s}
+.chest3d.shake{animation:chestShake .42s ease-in-out}
+@keyframes chestShake{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-4px) rotate(-2deg)}45%{transform:translateY(2px) rotate(2deg)}70%{transform:translateY(-3px) rotate(-1deg)}}
+.chest-title{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.08em;color:#fde68a;margin-top:6px}
+.chest-sub{font-family:var(--mono);font-size:10.5px;color:#93c5fd;text-align:center;line-height:1.6}
+.chest-close{margin-top:4px}
+/* 等级提升全屏字 + 经验气泡 */
+.lv-splash{position:fixed;left:50%;top:34%;z-index:68;transform:translate(-50%,-50%);pointer-events:none;font-family:var(--mono);font-weight:900;font-size:min(15vw,110px);letter-spacing:.04em;color:#fff;text-shadow:0 0 22px rgba(253,224,71,.95),0 0 60px rgba(251,191,36,.7),0 8px 26px rgba(0,0,0,.6);opacity:0}
+.lv-splash.go{animation:lvSplash 1.5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lvSplash{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-6deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(0)}65%{opacity:1;transform:translate(-50%,-52%) scale(1)}100%{opacity:0;transform:translate(-50%,-72%) scale(.94)}}
+.xp-bubble{position:fixed;z-index:69;pointer-events:none;font-family:var(--mono);font-weight:700;font-size:13px;color:#fde68a;text-shadow:0 0 10px rgba(251,191,36,.9),0 2px 6px rgba(0,0,0,.7);animation:xpFly .82s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes xpFly{0%{opacity:0;transform:translate(0,0) scale(.7)}15%{opacity:1;transform:translate(0,-10px) scale(1.12)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.55)}}
+/* 成就横幅 */
+.ach-banner{position:fixed;z-index:74;left:50%;top:66px;transform:translate(-50%,-140%);display:flex;align-items:center;gap:12px;padding:11px 20px 11px 14px;border-radius:999px;border:1px solid rgba(253,224,71,.6);background:linear-gradient(90deg,rgba(48,34,8,.96),rgba(18,16,36,.96));box-shadow:0 14px 40px -10px rgba(251,191,36,.55),0 0 0 1px rgba(255,255,255,.06) inset;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .35s;opacity:0;max-width:92vw;pointer-events:none}
+.ach-banner.show{transform:translate(-50%,0);opacity:1}
+.ach-banner .ai{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(253,224,71,.4),rgba(251,146,60,.18));border:1px solid rgba(253,224,71,.7);font-size:17px}
+.ach-banner b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:#fde68a}
+.ach-banner span{display:block;font-family:var(--mono);font-size:10px;color:#cbd5e1;margin-top:2px}
+/* 卡牌档案雷达 */
+.radar-box{margin-top:16px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.radar-box h4{margin:0 0 6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:#93c5fd;font-weight:500}
+.radar-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.radar-wrap svg{flex:none}
+.radar-list{flex:1;min-width:150px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.radar-list div{display:flex;justify-content:space-between;gap:8px;padding-bottom:3px;border-bottom:1px dashed rgba(255,255,255,.08)}
+.radar-list b{color:#e0f2fe;font-weight:600}
+.radar-note{margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.6}
+/* 概率与保底弹窗 */
+.odds-box{width:min(520px,92vw);padding:24px 26px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,24,48,.98),rgba(8,12,26,.98))}
+.odds-box h3{margin:8px 0 4px;font-size:20px}
+.odds-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin:0 0 12px}
+.odds-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-family:var(--mono);font-size:11.5px}
+.odds-row .or-lv{width:34px;font-weight:700}
+.odds-row .or-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.odds-row .or-bar i{display:block;height:100%;border-radius:99px}
+.odds-row b{width:58px;text-align:right;color:#e0f2fe}
+.odds-row small{width:84px;text-align:right;color:var(--muted);font-size:10px}
+.odds-pity{margin-top:14px;padding:11px 14px;border-radius:12px;border:1px solid rgba(253,224,71,.3);background:rgba(251,191,36,.07);font-family:var(--mono);font-size:10.5px;color:#fde68a;line-height:1.7}
+.odds-pity .pbar{display:block;width:100%;height:6px;margin:7px 0 3px}
+.odds-pity .pbar i{background:linear-gradient(90deg,#f59e0b,#fde047,#fb923c)}
+.odds-box .mclose{position:absolute;right:12px;top:12px}
+/* 光栅视差 */
+.lent-glare{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 46%,rgba(125,211,252,.3) 52%,rgba(244,114,182,.28) 58%,transparent 72%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%)}
+.pcard.holo:hover .lent-glare{opacity:1}
+.pcard.holo .pc-art{position:relative}
+.flip.tier-3 .card-sheen,.flip.tier-4 .card-sheen,.flip.foil .card-sheen{background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.3) 44%,rgba(125,211,252,.28) 50%,rgba(244,114,182,.24) 56%,rgba(253,224,71,.3) 62%,transparent 74%);background-size:240% 240%;background-position:var(--mx,20%) var(--my,30%)}
+.flip.tier-4 .card-twinkles::after,.flip.foil .card-twinkles::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px);mix-blend-mode:screen;opacity:.65}
+/* 存档区 */
+.acode#saveBox{min-height:88px}
+@media(max-width:620px){
+  .market-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .mk-canvas{width:78px}
+  .ach-banner{top:56px;padding:9px 14px 9px 10px}
+  .radar-list{grid-template-columns:1fr}
+  .chest3d{transform:scale(.9)}
+}
+
 </style>
 <link rel="stylesheet" href="../../assets/nav.css">
 </head>
@@ -738,6 +835,8 @@ body.modal-open{overflow:hidden}
         </div>
       </div>
       <div class="hero-tools">
+        <button class="abtn" id="oddsBtn" type="button">◈ 概率与保底</button>
+        <button class="abtn" id="chestBtn" type="button" hidden>🎁 宝箱 ×0</button>
         <button class="abtn" id="passportBtn" type="button">✦ 分享护照</button>
         <button class="abtn" id="showcaseBtn" type="button">✦ 城市巡礼</button>
         <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
@@ -812,6 +911,12 @@ body.modal-open{overflow:hidden}
       <span id="pendingSub">每 10 张为一包 · 点卡包切换 · 右滑撕开</span>
     </div>
     <div class="pending-grid" id="pendingGrid"></div>
+
+    <div class="section-title market-title">
+      <h2>卡池货架</h2>
+      <span id="marketSub">按类型免费领取 · 领取后定时补货</span>
+    </div>
+    <div class="market-grid" id="marketGrid"></div>
   </section>
 
   <section class="view" id="view-dex" role="tabpanel">
@@ -851,7 +956,7 @@ body.modal-open{overflow:hidden}
       <div class="acards">
         <div class="acard wide">
           <h3><i>01 /</i> 卡片等级与进度点</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获赠 <b>5 张随机卡</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低）；每升到第 10 的整数级，改赠 <b>5 张随机卡</b>，不含普通白卡且至少 1 张金卡。</p>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获得 <b>1 个等级宝箱</b>，点顶部「🎁 宝箱」开启必得 <b>5 张随机卡</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低）；逢 10 级的宝箱不含普通白卡且至少 1 张金卡。普通卡池带保底：连续 40 张未出 HR 必出 HR，连续 80 张未出 HR 必出 UR，出 HR / UR 后重新计数；点「◈ 概率与保底」可随时查看实时概率与保底进度。</p>
           <div class="aranks">
             <span class="arank r-C"><b>C</b><span>普通 · +0</span></span>
             <span class="arank r-U"><b>U</b><span>非凡 · +0</span></span>
@@ -874,6 +979,9 @@ body.modal-open{overflow:hidden}
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报，均可保存图片分享。</li>
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与 5 分钟卡包领取互不影响。</li>
+            <li><b>卡池货架</b>：抽卡页底部「卡池货架」按类型免费领取卡包：普通卡包 10 张（30 分钟补货）、洲际绿卡包 5 张（1 小时）、国家紫卡包 3 张（2 小时）、金卡包 1 张（6 小时），领取后按时补货。</li>
+            <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级、宝箱与称号达成时会弹出成就横幅。</li>
+            <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、心愿、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
@@ -916,6 +1024,18 @@ body.modal-open{overflow:hidden}
             <span id="backupMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)"></span>
           </div>
           <textarea class="acode" id="backupCode" placeholder="点击「导出进度码」生成备份；或粘贴进度码后点「导入进度码」合并收录记录" spellcheck="false"></textarea>
+          <h3 style="margin-top:20px"><i>06 /</i> 完整存档导出 / 导入</h3>
+          <p>把整份进度（卡牌、待开卡包、等级、重复卡、心愿、签到、货架、成就与设置）打包成一份 JSON，可复制或下载；换设备粘贴或选择文件即可完整恢复。</p>
+          <div class="abackup">
+            <button class="abtn" id="saveCopyBtn" type="button">导出并复制</button>
+            <button class="abtn" id="saveDownBtn" type="button">下载存档</button>
+            <button class="abtn" id="saveImportBtn" type="button">导入此存档</button>
+            <button class="abtn" id="saveFileBtn" type="button">选择文件</button>
+            <button class="abtn danger" id="saveClearBtn" type="button">清空数据</button>
+            <input type="file" id="saveFile" accept=".json,application/json" hidden>
+            <span id="saveMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)"></span>
+          </div>
+          <textarea class="acode" id="saveBox" placeholder="点击「导出并复制」生成完整存档；或粘贴存档 JSON 后点击「导入此存档」；清空数据需要再点一次确认" spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -938,6 +1058,21 @@ body.modal-open{overflow:hidden}
   <div class="modal-inner" id="modalInner"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ach-banner" id="achBanner" role="status" aria-live="polite"></div>
+<div class="lv-splash" id="lvSplash" aria-hidden="true"></div>
+<div class="chest-layer" id="chestLayer" hidden>
+  <div class="chest-panel" role="dialog" aria-modal="true" aria-label="等级宝箱">
+    <div class="chest-halo" id="chestHalo" aria-hidden="true"></div>
+    <div class="chest3d" id="chest3d" role="button" tabindex="0" aria-label="点击开启宝箱">
+      <div class="chest-base"><i class="band"></i><i class="lock"></i></div>
+      <div class="chest-lid"><i class="band"></i></div>
+      <div class="chest-glow" id="chestGlow"></div>
+    </div>
+    <div class="chest-title" id="chestTitle">等级宝箱</div>
+    <div class="chest-sub" id="chestSub">点击宝箱开启 · 内含 5 张随机卡</div>
+    <button class="abtn chest-close" id="chestClose" type="button">稍后再开</button>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -2925,20 +3060,76 @@ function noiseBurst(c,dur,vol,delay){
     src.connect(g); g.connect(c.destination); src.start(t);
   }catch(e){}
 }
+function auBell(c,f,d,vol,delay){
+  try{
+    var t=c.currentTime+(delay||0);
+    [1,2.01,3.02].forEach(function(m,k){
+      if(m>3.1)return;
+      var o=c.createOscillator(),g=c.createGain();
+      o.type=k===0?'sine':'triangle'; o.frequency.setValueAtTime(f*m,t);
+      var v=(vol||.06)/(k+1.6);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+d*(1-k*.18));
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.05);
+    });
+  }catch(e){}
+}
+function auPad(c,f,d,vol,delay){
+  try{
+    var t=c.currentTime+(delay||0), g=c.createGain();
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(vol||.05,t+Math.min(.12,d*.3));
+    g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    [-4,0,5].forEach(function(cents,k){
+      var o=c.createOscillator(); o.type=k===1?'sawtooth':'triangle';
+      o.frequency.setValueAtTime(f*Math.pow(2,cents/1200),t);
+      var og=c.createGain(); og.gain.value=k===1?.35:.5;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t+d+.05);
+    });
+    var lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(Math.min(2400,f*6),t);
+    g.connect(lp); lp.connect(c.destination);
+  }catch(e){}
+}
+function auHiss(c,d,vol,delay,hp){
+  try{
+    var t=c.currentTime+(delay||0), len=Math.max(1,Math.floor(c.sampleRate*d));
+    var buf=c.createBuffer(1,len,c.sampleRate), ch=buf.getChannelData(0);
+    for(var i=0;i<len;i++){ var e=1-i/len; ch[i]=(Math.random()*2-1)*e*e; }
+    var src=c.createBufferSource(); src.buffer=buf;
+    var f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp||800;
+    var g=c.createGain(); g.gain.setValueAtTime(vol||.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t);
+  }catch(e){}
+}
+function auThump(c,f0,f1,d,vol,delay){
+  try{
+    var t=c.currentTime+(delay||0), o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.06,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.04);
+  }catch(e){}
+}
 function sfx(kind){
   if(!sfxOn)return;
   var c=audioCtx(); if(!c)return;
-  if(kind==='charge') beep(c,420,.08,'sine',.05,0,640);
-  else if(kind==='draw'){ beep(c,392,.12,'triangle',.09,0,784); noiseBurst(c,.18,.045,.02); }
-  else if(kind==='rare'){ [523,659,784,1047].forEach(function(f,i){ beep(c,f,.22,'triangle',.1,i*.075); }); }
-  else if(kind==='ur'){ [392,523,659,784,1047,1319].forEach(function(f,i){ beep(c,f,.34,'triangle',.11,i*.07); }); noiseBurst(c,.5,.06,.1); }
-  else if(kind==='level'){ [659,880,1319].forEach(function(f,i){ beep(c,f,.3,'sine',.11,i*.09); }); }
-  else if(kind==='click') beep(c,680,.05,'sine',.045);
-  else if(kind==='star') beep(c,880,.18,'sine',.08,0,1760);
-  else if(kind==='tear'){ noiseBurst(c,.22,.09,.01); beep(c,260,.14,'triangle',.05,0,620); }
-  else if(kind==='boom'){ beep(c,120,.5,'sawtooth',.13,0,36); noiseBurst(c,.6,.15,0); }
-  else if(kind==='flip'){ noiseBurst(c,.12,.032,0); beep(c,540,.09,'sine',.045,0,820); }
-  else if(kind==='swell'){ beep(c,180,.6,'sine',.07,0,360); noiseBurst(c,.5,.035,.05); }
+  try{
+    if(kind==='charge'){ auPad(c,220,.28,.035,0); auBell(c,620,.12,.045,0); }
+    else if(kind==='draw'){ auBell(c,523.25,.3,.075,0); auBell(c,783.99,.25,.04,.055); auPad(c,261.63,.36,.05,0); auThump(c,180,90,.12,.06,0); }
+    else if(kind==='rare'){ [523.25,659.25,783.99,1046.5].forEach(function(f,i){ auBell(c,f,.34,.085,i*.07); }); auPad(c,261.63,.6,.06,.05); auHiss(c,.3,.03,.02,1800); }
+    else if(kind==='ur'){ [392,523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){ auBell(c,f,.5,.09,i*.065); }); auPad(c,196,.95,.075,0); auPad(c,293.66,.95,.05,.02); auHiss(c,.65,.05,.05,1200); auThump(c,160,48,.5,.14,0); }
+    else if(kind==='level'){ [659.25,880,1318.5].forEach(function(f,i){ auBell(c,f,.42,.085,i*.085); }); auPad(c,329.63,.7,.065,0); auHiss(c,.35,.03,.02,2000); }
+    else if(kind==='ach'){ [783.99,987.77,1318.5].forEach(function(f,i){ auBell(c,f,.4,.075,i*.075); }); auPad(c,392,.55,.045,0); }
+    else if(kind==='chest'){ auThump(c,150,60,.3,.13,0); auHiss(c,.34,.07,0,900); [523.25,659.25,783.99,1046.5].forEach(function(f,i){ auBell(c,f,.45,.08,.18+i*.07); }); auPad(c,261.63,.9,.06,.2); }
+    else if(kind==='click'){ auThump(c,620,440,.06,.05,0); auHiss(c,.04,.018,0,2600); }
+    else if(kind==='star'){ auBell(c,880,.22,.07,0); auBell(c,1318.5,.3,.05,.05); auHiss(c,.22,.03,.02,3200); }
+    else if(kind==='tear'){ auHiss(c,.3,.09,0,1400); auHiss(c,.18,.05,.09,2600); auThump(c,240,90,.18,.08,0); }
+    else if(kind==='boom'){ auThump(c,140,36,.55,.15,0); auHiss(c,.6,.12,0,600); auPad(c,55,.5,.06,0); }
+    else if(kind==='flip'){ auHiss(c,.09,.035,0,2200); auThump(c,420,300,.07,.05,0); auBell(c,740,.12,.035,.01); }
+    else if(kind==='swell'){ auPad(c,150,.8,.08,0); auPad(c,225,.7,.045,.08); auHiss(c,.55,.035,.05,1000); }
+    else if(kind==='nav'){ auThump(c,500,360,.05,.035,0); }
+    else { auThump(c,520,400,.06,.04,0); }
+  }catch(e){}
 }
 function vib(p){ if(!sfxOn||!navigator.vibrate)return; try{ navigator.vibrate(p); }catch(e){} }
 function syncSfxBtn(){ var b=document.getElementById('sfxBtn'); if(b)b.textContent=sfxOn?'♪ 音效 开':'♪ 音效 关'; }
@@ -3877,7 +4068,7 @@ function cardHTML(c,locked,gold,lazy){
       (wfx?'<span class="wx-veil"></span><span class="wx-tag">'+esc(wfx.label)+'</span>':'')+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
       '<span class="pc-atag">'+(gold?'★ GOLD · ':'')+esc(typeLabel)+'</span>'+
-      '<span class="pc-ano">No.'+pad(c.no,3)+'</span></div>'+
+      '<span class="pc-ano">No.'+pad(c.no,3)+'</span><i class="lent-glare" aria-hidden="true"></i></div>'+
       '<div class="pc-body">'+
         '<div class="pc-meta"><span>✦ '+esc(locked?'UNKNOWN':c.zh)+'</span><span>'+esc(locked?'???':c.en)+'</span></div>'+
         (wnow?'<div class="wx-now"><span class="wn-time" data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
@@ -3939,7 +4130,7 @@ function updateProgress(){
 
 /* 玩法状态：新用户赠 100 张（老用户一次性补发）、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
 var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=300000, PACK_SIZE=10;
-var st={gifted:false,gift100:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0};
+var st={gifted:false,gift100:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0};
 var claimWasReady=true;
 function isSpecialItem(p){
   if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
@@ -3967,12 +4158,18 @@ function loadState(){
       st.xp=Number(raw.xp)||0;
       st.level=Math.max(1,Number(raw.level)||1);
       st.goldClaimed=Number(raw.goldClaimed)||0;
+      st.pity=Math.max(0,Number(raw.pity)||0);
+      st.chests=Math.max(0,Number(raw.chests)||0);
     }
   }catch(e){}
 }
 function saveState(){ try{ localStorage.setItem(STATE_STORE,JSON.stringify(st)); }catch(e){} }
 var WEIGHTS=[['C',47.5],['U',24],['R',19],['RR',5],['SR',3],['HR',1],['UR',0.5]];
+var PITY_HR=40, PITY_UR=80;
 function pickLevel(){
+  var pit=st.pity||0;
+  if(pit>=PITY_UR-1) return 'UR';
+  if(pit>=PITY_HR-1) return 'HR';
   var total=0;WEIGHTS.forEach(function(w){total+=w[1];});
   var x=Math.random()*total;
   for(var i=0;i<WEIGHTS.length;i++){x-=WEIGHTS[i][1];if(x<=0)return WEIGHTS[i][0];}
@@ -3984,6 +4181,8 @@ function drawOneCard(minLevel){
     var idx=LEVELS.indexOf(minLevel);
     if(LEVELS.indexOf(lv)<idx)lv=minLevel;
   }
+  var hi=LEVELS.indexOf(lv)>=5;
+  if(hi)st.pity=0; else st.pity=Math.min(PITY_UR-1,(st.pity||0)+1);
   var pool=BY_LEVEL[lv];
   return pool[Math.floor(Math.random()*pool.length)];
 }
@@ -4033,19 +4232,11 @@ function makeClaimPack(n,opts){
 })();
 /* 升级礼包：每升 1 级随机 5 张；升到第 10 的整数级改为 5 张无白卡且至少 1 张金卡 */
 function grantLevelRewards(){
-  var gifts=[], up=0, gold=0;
-  while(st.xp>=10){
-    st.xp-=10; st.level++; up++;
-    var ten=(st.level%10===0);
-    var pack=makeClaimPack(5, ten?{noWhite:true,guaranteeGold:true,bonus:true}:{bonus:true});
-    pack.forEach(function(p){ if(p.gold)gold++; gifts.push(p); });
-  }
-  if(gifts.length){
-    st.goldClaimed+=gold;
-    st.pending=st.pending.concat(gifts);
+  var up=0;
+  while(st.xp>=10){ st.xp-=10; st.level++; up++; st.chests=(st.chests||0)+1; }
+  if(up){
     saveState();
-    if(typeof sfx==='function')sfx('level');
-    toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获赠 '+gifts.length+' 张随机卡'+(gold?'（含 '+gold+' 张金卡）':''));
+    if(typeof onLevelUp==='function')onLevelUp(up);
   }
 }
 /* 定向待开卡：洲际绿卡 / 国家紫卡，随机掉落、爆率低且随等级升高而衰减 */
@@ -4530,6 +4721,7 @@ function resolvePendingItem(item){
   if(vc) gain+=1;
   if(isLucky(c)) gain*=2;
   item._lucky=isLucky(c); item._wx=vc?v.label:'';
+  if(typeof flyXpBubble==='function')flyXpBubble(gain,c);
   st.xp+=gain;
   saveState();
   grantLevelRewards();
@@ -4554,6 +4746,7 @@ function completeTear(auto){
   var mx=r.left+r.width/2, my=r.top+r.height*.16;
   var big=Math.max(window.innerWidth,window.innerHeight);
   sfx('tear'); vib([12,22]);
+  if(typeof mouthLightBurst==='function')mouthLightBurst(p);
   flashGo('#93c5fd');
   fxRipples(mx,my,['#93c5fd','#c4b5fd','#e0f2fe'],3,big*.46,1.4,.2);
   fxEmit(mx,my,36,{colors:['#e0f2fe','#93c5fd','#c4b5fd','#ffffff'],spread:2.4,speed:[120,460],life:[.8,1.6],size:[1.2,3.6],gravity:-30,drag:2.2,jitter:r.width*.6});
@@ -4891,6 +5084,7 @@ function selectPack(start){
   var p=currentPack();
   resultLine.innerHTML=p?('已选 <b>'+esc(pendingPackName(p.it))+(p.packTotal>1?' 第'+p.packNo+'包':'')+'</b> · '+p.count+' 张 · 向右拖动或点击卡包撕开'):'点击卡包撕开';
   sfx('click'); vib(10);
+  if(typeof pack3dSwapStart==='function')pack3dSwapStart();
   renderPending(); updateStateUI();
   try{ stage.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
 }
@@ -5440,6 +5634,7 @@ function renderPending(){
       '<div class="pb-emblem">'+emblem+'</div>'+
       '<span class="pb-tag">'+label+'</span></div>';
   }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-family:var(--mono);font-size:11px">暂无待开卡片 · 每 5 分钟可领取一组卡包，领取后即可开卡</div>';
+  if(typeof mountMiniPacks==='function')mountMiniPacks(grid);
   Array.prototype.forEach.call(grid.children,function(el){
     var pi=el.getAttribute('data-pi');
     if(pi==null)return;
@@ -5474,6 +5669,9 @@ function updateStateUI(){
     ?('每 10 张为一包 · 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'暂无待开卡片 · 每 5 分钟可领取一组卡包';
   syncStageButtons();
+  if(typeof checkAchievements==='function')checkAchievements();
+  if(typeof marketTick==='function')marketTick();
+  if(typeof syncChestBtn==='function')syncChestBtn();
 }
 document.getElementById('claimTen').onclick=function(){
   if(!claimReady()){ toast('下一组卡包还需等待 '+fmtCd(nextClaimIn())); return; }
@@ -5653,6 +5851,7 @@ function openModal(c){
     '</div>';
   modal.classList.add('show');
   document.body.classList.add('modal-open');
+  if(typeof attachRadar==='function')attachRadar(c);
   /* 弹窗内容插入后再套用真实图，保证与图鉴列表使用同一张图片 */
   requestRealImage(c);
   document.getElementById('mclose').onclick=closeModal;
@@ -5869,6 +6068,440 @@ function renderRarBar(){
     if(sfxOn)sfx('draw');
   };
 })();
+
+/* ============================================================
+ * v11：借鉴 100bcards 的 12 项系统（存档 / 保底概率 / 升级演出 / 宝箱 / 换包 /
+ * 迷你卡包 / 撕口光尘 / 光栅视差 / 雷达档案 / 卡池货架 / 成就 / 分层音效）
+ * ============================================================ */
+/* ---------- 1. 完整存档导出 / 导入 / 清空 ---------- */
+var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_wish_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1','siyyy_chest_open_v1'];
+function buildSavePayload(){
+  var data={};
+  SAVE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null)data[k]=v; }catch(e){} });
+  return {app:'siyyy-cards',kind:'save',v:1,exported:new Date().toISOString(),data:data};
+}
+function saveMsg(t,err){ var m=document.getElementById('saveMsg'); if(m){ m.textContent=t; m.style.color=err?'#fca5a5':'var(--cyan)'; } }
+function exportSaveText(){
+  var txt=JSON.stringify(buildSavePayload());
+  var box=document.getElementById('saveBox'); if(box){ box.value=txt; box.scrollTop=0; }
+  return txt;
+}
+function copySave(){
+  var txt=exportSaveText(), box=document.getElementById('saveBox');
+  function fallback(){ try{ box.focus(); box.select(); var ok=document.execCommand('copy'); saveMsg(ok?'已复制完整存档 · 可粘贴到另一台设备导入':'已生成存档，请手动全选复制',!ok); }catch(e){ saveMsg('已生成存档，请手动全选复制',true); } }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ saveMsg('已复制完整存档 · 可粘贴到另一台设备导入'); },fallback); }
+  else fallback();
+  sfx('click');
+}
+function downloadSaveFile(){
+  var txt=JSON.stringify(buildSavePayload(),null,2);
+  var d=new Date(), p2=function(n){return pad(n,2);};
+  var name='siyyy-cards-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json';
+  try{
+    var blob=new Blob([txt],{type:'application/json'});
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    saveMsg('已下载 '+name); sfx('click');
+  }catch(e){ saveMsg('下载失败，请改用「导出并复制」',true); }
+}
+function applySaveText(txt){
+  if(!txt||!txt.trim()){ saveMsg('请先粘贴存档内容',true); return; }
+  var payload;
+  try{ payload=JSON.parse(txt); }catch(e){ saveMsg('存档格式无效（不是合法 JSON）',true); return; }
+  if(!payload||payload.app!=='siyyy-cards'||!payload.data||typeof payload.data!=='object'){ saveMsg('存档格式不匹配，请确认是本站导出的存档',true); return; }
+  var n=0;
+  SAVE_KEYS.forEach(function(k){
+    if(typeof payload.data[k]==='string'){ try{ localStorage.setItem(k,payload.data[k]); n++; }catch(e){} }
+  });
+  saveMsg('已写入 '+n+' 项数据，正在刷新…');
+  setTimeout(function(){ location.reload(); },520);
+}
+function bindSaveUI(){
+  var c=document.getElementById('saveCopyBtn'); if(c)c.onclick=copySave;
+  var d=document.getElementById('saveDownBtn'); if(d)d.onclick=downloadSaveFile;
+  var im=document.getElementById('saveImportBtn'); if(im)im.onclick=function(){ applySaveText((document.getElementById('saveBox')||{}).value||''); };
+  var fb=document.getElementById('saveFileBtn'), fi=document.getElementById('saveFile');
+  if(fb&&fi){
+    fb.onclick=function(){ fi.value=''; fi.click(); };
+    fi.onchange=function(){ var f=fi.files&&fi.files[0]; if(!f)return; var rd=new FileReader(); rd.onload=function(){ var box=document.getElementById('saveBox'); if(box)box.value=String(rd.result||''); applySaveText(String(rd.result||'')); }; rd.readAsText(f); };
+  }
+  var cl=document.getElementById('saveClearBtn');
+  if(cl){
+    cl.onclick=function(){
+      if(cl.getAttribute('data-ok')!=='1'){ cl.setAttribute('data-ok','1'); cl.textContent='再点一次确认清空'; saveMsg('将清空本机全部收集进度，再点一次确认',true); clearTimeout(cl._t); cl._t=setTimeout(function(){ cl.removeAttribute('data-ok'); cl.textContent='清空数据'; },4200); return; }
+      try{ SAVE_KEYS.forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+      saveMsg('已清空，正在刷新…'); setTimeout(function(){ location.reload(); },420);
+    };
+  }
+}
+
+/* ---------- 2. 抽卡概率公示 + 保底计数 ---------- */
+function openInfoDialog(html){
+  modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+html;
+  modal.classList.add('show'); document.body.classList.add('modal-open');
+  var b=document.getElementById('mclose'); if(b)b.onclick=closeModal;
+}
+function openOdds(){
+  var total=0; WEIGHTS.forEach(function(w){ total+=w[1]; });
+  var rows=WEIGHTS.map(function(w){
+    var lv=w[0], pct=w[1]/total*100, col=RAR_COLORS[lv]||'#67e8f9';
+    var note=lv==='UR'?'星球 / 星系':(lv==='HR'?'城市上限':'城市');
+    return '<div class="odds-row"><span class="or-lv" style="color:'+col+'">'+lv+'</span><span class="or-bar"><i style="width:'+Math.min(100,pct*1.8).toFixed(1)+'%;background:'+col+'"></i></span><b>'+pct.toFixed(1)+'%</b><small>'+note+'</small></div>';
+  }).join('');
+  var pit=st.pity||0, toHR=Math.max(0,PITY_HR-pit), toUR=Math.max(0,PITY_UR-pit);
+  var html='<div class="odds-box"><div class="kicker">DROP RATES · 概率与保底</div><h3>抽卡概率公示</h3>'+
+    '<p class="odds-sub">普通卡池每张卡按下列权重抽取；每包最后一张至少为 RR；洲际绿卡、国家紫卡与金卡为独立投放。</p>'+
+    rows+
+    '<div class="odds-pity"><div>✦ 保底进度：已连续 <b>'+pit+'</b> 张未出 HR 及以上</div>'+
+    '<span class="pbar"><i style="width:'+Math.min(100,pit/PITY_HR*100).toFixed(1)+'%"></i></span>'+
+    '<div>再抽 <b>'+toHR+'</b> 张必出 <b>HR+</b> · 再抽 <b>'+toUR+'</b> 张必出 <b>UR</b>（出 HR/UR 后重新计数）</div></div>'+
+    '<div class="odds-pity" style="border-color:rgba(103,232,249,.3);background:rgba(103,232,249,.06);color:#bae6fd"><div>当前等级 Lv.'+st.level+' · 每累计 10 点经验提升 1 级并获得 <b>1 个等级宝箱</b>（内含 5 张随机卡，逢 10 级至少 1 张金卡）</div></div></div>';
+  openInfoDialog(html); sfx('nav');
+}
+
+/* ---------- 3. 经验气泡 / 升级演出 / 等级宝箱 ---------- */
+function flyXpBubble(n,c){
+  if(fxReduced())return;
+  try{
+    var from=document.getElementById('flip'), to=document.getElementById('xpNum');
+    if(!from||!to)return;
+    var fr=from.getBoundingClientRect(), tr=to.getBoundingClientRect();
+    if(!fr.width||!tr.width)return;
+    var b=document.createElement('span'); b.className='xp-bubble'; b.textContent='+'+n+' EXP';
+    var sx=fr.left+fr.width/2, sy=fr.top+fr.height*.46;
+    b.style.left=(sx-24)+'px'; b.style.top=sy+'px';
+    b.style.setProperty('--dx',((tr.left+tr.width/2)-sx)+'px');
+    b.style.setProperty('--dy',((tr.top+tr.height/2)-sy)+'px');
+    document.body.appendChild(b);
+    setTimeout(function(){ if(b.parentNode)b.parentNode.removeChild(b); },900);
+  }catch(e){}
+}
+function onLevelUp(up){
+  sfx('level'); vib([12,26,16]);
+  var sp=document.getElementById('lvSplash');
+  if(sp){ sp.textContent='Lv.'+st.level+(up>1?'  +'+up:''); sp.classList.remove('go'); void sp.offsetWidth; sp.classList.add('go'); }
+  var bar=document.getElementById('xpBar');
+  if(bar&&typeof fxEmit==='function'){
+    var r=bar.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    if(r.width){
+      fxEmit(cx,cy,26,{colors:['#fde68a','#fbbf24','#ffffff','#a78bfa'],angle:-Math.PI/2,spread:Math.PI*1.4,speed:[100,380],life:[.6,1.3],size:[1.4,3.6],gravity:320,drag:1.6});
+      fxRing(cx,cy,'#fde047',Math.max(70,r.width*1.2),.9,0);
+    }
+  }
+  syncChestBtn();
+  toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获得 '+up+' 个等级宝箱，点「🎁 宝箱」开启');
+}
+var chestBusy=false;
+function syncChestBtn(){
+  var b=document.getElementById('chestBtn'); if(!b)return;
+  var n=st.chests||0;
+  b.hidden=!n; b.textContent='🎁 宝箱 ×'+n;
+}
+function chestOpenedCount(){ try{ return Number(localStorage.getItem('siyyy_chest_open_v1'))||0; }catch(e){ return 0; } }
+function openChestLayer(){
+  if(chestBusy)return;
+  var n=st.chests||0;
+  if(!n){ toast('暂无宝箱 · 升级即可获得'); return; }
+  var layer=document.getElementById('chestLayer'); if(!layer)return;
+  var box=document.getElementById('chest3d'); if(box)box.classList.remove('open','shake');
+  var t=document.getElementById('chestTitle'); if(t)t.textContent='等级宝箱 ×'+n;
+  var sub=document.getElementById('chestSub'); if(sub)sub.textContent='点击宝箱开启 · 内含 5 张随机卡'+(st.level>=10?'（逢 10 级必出金卡）':'');
+  layer.hidden=false; sfx('nav');
+}
+function closeChestLayer(){ var layer=document.getElementById('chestLayer'); if(layer)layer.hidden=true; }
+function doOpenChest(){
+  if(chestBusy||!(st.chests||0))return;
+  chestBusy=true;
+  var box=document.getElementById('chest3d'), sub=document.getElementById('chestSub');
+  if(box){ box.classList.remove('open'); void box.offsetWidth; box.classList.add('shake'); }
+  sfx('chest'); vib([16,30,24]);
+  setTimeout(function(){
+    if(box){ box.classList.remove('shake'); box.classList.add('open'); }
+    var halo=document.getElementById('chestHalo');
+    if(halo){
+      var r=halo.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height*.36;
+      if(r.width&&typeof fxEmit==='function'){
+        fxEmit(cx,cy,44,{colors:['#fff7cc','#fde047','#fbbf24','#ffffff','#a78bfa'],angle:-Math.PI/2,spread:Math.PI*1.5,speed:[140,560],life:[.7,1.6],size:[1.6,4.4],gravity:180,drag:1.4});
+        fxBubbles(cx,cy,10,{colors:['#fde68a','#fff7cc','#fbbf24'],spreadX:70,spreadY:26,size:[5,13],rise:[70,170],life:[1.1,2.1]});
+        fxRing(cx,cy,'#fde047',Math.max(120,r.width*.9),1.1,0);
+      }
+    }
+    var lvFor=Math.max(1,st.level-(st.chests-1));
+    var ten=(lvFor%10===0);
+    var pack=makeClaimPack(5, ten?{noWhite:true,guaranteeGold:true,bonus:true}:{bonus:true});
+    var gold=0; pack.forEach(function(p){ if(p.gold)gold++; });
+    st.chests=Math.max(0,(st.chests||0)-1);
+    st.goldClaimed+=gold;
+    st.pending=st.pending.concat(pack);
+    try{ localStorage.setItem('siyyy_chest_open_v1',String(chestOpenedCount()+1)); }catch(e){}
+    saveState(); updateStateUI(); renderPending();
+    if(sub)sub.textContent='✦ 开出 5 张随机卡'+(gold?'（含 '+gold+' 张金卡）':'')+' · 已加入待开区';
+    toast('🎁 宝箱开启 · 获得 5 张随机卡'+(gold?'（含 '+gold+' 张金卡）':''));
+  },520);
+  setTimeout(function(){
+    chestBusy=false;
+    closeChestLayer();
+    syncChestBtn();
+    if(st.chests>0) setTimeout(openChestLayer,140);
+  },2300);
+}
+
+/* ---------- 4. 3D 换包转场 / 6. 迷你卡包 / 7. 撕口光尘 ---------- */
+function pack3dSwapStart(){
+  if(typeof PACK3D!=='undefined'&&PACK3D.ok){ PACK3D.spin=1.15; PACK3D.last=0; pack3dKick(); }
+}
+var MINI_CACHE={};
+function miniPackInfo(type){
+  if(type==='gold')return {type:'gold',glyph:'★',name:'金卡包',meta:'GOLD PACK',no:'GOLD · 1 张'};
+  if(type==='continent')return {type:'continent',glyph:'◆',name:'洲际绿卡',meta:'CONTINENT',no:'5 张同洲城市'};
+  if(type==='country')return {type:'country',glyph:'❖',name:'国家紫卡',meta:'COUNTRY',no:'3 张同国城市'};
+  return {type:'',glyph:'✦',name:'普通卡包',meta:'WORLD PACK',no:'10 张混合卡'};
+}
+function miniPackSource(type){
+  var key=type||'normal';
+  if(!MINI_CACHE[key]){
+    var info=miniPackInfo(key==='normal'?'':key);
+    MINI_CACHE[key]=p3dLabel(info,false);
+  }
+  return MINI_CACHE[key];
+}
+function paintMiniPack(canvas,type){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=Math.max(40,Math.round((canvas.clientWidth||92)*dpr)), h=Math.round(w*150/104);
+  if(canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; }
+  var x=canvas.getContext('2d'); if(!x)return;
+  x.clearRect(0,0,w,h);
+  x.drawImage(miniPackSource(type),0,0,w,h);
+  /* 斜向高光 + 底部压暗，做出立体软袋感 */
+  var g=x.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'rgba(255,255,255,.22)'); g.addColorStop(.35,'rgba(255,255,255,0)');
+  g.addColorStop(.72,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.35)');
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+}
+function mountMiniPacks(grid){
+  if(!grid)return;
+  Array.prototype.forEach.call(grid.querySelectorAll('.pcard-back'),function(el){
+    if(el.querySelector('.mini-pack'))return;
+    var type=el.classList.contains('gold')?'gold':(el.classList.contains('continent')?'continent':(el.classList.contains('country')?'country':'normal'));
+    var c=document.createElement('canvas'); c.className='mini-pack'; c.setAttribute('aria-hidden','true');
+    el.classList.add('has-mini');
+    el.insertBefore(c,el.firstChild);
+    paintMiniPack(c,type);
+  });
+}
+function mouthLightBurst(p){
+  if(!pouchEl)return;
+  var r=pouchEl.getBoundingClientRect(); if(!r.width)return;
+  var type=p?p.type:'';
+  var cols=type==='gold'?['#fff7cc','#fde047','#fbbf24','#ffffff','#fb923c']:(type==='continent'?['#dcfce7','#4ade80','#22d3ee','#ffffff','#86efac']:(type==='country'?['#f3e8ff','#c084fc','#818cf8','#ffffff','#e9d5ff']:['#e0f2fe','#67e8f9','#a78bfa','#ffffff','#93c5fd']));
+  var cx=r.left+r.width*.5, cy=r.top+r.height*.118;
+  fxEmit(cx,cy,30,{colors:cols,angle:-Math.PI/2,spread:1.05,speed:[180,560],life:[.65,1.35],size:[1.4,4],gravity:-70,drag:1.5,jitter:r.width*.34});
+  fxEmit(cx,cy,16,{colors:cols,angle:0,spread:.5,speed:[120,380],life:[.4,.9],size:[1,2.6],gravity:180,drag:2});
+  fxBubbles(cx,cy,8,{colors:cols,spreadX:r.width*.28,spreadY:14,size:[4,11],rise:[60,150],life:[.9,1.8]});
+  fxBand(cols,{duration:1.15,thick:.62,amp:18,alpha:.6});
+}
+
+/* ---------- 5. 卡池货架（定时补货） ---------- */
+var MARKET_KEY='siyyy_market_v1', market={next:{}};
+var MARKET_OFFERS=[
+  {id:'normal',cls:'',name:'普通卡包',meta:'10 张混合卡',gap:30*60*1000},
+  {id:'continent',cls:'continent',name:'洲际绿卡包',meta:'5 张同洲城市',gap:60*60*1000},
+  {id:'country',cls:'country',name:'国家紫卡包',meta:'3 张同国城市',gap:2*60*60*1000},
+  {id:'gold',cls:'gold',name:'金卡包',meta:'1 张金卡',gap:6*60*60*1000}
+];
+function loadMarket(){
+  try{ var m=JSON.parse(localStorage.getItem(MARKET_KEY)||'{}'); if(m&&typeof m==='object'&&m.next) market.next=m.next; }catch(e){}
+}
+function saveMarket(){ try{ localStorage.setItem(MARKET_KEY,JSON.stringify(market)); }catch(e){} }
+function marketRemain(o){ return Math.max(0,(Number(market.next[o.id])||0)-Date.now()); }
+function fmtLong(ms){
+  var s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
+  return h?pad(h,2)+':'+pad(m,2)+':'+pad(sec,2):pad(m,2)+':'+pad(sec,2);
+}
+function renderMarket(){
+  var grid=document.getElementById('marketGrid'); if(!grid)return;
+  grid.innerHTML=MARKET_OFFERS.map(function(o){
+    return '<div class="mk-card '+o.cls+'" data-mk="'+o.id+'">'+
+      '<canvas class="mk-canvas" data-mktype="'+o.id+'" aria-hidden="true"></canvas>'+
+      '<div class="mk-name">'+esc(o.name)+'</div>'+
+      '<div class="mk-meta">'+esc(o.meta)+'</div>'+
+      '<div class="mk-timer" data-mktimer="'+o.id+'">—</div>'+
+      '<button class="mk-btn" type="button" data-mkclaim="'+o.id+'">领取</button>'+
+    '</div>';
+  }).join('');
+  Array.prototype.forEach.call(grid.querySelectorAll('canvas[data-mktype]'),function(c){ paintMiniPack(c,c.getAttribute('data-mktype')); });
+  Array.prototype.forEach.call(grid.querySelectorAll('button[data-mkclaim]'),function(b){
+    b.onclick=function(){ claimMarket(b.getAttribute('data-mkclaim')); };
+  });
+  marketTick();
+}
+function marketTick(){
+  var grid=document.getElementById('marketGrid'); if(!grid||!grid.children.length)return;
+  MARKET_OFFERS.forEach(function(o){
+    var tm=grid.querySelector('[data-mktimer="'+o.id+'"]'), btn=grid.querySelector('[data-mkclaim="'+o.id+'"]');
+    var rem=marketRemain(o);
+    if(tm)tm.textContent=rem>0?('补货 '+fmtLong(rem)):'库存已就绪';
+    if(btn){ btn.disabled=rem>0; btn.textContent=rem>0?'待补货':'领取'; }
+  });
+}
+function claimMarket(id){
+  var o=null; MARKET_OFFERS.forEach(function(x){ if(x.id===id)o=x; });
+  if(!o)return;
+  if(marketRemain(o)>0){ toast('该卡包补货中，还需 '+fmtLong(marketRemain(o))); return; }
+  var items=[];
+  if(id==='normal') items=makePack(PACK_SIZE);
+  else if(id==='continent'){ var cv=pickContinent(); for(var i=0;i<5;i++) items.push({t:'continent',v:cv,pack:true}); }
+  else if(id==='country'){ var pv=pickCountry(); for(var j=0;j<3;j++) items.push({t:'country',v:pv,pack:true}); }
+  else if(id==='gold'){ items.push({k:drawGoldCard().key,gold:true,t:'gold'}); st.goldClaimed++; }
+  st.pending=st.pending.concat(items);
+  if(id==='normal'||id==='continent'||id==='country') st.packLeft=Math.max(st.packLeft||0,items.length);
+  market.next[id]=Date.now()+o.gap;
+  saveMarket(); saveState();
+  sfx('draw'); vib(12);
+  renderPending(); updateStateUI(); marketTick();
+  toast('✦ 已从货架领取「'+o.name+'」· '+items.length+' 张已加入待开区');
+}
+function syncMarketHint(){
+  var sub=document.getElementById('marketSub');
+  if(sub)sub.textContent='按类型免费领取 · 领取后定时补货';
+}
+
+/* ---------- 8. 光栅视差：卡面随鼠标移动高光 ---------- */
+(function initLenticular(){
+  function setPos(el,e){
+    var r=el.getBoundingClientRect(); if(!r.width)return;
+    var x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)), y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+    el.style.setProperty('--mx',(x*100).toFixed(1)+'%');
+    el.style.setProperty('--my',(y*100).toFixed(1)+'%');
+  }
+  document.addEventListener('pointermove',function(e){
+    var p=e.target&&e.target.closest?e.target.closest('.pcard.holo,.flip'):null;
+    if(!p)return;
+    setPos(p,e);
+    if(p.classList.contains('flip')) p.style.setProperty('--my',(Math.max(0,Math.min(1,(e.clientY-p.getBoundingClientRect().top)/p.getBoundingClientRect().height))*100).toFixed(1)+'%');
+  },{passive:true});
+})();
+
+/* ---------- 9. 卡牌档案雷达 ---------- */
+var RADAR_AXES={
+  city:['风景','历史','美食','自然','交通','人气'],
+  planet:['体积','距离','光环','卫星','温度','神秘'],
+  galaxy:['尺度','恒星','黑洞','星云','年龄','神秘']
+};
+function radarValues(c){
+  var rnd=seeded(c.key+'|radar');
+  var axes=c.galaxy?RADAR_AXES.galaxy:(c.kind==='planet'?RADAR_AXES.planet:RADAR_AXES.city);
+  var base=(LEVELS.indexOf(c.level)+1)/7;
+  return axes.map(function(n,i){
+    var v=Math.round(30+base*44+rnd()*30);
+    if(c.galaxy||c.kind==='planet'){ v=Math.round(46+base*30+rnd()*30); }
+    return {name:n,val:Math.max(22,Math.min(99,v))};
+  });
+}
+function radarHTML(c){
+  var data=radarValues(c), col=RAR_COLORS[c.level]||'#67e8f9';
+  var cx=104, cy=100, R=68, n=data.length;
+  function pt(i,r){ var a=-Math.PI/2+i*2*Math.PI/n; return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]; }
+  var rings=[.25,.5,.75,1].map(function(k){
+    var pts=[]; for(var i=0;i<n;i++){ var q=pt(i,R*k); pts.push(q[0].toFixed(1)+','+q[1].toFixed(1)); }
+    return '<polygon points="'+pts.join(' ')+'" fill="none" stroke="rgba(148,163,184,'+(k===1?.4:.22)+')" stroke-width="1"/>';
+  }).join('');
+  var spokes=''; for(var i=0;i<n;i++){ var q=pt(i,R); spokes+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="rgba(148,163,184,.22)" stroke-width="1"/>'; }
+  var vp=[]; for(var i=0;i<n;i++){ var q=pt(i,R*data[i].val/100); vp.push(q[0].toFixed(1)+','+q[1].toFixed(1)); }
+  var dots=''; for(var i=0;i<n;i++){ var q=pt(i,R*data[i].val/100); dots+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.6" fill="'+col+'"/>'; }
+  var labels=''; for(var i=0;i<n;i++){
+    var q=pt(i,R+17), anchor=q[0]>cx+4?'start':(q[0]<cx-4?'end':'middle');
+    labels+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" text-anchor="'+anchor+'" font-size="10" fill="#cbd5e1" font-family="ui-monospace,Consolas,monospace">'+data[i].name+'</text>';
+  }
+  var list=data.map(function(d){ return '<div><span>'+d.name+'</span><b>'+d.val+'</b></div>'; }).join('');
+  var sum=Math.round(data.reduce(function(a,b){ return a+b.val; },0)/n);
+  return '<div class="radar-box"><h4>◈ '+(c.galaxy?'星系':(c.kind==='planet'?'星球':'城市'))+'档案 · 六维评估</h4>'+
+    '<div class="radar-wrap"><svg width="208" height="200" viewBox="0 0 208 200" aria-label="六维雷达图">'+rings+spokes+
+    '<polygon points="'+vp.join(' ')+'" fill="rgba(103,232,249,.2)" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'+dots+labels+'</svg>'+
+    '<div><div class="radar-list">'+list+'</div><div class="radar-note">综合评分 <b style="color:'+col+'">'+sum+'</b> / 100 · 稀有度 '+esc(c.level)+' · 编号 No.'+pad(c.no,3)+'</div></div></div>'+
+    '<div class="radar-note">'+esc(c.desc)+'</div></div>';
+}
+function attachRadar(c){
+  try{
+    var copy=modalInner.querySelector('.modal-copy'); if(!copy||!c)return;
+    var old=copy.querySelector('.radar-box'); if(old)old.remove();
+    copy.insertAdjacentHTML('beforeend',radarHTML(c));
+  }catch(e){}
+}
+
+/* ---------- 11. 成就系统 ---------- */
+var ACH_KEY='siyyy_ach_v1', achState={u:[]}, achQueue=[], achBusy=false;
+function loadAch(){ try{ var a=JSON.parse(localStorage.getItem(ACH_KEY)||'{}'); if(a&&Array.isArray(a.u))achState.u=a.u; }catch(e){} }
+function saveAch(){ try{ localStorage.setItem(ACH_KEY,JSON.stringify(achState)); }catch(e){} }
+var ACH_LIST=[
+  {id:'first',icon:'✦',name:'初来乍到',desc:'收录第一张卡牌',test:function(s){return s.owned>=1;}},
+  {id:'ten',icon:'🧭',name:'启程',desc:'图鉴收录 10 张卡牌',test:function(s){return s.owned>=10;}},
+  {id:'fifty',icon:'🗺',name:'环游新手',desc:'图鉴收录 50 张卡牌',test:function(s){return s.owned>=50;}},
+  {id:'hundred',icon:'🏙',name:'百城旅人',desc:'图鉴收录 100 张卡牌',test:function(s){return s.owned>=100;}},
+  {id:'fivehundred',icon:'🌍',name:'世界收藏家',desc:'图鉴收录 500 张卡牌',test:function(s){return s.owned>=500;}},
+  {id:'hr',icon:'🏆',name:'稀有猎手',desc:'获得第一张 HR 卡牌',test:function(s){return s.hr>=1;}},
+  {id:'ur',icon:'🌌',name:'星海之主',desc:'获得第一张 UR 星球 / 星系卡',test:function(s){return s.ur>=1;}},
+  {id:'gold',icon:'★',name:'金光闪闪',desc:'获得第一张金卡',test:function(s){return s.gold>=1;}},
+  {id:'lv5',icon:'⚡',name:'渐入佳境',desc:'等级达到 Lv.5',test:function(s){return s.lv>=5;}},
+  {id:'lv10',icon:'🔥',name:'十级旅人',desc:'等级达到 Lv.10',test:function(s){return s.lv>=10;}},
+  {id:'chest',icon:'🎁',name:'开箱时刻',desc:'开启第一个等级宝箱',test:function(s){return s.chests>=1;}},
+  {id:'title',icon:'👑',name:'称号收藏者',desc:'解锁任意一个主题称号',test:function(s){return s.titles>=1;}}
+];
+function achBannerShow(a){
+  var el=document.getElementById('achBanner'); if(!el){ achBusy=false; return; }
+  el.innerHTML='<span class="ai">'+a.icon+'</span><div><b>成就解锁 · '+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></div>';
+  el.classList.add('show'); sfx('ach');
+  setTimeout(function(){
+    el.classList.remove('show');
+    setTimeout(function(){ achBusy=false; achNext(); },420);
+  },2900);
+}
+function achNext(){
+  if(achBusy||!achQueue.length)return;
+  achBusy=true; achBannerShow(achQueue.shift());
+}
+function checkAchievements(){
+  var now=Date.now(); if(now-(checkAchievements._t||0)<1200)return; checkAchievements._t=now;
+  var s={owned:0,hr:0,ur:0,gold:st.goldClaimed||0,lv:st.level||1,chests:0,titles:0};
+  var keys=Object.keys(owned);
+  for(var i=0;i<keys.length;i++){
+    var c=BY_KEY[keys[i]]; if(!c)continue;
+    s.owned++;
+    if(c.level==='HR'&&!c.variant)s.hr++;
+    if(c.level==='UR')s.ur++;
+  }
+  s.chests=chestOpenedCount();
+  try{ s.titles=earnedTitles().length; }catch(e){}
+  var changed=false;
+  ACH_LIST.forEach(function(a){
+    if(achState.u.indexOf(a.id)>=0)return;
+    if(a.test(s)){ achState.u.push(a.id); achQueue.push(a); changed=true; }
+  });
+  if(changed){ saveAch(); achNext(); }
+}
+
+/* ---------- 绑定新 UI ---------- */
+(function initV11UI(){
+  bindSaveUI();
+  var ob=document.getElementById('oddsBtn'); if(ob)ob.onclick=openOdds;
+  var lvbox=document.querySelector('.lucky-row .progress-box.lv');
+  if(lvbox){ lvbox.style.cursor='pointer'; lvbox.title='点击查看概率与保底'; lvbox.onclick=openOdds; }
+  var cb=document.getElementById('chestBtn'); if(cb)cb.onclick=openChestLayer;
+  var layer=document.getElementById('chestLayer');
+  if(layer){
+    layer.addEventListener('click',function(e){ if(e.target===layer&&!chestBusy)closeChestLayer(); });
+    var cc=document.getElementById('chestClose'); if(cc)cc.onclick=closeChestLayer;
+    var c3=document.getElementById('chest3d');
+    if(c3){
+      c3.onclick=doOpenChest;
+      c3.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); doOpenChest(); } };
+    }
+  }
+  renderMarket(); syncChestBtn(); loadAch(); checkAchievements();
+  setInterval(function(){ marketTick(); syncChestBtn(); },1000);
+})();
+
 loadWishes(); loadCheckin();
 syncSfxBtn(); renderLucky(); renderThemes(); renderWishes(); renderCheckin(); loadWeather(true);
 setInterval(renderLucky,60000);
