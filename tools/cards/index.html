@@ -3073,6 +3073,20 @@ function audioCtx(){
   if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
   return AC;
 }
+/* 全局音效总线：统一提亮音量并经压缩器限幅，避免叠加音效削波失真 */
+var SFX_GAIN=2.8;
+var _sfxBus=null;
+function sfxOut(c){
+  if(_sfxBus&&_sfxBus.c===c)return _sfxBus.node;
+  try{
+    var g=c.createGain(); g.gain.value=SFX_GAIN;
+    var comp=c.createDynamicsCompressor();
+    comp.threshold.value=-8; comp.knee.value=8; comp.ratio.value=12; comp.attack.value=.003; comp.release.value=.2;
+    g.connect(comp); comp.connect(c.destination);
+    _sfxBus={c:c,node:g};
+    return g;
+  }catch(e){ return c.destination; }
+}
 function beep(c,freq,dur,type,vol,delay,toFreq){
   try{
     var t=c.currentTime+(delay||0);
@@ -3082,7 +3096,7 @@ function beep(c,freq,dur,type,vol,delay,toFreq){
     g.gain.setValueAtTime(0.0001,t);
     g.gain.exponentialRampToValueAtTime(vol||.1,t+.012);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.03);
+    o.connect(g); g.connect(sfxOut(c)); o.start(t); o.stop(t+dur+.03);
   }catch(e){}
 }
 function noiseBurst(c,dur,vol,delay){
@@ -3092,7 +3106,7 @@ function noiseBurst(c,dur,vol,delay){
     for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
     var src=c.createBufferSource(); src.buffer=buf;
     var g=c.createGain(); g.gain.setValueAtTime(vol||.1,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    src.connect(g); g.connect(c.destination); src.start(t);
+    src.connect(g); g.connect(sfxOut(c)); src.start(t);
   }catch(e){}
 }
 function auBell(c,f,d,vol,delay){
@@ -3105,7 +3119,7 @@ function auBell(c,f,d,vol,delay){
       var v=(vol||.06)/(k+1.6);
       g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008);
       g.gain.exponentialRampToValueAtTime(.0001,t+d*(1-k*.18));
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.05);
+      o.connect(g); g.connect(sfxOut(c)); o.start(t); o.stop(t+d+.05);
     });
   }catch(e){}
 }
@@ -3122,7 +3136,7 @@ function auPad(c,f,d,vol,delay){
       o.connect(og); og.connect(g); o.start(t); o.stop(t+d+.05);
     });
     var lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(Math.min(2400,f*6),t);
-    g.connect(lp); lp.connect(c.destination);
+    g.connect(lp); lp.connect(sfxOut(c));
   }catch(e){}
 }
 function auHiss(c,d,vol,delay,hp){
@@ -3133,7 +3147,7 @@ function auHiss(c,d,vol,delay,hp){
     var src=c.createBufferSource(); src.buffer=buf;
     var f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp||800;
     var g=c.createGain(); g.gain.setValueAtTime(vol||.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t);
+    src.connect(f); f.connect(g); g.connect(sfxOut(c)); src.start(t);
   }catch(e){}
 }
 function auThump(c,f0,f1,d,vol,delay){
@@ -3142,7 +3156,7 @@ function auThump(c,f0,f1,d,vol,delay){
     o.type='sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.06,t+.01);
     g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.04);
+    o.connect(g); g.connect(sfxOut(c)); o.start(t); o.stop(t+d+.04);
   }catch(e){}
 }
 function auThunder(c,delay,vol){
@@ -3157,7 +3171,7 @@ function auThunder(c,delay,vol){
       var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(1700,t0); bp.frequency.exponentialRampToValueAtTime(420,t0+d); bp.Q.value=.75;
       var hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=520;
       var g=c.createGain(); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.24*V,t0+.012); g.gain.exponentialRampToValueAtTime(.0001,t0+d);
-      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(c.destination); src.start(t0);
+      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(sfxOut(c)); src.start(t0);
     })();
     /* 滚雷：多段低通棕噪声，滤波截止随衰减下潜、振幅带起伏 */
     var lanes=[{d:2.4,cut:560,to:120,g:.34,dt:.02},{d:2.0,cut:380,to:86,g:.27,dt:.2},{d:1.6,cut:250,to:64,g:.19,dt:.52}];
@@ -3172,7 +3186,7 @@ function auThunder(c,delay,vol){
       var src=c.createBufferSource(); src.buffer=buf;
       var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(L.cut,t0+L.dt); f.frequency.exponentialRampToValueAtTime(L.to,t0+L.dt+L.d);
       var g=c.createGain(); g.gain.setValueAtTime(.0001,t0+L.dt); g.gain.exponentialRampToValueAtTime(L.g*V,t0+L.dt+.06); g.gain.exponentialRampToValueAtTime(.0001,t0+L.dt+L.d);
-      src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0+L.dt);
+      src.connect(f); f.connect(g); g.connect(sfxOut(c)); src.start(t0+L.dt);
     });
     /* 次低频震动 */
     auThump(c,88,24,1.15,.2*V,delay||0);
