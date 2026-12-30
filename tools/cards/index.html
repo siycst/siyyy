@@ -6660,9 +6660,18 @@ var MARKET_OFFERS=[
 ];
 function loadMarket(){
   try{ var m=JSON.parse(localStorage.getItem(MARKET_KEY)||'{}'); if(m&&typeof m==='object'&&m.next) market.next=m.next; }catch(e){}
+  /* 兼容旧版更长的冷却：把超过当前 gap 的未来截止时间收敛到 now+gap，避免倒计时被钳制而看起来卡住 */
+  var now=Date.now(), changed=false;
+  MARKET_OFFERS.forEach(function(o){
+    if(market.next[o.id]==null)return;
+    var n=Number(market.next[o.id])||0;
+    if(n>now+o.gap){ market.next[o.id]=now+o.gap; changed=true; }
+    else if(n<=0){ delete market.next[o.id]; changed=true; }
+  });
+  if(changed) saveMarket();
 }
 function saveMarket(){ try{ localStorage.setItem(MARKET_KEY,JSON.stringify(market)); }catch(e){} }
-function marketRemain(o){ var r=Math.max(0,(Number(market.next[o.id])||0)-Date.now()); return Math.min(r,o.gap); }
+function marketRemain(o){ return Math.max(0,(Number(market.next[o.id])||0)-Date.now()); }
 function fmtLong(ms){
   var s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
   return h?pad(h,2)+':'+pad(m,2)+':'+pad(sec,2):pad(m,2)+':'+pad(sec,2);
