@@ -197,6 +197,8 @@ a{color:inherit}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.reveal{opacity:1;transform:none}.glow{display:none}}
 </style>
+<link rel="stylesheet" href="assets/nav.css">
+<style>.sxbar{z-index:20}</style>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
@@ -205,19 +207,16 @@ a{color:inherit}
 <div class="noise" aria-hidden="true"></div>
 <div class="glow" id="glow" aria-hidden="true"></div>
 
-<header class="nav" id="nav">
-  <div class="brand">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/></svg>
-    <span>SIYYY.XYZ</span>
-  </div>
-  <div class="nav-right">
-    <a class="nav-link cta" href="tools/cards/" title="世界集卡">集卡</a>
-    <a class="nav-link" href="tools/globe/" title="真球形 3D 地球">地球</a>
-    <a class="nav-link" href="tools/galaxy/" title="第一人称天文星图">星系</a>
-    <a class="nav-link" href="tools/" title="点亮星灯">星灯</a>
-    <a class="nav-link" href="tools/kit/" title="随身工具箱">工具箱</a>
-    <div class="pill"><span class="dot"></span>ONLINE</div>
-  </div>
+<header class="sxbar" id="nav">
+  <a class="sxbar-brand" href="./" aria-label="SIYYY.XYZ 首页"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2 7.2 7.5 2.3-7.5 2.3-2 7.2-2-7.2L2.5 12 10 9.7z" fill="currentColor"/></svg><span>SIYYY<em>.XYZ</em></span></a>
+  <nav class="sxbar-links" aria-label="主导航">
+  <a href="./" class="active">首页</a>
+  <a href="tools/cards/">集卡</a>
+  <a href="tools/globe/">地球</a>
+  <a href="tools/galaxy/">星系</a>
+  <a href="tools/">星灯</a>
+  <a href="tools/kit/">工具箱</a>
+  </nav>
 </header>
 
 <main class="wrap">
