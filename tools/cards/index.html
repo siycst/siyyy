@@ -747,26 +747,6 @@ body.modal-open{overflow:hidden}
 .pcard-back.has-mini .pb-emblem{display:none}
 .pcard-back .mini-pack{position:absolute;left:6%;top:2%;width:88%;height:auto;aspect-ratio:104/150;z-index:1;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
 .pcard-back.has-mini .pb-tag,.pcard-back.has-mini .pb-packno,.pcard-back.has-mini .pb-count,.pcard-back.has-mini .pb-active{z-index:2}
-/* 3D 宝箱 */
-.chest-layer{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(3,6,16,.78);backdrop-filter:blur(6px)}
-.chest-layer[hidden]{display:none}
-.chest-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 34px 24px;border-radius:26px;border:1px solid rgba(253,224,71,.35);background:radial-gradient(120% 90% at 50% 10%,rgba(251,191,36,.16),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.96),rgba(6,9,22,.98));box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
-.chest-halo{position:absolute;left:50%;top:38%;width:320px;height:320px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.28),transparent 62%);pointer-events:none;animation:haloBreath 3.2s ease-in-out infinite}
-.chest3d{position:relative;width:180px;height:150px;perspective:700px;cursor:pointer}
-.chest-base,.chest-lid{position:absolute;left:0;width:180px;transform-style:preserve-3d}
-.chest-base{top:52px;height:92px;border-radius:8px 8px 14px 14px;background:linear-gradient(180deg,#b47a2a,#7a4a14 55%,#4c2c0a);border:2px solid #f5cf6b;box-shadow:inset 0 6px 12px rgba(255,255,255,.25),inset 0 -10px 16px rgba(0,0,0,.45),0 16px 26px rgba(0,0,0,.55)}
-.chest-base .band,.chest-lid .band{position:absolute;left:50%;top:0;bottom:0;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,#8a5a16,#fde68a 45%,#a86f1d);border-left:1px solid rgba(0,0,0,.25);border-right:1px solid rgba(0,0,0,.25)}
-.chest-base .lock{position:absolute;left:50%;top:28px;width:30px;height:34px;transform:translateX(-50%);border-radius:7px;background:linear-gradient(180deg,#fff3c4,#f5c542 55%,#b07a16);border:1px solid #6b4a10;box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:2}
-.chest-base .lock::after{content:"";position:absolute;left:50%;top:12px;width:7px;height:10px;transform:translateX(-50%);border-radius:4px;background:#4a2e08}
-.chest-lid{top:2px;height:58px;border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,#e0a748,#a86a1c 60%,#7a4a14);border:2px solid #f5cf6b;transform-origin:50% 100%;transform:rotateX(0deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1);box-shadow:inset 0 6px 12px rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.35);z-index:3}
-.chest-glow{position:absolute;left:50%;top:56px;width:170px;height:60px;transform:translateX(-50%) scale(.6);border-radius:50%;background:radial-gradient(ellipse,rgba(255,244,190,.95),rgba(253,224,71,.4) 45%,transparent 72%);opacity:0;pointer-events:none;transition:opacity .3s}
-.chest3d.open .chest-lid{transform:translateY(-22px) rotateX(-112deg)}
-.chest3d.open .chest-glow{opacity:1;transform:translateX(-50%) scale(1.25);transition:opacity .35s .15s,transform .5s .15s}
-.chest3d.shake{animation:chestShake .42s ease-in-out}
-@keyframes chestShake{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-4px) rotate(-2deg)}45%{transform:translateY(2px) rotate(2deg)}70%{transform:translateY(-3px) rotate(-1deg)}}
-.chest-title{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.08em;color:#fde68a;margin-top:6px}
-.chest-sub{font-family:var(--mono);font-size:10.5px;color:#93c5fd;text-align:center;line-height:1.6}
-.chest-close{margin-top:4px}
 /* 等级提升全屏字 + 经验气泡 */
 .lv-splash{position:fixed;left:50%;top:34%;z-index:68;transform:translate(-50%,-50%);pointer-events:none;font-family:var(--mono);font-weight:900;font-size:min(15vw,110px);letter-spacing:.04em;color:#fff;text-shadow:0 0 22px rgba(253,224,71,.95),0 0 60px rgba(251,191,36,.7),0 8px 26px rgba(0,0,0,.6);opacity:0}
 .lv-splash.go{animation:lvSplash 1.5s cubic-bezier(.2,.8,.2,1) both}
@@ -815,7 +795,6 @@ body.modal-open{overflow:hidden}
   .mk-canvas{width:78px}
   .ach-banner{top:56px;padding:9px 14px 9px 10px}
   .radar-list{grid-template-columns:1fr}
-  .chest3d{transform:scale(.9)}
 }
 
 </style>
@@ -833,7 +812,6 @@ body.modal-open{overflow:hidden}
   <a href="../globe/">地球</a>
   <a href="../galaxy/">星系</a>
   <a href="../">星灯</a>
-  <a href="../kit/">工具箱</a>
   </nav>
 </header>
 
@@ -858,7 +836,6 @@ body.modal-open{overflow:hidden}
       </div>
       <div class="hero-tools">
         <button class="abtn" id="oddsBtn" type="button">◈ 概率与保底</button>
-        <button class="abtn" id="chestBtn" type="button" hidden>🎁 宝箱 ×0</button>
         <button class="abtn" id="passportBtn" type="button">✦ 分享护照</button>
         <button class="abtn" id="showcaseBtn" type="button">✦ 城市巡礼</button>
         <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
@@ -978,7 +955,7 @@ body.modal-open{overflow:hidden}
       <div class="acards">
         <div class="acard wide">
           <h3><i>01 /</i> 卡片等级与进度点</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并获得 <b>1 个等级宝箱</b>，点顶部「🎁 宝箱」开启必得 <b>5 张随机卡</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低）；逢 10 级的宝箱不含普通白卡且至少 1 张金卡。普通卡池带保底：连续 40 张未出 HR 必出 HR，连续 80 张未出 HR 必出 UR，出 HR / UR 后重新计数；点「◈ 概率与保底」可随时查看实时概率与保底进度。</p>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并<b>直接赠送 5 张随机卡到待开区</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低，无需手动开箱）；逢 10 级的赠卡不含普通白卡且至少 1 张金卡。普通卡池带保底：连续 40 张未出 HR 必出 HR，连续 80 张未出 HR 必出 UR，出 HR / UR 后重新计数；点「◈ 概率与保底」可随时查看实时概率与保底进度。</p>
           <div class="aranks">
             <span class="arank r-C"><b>C</b><span>普通 · +0</span></span>
             <span class="arank r-U"><b>U</b><span>非凡 · +0</span></span>
@@ -1001,7 +978,7 @@ body.modal-open{overflow:hidden}
             <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与卡池货架领取互不影响。</li>
             <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通卡包 10 张混合随机卡（15 分钟补货）、洲际绿卡包 5 张（30 分钟）、国家紫卡包 3 张（1 小时）、金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。</li>
-            <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级、宝箱与称号达成时会弹出成就横幅。</li>
+            <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
             <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、心愿、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
           </ul>
@@ -1081,19 +1058,6 @@ body.modal-open{overflow:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="ach-banner" id="achBanner" role="status" aria-live="polite"></div>
 <div class="lv-splash" id="lvSplash" aria-hidden="true"></div>
-<div class="chest-layer" id="chestLayer" hidden>
-  <div class="chest-panel" role="dialog" aria-modal="true" aria-label="等级宝箱">
-    <div class="chest-halo" id="chestHalo" aria-hidden="true"></div>
-    <div class="chest3d" id="chest3d" role="button" tabindex="0" aria-label="点击开启宝箱">
-      <div class="chest-base"><i class="band"></i><i class="lock"></i></div>
-      <div class="chest-lid"><i class="band"></i></div>
-      <div class="chest-glow" id="chestGlow"></div>
-    </div>
-    <div class="chest-title" id="chestTitle">等级宝箱</div>
-    <div class="chest-sub" id="chestSub">点击宝箱开启 · 内含 5 张随机卡</div>
-    <button class="abtn chest-close" id="chestClose" type="button">稍后再开</button>
-  </div>
-</div>
 
 <script>
 (function(){
@@ -4209,7 +4173,7 @@ function updateProgress(){
 
 /* 玩法状态：新用户赠 100 张（老用户一次性补发）、每 5 分钟可领取一组十张随机卡包（不累计）、等级进度、金卡 */
 var STATE_STORE='siyyy_cards_state_v1', COOLDOWN_MS=300000, PACK_SIZE=10;
-var st={gifted:false,gift100:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0};
+var st={gifted:false,gift100:false,pending:[],packLeft:0,cooldownUntil:0,claimAt:0,bank:0,xp:0,level:1,goldClaimed:0,pity:0,chests:0,lvGifts:0};
 var claimWasReady=true;
 function isSpecialItem(p){
   if(!p||(p.t!=='continent'&&p.t!=='country')||!p.v)return false;
@@ -4239,6 +4203,7 @@ function loadState(){
       st.goldClaimed=Number(raw.goldClaimed)||0;
       st.pity=Math.max(0,Number(raw.pity)||0);
       st.chests=Math.max(0,Number(raw.chests)||0);
+      st.lvGifts=Math.max(0,Number(raw.lvGifts)||0);
     }
   }catch(e){}
 }
@@ -4300,6 +4265,18 @@ function makeClaimPack(n,opts){
   return arr;
 }
 /* 新用户默认赠送 100 张待开卡；老用户首次打开新版也一次性补发 100 张 */
+function levelGiftPack(lv){
+  return makeClaimPack(5, lv%10===0?{noWhite:true,guaranteeGold:true,bonus:true}:{bonus:true});
+}
+function grantLevelGiftCards(n,lvBase){
+  var pack=[], i;
+  for(i=0;i<n;i++) pack=pack.concat(levelGiftPack(lvBase?lvBase(i+1):st.level));
+  var gold=pack.filter(function(x){return x.gold;}).length;
+  st.goldClaimed=(st.goldClaimed||0)+gold;
+  st.lvGifts=(st.lvGifts||0)+pack.length;
+  st.pending=st.pending.concat(pack);
+  return {n:pack.length,gold:gold};
+}
 (function initState(){
   loadState();
   if(!st.gift100){
@@ -4308,14 +4285,22 @@ function makeClaimPack(n,opts){
     st.packLeft=Math.max(st.packLeft||0,100);
     saveState();
   }else if(!st.gifted){ st.gifted=true; saveState(); }
-})();
-/* 升级礼包：每升 1 级随机 5 张；升到第 10 的整数级改为 5 张无白卡且至少 1 张金卡 */
-function grantLevelRewards(){
-  var up=0;
-  while(st.xp>=10){ st.xp-=10; st.level++; up++; st.chests=(st.chests||0)+1; }
-  if(up){
+  /* 宝箱已下线：旧存档未开启的等级宝箱一次性折算成赠卡放入待开区 */
+  if(st.chests>0){
+    var left=st.chests, topLv=st.level, startLv=Math.max(1,topLv-left+1);
+    st.chests=0;
+    grantLevelGiftCards(left,function(k){ return startLv+k-1; });
     saveState();
-    if(typeof onLevelUp==='function')onLevelUp(up);
+  }
+})();
+/* 升级礼包：每升 1 级直接发 5 张到待开区；逢 10 级无白卡且至少 1 张金卡 */
+function grantLevelRewards(){
+  var up=0, fromLv=st.level;
+  while(st.xp>=10){ st.xp-=10; st.level++; up++; }
+  if(up){
+    var g=grantLevelGiftCards(up,function(k){ return fromLv+k; });
+    saveState();
+    if(typeof onLevelUp==='function')onLevelUp(up,g);
   }
 }
 /* 定向待开卡：洲际绿卡 / 国家紫卡，随机掉落、爆率低且随等级升高而衰减 */
@@ -4896,7 +4881,7 @@ function dealNext(){
   flipTimer=setTimeout(function(){
     if(!packFlow.active||packFlow.current!==item)return;
     flipCurrent();
-  },packFlow.auto?200:320);
+  },packFlow.auto?400:320);
 }
 /* 点击 / 滑动切到下一张：先把当前卡滑出画面，再从卡堆弹下一张 */
 function advanceCard(dir){
@@ -4911,11 +4896,11 @@ function advanceCard(dir){
       flipAnim=flip.animate([
         {transform:'translate3d(0,0,0) rotate(0deg)',opacity:1},
         {transform:'translate3d('+(d*(window.innerWidth+flip.offsetWidth)/2)+'px,16px,0) rotate('+(d*13)+'deg)',opacity:0}
-      ],{duration:220,easing:'cubic-bezier(.18,.65,.37,1)',fill:'forwards'});
+      ],{duration:packFlow.auto?440:220,easing:'cubic-bezier(.18,.65,.37,1)',fill:'forwards'});
     }catch(e){ flipAnim=null; }
   }
   clearTimeout(flipTimer);
-  flipTimer=setTimeout(function(){ if(packFlow.active)dealNext(); },220);
+  flipTimer=setTimeout(function(){ if(packFlow.active)dealNext(); },packFlow.auto?440:220);
 }
 /* 翻开当前卡 + 稀有度演出 */
 function flipCurrent(){
@@ -4942,7 +4927,7 @@ function flipCurrent(){
   flip.removeAttribute('style');
   var foil=document.getElementById('cardFoil'); if(foil)foil.className='card-foil';
   setTwinkles(tier);
-  var auto=packFlow.auto, k=auto?.62:1, gen=cardGen;
+  var auto=packFlow.auto, k=auto?1.24:1, gen=cardGen;
   var rect=flip.getBoundingClientRect();
   if(!rect.width||!rect.height){ rect={left:window.innerWidth/2-170,top:window.innerHeight/2-238,width:340,height:476}; }
   var cx=rect.left+rect.width/2, cy=rect.top+rect.height*.42;
@@ -5124,7 +5109,7 @@ function doneReveal(){
   syncNextHit(); syncStageButtons();
   if(packFlow.auto&&!packFlow.paused){
     clearTimeout(flowTimer);
-    flowTimer=setTimeout(function(){ if(packFlow.active&&packFlow.auto&&!packFlow.paused&&!flowBusy&&packFlow.flipped)advanceCard(1); },240);
+    flowTimer=setTimeout(function(){ if(packFlow.active&&packFlow.auto&&!packFlow.paused&&!flowBusy&&packFlow.flipped)advanceCard(1); },480);
   }
 }
 /* 本包合计 */
@@ -5798,7 +5783,6 @@ function updateStateUI(){
   syncStageButtons();
   if(typeof checkAchievements==='function')checkAchievements();
   if(typeof marketTick==='function')marketTick();
-  if(typeof syncChestBtn==='function')syncChestBtn();
 }
 /* 顶部 5 分钟领卡已关闭：所有卡包统一在下方「卡池货架」领取 */
 
@@ -6191,7 +6175,7 @@ function renderRarBar(){
  * 迷你卡包 / 撕口光尘 / 光栅视差 / 雷达档案 / 卡池货架 / 成就 / 分层音效）
  * ============================================================ */
 /* ---------- 1. 完整存档导出 / 导入 / 清空 ---------- */
-var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_wish_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1','siyyy_chest_open_v1'];
+var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_wish_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1'];
 function buildSavePayload(){
   var data={};
   SAVE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null)data[k]=v; }catch(e){} });
@@ -6273,7 +6257,7 @@ function openOdds(){
     '<div class="odds-pity"><div>✦ 保底进度：已连续 <b>'+pit+'</b> 张未出 HR 及以上</div>'+
     '<span class="pbar"><i style="width:'+Math.min(100,pit/PITY_HR*100).toFixed(1)+'%"></i></span>'+
     '<div>再抽 <b>'+toHR+'</b> 张必出 <b>HR+</b> · 再抽 <b>'+toUR+'</b> 张必出 <b>UR</b>（出 HR/UR 后重新计数）</div></div>'+
-    '<div class="odds-pity" style="border-color:rgba(103,232,249,.3);background:rgba(103,232,249,.06);color:#bae6fd"><div>当前等级 Lv.'+st.level+' · 每累计 10 点经验提升 1 级并获得 <b>1 个等级宝箱</b>（内含 5 张随机卡，逢 10 级至少 1 张金卡）</div></div></div>';
+    '<div class="odds-pity" style="border-color:rgba(103,232,249,.3);background:rgba(103,232,249,.06);color:#bae6fd"><div>当前等级 Lv.'+st.level+' · 每累计 10 点经验提升 1 级并<b>直接赠送 5 张随机卡到待开区</b>（逢 10 级无白卡且至少 1 张金卡）</div></div></div>';
   openInfoDialog(html); sfx('nav');
 }
 
@@ -6294,7 +6278,7 @@ function flyXpBubble(n,c){
     setTimeout(function(){ if(b.parentNode)b.parentNode.removeChild(b); },900);
   }catch(e){}
 }
-function onLevelUp(up){
+function onLevelUp(up,g){
   sfx('level'); vib([12,26,16]);
   var sp=document.getElementById('lvSplash');
   if(sp){ sp.textContent='Lv.'+st.level+(up>1?'  +'+up:''); sp.classList.remove('go'); void sp.offsetWidth; sp.classList.add('go'); }
@@ -6306,64 +6290,8 @@ function onLevelUp(up){
       fxRing(cx,cy,'#fde047',Math.max(70,r.width*1.2),.9,0);
     }
   }
-  syncChestBtn();
-  toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获得 '+up+' 个等级宝箱，点「🎁 宝箱」开启');
+  toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 赠卡 '+((g&&g.n)||up*5)+' 张已直接放入待开区'+((g&&g.gold)?('（含金卡 '+g.gold+' 张）'):''));
 }
-var chestBusy=false;
-function syncChestBtn(){
-  var b=document.getElementById('chestBtn'); if(!b)return;
-  var n=st.chests||0;
-  b.hidden=!n; b.textContent='🎁 宝箱 ×'+n;
-}
-function chestOpenedCount(){ try{ return Number(localStorage.getItem('siyyy_chest_open_v1'))||0; }catch(e){ return 0; } }
-function openChestLayer(){
-  if(chestBusy)return;
-  var n=st.chests||0;
-  if(!n){ toast('暂无宝箱 · 升级即可获得'); return; }
-  var layer=document.getElementById('chestLayer'); if(!layer)return;
-  var box=document.getElementById('chest3d'); if(box)box.classList.remove('open','shake');
-  var t=document.getElementById('chestTitle'); if(t)t.textContent='等级宝箱 ×'+n;
-  var sub=document.getElementById('chestSub'); if(sub)sub.textContent='点击宝箱开启 · 内含 5 张随机卡'+(st.level>=10?'（逢 10 级必出金卡）':'');
-  layer.hidden=false; sfx('nav');
-}
-function closeChestLayer(){ var layer=document.getElementById('chestLayer'); if(layer)layer.hidden=true; }
-function doOpenChest(){
-  if(chestBusy||!(st.chests||0))return;
-  chestBusy=true;
-  var box=document.getElementById('chest3d'), sub=document.getElementById('chestSub');
-  if(box){ box.classList.remove('open'); void box.offsetWidth; box.classList.add('shake'); }
-  sfx('chest'); vib([16,30,24]);
-  setTimeout(function(){
-    if(box){ box.classList.remove('shake'); box.classList.add('open'); }
-    var halo=document.getElementById('chestHalo');
-    if(halo){
-      var r=halo.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height*.36;
-      if(r.width&&typeof fxEmit==='function'){
-        fxEmit(cx,cy,44,{colors:['#fff7cc','#fde047','#fbbf24','#ffffff','#a78bfa'],angle:-Math.PI/2,spread:Math.PI*1.5,speed:[140,560],life:[.7,1.6],size:[1.6,4.4],gravity:180,drag:1.4});
-        fxBubbles(cx,cy,10,{colors:['#fde68a','#fff7cc','#fbbf24'],spreadX:70,spreadY:26,size:[5,13],rise:[70,170],life:[1.1,2.1]});
-        fxRing(cx,cy,'#fde047',Math.max(120,r.width*.9),1.1,0);
-      }
-    }
-    var lvFor=Math.max(1,st.level-(st.chests-1));
-    var ten=(lvFor%10===0);
-    var pack=makeClaimPack(5, ten?{noWhite:true,guaranteeGold:true,bonus:true}:{bonus:true});
-    var gold=0; pack.forEach(function(p){ if(p.gold)gold++; });
-    st.chests=Math.max(0,(st.chests||0)-1);
-    st.goldClaimed+=gold;
-    st.pending=st.pending.concat(pack);
-    try{ localStorage.setItem('siyyy_chest_open_v1',String(chestOpenedCount()+1)); }catch(e){}
-    saveState(); updateStateUI(); renderPending();
-    if(sub)sub.textContent='✦ 开出 5 张随机卡'+(gold?'（含 '+gold+' 张金卡）':'')+' · 已加入待开区';
-    toast('🎁 宝箱开启 · 获得 5 张随机卡'+(gold?'（含 '+gold+' 张金卡）':''));
-  },520);
-  setTimeout(function(){
-    chestBusy=false;
-    closeChestLayer();
-    syncChestBtn();
-    if(st.chests>0) setTimeout(openChestLayer,140);
-  },2300);
-}
-
 /* ---------- 4. 3D 换包转场 / 6. 迷你卡包 / 7. 撕口光尘 ---------- */
 function pack3dSwapStart(){
   if(typeof PACK3D!=='undefined'&&PACK3D.ok){ PACK3D.spin=1.15; PACK3D.last=0; pack3dKick(); }
@@ -6562,7 +6490,7 @@ var ACH_LIST=[
   {id:'gold',icon:'★',name:'金光闪闪',desc:'获得第一张金卡',test:function(s){return s.gold>=1;}},
   {id:'lv5',icon:'⚡',name:'渐入佳境',desc:'等级达到 Lv.5',test:function(s){return s.lv>=5;}},
   {id:'lv10',icon:'🔥',name:'十级旅人',desc:'等级达到 Lv.10',test:function(s){return s.lv>=10;}},
-  {id:'chest',icon:'🎁',name:'开箱时刻',desc:'开启第一个等级宝箱',test:function(s){return s.chests>=1;}},
+  {id:'chest',icon:'🎁',name:'升级有礼',desc:'通过升级累计获得 20 张赠卡',test:function(s){return s.lvGifts>=20;}},
   {id:'title',icon:'👑',name:'称号收藏者',desc:'解锁任意一个主题称号',test:function(s){return s.titles>=1;}}
 ];
 function achBannerShow(a){
@@ -6580,7 +6508,7 @@ function achNext(){
 }
 function checkAchievements(){
   var now=Date.now(); if(now-(checkAchievements._t||0)<1200)return; checkAchievements._t=now;
-  var s={owned:0,hr:0,ur:0,gold:st.goldClaimed||0,lv:st.level||1,chests:0,titles:0};
+  var s={owned:0,hr:0,ur:0,gold:st.goldClaimed||0,lv:st.level||1,lvGifts:0,titles:0};
   var keys=Object.keys(owned);
   for(var i=0;i<keys.length;i++){
     var c=BY_KEY[keys[i]]; if(!c)continue;
@@ -6588,7 +6516,7 @@ function checkAchievements(){
     if(c.level==='HR'&&!c.variant)s.hr++;
     if(c.level==='UR')s.ur++;
   }
-  s.chests=chestOpenedCount();
+  s.lvGifts=st.lvGifts||0;
   try{ s.titles=earnedTitles().length; }catch(e){}
   var changed=false;
   ACH_LIST.forEach(function(a){
@@ -6604,19 +6532,8 @@ function checkAchievements(){
   var ob=document.getElementById('oddsBtn'); if(ob)ob.onclick=openOdds;
   var lvbox=document.querySelector('.lucky-row .progress-box.lv');
   if(lvbox){ lvbox.style.cursor='pointer'; lvbox.title='点击查看概率与保底'; lvbox.onclick=openOdds; }
-  var cb=document.getElementById('chestBtn'); if(cb)cb.onclick=openChestLayer;
-  var layer=document.getElementById('chestLayer');
-  if(layer){
-    layer.addEventListener('click',function(e){ if(e.target===layer&&!chestBusy)closeChestLayer(); });
-    var cc=document.getElementById('chestClose'); if(cc)cc.onclick=closeChestLayer;
-    var c3=document.getElementById('chest3d');
-    if(c3){
-      c3.onclick=doOpenChest;
-      c3.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); doOpenChest(); } };
-    }
-  }
-  loadMarket(); renderMarket(); syncChestBtn(); loadAch(); checkAchievements();
-  setInterval(function(){ marketTick(); syncChestBtn(); },1000);
+  loadMarket(); renderMarket(); loadAch(); checkAchievements();
+  setInterval(function(){ marketTick(); },1000);
 })();
 
 loadWishes(); loadCheckin();
