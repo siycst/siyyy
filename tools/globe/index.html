@@ -227,11 +227,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <div class="brand"><span class="mark"></span>SIYYY GLOBE <small>· 真球形投影</small></div>
   <div class="tb-right">
     <a href="../../">首页</a>
-    <a href="../">星灯</a>
-    <a href="../kit/">工具箱</a>
+    <a href="../cards/">集卡</a>
     <a href="./" class="active">地球</a>
     <a href="../galaxy/">星系</a>
-    <a href="../cards/">集卡</a>
+    <a href="../">星灯</a>
+    <a href="../kit/">工具箱</a>
     <span class="live" id="liveBadge"><i></i>CONNECTING</span>
   </div>
 </header>
@@ -270,7 +270,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 
 <div class="controls" role="toolbar" aria-label="地球控制">
   <button class="ctrl on" type="button" id="baseBtn"><span class="ci" aria-hidden="true">◈</span>影像</button>
-  <button class="ctrl on sep" type="button" id="spinBtn"><span class="ci" aria-hidden="true">⟳</span>自转</button>
+  <button class="ctrl sep" type="button" id="spinBtn"><span class="ci" aria-hidden="true">⟳</span>自转</button>
   <button class="ctrl on sep" type="button" id="nebulaBtn"><span class="ci" aria-hidden="true">✦</span>星云</button>
   <button class="ctrl on sep" type="button" id="cardsBtn"><span class="ci" aria-hidden="true">▣</span>卡册</button>
   <button class="ctrl" type="button" id="routeBtn" title="播放已收集城市的足迹航线"><span class="ci" aria-hidden="true">⌁</span>足迹</button>
@@ -339,7 +339,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   var activeLayer = 'flights';
   var selected = {type:'flight',id:'f1'};
   var baseMode = 'surface'; // surface | satellite | vector
-  var spin = true, speedIdx = 0, speeds = [1,5,20];
+  var spin = false, speedIdx = 0, speeds = [1,5,20];
   var viewer = null, Cesium = null, userDragging = false, pauseUntil = 0;
   var entByLayer = {flights:[],weather:[],news:[],satellites:[],cards:[]};
   var planeEnt = {}, satEnt = {}, satOrbit = {};
@@ -1281,8 +1281,16 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       b.addEventListener('click',function(){ setCardTheme(b.dataset.theme); });
     });
   }
-  /* 按屏幕像素聚合 + 像素避让：远处拥挤时只保留优先级高的卡片/聚合堆叠，拉近后自动显示更多 */
-  var lastClusterAt=0;
+  /* 卡册全部显示：不再聚合/隐藏，只做轻微缩放；靠近屏幕中心或鼠标位置的卡片自动放大一点 */
+  var lastClusterAt=0, cardMouse={x:0,y:0,on:false};
+  window.addEventListener('pointermove',function(e){
+    try{
+      if(!viewer)return;
+      var cv=viewer.scene.canvas, r=cv.getBoundingClientRect();
+      cardMouse.x=e.clientX-r.left; cardMouse.y=e.clientY-r.top;
+      cardMouse.on=cardMouse.x>=0&&cardMouse.y>=0&&cardMouse.x<=r.width&&cardMouse.y<=r.height;
+    }catch(err){}
+  },{passive:true});
   function updateCardClusters(force){
     if(!viewer) return;
     if(!layers.cards){
@@ -1291,79 +1299,37 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       return;
     }
     var now=performance.now();
-    if(!force && now-lastClusterAt<120) return;
+    if(!force && now-lastClusterAt<45) return;
     lastClusterAt=now;
     var C=Cesium, scene=viewer.scene, camera=viewer.camera;
     var w=scene.canvas.clientWidth||window.innerWidth, h=scene.canvas.clientHeight||window.innerHeight;
     var carto=C.Cartographic.fromCartesian(camera.positionWC);
     var height=carto?carto.height:8000000;
-    var sSingle=cardScaleAt(height,300000,0.72,18000000,0.22);
-    var sCluster=cardScaleAt(height,300000,0.78,18000000,0.27);
-    var sw=352*sSingle, sh=472*sSingle, cw=200*sCluster, ch=250*sCluster;
-    var TH=Math.max(26, sw*0.42);
+    /* 整体更小：近处 0.40、远处 0.115，留出空间让所有卡片都能同时存在 */
+    var base=cardScaleAt(height,300000,0.40,18000000,0.115);
+    var minDim=Math.min(w,h)||600;
+    var cr=minDim*0.52, mr=minDim*0.34;
     var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
-    var pts=[];
     CARD_ENTS.forEach(function(rec){
       rec.single=false;
-      if(!cardMatchesTheme(rec.item,CARD_THEME)) return;
+      if(!cardMatchesTheme(rec.item,CARD_THEME)){ rec.e.show=false; return; }
       var pos=C.Cartesian3.fromDegrees(rec.item.lng,rec.item.lat,0);
       var win=null;
       try{ if(occluder.isPointVisible(pos)) win=C.SceneTransforms.worldToWindowCoordinates(scene,pos); }catch(e){}
-      if(win && win.x>-160 && win.x<w+160 && win.y>-200 && win.y<h+160) pts.push({rec:rec,x:win.x,y:win.y});
-    });
-    var used=[], groups=[];
-    for(var i=0;i<pts.length;i++){
-      if(used[i]) continue;
-      used[i]=1;
-      var g=[pts[i]];
-      for(var j=i+1;j<pts.length;j++){
-        if(used[j]) continue;
-        if(Math.hypot(pts[j].x-pts[i].x,pts[j].y-pts[i].y)<=TH){ used[j]=1; g.push(pts[j]); }
+      if(!win || win.x<-120 || win.x>w+120 || win.y<-160 || win.y>h+120){ rec.e.show=false; return; }
+      var boost=1;
+      var dc=Math.hypot(win.x-w*0.5,win.y-h*0.5)/cr;
+      if(dc<1){ var k=1-dc; boost=Math.max(boost,1+0.55*k*k); }
+      if(cardMouse.on){
+        var dm=Math.hypot(win.x-cardMouse.x,win.y-cardMouse.y)/mr;
+        if(dm<1){ var k2=1-dm; boost=Math.max(boost,1+0.68*k2*k2); }
       }
-      groups.push(g);
-    }
-    CARD_CLUSTER_INFO={};
-    /* 建立候选标记，按优先级排序：选中卡 > 多张聚合堆叠 > 编号靠前的单卡 */
-    var markers=[];
-    groups.forEach(function(g){
-      if(g.length===1){
-        var rec=g[0].rec, item=rec.item;
-        var no=parseInt(String(item.no||'').replace(/\D/g,''),10)||999;
-        var isSel=!!(selected && selected.type==='card' && selected.id===item.id);
-        markers.push({kind:'single',rec:rec,x:g[0].x,y:g[0].y,w:sw,h:sh,pri:(isSel?999999:(9999-no))+(item._count>1?500:0)});
-      } else {
-        var lng=0, lat=0, sx=0, sy=0;
-        g.forEach(function(p){ lng+=p.rec.item.lng; lat+=p.rec.item.lat; sx+=p.x; sy+=p.y; });
-        markers.push({kind:'cluster',recs:g.map(function(p){ return p.rec; }),n:g.length,
-          lng:lng/g.length,lat:lat/g.length,x:sx/g.length,y:sy/g.length,w:cw,h:ch,pri:20000+g.length*10});
-      }
+      if(selected && selected.type==='card' && selected.id===rec.item.id) boost=Math.max(boost,1.25);
+      rec.e.show=true;
+      rec.single=true;
+      try{ rec.e.billboard.scale=base*Math.min(1.75,boost); }catch(e){}
     });
-    markers.sort(function(a,b){ return b.pri-a.pri; });
-    var cap=cardVisibleCap(height), placed=[], ci=0, PAD=4;
-    markers.forEach(function(m){
-      if(placed.length>=cap) return;
-      var left=m.x-m.w*0.5, right=m.x+m.w*0.5, bottom=m.y-2, top=bottom-m.h;
-      for(var q=0;q<placed.length;q++){
-        var o=placed[q];
-        if(left<o.right+PAD && right>o.left-PAD && bottom>o.top-PAD && top<o.bottom+PAD) return;
-      }
-      placed.push({left:left,right:right,top:top,bottom:bottom});
-      if(m.kind==='single'){ m.rec.single=true; return; }
-      ensureClusterEnt(ci);
-      var ce=CARD_CLUSTER_ENTS[ci++];
-      var key=m.lng.toFixed(3)+','+m.lat.toFixed(3);
-      if(ce._ck!==key){ ce._ck=key; ce.position=C.Cartesian3.fromDegrees(m.lng,m.lat); }
-      var loaded=0; m.recs.forEach(function(r){ if(r.item._img) loaded++; });
-      var sig=m.n+':'+loaded+':'+m.recs[0].item.key;
-      if(ce._sig!==sig){ ce._sig=sig; ce.billboard.image=drawStackThumb(m.recs); }
-      ce.show=true;
-      CARD_CLUSTER_INFO[ce.id]={lng:m.lng,lat:m.lat,count:m.n};
-    });
-    for(var k=ci;k<CARD_CLUSTER_ENTS.length;k++){
-      CARD_CLUSTER_ENTS[k].show=false;
-      CARD_CLUSTER_ENTS[k]._ck='';
-    }
-    CARD_ENTS.forEach(function(rec){ rec.e.show=!!rec.single; });
+    for(var k=0;k<CARD_CLUSTER_ENTS.length;k++) CARD_CLUSTER_ENTS[k].show=false;
   }
   function zoomIntoCluster(info){
     if(!viewer||!info) return;
@@ -1528,7 +1494,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     /* 足迹航线按收录顺序连接全部已收集城市（同坐标已合并去重） */
     CARD_ROUTE_ITEMS=out.slice().sort(function(a,b){return a.order-b.order;});
     out.sort(function(a,b){return a.no.localeCompare(b.no);});
-    return out.slice(0,90);
+    return out.slice(0,400);
   }
   function buildCardEntities(){
     var C=Cesium;
@@ -1545,7 +1511,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           horizontalOrigin:C.HorizontalOrigin.CENTER,
           verticalOrigin:C.VerticalOrigin.BOTTOM,
           pixelOffset:new C.Cartesian2(0,-2),
-          scaleByDistance:new C.NearFarScalar(300000,0.72,18000000,0.22),
+          scale:0.2,
           distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
         }
       });
