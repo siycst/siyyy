@@ -390,29 +390,22 @@ body.modal-open{overflow:hidden}
 .pc-star{position:absolute;z-index:5;right:8px;top:8px;padding:2px 6px;border-radius:6px;background:rgba(4,8,18,.82);border:1px solid rgba(253,224,71,.6);font-size:9px;color:#fde68a;letter-spacing:.06em}
 .wx-veil{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(15,23,42,.46) 0%,rgba(30,41,65,.2) 26%,rgba(30,58,110,.06) 56%,rgba(15,23,42,.3) 100%)}
 .wx-veil .wx-l{position:absolute;inset:-42%;pointer-events:none;background-repeat:repeat;will-change:transform}
-.wx-splash{position:absolute;left:-10%;right:-10%;bottom:-6%;height:34%;pointer-events:none;opacity:0}
-.wx-splash::after{content:"";position:absolute;inset:0}
-.wx-splash,.wx-splash::after{background-image:radial-gradient(ellipse 13px 3.4px at 26px 20px,transparent 0 52%,rgba(224,242,254,.78) 68%,rgba(186,230,253,.2) 84%,transparent 100%),radial-gradient(ellipse 9px 2.6px at 84px 30px,transparent 0 50%,rgba(224,242,254,.65) 68%,transparent 92%),radial-gradient(ellipse 11px 3px at 40px 26px,transparent 0 54%,rgba(224,242,254,.7) 70%,transparent 94%),radial-gradient(ellipse 8px 2.2px at 118px 14px,transparent 0 50%,rgba(186,230,253,.62) 68%,transparent 92%);background-size:128px 46px,164px 58px;background-repeat:repeat;animation:wxSplashPop var(--sp-d,.85s) ease-out infinite}
-.wx-splash::after{animation-delay:calc(var(--sp-d,.85s) * -.5)}
-/* 雨：三层不规则水珠 + 底部溅落涟漪，近大远小、速度分层 */
+/* 雨：三层不规则水珠，近大远小、速度分层 */
 .wx-rain .wx-l1,.wx-thunder .wx-l1{background-image:radial-gradient(ellipse 1.24px 11.5px at 18.2px 42.5px,rgba(238,248,255,0.72) 0%,rgba(191,226,255,0.40) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1.2px 12px at 36px 58.3px,rgba(238,248,255,0.82) 0%,rgba(191,226,255,0.45) 36%,rgba(147,197,253,0.15) 64%,transparent 82%),radial-gradient(ellipse 1.35px 11px at 65.1px 59px,rgba(238,248,255,0.76) 0%,rgba(191,226,255,0.42) 36%,rgba(147,197,253,0.14) 64%,transparent 82%),radial-gradient(ellipse 1.39px 12.8px at 106.9px 19.8px,rgba(238,248,255,0.85) 0%,rgba(191,226,255,0.47) 36%,rgba(147,197,253,0.15) 64%,transparent 82%),radial-gradient(ellipse 1.39px 10.3px at 17.1px 130.4px,rgba(238,248,255,0.76) 0%,rgba(191,226,255,0.42) 36%,rgba(147,197,253,0.14) 64%,transparent 82%),radial-gradient(ellipse 1.06px 10.2px at 48.3px 77.1px,rgba(238,248,255,0.94) 0%,rgba(191,226,255,0.52) 36%,rgba(147,197,253,0.17) 64%,transparent 82%),radial-gradient(ellipse 1.16px 8.8px at 62.9px 96.2px,rgba(238,248,255,0.95) 0%,rgba(191,226,255,0.52) 36%,rgba(147,197,253,0.17) 64%,transparent 82%),radial-gradient(ellipse 1.19px 12.3px at 89.9px 92.4px,rgba(238,248,255,0.80) 0%,rgba(191,226,255,0.44) 36%,rgba(147,197,253,0.14) 64%,transparent 82%);background-size:112px 150px;animation:wxRainL1 var(--r1,.82s) linear infinite}
 .wx-rain .wx-l2,.wx-thunder .wx-l2{background-image:radial-gradient(ellipse 0.98px 8.4px at 7.9px 0.5px,rgba(238,248,255,0.74) 0%,rgba(191,226,255,0.41) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1.22px 6.8px at 40.7px 12px,rgba(238,248,255,0.82) 0%,rgba(191,226,255,0.45) 36%,rgba(147,197,253,0.15) 64%,transparent 82%),radial-gradient(ellipse 1.23px 8.7px at 52.9px 17.2px,rgba(238,248,255,0.73) 0%,rgba(191,226,255,0.40) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1.19px 8px at 87px 13.3px,rgba(238,248,255,0.71) 0%,rgba(191,226,255,0.39) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 1px 9px at 8.7px 66px,rgba(238,248,255,0.78) 0%,rgba(191,226,255,0.43) 36%,rgba(147,197,253,0.14) 64%,transparent 82%),radial-gradient(ellipse 1.18px 8.5px at 38.9px 54.1px,rgba(238,248,255,0.70) 0%,rgba(191,226,255,0.39) 36%,rgba(147,197,253,0.13) 64%,transparent 82%),radial-gradient(ellipse 0.98px 9.4px at 53.8px 71.9px,rgba(238,248,255,0.62) 0%,rgba(191,226,255,0.34) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 1.15px 6.7px at 82px 49.3px,rgba(238,248,255,0.60) 0%,rgba(191,226,255,0.33) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 1.05px 7.1px at 17.5px 115.2px,rgba(238,248,255,0.56) 0%,rgba(191,226,255,0.31) 36%,rgba(147,197,253,0.10) 64%,transparent 82%);background-size:92px 122px;animation:wxRainL2 var(--r2,.64s) linear infinite}
 .wx-rain .wx-l3,.wx-thunder .wx-l3{background-image:radial-gradient(ellipse 1.03px 6.1px at 9.7px 29.4px,rgba(238,248,255,0.57) 0%,rgba(191,226,255,0.31) 36%,rgba(147,197,253,0.10) 64%,transparent 82%),radial-gradient(ellipse 0.83px 5.8px at 34px 30.5px,rgba(238,248,255,0.65) 0%,rgba(191,226,255,0.36) 36%,rgba(147,197,253,0.12) 64%,transparent 82%),radial-gradient(ellipse 0.87px 5.2px at 43.6px 3.3px,rgba(238,248,255,0.65) 0%,rgba(191,226,255,0.36) 36%,rgba(147,197,253,0.12) 64%,transparent 82%),radial-gradient(ellipse 0.89px 5.2px at 71.4px 10.3px,rgba(238,248,255,0.60) 0%,rgba(191,226,255,0.33) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 0.99px 6.3px at 8.7px 55.6px,rgba(238,248,255,0.61) 0%,rgba(191,226,255,0.34) 36%,rgba(147,197,253,0.11) 64%,transparent 82%),radial-gradient(ellipse 1.1px 4.3px at 26.2px 43.3px,rgba(238,248,255,0.45) 0%,rgba(191,226,255,0.25) 36%,rgba(147,197,253,0.08) 64%,transparent 82%),radial-gradient(ellipse 0.98px 5.9px at 43px 44.5px,rgba(238,248,255,0.44) 0%,rgba(191,226,255,0.24) 36%,rgba(147,197,253,0.08) 64%,transparent 82%),radial-gradient(ellipse 1.07px 6.1px at 62.6px 40.5px,rgba(238,248,255,0.55) 0%,rgba(191,226,255,0.30) 36%,rgba(147,197,253,0.10) 64%,transparent 82%),radial-gradient(ellipse 0.99px 4.5px at 7.9px 74.7px,rgba(238,248,255,0.48) 0%,rgba(191,226,255,0.26) 36%,rgba(147,197,253,0.09) 64%,transparent 82%),radial-gradient(ellipse 0.94px 4.7px at 26px 77.6px,rgba(238,248,255,0.52) 0%,rgba(191,226,255,0.29) 36%,rgba(147,197,253,0.09) 64%,transparent 82%),radial-gradient(ellipse 0.92px 5.7px at 48.5px 70.2px,rgba(238,248,255,0.46) 0%,rgba(191,226,255,0.25) 36%,rgba(147,197,253,0.08) 64%,transparent 82%),radial-gradient(ellipse 1.05px 4.3px at 61px 81.2px,rgba(238,248,255,0.60) 0%,rgba(191,226,255,0.33) 36%,rgba(147,197,253,0.11) 64%,transparent 82%);background-size:76px 96px;animation:wxRainL3 var(--r3,.96s) linear infinite}
 /* 雨强度：小 / 中 / 大 */
-.wx-veil.wx-rain.wx-i1,.wx-veil.wx-thunder.wx-i1{--r1:1.35s;--r2:1.06s;--r3:1.5s;--sp-d:1.45s;--sp-a:.38;background:linear-gradient(180deg,rgba(15,23,42,.26),rgba(30,58,110,.03) 45%,rgba(15,23,42,.16))}
+.wx-veil.wx-rain.wx-i1,.wx-veil.wx-thunder.wx-i1{--r1:1.35s;--r2:1.06s;--r3:1.5s;background:linear-gradient(180deg,rgba(15,23,42,.26),rgba(30,58,110,.03) 45%,rgba(15,23,42,.16))}
 .wx-veil.wx-i1 .wx-l1{opacity:.12}.wx-veil.wx-i1 .wx-l2{opacity:.38}.wx-veil.wx-i1 .wx-l3{opacity:.58}
-.wx-veil.wx-i1 .wx-splash{--sp-a:.34}
-.wx-veil.wx-rain.wx-i2,.wx-veil.wx-thunder.wx-i2{--r1:.84s;--r2:.66s;--r3:.98s;--sp-d:.88s;--sp-a:.72}
+.wx-veil.wx-rain.wx-i2,.wx-veil.wx-thunder.wx-i2{--r1:.84s;--r2:.66s;--r3:.98s;}
 .wx-veil.wx-i2 .wx-l1{opacity:.62}.wx-veil.wx-i2 .wx-l2{opacity:.76}.wx-veil.wx-i2 .wx-l3{opacity:.85}
-.wx-veil.wx-rain.wx-i3,.wx-veil.wx-thunder.wx-i3{--r1:.48s;--r2:.37s;--r3:.58s;--sp-d:.5s;--sp-a:.95;background:linear-gradient(180deg,rgba(12,20,38,.64) 0%,rgba(22,36,66,.32) 34%,rgba(30,58,110,.14) 62%,rgba(10,22,48,.44))}
+.wx-veil.wx-rain.wx-i3,.wx-veil.wx-thunder.wx-i3{--r1:.48s;--r2:.37s;--r3:.58s;background:linear-gradient(180deg,rgba(12,20,38,.64) 0%,rgba(22,36,66,.32) 34%,rgba(30,58,110,.14) 62%,rgba(10,22,48,.44))}
 .wx-veil.wx-i3 .wx-l1{opacity:.98}.wx-veil.wx-i3 .wx-l2{opacity:1}.wx-veil.wx-i3 .wx-l3{opacity:.95}
 @keyframes wxRainL1{0%{transform:rotate(11deg) translate3d(0,-150px,0)}50%{transform:rotate(11deg) translate3d(4px,-75px,0)}100%{transform:rotate(11deg) translate3d(0,0,0)}}
 @keyframes wxRainL2{0%{transform:rotate(11deg) translate3d(0,-122px,0)}50%{transform:rotate(11deg) translate3d(-3px,-61px,0)}100%{transform:rotate(11deg) translate3d(0,0,0)}}
 @keyframes wxRainL3{0%{transform:rotate(11deg) translate3d(0,-96px,0)}100%{transform:rotate(11deg) translate3d(0,0,0)}}
-@keyframes wxSplashPop{0%{transform:scale(.84) translateY(4px);opacity:0}32%{opacity:var(--sp-a,.72)}100%{transform:scale(1.14) translateY(-3px);opacity:0}}
 /* 雪：多层柔边雪花横向摇摆飘落 */
 .wx-snow .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.24),rgba(241,245,249,.05) 48%,rgba(203,213,225,.22))}
-.wx-snow .wx-splash,.wx-snow .wx-splash::after{display:none}
 .wx-snow .wx-l1{background-image:radial-gradient(circle at 14.3px 10px,rgba(255,255,255,0.96) 0 2.2495px,rgba(240,248,255,1.31) 4.09px,transparent 6.3395px),radial-gradient(circle at 49.8px 31.2px,rgba(255,255,255,0.96) 0 2.376px,rgba(240,248,255,1.38) 4.32px,transparent 6.696px),radial-gradient(circle at 80.9px 1.8px,rgba(255,255,255,0.96) 0 3.025px,rgba(240,248,255,1.76) 5.5px,transparent 8.525px),radial-gradient(circle at 115px 15.8px,rgba(255,255,255,0.96) 0 1.9305px,rgba(240,248,255,1.12) 3.51px,transparent 5.4405px),radial-gradient(circle at 17.6px 122.5px,rgba(255,255,255,0.96) 0 2.4915px,rgba(240,248,255,1.45) 4.53px,transparent 7.0215px),radial-gradient(circle at 44.9px 97.2px,rgba(255,255,255,0.96) 0 2.673px,rgba(240,248,255,1.56) 4.86px,transparent 7.533px),radial-gradient(circle at 82.6px 133.7px,rgba(255,255,255,0.96) 0 2.068px,rgba(240,248,255,1.20) 3.76px,transparent 5.828px);background-size:120px 156px;animation:wxSnowL1 var(--s1,5.8s) linear infinite}
 .wx-snow .wx-l2{background-image:radial-gradient(circle at 18.1px 10.7px,rgba(255,255,255,0.90) 0 1.8755px,rgba(240,248,255,1.09) 3.41px,transparent 5.2855px),radial-gradient(circle at 40.3px 12.3px,rgba(255,255,255,0.90) 0 1.7655px,rgba(240,248,255,1.03) 3.21px,transparent 4.9755px),radial-gradient(circle at 52.7px 0.5px,rgba(255,255,255,0.90) 0 1.4245px,rgba(240,248,255,0.83) 2.59px,transparent 4.0145px),radial-gradient(circle at 82.4px 12.5px,rgba(255,255,255,0.90) 0 1.7435px,rgba(240,248,255,1.01) 3.17px,transparent 4.9135px),radial-gradient(circle at 13.1px 53.9px,rgba(255,255,255,0.90) 0 1.76px,rgba(240,248,255,1.02) 3.2px,transparent 4.96px),radial-gradient(circle at 30.5px 47.7px,rgba(255,255,255,0.90) 0 1.8755px,rgba(240,248,255,1.09) 3.41px,transparent 5.2855px),radial-gradient(circle at 60.5px 72.3px,rgba(255,255,255,0.90) 0 1.6115px,rgba(240,248,255,0.94) 2.93px,transparent 4.5415px),radial-gradient(circle at 90.7px 68.8px,rgba(255,255,255,0.90) 0 1.9965px,rgba(240,248,255,1.16) 3.63px,transparent 5.6265px),radial-gradient(circle at 7.1px 86.6px,rgba(255,255,255,0.90) 0 1.727px,rgba(240,248,255,1.00) 3.14px,transparent 4.867px),radial-gradient(circle at 37.7px 106.3px,rgba(255,255,255,0.90) 0 1.7325px,rgba(240,248,255,1.01) 3.15px,transparent 4.8825px);background-size:94px 124px;animation:wxSnowL2 var(--s2,4.4s) linear infinite}
 .wx-snow .wx-l3{background-image:radial-gradient(circle at 4.3px 9.5px,rgba(255,255,255,0.78) 0 1.287px,rgba(240,248,255,0.75) 2.34px,transparent 3.627px),radial-gradient(circle at 24.5px 6.7px,rgba(255,255,255,0.78) 0 1.463px,rgba(240,248,255,0.85) 2.66px,transparent 4.123px),radial-gradient(circle at 39.1px 3.4px,rgba(255,255,255,0.78) 0 1.353px,rgba(240,248,255,0.79) 2.46px,transparent 3.813px),radial-gradient(circle at 67.4px 16.2px,rgba(255,255,255,0.78) 0 1.4685px,rgba(240,248,255,0.85) 2.67px,transparent 4.1385px),radial-gradient(circle at 14.8px 34.4px,rgba(255,255,255,0.78) 0 1.364px,rgba(240,248,255,0.79) 2.48px,transparent 3.844px),radial-gradient(circle at 24.3px 44.8px,rgba(255,255,255,0.78) 0 1.43px,rgba(240,248,255,0.83) 2.6px,transparent 4.03px),radial-gradient(circle at 50.5px 24.1px,rgba(255,255,255,0.78) 0 1.3805px,rgba(240,248,255,0.80) 2.51px,transparent 3.8905px),radial-gradient(circle at 62.1px 27.5px,rgba(255,255,255,0.78) 0 1.1055px,rgba(240,248,255,0.64) 2.01px,transparent 3.1155px),radial-gradient(circle at 4.1px 69.2px,rgba(255,255,255,0.78) 0 1.2925px,rgba(240,248,255,0.75) 2.35px,transparent 3.6425px),radial-gradient(circle at 22.9px 65.1px,rgba(255,255,255,0.78) 0 1.045px,rgba(240,248,255,0.61) 1.9px,transparent 2.945px),radial-gradient(circle at 43.3px 49.5px,rgba(255,255,255,0.78) 0 1.4465px,rgba(240,248,255,0.84) 2.63px,transparent 4.0765px),radial-gradient(circle at 60px 61.7px,rgba(255,255,255,0.78) 0 1.5125px,rgba(240,248,255,0.88) 2.75px,transparent 4.2625px),radial-gradient(circle at 5.8px 89.6px,rgba(255,255,255,0.78) 0 1.485px,rgba(240,248,255,0.86) 2.7px,transparent 4.185px),radial-gradient(circle at 26.5px 91.3px,rgba(255,255,255,0.78) 0 1.155px,rgba(240,248,255,0.67) 2.1px,transparent 3.255px);background-size:72px 96px;animation:wxSnowL3 var(--s3,3.4s) linear infinite}
@@ -914,7 +907,6 @@ body.modal-open{overflow:hidden}
       <div class="flash" id="fxFlash" aria-hidden="true"></div>
       <div class="card-splash" id="cardSplash" aria-hidden="true"><b id="splashText"></b><u></u></div>
       <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
-      <canvas class="wx-canvas" id="wxCanvas" aria-hidden="true"></canvas>
     </section>
     <div class="drawbar stage-bar">
       <button class="drawbtn" id="drawOne" type="button">✦ 撕开卡包</button>
@@ -3491,20 +3483,12 @@ function wxStageTick(now){
     for(i=0;i<st.drops.length;i++){
       p=st.drops[i]; p.x+=p.vx*dt; p.y+=p.vy*dt;
       if(p.y>p.gy){
-        if(st.splashes.length<160&&Math.random()<.55)st.splashes.push({x:p.x,y:p.gy,age:0,life:.36+Math.random()*.22,maxR:(rt.iLv===1?7:rt.iLv===3?20:13)*(0.7+Math.random()*.6)});
         p.y=-20-Math.random()*80; p.x=Math.random()*(w+160)-80;
       }
       if(p.x<-30){ p.x+=w+60; } else if(p.x>w+30){ p.x-=w+60; }
       c.strokeStyle='rgba(196,226,255,'+p.a.toFixed(3)+')';
       c.lineWidth=p.w; c.beginPath();
       c.moveTo(p.x-p.vx*.022,p.y-p.vy*.022); c.lineTo(p.x,p.y); c.stroke();
-    }
-    for(i=st.splashes.length-1;i>=0;i--){
-      var sp=st.splashes[i]; sp.age+=dt;
-      if(sp.age>=sp.life){ st.splashes.splice(i,1); continue; }
-      var q=sp.age/sp.life;
-      c.strokeStyle='rgba(214,238,255,'+((1-q)*.5).toFixed(3)+')'; c.lineWidth=1;
-      c.beginPath(); c.ellipse(sp.x,sp.y,sp.maxR*(.25+q*.75),sp.maxR*.24*(.25+q*.75),0,0,Math.PI*2); c.stroke();
     }
   }
   if(st.flakes.length){
@@ -4383,7 +4367,7 @@ function cardHTML(c,locked,gold,lazy,wxRt){
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
-      (wfx?(wfx.night?'<span class="wx-nightfilm"></span>':'')+'<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i><i class="wx-splash"></i></span>'+(wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':'')+'<span class="wx-tag">'+esc(wfx.label+(wfx.sub?' · '+wfx.sub:''))+'</span>':'')+
+      (wfx?(wfx.night?'<span class="wx-nightfilm"></span>':'')+'<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i></span>'+(wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':'')+'<span class="wx-tag">'+esc(wfx.label+(wfx.sub?' · '+wfx.sub:''))+'</span>':'')+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
       '<span class="pc-atag">'+esc(typeLabel)+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span><i class="lent-glare" aria-hidden="true"></i></div>'+
@@ -5715,9 +5699,10 @@ function p3dFit(x,text,maxW,size,weight,family){
   return s;
 }
 function p3dLabel(info,back){
-  var W=1024,H=1477,c=document.createElement('canvas');c.width=W;c.height=H;
+  /* 逻辑坐标仍按 832x1200 设计稿绘制，输出到 1024x1477 高清画布，保证居中与清晰 */
+  var W=832,H=1200,NW=1024,NH=1477,c=document.createElement('canvas');c.width=NW;c.height=NH;
   var x=c.getContext('2d'),sk=pack3dSkin(info.type);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.scale(W/832,H/1200);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.setTransform(NW/W,0,0,NH/H,0,0);
   var SANS='system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
   var MONO='ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace';
   var g=x.createLinearGradient(0,0,W*.7,H);
@@ -6860,6 +6845,7 @@ setView(location.hash.slice(1)||'draw',true);
 })();
 })();
 </script>
+<canvas class="wx-canvas" id="wxCanvas" aria-hidden="true"></canvas>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>
