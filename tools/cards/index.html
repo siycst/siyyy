@@ -3502,6 +3502,19 @@ function openModal(c){
   requestRealImage(c);
   var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':'CITY CARD · 城市卡');
   var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c);
+  var co=CARD_COORDS[c.zh], wNow=WX_MAP[c.zh];
+  var relThemes=THEMES.filter(function(t){ return t.match(c); });
+  var sameName=CARDS.filter(function(x){ return x.zh===c.zh&&x.key!==c.key; });
+  var extra='';
+  if(co||wNow||relThemes.length||isLucky(c)||sameName.length){
+    extra='<div class="mkv">'+
+      (co?'<div><span>地理坐标</span><b>'+Math.abs(co[0]).toFixed(2)+'°'+(co[0]>=0?'N':'S')+' · '+Math.abs(co[1]).toFixed(2)+'°'+(co[1]>=0?'E':'W')+'</b></div>':'')+
+      (wNow?'<div><span>当地实况</span><b>'+esc([wNow.icon,wNow.t,wNow.cond].filter(Boolean).join(' '))+'</b></div>':'')+
+      (relThemes.length?'<div><span>所属主题</span><b>'+relThemes.map(function(t){ return t.icon+t.name+' '+themeProgress(t)+'/'+t.cards.length; }).join(' · ')+'</b></div>':'')+
+      (isLucky(c)?'<div><span>今日幸运</span><b style="color:#fde68a">✦ 进度 ×2</b></div>':'')+
+      (sameName.length?'<div><span>同名城市卡</span><b>'+sameName.map(function(x){ return esc(x.country)+' '+x.level; }).join(' · ')+'</b></div>':'')+
+    '</div>';
+  }
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
     '<div class="r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+'</div>'+
@@ -3511,14 +3524,19 @@ function openModal(c){
     '<div><span>'+(c.kind==='planet'?'天体类别':'国家 / 地区')+'</span><b>'+esc(c.country)+'</b></div>'+
     '<div><span>稀有星级</span><b>'+esc(LEVEL_STARS[c.level])+'</b></div>'+
     '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(CARDS.length,3)+'</b></div></div>'+
+    extra+
     '<div class="synthbox"><span>重复卡 <b>'+d+'</b> 张 · 闪星 <b>★'+s+'</b>'+(wfx?' · 限定「'+esc(wfx.label)+'」':'')+'</span>'+
     (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
-        :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+'</div>'+
+        :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+
+    (co?'<button class="abtn" id="globeBtn" type="button">◈ 在地球上查看</button>':'')+
+    '</div>'+
     '</div>';
   modal.classList.add('show');
   document.getElementById('mclose').onclick=closeModal;
   var sb=document.getElementById('synthBtn');
   if(sb) sb.onclick=function(){ synthCard(c); };
+  var gb=document.getElementById('globeBtn');
+  if(gb) gb.onclick=function(){ location.href='../globe/?city='+encodeURIComponent(c.zh); };
 }
 function closeModal(){modal.classList.remove('show');}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
