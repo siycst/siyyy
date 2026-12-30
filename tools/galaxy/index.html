@@ -103,6 +103,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   color:#d7e0f7;font-family:var(--mono);font-size:10px;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:.2s}
 .cbtn:hover{border-color:var(--cyan);color:#fff}
 .cbtn.on{border-color:var(--cyan);color:#fff;background:rgba(103,232,249,.16)}
+.cbtn.gold{border-color:rgba(253,224,71,.5);color:#fde68a}
+.cbtn.gold:hover{border-color:#fde68a;color:#fff}
 .chint{font-family:var(--mono);font-size:9px;color:#7c88a8;padding:0 6px;white-space:nowrap}
 
 /* 悬停信息卡 */
@@ -271,6 +273,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   <button class="cbtn on" id="debrisBtn" type="button">残留物</button>
   <button class="cbtn on" id="stationBtn" type="button">空间站</button>
   <button class="cbtn" id="spinBtn" type="button">缓慢自转</button>
+  <button class="cbtn gold" id="dustBtn" type="button">✦ 星尘 0 · 兑换</button>
+  <button class="cbtn" id="sfxBtn" type="button">音效 开</button>
   <button class="cbtn" id="zoomOut" type="button">－</button>
   <button class="cbtn" id="zoomIn" type="button">＋</button>
   <span class="chint">拖拽旋转 · 滚轮缩放</span>
@@ -279,7 +283,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 <div class="hud" aria-hidden="true">
   <div>OBSERVER <b id="hudSec">EARTH · 0 ly</b><span class="hud-bar"><i id="hudBar"></i></span></div>
   <div>AZ <b id="hudAz">000°</b> · EL <b id="hudEl">+00°</b> · MAG <b id="hudZoom">1.00×</b></div>
-  <div>ATLAS <b id="hudCount">0</b> OBJECTS · FIRST-PERSON VIEW</div>
+  <div>ATLAS <b id="hudCount">0</b> OBJECTS · UR 入驻 <b id="hudOwned">0</b> · FIRST-PERSON VIEW</div>
 </div>
 
 <div class="hover-card" id="hoverCard" aria-hidden="true">
@@ -542,6 +546,90 @@ var SCENE_OBJS = [
     fact:'据公开统计，地球轨道上被持续跟踪的 10 厘米以上空间碎片已超过 3.5 万块；这里的数量、尺度与分布为视觉效果示意，不代表真实密度。' }
 ];
 SCENE_OBJS.forEach(function(o){ BY_ID[o.id]=o; o.sx=-999; o.sy=-999; o.sr=0; });
+
+/* ===== 收藏联动：集卡页抽到的 UR 星球 / 星系卡在星图中入驻高亮 ===== */
+var UR_MATCH={
+  '太阳':['sun'],'水星':['mercury'],'金星':['venus'],'地球':['earth'],'月球':['moon'],'火星':['mars'],
+  '木星':['jupiter'],'土星':['saturn'],'天王星':['uranus'],'海王星':['neptune'],'冥王星':['pluto'],
+  '银河系':['milkyway'],'仙女座星系':['m31'],'三角座星系':['m33'],'大麦哲伦云':['lmc'],'小麦哲伦云':['smc'],
+  '涡状星系':['m51'],'波德星系':['m81'],'室女座 A':['m87'],'半人马座 A':['cenA'],'黑眼星系':['m64']
+};
+var ownedObjIds={}, UR_TARGET_COUNT=0;
+(function(){
+  var ownedKeys={};
+  try{
+    var ov=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{};
+    Object.keys(ov).forEach(function(k){ if(ov[k]) ownedKeys[k]=1; });
+  }catch(e){}
+  var seen={};
+  Object.keys(UR_MATCH).forEach(function(zh){
+    UR_MATCH[zh].forEach(function(id){
+      if(!seen[id]){ seen[id]=1; UR_TARGET_COUNT++; }
+      if(ownedKeys['P|'+zh]||ownedKeys['G|'+zh]) ownedObjIds[id]=1;
+    });
+  });
+})();
+var ownedObjCount=Object.keys(ownedObjIds).length;
+
+/* ===== 星尘与音效（与集卡页共用音效开关） ===== */
+var SFX_KEY='siyyy_sfx_v1';
+var sfxOn=(function(){ try{ return localStorage.getItem(SFX_KEY)!=='0'; }catch(e){ return true; } })();
+var AC=null;
+function audioCtx(){
+  if(!sfxOn)return null;
+  var A=window.AudioContext||window.webkitAudioContext; if(!A)return null;
+  if(!AC){ try{ AC=new A(); }catch(e){ return null; } }
+  if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
+  return AC;
+}
+function beep(c,freq,dur,type,vol,delay,toFreq){
+  try{
+    var t=c.currentTime+(delay||0);
+    var o=c.createOscillator(), g=c.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    if(toFreq)o.frequency.exponentialRampToValueAtTime(toFreq,t+dur);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.03);
+  }catch(e){}
+}
+function noiseBurst(c,dur,vol){
+  try{
+    var t=c.currentTime, len=Math.max(1,Math.floor(c.sampleRate*dur));
+    var buf=c.createBuffer(1,len,c.sampleRate), data=buf.getChannelData(0);
+    for(var i=0;i<len;i++) data[i]=(Math.random()*2-1)*(1-i/len);
+    var src=c.createBufferSource(); src.buffer=buf;
+    var g=c.createGain(); g.gain.setValueAtTime(vol||.12,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    src.connect(g); g.connect(c.destination); src.start(t);
+  }catch(e){}
+}
+function sfx(kind){
+  if(!sfxOn)return;
+  var c=audioCtx(); if(!c)return;
+  if(kind==='boom'){ beep(c,110,.55,'sawtooth',.13,0,32); noiseBurst(c,.65,.15); }
+  else if(kind==='star'){ beep(c,880,.16,'sine',.08,0,1660); }
+  else if(kind==='level'){ [659,880,1319].forEach(function(f,i){ beep(c,f,.3,'sine',.11,i*.09); }); }
+  else if(kind==='click') beep(c,680,.05,'sine',.04);
+}
+function vib(p){ if(!sfxOn||!navigator.vibrate)return; try{ navigator.vibrate(p); }catch(e){} }
+function syncSfxBtn(){ var b=document.getElementById('sfxBtn'); if(b)b.textContent=sfxOn?'音效 开':'音效 关'; }
+var DUST_KEY='siyyy_galaxy_dust_v1', REWARD_KEY='siyyy_galaxy_reward_v1';
+var stardust=(function(){ try{ return Math.max(0,Number(localStorage.getItem(DUST_KEY))||0); }catch(e){ return 0; } })();
+function saveDust(){ try{ localStorage.setItem(DUST_KEY,String(stardust)); }catch(e){} }
+function updateDustUI(){ var b=document.getElementById('dustBtn'); if(b)b.textContent='✦ 星尘 '+stardust+' · 兑换'; }
+function addDust(n){
+  stardust+=n; saveDust(); updateDustUI();
+  sfx('star'); vib(15);
+  toast('✦ 星尘 +'+n+'（当前 '+stardust+' / 10 可兑换 1 组卡包）');
+}
+function exchangeDust(){
+  if(stardust<10){ toast('星尘不足 · 点击流星或爆炸星尘收集，10 星尘可兑换 1 组卡包'); return; }
+  stardust-=10;
+  var r=0; try{ r=Number(localStorage.getItem(REWARD_KEY))||0; }catch(e){}
+  try{ localStorage.setItem(REWARD_KEY,String(r+1)); }catch(e){}
+  saveDust(); updateDustUI(); sfx('level'); vib([20,40,20]);
+  toast('✦ 已兑换 1 组卡包 · 打开集卡页自动到账');
+}
 
 /* ===== 程序化天体示意图（离线可用、按光谱/形态生成） ===== */
 var IMG_CACHE = {};
@@ -1537,13 +1625,26 @@ function drawObject(o,pr){
     ctx.globalAlpha=1; ctx.strokeStyle='#67e8f9'; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(9,size+7),0,6.283); ctx.stroke();
   }
+  /* 已收集 UR 天体：金色旋转虚线环 + 星标入驻标记 */
+  if (ownedObjIds && ownedObjIds[o.id]){
+    ctx.save();
+    var tnow=performance.now();
+    var rr=Math.max(size+11,17)+Math.sin(tnow/620)*1.5;
+    ctx.globalAlpha=.92; ctx.strokeStyle='#fde047'; ctx.lineWidth=1.4;
+    ctx.setLineDash([4,4]); ctx.lineDashOffset=-(tnow/70)%8;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,6.283); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#fde68a'; ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+    ctx.fillText('✦',pr.x,pr.y-rr-4);
+    ctx.restore();
+  }
   var prominent = o.id==='earth' || (o.mag!=null && o.mag<=1.6) || (o.dist!=null && o.dist>1e6) || hovered===o || selected===o || mode==='dist';
   if (showLabels && prominent){
     ctx.globalAlpha=hovered===o?1:.92;
     ctx.font=(hovered===o?'bold ':'')+'10px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign='left';
     ctx.fillStyle='rgba(255,255,255,.96)'; (ctx.shadowColor='rgba(4,6,13,.95)',ctx.shadowBlur=4);
-    var txt=o.zh + (mode==='dist' ? ' · '+fmtDist(relTrueDist(o)) : '');
+    var txt=o.zh + ((ownedObjIds&&ownedObjIds[o.id])?' ✦ 已入驻':'') + (mode==='dist' ? ' · '+fmtDist(relTrueDist(o)) : '');
     ctx.fillText(txt, pr.x+Math.max(7,size+5), pr.y+3);
     ctx.shadowBlur=0;
   }
@@ -1606,6 +1707,8 @@ function updateHud(){
   if (e) e.textContent=(el>=0?'+':'−')+(Math.abs(el)<10?'0':'')+Math.round(Math.abs(el))+'°';
   if (z) z.textContent=zoom.toFixed(2)+'×';
   if (c) c.textContent=OBJS.length+SCENE_OBJS.length;
+  var ho=document.getElementById('hudOwned');
+  if (ho) ho.textContent=ownedObjCount+'/'+UR_TARGET_COUNT;
   if (bar) bar.style.width=Math.round(Math.min(100,8+zoom*36))+'%';
   if (sec) sec.textContent=observer.zh.toUpperCase()+' · '+fmtDist(observer.dist);
   var needle=document.getElementById('compassNeedle'), dt=document.getElementById('dirText'), at=document.getElementById('altText');
@@ -1784,6 +1887,13 @@ document.getElementById('earthBtn').onclick=function(){ showEarth=!showEarth; th
 document.getElementById('debrisBtn').onclick=function(){ showDebris=!showDebris; this.classList.toggle('on',showDebris); };
 document.getElementById('stationBtn').onclick=function(){ showStation=!showStation; this.classList.toggle('on',showStation); };
 document.getElementById('spinBtn').onclick=function(){ autoSpin=!autoSpin; this.classList.toggle('on',autoSpin); };
+document.getElementById('dustBtn').onclick=function(){ sfx('click'); exchangeDust(); };
+document.getElementById('sfxBtn').onclick=function(){
+  sfxOn=!sfxOn;
+  try{ localStorage.setItem(SFX_KEY,sfxOn?'1':'0'); }catch(e){}
+  syncSfxBtn();
+  if(sfxOn)sfx('star');
+};
 document.getElementById('zoomIn').onclick=function(){ zoom=Math.min(2.4,zoom*1.18); };
 document.getElementById('zoomOut').onclick=function(){ zoom=Math.max(.45,zoom/1.18); };
 
@@ -1810,6 +1920,7 @@ function pick(x,y){
   return best;
 }
 canvas.addEventListener('pointerdown',function(e){
+  if (tryCaptureMeteor(e.clientX,e.clientY)) return;
   drag=true; moved=false; downX=lastX=e.clientX; downY=lastY=e.clientY;
   canvas.classList.add('drag'); canvas.setPointerCapture(e.pointerId); flyTarget=null;
 });
@@ -1868,6 +1979,7 @@ function spawnMeteor(now){
 }
 function explodeAt(o,x,y,now){
   stricken[o.id]=now+STRIKE_RESTORE_MS;
+  sfx('boom'); vib([30,50,90]);
   var parts=[], n=160;
   for(var i=0;i<n;i++){
     var a=Math.random()*6.283, sp=70+Math.pow(Math.random(),.55)*680;
@@ -1879,6 +1991,44 @@ function explodeAt(o,x,y,now){
   var rays=[];
   for(var r=0;r<16;r++){ rays.push({ a:Math.random()*6.283, len:.55+Math.random()*.75, w:1.5+Math.random()*3.5 }); }
   explosions.push({ x:x, y:y, t:0, dur:2.6, parts:parts, rays:rays, rot:Math.random()*6.283 });
+}
+/* ===== 星尘捕捉：点击划过的流星或爆炸余辉收集星尘 ===== */
+function captureBurst(x,y){
+  var parts=[];
+  for(var i=0;i<54;i++){
+    var a=Math.random()*6.283, sp=40+Math.pow(Math.random(),.6)*300;
+    parts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+      life:.5+Math.random()*1.1, age:0, r:1+Math.random()*2.4,
+      streak:Math.random()<.35,
+      col:['#ffffff','#fef3c7','#fde68a','#67e8f9','#a78bfa'][i%5] });
+  }
+  var rays=[];
+  for(var r=0;r<10;r++) rays.push({ a:Math.random()*6.283, len:.4+Math.random()*.6, w:1.2+Math.random()*2.4 });
+  explosions.push({ x:x, y:y, t:0, dur:1.7, parts:parts, rays:rays, rot:Math.random()*6.283 });
+}
+function tryCaptureMeteor(x,y){
+  var b=cameraBasis();
+  for(var i=meteors.length-1;i>=0;i--){
+    var m=meteors[i], pr=project(m.target,b);
+    if(!pr.vis) continue;
+    var p=Math.min(1,m.t/m.dur), e=p*p*(2-p);
+    var mx=m.sx+(pr.x-m.sx)*e, my=m.sy+(pr.y-m.sy)*e;
+    if(Math.hypot(mx-x,my-y)<58){
+      meteors.splice(i,1);
+      captureBurst(mx,my);
+      addDust(2+Math.floor(Math.random()*2));
+      return true;
+    }
+  }
+  for(var j=explosions.length-1;j>=0;j--){
+    var ex=explosions[j];
+    if(ex.t<1.15 && !ex._dust && Math.hypot(ex.x-x,ex.y-y)<96){
+      ex._dust=true;
+      addDust(1);
+      return true;
+    }
+  }
+  return false;
 }
 function drawMeteors(now,dt){
   var b=cameraBasis();
@@ -2069,7 +2219,7 @@ function frame(now){
   });
   snapTo(1);
 })();
-updateObserverUI(); requestAnimationFrame(frame);
+updateObserverUI(); syncSfxBtn(); updateDustUI(); requestAnimationFrame(frame);
 })();
 </script>
 </body>
