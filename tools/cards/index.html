@@ -2306,28 +2306,17 @@ function makeCardArt(c){
 }
 
 /* ============================================================
- * 真实城市宣传图 / 星球影像：Wikipedia pageimages（免 Key、CORS）
- * 按Card稳定键缓存，限流异步加载；不可达时保留特征建筑插画
+ * 真实城市宣传图 / 星球影像：优先百度图片（国内 CDN 直链，加载快），
+ * Worker 失败时自动回退维基百科；按Card稳定键缓存，限流异步加载
  * ============================================================ */
 var API_ORIGIN='https://api.siyyy.xyz';
-var IMG_STORE='siyyy_card_imgs_v1', imgMap={}, imgFail={}, imgQueue=[], imgActive=0, IMG_MAX=8;
+var IMG_STORE='siyyy_card_imgs_v2', imgMap={}, imgFail={}, imgQueue=[], imgActive=0, IMG_MAX=8, imgLegacyApi=false;
 try{ imgMap=JSON.parse(localStorage.getItem(IMG_STORE)||'{}')||{}; }catch(e){ imgMap={}; }
 function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} }
-/* 旧版直连维基失败留下的 '0' 标记全部作废，改用 Worker 代理重新尝试 */
+/* 旧版维基缓存不再沿用（siyyy_card_imgs_v1），改用国内图片源重新获取 */
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
-/* 旧缓存里的缩略图统一迁移到 500px 清晰版（兼顾速度与清晰度，只请求一次） */
-var imgMig=0;
-Object.keys(imgMap).forEach(function(k){
-  var v=imgMap[k];
-  if(typeof v!=='string'||v.indexOf('/api/wikipic?url=')<0)return;
-  try{
-    var pos=v.indexOf('url=')+4, target=decodeURIComponent(v.slice(pos));
-    var small=target.replace(/\/\d+px-/,'/500px-');
-    if(small!==target){ imgMap[k]=v.slice(0,pos)+encodeURIComponent(small); imgMig++; }
-  }catch(e){}
-});
-if(imgLegacy||imgMig) saveImgMap();
+if(imgLegacy) saveImgMap();
 var WP_TITLE_FIX={
  '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
  '大阪·奈良':'Nara','大阪·神户':'Kobe','渥太华·魁北克市':'Quebec City','温哥华·维多利亚':'Victoria, British Columbia',
@@ -2361,32 +2350,50 @@ function applyRealImage(c,url,fallback){
     el.src=url;
   });
 }
-/* 维基缩略图使用 500px 清晰版（细节清楚，体积仍然可控），失败自动回退原图 */
-function wikiSmallUrl(j){
-  var src=j&&j.source;
-  if(src&&/\/\d+px-/.test(src)){
-    var small=src.replace(/\/\d+px-/,'/500px-');
-    if(small!==src)return API_ORIGIN+'/api/wikipic?url='+encodeURIComponent(small);
+/* 只对维基回退图做 500px 缩略优化；百度直链直接使用 */
+function imgUrlOf(j){
+  if(!j||!j.url)return '';
+  if(j.url.indexOf('/api/wikipic?url=')>=0){
+    var src=j.source;
+    if(typeof src==='string'&&/\/\d+px-/.test(src)){
+      var small=src.replace(/\/\d+px-/,'/500px-');
+      if(small!==src)return API_ORIGIN+'/api/wikipic?url='+encodeURIComponent(small);
+    }
   }
-  return j&&j.url;
+  return j.url;
+}
+function cardImgApi(c){
+  if(imgLegacyApi){
+    return API_ORIGIN+'/api/wikiimg?v=4&title='+encodeURIComponent(wpTitle(c));
+  }
+  return API_ORIGIN+'/api/cardimg?v=5&title='+encodeURIComponent(c.zh)+
+    '&en='+encodeURIComponent(wpTitle(c))+
+    '&kind='+((c.kind==='planet'||c.galaxy)?'planet':'city');
+}
+function fetchCardImg(c,signal){
+  var legacy=imgLegacyApi;
+  return fetch(cardImgApi(c),signal?{signal:signal}:undefined).then(function(r){
+    /* Worker 尚未部署新接口时，自动回退旧维基接口 */
+    if(r.status===404&&!legacy){ imgLegacyApi=true; return fetchCardImg(c,signal); }
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  });
 }
 function pumpImgQueue(){
   while(imgActive<IMG_MAX && imgQueue.length){
     var key=imgQueue.shift(), c=BY_KEY[key];
     if(!c) continue;
     imgActive++;
-    var api=API_ORIGIN+'/api/wikiimg?v=4&title='+encodeURIComponent(wpTitle(c));
     var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
-    var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):null;
     function done(){ if(timer)clearTimeout(timer); imgActive--; pumpImgQueue(); }
     function miss(){ imgFail[key]=(imgFail[key]||0)+1; if(imgFail[key]>=3){ imgMap[key]='0'; saveImgMap(); } }
-    fetch(api,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      return r.json();
-    }).then(function(j){
+    fetchCardImg(c,ctrl?ctrl.signal:undefined).then(function(j){
       if(j&&j.url){
-        var small=wikiSmallUrl(j);
-        imgMap[key]=small; saveImgMap(); applyRealImage(c,small,j.url);
+        var u=imgUrlOf(j);
+        /* 旧接口兜底得到的是维基慢图，不写入 v2 缓存；Worker 部署后下次直接取国内图 */
+        if(!imgLegacyApi){ imgMap[key]=u; saveImgMap(); }
+        applyRealImage(c,u,(j.url&&j.url!==u)?j.url:'');
       }else miss();
     }).catch(miss).then(done,done);
   }
