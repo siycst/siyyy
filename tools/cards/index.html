@@ -185,6 +185,8 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .pc-head{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px 8px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-bottom:1px solid rgba(255,255,255,.09)}
 .pc-name{font-size:16px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .pc-name em{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:500;color:var(--muted);margin-left:6px}
+.pc-name .pc-prov{font-style:normal;font-weight:600;font-size:.72em;color:#93c5fd;margin-left:4px;letter-spacing:.02em}
+.ten-grid .pc-name .pc-prov,.dex .pc-name .pc-prov{font-size:.78em}
 .pc-hp{font-family:var(--mono);font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
 .pc-art{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:#08101e;border-bottom:2px solid rgba(255,255,255,.14);flex:none}
 .pc-art img{display:block;width:100%;height:100%;object-fit:cover}
@@ -280,6 +282,7 @@ body.modal-open{overflow:hidden}
 .modal-copy{flex:1;min-width:0}
 .modal-copy .kicker{color:var(--rc,#67e8f9)}
 .modal-copy h3{margin:12px 0 4px;font-size:clamp(24px,3.4vw,38px)}
+.modal-copy h3 .modal-prov{font-size:.44em;font-weight:600;color:#93c5fd;letter-spacing:.04em;vertical-align:middle;margin-left:2px}
 .modal-copy .en{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em}
 .modal-copy p{color:#cbd5f0;font-size:14px;line-height:1.9;margin:18px 0}
 .mkv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -338,7 +341,9 @@ body.modal-open{overflow:hidden}
 .lucky-banner{margin:0;padding:8px 16px;border-radius:999px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.07);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
 .lucky-banner b{color:#fff;font-size:12px}
 .lucky-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.lucky-row .progress-box{margin-top:0;padding:7px 12px;font-size:10px;gap:8px}
+.lucky-row>*{box-sizing:border-box;height:34px;margin:0}
+.lucky-row .lucky-banner{padding:0 14px;line-height:1;white-space:nowrap}
+.lucky-row .progress-box,.hero.compact .lucky-row .progress-box{margin-top:0;padding:0 12px;font-size:10px;gap:8px;line-height:1;height:34px}
 .lucky-row .progress-box b{font-size:11px}
 .lucky-row .pbar{width:64px}
 .dex-progress{display:flex;justify-content:center;margin-top:10px}
@@ -3006,9 +3011,16 @@ function provinceOf(c){
   if(!c||c.kind!=='city'||c.country!=='中国')return '';
   return PROVINCE_OF[c.zh]||'';
 }
+/* 顶部显示用的省份简称：浙江省→浙江，广西壮族自治区→广西；直辖市/特别行政区与城市同名时不重复显示 */
+function provinceShortOf(c){
+  var full=provinceOf(c); if(!full)return '';
+  var short=full.replace(/(维吾尔|回族|壮族)?自治区$|特别行政区$|省$|市$/,'');
+  if(!short||short===c.zh||full===c.zh)return '';
+  return short;
+}
 function cardHTML(c,locked,gold,lazy){
   var meta=c.galaxy?['星系卡',c.country]:(c.kind==='planet'?['星球卡',c.country]:['城市卡'+(c.variant?' · '+c.variant.label:''),c.country]);
-  var prov=locked?'':provinceOf(c);
+  var pshort=locked?'':provinceShortOf(c);
   var stat2=c.variant?c.variant.label:(c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY'));
   var imgKey=c.baseKey||c.key;
   var img=locked?'':(lazy?ART_PLACEHOLDER:makeCardArt(c));
@@ -3019,7 +3031,7 @@ function cardHTML(c,locked,gold,lazy){
   var cls='pcard r-'+c.level+(locked?' locked':'')+(gold?' gold':'')+((stn>0||c.level==='HR'||c.level==='UR')&&!locked?' holo':'')+(wfx?' '+wfx.cls:'');
   return '<div class="'+cls+'">'+
     '<div class="pcard-inner">'+
-      '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+'<em>'+esc(locked?'':c.en)+'</em></span>'+
+      '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
       (wfx?'<span class="wx-veil"></span><span class="wx-tag">'+esc(wfx.label)+'</span>':'')+
@@ -3031,7 +3043,7 @@ function cardHTML(c,locked,gold,lazy){
         (wnow?'<div class="wx-now"><span class="wn-time">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
         '<p class="pc-desc">'+esc(locked?'尚未收录这张卡牌，去抽卡试试运气吧。':c.desc)+'</p>'+
         '<div class="pc-stats"><span>类别 <b>'+(c.kind==='planet'?'星球':'城市')+'</b></span>'+
-        '<span>'+(c.kind==='planet'?'归属':(prov?'省份':'地区'))+' <b>'+esc(locked?'???':(prov?prov.replace(/(维吾尔|回族|壮族)?自治区$|特别行政区$|市$|省$/,''):c.country))+'</b></span>'+
+        '<span>'+(c.kind==='planet'?'归属':'地区')+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
         '<span>编号 <b>'+pad(c.no,3)+'</b></span></div>'+
       '</div>'+
       '<div class="pc-grade"><span class="g-badge">'+esc(locked?'?':c.level)+'</span>'+
@@ -3694,18 +3706,17 @@ document.getElementById('dexSearch').addEventListener('input',function(){query=t
 var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
 function openModal(c){
   modalInner.classList.remove('poster-modal');
-  requestRealImage(c); loadWeather();
+  loadWeather();
   var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':(c.variant?'LIMITED CITY CARD · 城市限定卡':'CITY CARD · 城市卡'));
   var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c), wnow=wxNowOf(c);
   var co=CARD_COORDS[c.zh], wNow=WX_MAP[c.zh];
   if(!co&&wNow&&typeof wNow.lat==='number')co=[wNow.lat,wNow.lng];
-  var prov=provinceOf(c);
+  var pshort=provinceShortOf(c);
   var relThemes=THEMES.filter(function(t){ return t.match(c); });
   var sameName=CARDS.filter(function(x){ return x.zh===c.zh&&x.key!==c.key; });
   var extra='';
-  if(co||wnow||prov||relThemes.length||isLucky(c)||sameName.length){
+  if(co||wnow||relThemes.length||isLucky(c)||sameName.length){
     extra='<div class="mkv">'+
-      (prov?'<div><span>所属省份</span><b>'+esc(prov)+'</b></div>':'')+
       (co?'<div><span>地理坐标</span><b>'+Math.abs(co[0]).toFixed(2)+'°'+(co[0]>=0?'N':'S')+' · '+Math.abs(co[1]).toFixed(2)+'°'+(co[1]>=0?'E':'W')+'</b></div>':'')+
       (wnow?'<div><span>当地时间 / 天气</span><b>◷ '+esc(wnow.hm||'--:--')+' · '+esc(wnow.text)+'</b></div>':'')+
       (relThemes.length?'<div><span>所属主题</span><b>'+relThemes.map(function(t){ return t.icon+t.name+' '+themeProgress(t)+'/'+t.cards.length; }).join(' · ')+'</b></div>':'')+
@@ -3716,7 +3727,7 @@ function openModal(c){
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
     '<div class="r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+(c.variant?' · '+esc(c.variant.label):'')+'</div>'+
-    '<h3>'+esc(c.zh)+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
+    '<h3>'+esc(c.zh)+(pshort?' <span class="modal-prov">'+esc(pshort)+'</span>':'')+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
     '<p>'+esc(c.desc)+'</p>'+
     '<div class="mkv"><div><span>卡片等级</span><b style="color:var(--rc)">'+esc(c.level)+' · '+esc(LEVEL_CN[c.level])+'</b></div>'+
     '<div><span>'+(c.kind==='planet'?'天体类别':'国家 / 地区')+'</span><b>'+esc(c.country)+'</b></div>'+
@@ -3732,6 +3743,8 @@ function openModal(c){
     '</div>';
   modal.classList.add('show');
   document.body.classList.add('modal-open');
+  /* 弹窗内容插入后再套用真实图，保证与图鉴列表使用同一张图片 */
+  requestRealImage(c);
   document.getElementById('mclose').onclick=closeModal;
   var sb=document.getElementById('synthBtn');
   if(sb) sb.onclick=function(){ synthCard(c); };
