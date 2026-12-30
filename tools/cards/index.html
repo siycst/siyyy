@@ -295,10 +295,15 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .modal.show{display:flex;align-items:flex-start;justify-content:center}
 .modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;margin:auto;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
 body.modal-open{overflow:hidden}
-.modal-inner .pcard{width:min(320px,46vw);aspect-ratio:340/476;flex:none}
+.modal-card{flex:none;width:min(320px,44vw);max-width:100%}
+/* 弹窗内的详情卡：不再用固定宽高比锁死高度，按内容自然撑开，避免底部等级栏/描述被裁 */
+.modal-inner .pcard{width:100%;height:auto;aspect-ratio:auto;flex:none}
+.modal-inner .pcard .pcard-inner{height:auto}
+.modal-inner .pcard .pc-body{flex:none}
+.modal-inner .pcard .pc-desc{flex:none}
 @media(min-width:901px){
   .modal-inner.card-modal{align-items:flex-start}
-  .modal-inner.card-modal .pcard{width:min(320px,42vw);height:auto;position:sticky;top:0;align-self:flex-start}
+  .modal-inner.card-modal .modal-card{position:sticky;top:0;align-self:flex-start}
   .modal-inner.card-modal .modal-copy{max-height:none;overflow:visible;padding-right:8px}
 }
 .modal-copy{flex:1;min-width:0}
@@ -317,7 +322,7 @@ body.modal-open{overflow:hidden}
 .foot{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.34)}
 .foot a{color:inherit;text-decoration:none}
 .foot a:hover{color:#fff}
-@media(max-width:900px){.ten-grid{grid-template-columns:repeat(3,1fr)}.modal-inner{flex-direction:column;gap:16px}.modal-inner .pcard{width:min(280px,74vw)}}
+@media(max-width:900px){.ten-grid{grid-template-columns:repeat(3,1fr)}.modal-inner{flex-direction:column;gap:16px}.modal-card{width:min(280px,74vw)}}
 @media(max-width:620px){
   .topbar{position:static;padding:12px 14px}
   .brand{font-size:10px}.links a{padding:6px 8px;font-size:10px}
@@ -6364,7 +6369,7 @@ function openModal(c){
     '</div>';
   }
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
-    '<div class="r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
+    '<div class="modal-card r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+(c.variant?' · '+esc(c.variant.label):'')+'</div>'+
     '<h3>'+esc(c.zh)+(pshort?' <span class="modal-prov">'+esc(pshort)+'</span>':'')+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
     '<p>'+esc(c.desc)+'</p>'+
@@ -6381,6 +6386,7 @@ function openModal(c){
     '</div>'+
     '</div>';
   modal.classList.add('show');
+  modal.scrollTop=0;
   document.body.classList.add('modal-open');
   wxStageStop();
   if(c.variant)wxStageStart(wxStageRtForVariant(c),8000);
