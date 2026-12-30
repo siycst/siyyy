@@ -332,6 +332,47 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
   .fchip{padding:5px 9px;font-size:10px}
   .modal-inner{padding:14px}
 }
+/* ===== 扩展玩法：每日幸运 / 主题套装 / 天气限定 / 3D 图鉴 / 收藏护照 ===== */
+.hero-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.lucky-banner{margin:10px auto 0;padding:8px 16px;border-radius:999px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.07);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.lucky-banner b{color:#fff;font-size:12px}
+.title-line{margin:8px auto 0;font-family:var(--mono);font-size:10px;color:#fcd34d;letter-spacing:.06em;text-align:center;line-height:1.7}
+.title-line:empty{display:none}
+.themes{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:4px;scrollbar-width:none}
+.themes::-webkit-scrollbar{display:none}
+.theme-chip{flex:none;min-width:128px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.theme-chip b{display:block;font-size:11px;color:#e2e8f0;margin-bottom:2px}
+.theme-chip .tbar{height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.theme-chip .tbar i{display:block;height:100%;background:linear-gradient(90deg,#67e8f9,#a78bfa)}
+.theme-chip.done{border-color:rgba(253,224,71,.55);background:rgba(253,224,71,.08)}
+.theme-chip.done b{color:#fde68a}
+.pcard.holo{border-color:rgba(253,224,71,.78)!important;box-shadow:0 0 0 1px rgba(253,224,71,.35),0 18px 50px -22px rgba(253,224,71,.75)!important}
+.pcard.holo .pc-art::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.34) 42%,rgba(103,232,249,.22) 50%,rgba(244,114,182,.22) 58%,transparent 75%);mix-blend-mode:screen;animation:foil 4.2s linear infinite;background-size:260% 260%}
+.pc-star{position:absolute;z-index:5;right:8px;top:8px;padding:2px 6px;border-radius:6px;background:rgba(4,8,18,.82);border:1px solid rgba(253,224,71,.6);font-size:9px;color:#fde68a;letter-spacing:.06em}
+.wx-veil{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen}
+.wx-rain .wx-veil{background:repeating-linear-gradient(112deg,rgba(147,197,253,.42) 0 1px,transparent 1px 7px);animation:wxRain .55s linear infinite}
+.wx-snow .wx-veil{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.85) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.75) 0 1.5px,transparent 2px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.7) 0 1px,transparent 2px);background-size:46px 46px,58px 58px,38px 38px;animation:wxSnow 3.4s linear infinite}
+.wx-thunder .wx-veil{background:linear-gradient(180deg,rgba(147,197,253,.18),rgba(250,204,21,.1) 55%,rgba(30,41,59,.4));animation:wxFlash 2.8s infinite}
+.wx-night .wx-veil{background:linear-gradient(180deg,rgba(10,20,60,.36),rgba(6,12,38,.24) 55%,rgba(1,4,16,.58))}
+.wx-fog .wx-veil{background:linear-gradient(180deg,rgba(203,213,225,.26),rgba(148,163,184,.12));backdrop-filter:blur(.4px)}
+@keyframes wxRain{to{background-position:-24px 40px}}
+@keyframes wxSnow{to{background-position:0 46px,0 58px,0 38px}}
+@keyframes wxFlash{0%,88%,100%{opacity:.62}90%{opacity:1}92%{opacity:.55}94%{opacity:.95}}
+.wx-tag{position:absolute;z-index:4;left:9px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(4,8,18,.8);border:1px solid rgba(147,197,253,.45);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:#bfdbfe}
+.dex .pcard{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+.dex .pcard:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px)}
+.dex .pcard-inner::after{content:"";position:absolute;inset:0;z-index:6;border-radius:13px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.26),transparent 62%)}
+.dex .pcard:hover .pcard-inner::after{opacity:1}
+.synthbox{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.06);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.poster-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:94vw;margin:0 auto}
+.poster-wrap img{max-width:min(460px,86vw);max-height:68vh;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px #000}
+.poster-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.poster-load{font-family:var(--mono);font-size:12px;color:var(--muted);padding:40px 10px}
+@media(max-width:620px){
+  .lucky-banner{font-size:9.5px;padding:7px 12px;border-radius:14px}
+  .theme-chip{min-width:112px}
+  .hero-tools .abtn{font-size:10px;padding:7px 11px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -377,6 +418,12 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
         <span>可领卡包 <b id="bankNum">0</b> 组（<b id="bankCards">0</b> 张）· <span id="cdTip">下一组 <b>10:00</b> 后可领取</span></span>
         <button class="abtn" id="claimTen" type="button" disabled>等待领取</button>
       </div>
+      <div class="hero-tools">
+        <button class="abtn" id="passportBtn" type="button">✦ 收藏护照</button>
+        <button class="abtn" id="sfxBtn" type="button">♪ 音效 开</button>
+      </div>
+      <div style="text-align:center"><span class="lucky-banner" id="luckyBanner"></span></div>
+      <div class="title-line" id="titleLine"></div>
     </div>
 
     <section class="stage" id="stage" aria-live="polite">
@@ -408,6 +455,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
       <h2>集卡图鉴</h2>
       <span id="dexCount">—</span>
     </div>
+    <div class="themes" id="themes"></div>
     <div class="filters" id="filters" role="group" aria-label="筛选卡牌">
       <button class="fchip on" type="button" data-f="all">全部</button>
       <button class="fchip" type="button" data-f="city">城市卡</button>
@@ -453,6 +501,9 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
             <li>首次进入赠送 <b>10 张待开卡</b>，显示在抽卡页下方「待开卡片」区，点卡背或大卡即可抽取，也能一键全开；待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击任意一包可切换当前要开的卡包。一键全开途中开到 <b>RR 及以上稀有度</b> 的卡会自动暂停，点击卡面后继续开剩余卡片。</li>
             <li>每 <b>10 分钟</b>可领取一组 <b>10 张</b>卡包：领取后进入 10 分钟倒计时，倒计时按本机时间保存，刷新页面不会重置；卡包不会累计叠加，到点后点击「领取 10 张」开启新一轮。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数。</li>
+            <li>每天随机一座 <b>今日幸运城市</b>，抽到后进度翻倍；抽到正在下雨 / 下雪 / 雷雨或当地处于夜间的城市，卡面会呈现雨夜、雪景、夜景等限定效果并额外 +1 进度。</li>
+            <li><b>主题套装</b>：图鉴顶部追踪「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」收集进度，集齐后自动发放专属称号与 10 张卡包奖励。</li>
+            <li><b>重复卡合成</b>：重复抽到的卡会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；抽卡页的「收藏护照」可生成个人收藏长图保存分享。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
             <tr><th>等级</th><th>概率</th><th>范围</th></tr>
@@ -2407,17 +2458,382 @@ function requestRealImage(c){
 /* ============================================================
  * 卡牌 HTML
  * ============================================================ */
+/* ============================================================
+ * 扩展玩法：重复卡合成升星、主题套装、天气/昼夜限定、每日幸运、音效、收藏护照
+ * ============================================================ */
+var CARD_COORDS={
+  '北京':[39.90,116.41],'天津':[39.08,117.20],'上海':[31.23,121.47],'重庆':[29.56,106.55],
+  '广州':[23.13,113.26],'深圳':[22.54,114.06],'成都':[30.57,104.07],'杭州':[30.27,120.15],
+  '南京':[32.06,118.80],'武汉':[30.59,114.31],'西安':[34.34,108.94],'苏州':[31.30,120.59],
+  '青岛':[36.07,120.38],'厦门':[24.48,118.09],'长沙':[28.23,112.94],'郑州':[34.75,113.62],
+  '济南':[36.65,117.12],'合肥':[31.82,117.20],'福州':[26.07,119.30],'南昌':[28.68,115.86],
+  '昆明':[25.04,102.71],'贵阳':[26.65,106.63],'南宁':[22.82,108.37],'海口':[20.03,110.35],
+  '沈阳':[41.80,123.43],'大连':[38.91,121.61],'哈尔滨':[45.80,126.53],'长春':[43.82,125.32],
+  '石家庄':[38.04,114.51],'太原':[37.87,112.55],'呼和浩特':[40.84,111.75],'兰州':[36.06,103.83],
+  '西宁':[36.62,101.78],'银川':[38.49,106.23],'乌鲁木齐':[43.83,87.62],'拉萨':[29.65,91.13],
+  '中国香港':[22.32,114.17],'中国澳门':[22.20,113.54],'中国台北':[25.03,121.57],
+  '洛阳':[34.62,112.45],'桂林':[25.27,110.29],'张家界':[29.12,110.48],'京都':[35.01,135.77],
+  '大阪':[34.69,135.50],'奈良':[34.68,135.83],'广岛':[34.39,132.46],'札幌':[43.06,141.35],
+  '济州':[33.50,126.53],'釜山':[35.18,129.08],'纽约':[40.71,-74.01],'洛杉矶':[34.05,-118.24],
+  '旧金山':[37.77,-122.42],'芝加哥':[41.88,-87.63],'华盛顿':[38.91,-77.04],'檀香山':[21.31,-157.86],
+  '多伦多':[43.65,-79.38],'温哥华':[49.28,-123.12],'墨西哥城':[19.43,-99.13],'坎昆':[21.16,-86.85],
+  '里约热内卢':[-22.91,-43.17],'圣保罗':[-23.55,-46.63],'利马':[-12.05,-77.04],'布宜诺斯艾利斯':[-34.60,-58.38],
+  '伦敦':[51.51,-0.13],'爱丁堡':[55.95,-3.19],'巴黎':[48.86,2.35],'尼斯':[43.71,7.26],
+  '柏林':[52.52,13.40],'慕尼黑':[48.14,11.58],'罗马':[41.90,12.50],'米兰':[45.46,9.19],
+  '佛罗伦萨':[43.77,11.26],'威尼斯':[45.44,12.32],'巴塞罗那':[41.39,2.17],'马德里':[40.42,-3.70],
+  '阿姆斯特丹':[52.37,4.90],'布鲁塞尔':[50.85,4.35],'苏黎世':[47.38,8.54],'维也纳':[48.21,16.37],
+  '布拉格':[50.08,14.44],'华沙':[52.23,21.01],'布达佩斯':[47.50,19.04],'斯德哥尔摩':[59.33,18.07],
+  '奥斯陆':[59.91,10.75],'哥本哈根':[55.68,12.57],'赫尔辛基':[60.17,24.94],'雷克雅未克':[64.15,-21.94],
+  '雅典':[37.98,23.73],'伊斯坦布尔':[41.01,28.98],'圣彼得堡':[59.93,30.34],'莫斯科':[55.76,37.62],
+  '开罗':[30.04,31.24],'亚历山大':[31.20,29.92],'开普敦':[-33.92,18.42],'马拉喀什':[31.63,-7.98],
+  '迪拜':[25.20,55.27],'多哈':[25.29,51.53],'特拉维夫':[32.08,34.78],'大马士革':[33.51,36.29],
+  '孟买':[19.08,72.88],'新德里':[28.61,77.21],'曼谷':[13.76,100.50],'清迈':[18.79,98.99],
+  '普吉':[7.88,98.39],'新加坡':[1.35,103.82],'吉隆坡':[3.14,101.69],'巴厘岛登巴萨':[-8.67,115.22],
+  '马尼拉':[14.60,120.98],'河内':[21.03,105.85],'胡志明市':[10.82,106.63],'会安':[15.88,108.34],
+  '加德满都':[27.72,85.32],'悉尼':[-33.87,151.21],'墨尔本':[-37.81,144.96],'珀斯':[-31.95,115.86],
+  '奥克兰':[-36.85,174.76],'敦煌':[40.14,94.66],'喀什':[39.47,75.99],'九寨沟':[33.26,103.92],
+  '丽江':[26.87,100.23],'大理':[25.59,100.23],'三亚':[18.25,109.51],'关岛':[13.44,144.79],
+  '圣托里尼':[36.39,25.46],'因特拉肯':[46.69,7.86],'乌尤尼':[-20.46,-66.83],'班夫':[51.18,-115.57],
+  '黄山':[30.13,118.17],'日喀则':[29.27,88.88],'珠峰':[27.99,86.93],'阿勒泰':[47.85,88.14]
+};
+var EXTRA_STORE='siyyy_cards_extra_v1';
+var exdata={dup:{},star:{},themes:{}};
+(function(){
+  try{
+    var r=JSON.parse(localStorage.getItem(EXTRA_STORE)||'{}');
+    if(r&&typeof r==='object'){
+      exdata.dup=r.dup||{}; exdata.star=r.star||{}; exdata.themes=r.themes||{};
+    }
+  }catch(e){}
+})();
+function saveExtra(){ try{ localStorage.setItem(EXTRA_STORE,JSON.stringify(exdata)); }catch(e){} }
+function dupOf(c){ return exdata.dup[c.key]||0; }
+function starOf(c){ return exdata.star[c.key]||0; }
+function synthCard(c){
+  if(dupOf(c)<3){ toast('重复卡不足 3 张，继续抽卡积累吧'); return; }
+  exdata.dup[c.key]=dupOf(c)-3;
+  exdata.star[c.key]=Math.min(5,starOf(c)+1);
+  saveExtra(); sfx('star'); vib(20);
+  toast('✦ 合成成功 · '+c.zh+' 升为 '+starOf(c)+' 星闪卡');
+  if(dexRendered)renderDex();
+  openModal(c);
+}
+
+/* ---- 音效与震动（WebAudio 合成，无外部资源）---- */
+var SFX_KEY='siyyy_sfx_v1';
+var sfxOn=(function(){ try{ return localStorage.getItem(SFX_KEY)!=='0'; }catch(e){ return true; } })();
+var AC=null;
+function audioCtx(){
+  if(!sfxOn)return null;
+  var A=window.AudioContext||window.webkitAudioContext; if(!A)return null;
+  if(!AC){ try{ AC=new A(); }catch(e){ return null; } }
+  if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
+  return AC;
+}
+function beep(c,freq,dur,type,vol,delay,toFreq){
+  try{
+    var t=c.currentTime+(delay||0);
+    var o=c.createOscillator(), g=c.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    if(toFreq)o.frequency.exponentialRampToValueAtTime(toFreq,t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||.1,t+.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.03);
+  }catch(e){}
+}
+function noiseBurst(c,dur,vol,delay){
+  try{
+    var t=c.currentTime+(delay||0), len=Math.max(1,Math.floor(c.sampleRate*dur));
+    var buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    var src=c.createBufferSource(); src.buffer=buf;
+    var g=c.createGain(); g.gain.setValueAtTime(vol||.1,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    src.connect(g); g.connect(c.destination); src.start(t);
+  }catch(e){}
+}
+function sfx(kind){
+  if(!sfxOn)return;
+  var c=audioCtx(); if(!c)return;
+  if(kind==='charge') beep(c,420,.08,'sine',.05,0,640);
+  else if(kind==='draw'){ beep(c,392,.12,'triangle',.09,0,784); noiseBurst(c,.18,.045,.02); }
+  else if(kind==='rare'){ [523,659,784,1047].forEach(function(f,i){ beep(c,f,.22,'triangle',.1,i*.075); }); }
+  else if(kind==='ur'){ [392,523,659,784,1047,1319].forEach(function(f,i){ beep(c,f,.34,'triangle',.11,i*.07); }); noiseBurst(c,.5,.06,.1); }
+  else if(kind==='level'){ [659,880,1319].forEach(function(f,i){ beep(c,f,.3,'sine',.11,i*.09); }); }
+  else if(kind==='click') beep(c,680,.05,'sine',.045);
+  else if(kind==='star') beep(c,880,.18,'sine',.08,0,1760);
+  else if(kind==='boom'){ beep(c,120,.5,'sawtooth',.13,0,36); noiseBurst(c,.6,.15,0); }
+}
+function vib(p){ if(!sfxOn||!navigator.vibrate)return; try{ navigator.vibrate(p); }catch(e){} }
+function syncSfxBtn(){ var b=document.getElementById('sfxBtn'); if(b)b.textContent=sfxOn?'♪ 音效 开':'♪ 音效 关'; }
+
+/* ---- 天气与昼夜限定卡面 ---- */
+var WX_MAP={}, wxLoaded=false, wxNowUTC=0;
+function refreshWxNow(){ var d=new Date(); wxNowUTC=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600; }
+refreshWxNow(); setInterval(refreshWxNow,30000);
+function loadWeather(){
+  if(wxLoaded)return; wxLoaded=true;
+  fetch(API_ORIGIN+'/api/weather').then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    var arr=(j&&j.weather)||[];
+    arr.forEach(function(w){ if(w.city)WX_MAP[w.city]=w; if(w.name)WX_MAP[w.name]=w; });
+    if(typeof dexRendered!=='undefined'&&dexRendered)renderDex();
+  }).catch(function(){});
+}
+function cityLocalHour(c){
+  var co=CARD_COORDS[c.zh]; if(!co)return null;
+  var h=(wxNowUTC+co[1]/15)%24; if(h<0)h+=24; return h;
+}
+function wxEffectOf(c){
+  if(!c||c.kind!=='city')return null;
+  var w=WX_MAP[c.zh], cond=w&&w.cond?String(w.cond):'';
+  var lh=cityLocalHour(c), night=(lh!=null&&(lh<5.5||lh>=18.5));
+  var cls='',label='';
+  if(cond){
+    if(/雷/.test(cond)){ cls='wx-thunder'; label='雷雨限定'; }
+    else if(/雪|冰|霰|雹/.test(cond)){ cls='wx-snow'; label=night?'雪夜限定':'雪景限定'; }
+    else if(/雨/.test(cond)){ cls='wx-rain'; label=night?'雨夜限定':'雨天限定'; }
+    else if(/雾|霾|沙|尘/.test(cond)){ cls='wx-fog'; label='雾霭限定'; }
+  }
+  if(!cls&&night){ cls='wx-night'; label='夜景限定'; }
+  if(!cls)return null;
+  return {cls:cls,label:label,night:night};
+}
+
+/* ---- 每日幸运城市（按日期本地时间稳定随机）---- */
+var luckyMemo={date:'',card:null};
+function todayKey(){
+  var d=new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2);
+}
+function luckyCard(){
+  var dk=todayKey();
+  if(luckyMemo.date!==dk||!luckyMemo.card){
+    var pool=CARDS.filter(function(c){ return c.kind==='city'; });
+    var rnd=seeded('lucky-city|'+dk);
+    luckyMemo.card=pool[Math.floor(rnd()*pool.length)]||null;
+    luckyMemo.date=dk;
+  }
+  return luckyMemo.card;
+}
+function isLucky(c){ var l=luckyCard(); return !!(c&&l&&c.key===l.key); }
+function renderLucky(){
+  var el=document.getElementById('luckyBanner'); if(!el)return;
+  var l=luckyCard(); if(!l){ el.textContent=''; return; }
+  el.innerHTML='✦ 今日幸运城市：<b>'+esc(l.zh)+'</b>（'+esc(l.country)+'）· 抽到进度翻倍';
+}
+
+/* ---- 主题套装 / 羁绊 ---- */
+var THEMES=[
+  {id:'ancient',name:'古都记忆',title:'古都寻踪者',icon:'🏯',match:function(c){return c.kind==='city'&&/(西安|洛阳|开封|南京|北京|京都|奈良|罗马|雅典|开罗|伊斯坦布尔|撒马尔罕|布哈拉|吴哥|蒲甘|马丘比丘|平遥|大理|丽江|拉萨|威尼斯|佛罗伦萨|布拉格|维也纳|巴黎|伦敦|东京|首尔|曼谷)/.test(c.zh);}},
+  {id:'island',name:'海岛假日',title:'逐浪岛主',icon:'🏝',match:function(c){return c.kind==='city'&&/(海岛|岛|湾|海滨|海滩|圣托里尼|马尔代夫|巴厘|冲绳|普吉|三亚|厦门|青岛|夏威夷|济州|长滩|大溪地|关岛|塞舌尔|毛里求斯|斐济|帕劳|坎昆|尼斯)/.test(c.zh);}},
+  {id:'ice',name:'冰雪极光',title:'极光猎人',icon:'❄',match:function(c){return c.kind==='city'&&/(冰岛|极光|冰川|雪|摩尔曼斯克|朗伊尔|雷克雅未克|特罗姆瑟|罗瓦涅米|努克|阿勒泰|哈尔滨|长白山|北海道|格陵兰|芬兰|挪威|瑞典)/.test(c.zh+c.country);}},
+  {id:'peak',name:'世界之巅',title:'巅峰行者',icon:'⛰',match:function(c){return c.kind==='city'&&/(珠峰|珠穆朗玛|喜马拉雅|阿尔卑斯|马特洪|少女峰|富士山|乞力马扎罗|落基|安第斯|马丘比丘|乌尤尼|大峡谷|优胜美地|九寨|张家界|黄山|桂林|班夫|因特拉肯)/.test(c.zh);}},
+  {id:'silk',name:'丝路古道',title:'丝路旅人',icon:'🐫',match:function(c){return c.kind==='city'&&/(西安|敦煌|喀什|吐鲁番|乌鲁木齐|兰州|银川|撒马尔罕|布哈拉|伊斯坦布尔|大马士革|巴格达|德黑兰|伊斯法罕|开罗|亚历山大|雅典|罗马|威尼斯|塔什干|阿拉木图|设拉子|安塔利亚|卡帕多奇亚)/.test(c.zh);}},
+  {id:'cosmos',name:'星辰大海',title:'星际收藏家',icon:'✦',match:function(c){return c.kind==='planet';}}
+];
+THEMES.forEach(function(t){ t.cards=CARDS.filter(t.match); });
+function themeProgress(t){ var n=0; t.cards.forEach(function(c){ if(owned[c.key])n++; }); return n; }
+function themeDone(t){ return t.cards.length>0&&themeProgress(t)>=t.cards.length; }
+function themeById(id){ for(var i=0;i<THEMES.length;i++) if(THEMES[i].id===id)return THEMES[i]; return null; }
+function earnedTitles(){
+  return THEMES.filter(function(t){ return exdata.themes[t.id]; }).map(function(t){ return t.title; });
+}
+function renderThemes(){
+  var box=document.getElementById('themes'); if(!box)return;
+  box.innerHTML=THEMES.map(function(t){
+    var n=themeProgress(t), tot=t.cards.length, done=!!exdata.themes[t.id]||n>=tot;
+    var pct=tot?Math.min(100,Math.round(n/tot*100)):0;
+    return '<div class="theme-chip'+(done?' done':'')+'" title="'+esc(t.title)+'"><b>'+t.icon+' '+esc(t.name)+(done?' ✓':'')+'</b>'+
+      '已集 '+n+' / '+tot+'<div class="tbar"><i style="width:'+pct+'%"></i></div></div>';
+  }).join('');
+}
+function renderTitles(){
+  var el=document.getElementById('titleLine'); if(!el)return;
+  var ts=earnedTitles();
+  el.textContent=ts.length?('已获称号：'+ts.map(function(t){return '「'+t+'」';}).join(' ')):'';
+}
+function checkThemes(){
+  var newly=[];
+  THEMES.forEach(function(t){
+    if(exdata.themes[t.id])return;
+    if(themeDone(t)){ exdata.themes[t.id]=1; newly.push(t); }
+  });
+  if(!newly.length)return;
+  var gifts=makePack(10); st.pending=st.pending.concat(gifts); saveState(); saveExtra();
+  sfx('level'); vib([20,40,30]);
+  newly.forEach(function(t){ toast('✦ 集齐「'+t.name+'」· 称号「'+t.title+'」+ 10 张卡包'); });
+  renderTitles();
+}
+
+/* ---- 收藏护照长图 ---- */
+function loadImageEl(src){
+  return new Promise(function(resolve){
+    var im=new Image();
+    im.onload=function(){ resolve(im); };
+    im.onerror=function(){ resolve(null); };
+    im.src=src;
+  });
+}
+function rrPath(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+}
+function drawPoster(){
+  var W=1080,H=1440;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var g=cv.getContext('2d');
+  var bg=g.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#070c1e'); bg.addColorStop(.5,'#0d1533'); bg.addColorStop(1,'#050712');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  var rnd=seeded('poster|'+todayKey());
+  for(var i=0;i<170;i++){
+    var sx=rnd()*W, sy=rnd()*H, sr=rnd()*1.6+.3;
+    g.fillStyle='rgba(210,228,255,'+(.15+rnd()*.6).toFixed(2)+')';
+    g.beginPath(); g.arc(sx,sy,sr,0,6.283); g.fill();
+  }
+  var glow=g.createRadialGradient(540,430,20,540,430,520);
+  glow.addColorStop(0,'rgba(103,232,249,.16)'); glow.addColorStop(1,'rgba(103,232,249,0)');
+  g.fillStyle=glow; g.fillRect(0,0,W,900);
+  var ownedList=CARDS.filter(isOwned), total=CARDS.length;
+  var lvW={C:1,U:2,R:3,RR:4,SR:5,HR:6,UR:7};
+  var tops=ownedList.slice().sort(function(a,b){
+    return ((lvW[b.level]||0)-lvW[a.level]||0)||((starOf(b)-starOf(a))||0);
+  }).slice(0,4);
+  return Promise.all(tops.map(function(c){ return loadImageEl(makeCardArt(c)); })).then(function(imgs){
+    /* 页眉 */
+    g.textAlign='center'; g.fillStyle='#67e8f9';
+    g.font='600 18px "Courier New",monospace';
+    g.fillText('SIYYY.XYZ  ·  COLLECTION PASSPORT',540,78);
+    g.fillStyle='#ffffff'; g.font='800 58px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('世界收藏护照',540,148);
+    g.fillStyle='rgba(203,213,240,.78)'; g.font='500 18px "Courier New",monospace';
+    g.fillText('NO. S-'+pad(ownedList.length,4)+'  ·  '+todayKey(),540,190);
+
+    /* 足迹地球 */
+    var cx=540, cy=500, R=236;
+    var og=g.createRadialGradient(cx-80,cy-90,20,cx,cy,R*1.15);
+    og.addColorStop(0,'rgba(35,68,130,.95)'); og.addColorStop(.65,'rgba(10,24,58,.96)'); og.addColorStop(1,'rgba(3,8,22,.98)');
+    g.save(); g.beginPath(); g.arc(cx,cy,R,0,6.283); g.clip();
+    g.fillStyle=og; g.fillRect(cx-R,cy-R,R*2,R*2);
+    /* 经纬网 */
+    g.strokeStyle='rgba(103,232,249,.16)'; g.lineWidth=1;
+    for(var la=-60;la<=60;la+=30){
+      var yy=cy-Math.sin(la*Math.PI/180)*R, rx=Math.cos(la*Math.PI/180)*R;
+      g.beginPath(); g.ellipse(cx,yy,rx,rx*.16,0,0,6.283); g.stroke();
+    }
+    for(var lo=0;lo<180;lo+=30){
+      g.beginPath(); g.ellipse(cx,cy,Math.abs(Math.cos(lo*Math.PI/180))*R,R,0,0,6.283); g.stroke();
+    }
+    /* 已收集城市点（正射投影，视点东经 105°、北纬 22°） */
+    var lon0=105*Math.PI/180, lat0=22*Math.PI/180;
+    var pts=0;
+    ownedList.forEach(function(c){
+      if(c.kind!=='city')return;
+      var co=CARD_COORDS[c.zh]; if(!co)return;
+      var la2=co[0]*Math.PI/180, lo2=(co[1]*Math.PI/180)-lon0;
+      var x=Math.cos(la2)*Math.sin(lo2);
+      var y=Math.cos(lat0)*Math.sin(la2)-Math.sin(lat0)*Math.cos(la2)*Math.cos(lo2);
+      var z=Math.sin(lat0)*Math.sin(la2)+Math.cos(lat0)*Math.cos(la2)*Math.cos(lo2);
+      if(z<=0)return;
+      var px=cx+x*R, py=cy-y*R;
+      var pg=g.createRadialGradient(px,py,0,px,py,9);
+      pg.addColorStop(0,'rgba(253,224,71,.95)'); pg.addColorStop(.4,'rgba(103,232,249,.55)'); pg.addColorStop(1,'rgba(103,232,249,0)');
+      g.fillStyle=pg; g.beginPath(); g.arc(px,py,9,0,6.283); g.fill();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(px,py,2.2,0,6.283); g.fill();
+      pts++;
+    });
+    g.restore();
+    g.strokeStyle='rgba(167,139,250,.55)'; g.lineWidth=2;
+    g.beginPath(); g.arc(cx,cy,R,0,6.283); g.stroke();
+    g.fillStyle='rgba(203,213,240,.72)'; g.font='500 15px "Courier New",monospace';
+    g.fillText('COLLECTED '+ownedList.length+' / '+total+'  ·  LEVEL '+st.level,540,cy+R+44);
+
+    /* 统计条 */
+    g.textAlign='left';
+    var stats=[
+      ['已收录',ownedList.length+' / '+total],
+      ['等级', 'Lv.'+st.level+' · '+st.xp+'/10'],
+      ['闪卡', Object.keys(exdata.star).filter(function(k){return exdata.star[k]>0;}).length+' 张'],
+      ['主题', THEMES.filter(function(t){return exdata.themes[t.id];}).length+' / '+THEMES.length]
+    ];
+    stats.forEach(function(s,i){
+      var bx=70+i*238, by=856, bw=220, bh=82;
+      g.fillStyle='rgba(255,255,255,.045)'; rrPath(g,bx,by,bw,bh,14); g.fill();
+      g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1; rrPath(g,bx,by,bw,bh,14); g.stroke();
+      g.fillStyle='rgba(203,213,240,.62)'; g.font='500 13px "Courier New",monospace'; g.fillText(s[0],bx+16,by+28);
+      g.fillStyle='#fff'; g.font='700 25px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(s[1],bx+16,by+64);
+    });
+
+    /* 高光卡片 */
+    var cw=206, ch=288, gap=24, totalW=tops.length*cw+(tops.length-1)*gap;
+    var startX=(W-totalW)/2, cy2=980;
+    tops.forEach(function(c,idx){
+      var x=startX+idx*(cw+gap), y=cy2;
+      if(imgs[idx]){
+        g.save(); rrPath(g,x,y,cw,234,12); g.clip();
+        g.drawImage(imgs[idx],x,y,cw,234);
+        g.restore();
+      }else{
+        g.fillStyle='rgba(255,255,255,.05)'; rrPath(g,x,y,cw,234,12); g.fill();
+      }
+      g.strokeStyle=c.level==='UR'||c.level==='HR'?'rgba(253,224,71,.7)':'rgba(103,232,249,.4)';
+      g.lineWidth=2; rrPath(g,x,y,cw,234,12); g.stroke();
+      g.textAlign='center';
+      g.fillStyle='#fff'; g.font='700 20px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText(c.zh.length>8?c.zh.slice(0,8)+'…':c.zh,x+cw/2,y+260);
+      g.fillStyle=c.level==='UR'||c.level==='HR'?'#fde68a':'#67e8f9';
+      g.font='600 13px "Courier New",monospace';
+      g.fillText(c.level+' · No.'+pad(c.no,3)+(starOf(c)?' · '+'★'.repeat(starOf(c)):''),x+cw/2,y+282);
+    });
+    g.textAlign='center';
+    var ts=earnedTitles();
+    g.fillStyle='rgba(253,224,71,.85)'; g.font='500 16px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(ts.length?('称号：'+ts.join(' · ')):'称号：继续抽卡，解锁主题套装称号',540,1340);
+    g.fillStyle='rgba(203,213,240,.55)'; g.font='500 14px "Courier New",monospace';
+    g.fillText('把世界与星海，收进一册卡 · siyyy.xyz',540,1388);
+    return cv.toDataURL('image/png');
+  });
+}
+function openPoster(){
+  var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
+  mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">正在生成收藏护照…</div>';
+  m.classList.add('show');
+  document.getElementById('mclose').onclick=closeModal;
+  setTimeout(function(){
+    var p; try{ p=drawPoster(); }catch(e){ p=Promise.reject(e); }
+    p.then(function(url){
+      mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
+        '<div class="poster-wrap"><img src="'+url+'" alt="我的收藏护照">'+
+        '<div class="poster-acts"><a class="abtn" download="siyyy-passport-'+todayKey()+'.png" href="'+url+'">保存图片</a>'+
+        '<button class="abtn" type="button" id="posterClose">关闭</button></div></div>';
+      document.getElementById('mclose').onclick=closeModal;
+      document.getElementById('posterClose').onclick=closeModal;
+    }).catch(function(){
+      mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">生成失败，请稍后再试</div>';
+      document.getElementById('mclose').onclick=closeModal;
+    });
+  },40);
+}
+
 var ART_PLACEHOLDER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 function cardHTML(c,locked,gold,lazy){
   var meta=c.galaxy?['星系卡',c.country]:(c.kind==='planet'?['星球卡',c.country]:['城市卡',c.country]);
   var stat2=c.galaxy?'UR 星系':(c.kind==='planet'?'UR 星球':'CITY');
   var img=locked?'':(lazy?ART_PLACEHOLDER:makeCardArt(c));
   var lazyAttr=(lazy&&!locked)?' data-lazy="'+esc(c.key)+'"':'';
-  return '<div class="pcard r-'+c.level+(locked?' locked':'')+(gold?' gold':'')+'">'+
+  var stn=locked?0:starOf(c);
+  var wfx=locked?null:wxEffectOf(c);
+  var cls='pcard r-'+c.level+(locked?' locked':'')+(gold?' gold':'')+((stn>0||c.level==='HR'||c.level==='UR')&&!locked?' holo':'')+(wfx?' '+wfx.cls:'');
+  return '<div class="'+cls+'">'+
     '<div class="pcard-inner">'+
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(c.key)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
+      (wfx?'<span class="wx-veil"></span><span class="wx-tag">'+esc(wfx.label)+'</span>':'')+
+      (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
       '<span class="pc-atag">'+(gold?'★ GOLD · ':'')+esc(meta[0])+' · '+esc(locked?'???':meta[1])+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span></div>'+
       '<div class="pc-body">'+
@@ -2558,6 +2974,7 @@ function grantLevelRewards(){
   if(gifts.length){
     st.pending=st.pending.concat(gifts);
     saveState();
+    if(typeof sfx==='function')sfx('level');
     toast('等级提升至 Lv.'+st.level+(up>1?'（+'+up+'）':'')+' · 获赠 '+gifts.length+' 张卡'+(gold?'（含 '+gold+' 张金卡）':''));
   }
 }
@@ -2711,6 +3128,7 @@ function playFlip(c,item,dup){
   flipBusy=true;
   nextHit.hidden=true;
   clearTimeout(flipTimer);
+  sfx('charge');
   stage.classList.remove('hit','charge');
   flip.classList.remove('flipping','charge');
   front.innerHTML=cardHTML(c,false,!!item.gold);
@@ -2720,13 +3138,21 @@ function playFlip(c,item,dup){
     flip.classList.add('flipping');
     if(item.gold||c.level==='UR'||c.level==='HR')stage.classList.add('hit');
     burstParticles(!!item.gold,c.level);
+    var isHigh=!!item.gold||c.level==='UR'||c.level==='HR';
+    var isRare=c.level==='RR'||c.level==='SR'||c.level==='HR'||c.level==='UR';
+    sfx(isHigh?'ur':(isRare?'rare':'draw'));
+    if(isHigh)vib([25,45,90]); else if(isRare)vib([18,30]);
     var lead=item.t==='continent'?('<b>◆ 洲际绿卡 · '+esc(item.v)+'</b> · ')
       :(item.t==='country'?('<b>✦ 国家紫卡 · '+esc(item.v)+'</b> · ')
       :(item.gold?'<b>✦ 金卡 ✦</b> · ':(dup?'抽到 ':'✦ 新收录！ ')));
     var rarePause=autoOpenLeft>0&&AUTO_PAUSE_LEVELS.indexOf(c.level)>=0;
+    var gain=(xpGainOf(c.level)||0)+(item._wx?1:0);
+    if(item._lucky)gain*=2;
     resultLine.innerHTML=lead+
       '<b>['+c.level+'] '+esc(c.zh)+'</b> · '+(c.galaxy?'星系':(c.kind==='planet'?'星球':c.country))+
-      ' · 进度 +'+(xpGainOf(c.level)||0)+
+      ' · 进度 +'+gain+
+      (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
+      (item._wx?' · <span style="color:#bfdbfe">'+esc(item._wx)+' 加成</span>':'')+
       (st.pending.length?' <span class="rl-tip">· '+(rarePause?'稀有卡已暂停 · 点击卡面继续开卡':'点击卡面继续开下一张')+'</span>':'');
     requestRealImage(c);
     flipBusy=false;
@@ -2749,8 +3175,15 @@ function openPending(index){
   st.pending.splice(index,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
   var dup=isOwned(c);
+  if(dup){ exdata.dup[c.key]=dupOf(c)+1; saveExtra(); }
   markOwned(c);
-  st.xp+=xpGainOf(c.level)||0;
+  checkThemes();
+  var gain=xpGainOf(c.level)||0;
+  var wfx=wxEffectOf(c);
+  if(wfx) gain+=1;
+  if(isLucky(c)) gain*=2;
+  item._lucky=isLucky(c); item._wx=wfx?wfx.label:'';
+  st.xp+=gain;
   saveState();
   grantLevelRewards();
   rollSpecialCards();
@@ -2910,8 +3343,36 @@ function renderDex(){
     el.onclick=function(){if(isOwned(c))openModal(c);else toast('尚未收录 · 抽到后即可查看完整卡面');};
   });
   document.getElementById('dexCount').textContent='显示 '+list.length+' / '+CARDS.length+' 种 · 城市 '+ALL_CITY_DATA.length+' · 星球 '+PLANET_DATA.length+' · 星系 '+GALAXY_DATA.length;
+  renderThemes();
   hydrateLazyImages();
 }
+/* 图鉴 3D 倾斜与高光跟随 */
+(function(){
+  var dex=document.getElementById('dex'); if(!dex)return;
+  dex.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch')return;
+    var card=e.target&&e.target.closest?e.target.closest('.pcard'):null;
+    if(!card||card.classList.contains('locked'))return;
+    var r=card.getBoundingClientRect(); if(!r.width||!r.height)return;
+    var px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    card.style.setProperty('--ry',((px-.5)*14).toFixed(2)+'deg');
+    card.style.setProperty('--rx',((.5-py)*12).toFixed(2)+'deg');
+    card.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+    card.style.setProperty('--my',(py*100).toFixed(1)+'%');
+  });
+  function reset(e){
+    var card=e.target&&e.target.closest?e.target.closest('.pcard'):null;
+    if(!card)return;
+    if(e.relatedTarget&&card.contains(e.relatedTarget))return;
+    card.style.removeProperty('--rx'); card.style.removeProperty('--ry');
+  }
+  dex.addEventListener('pointerout',reset);
+  dex.addEventListener('pointerleave',function(){
+    Array.prototype.forEach.call(dex.querySelectorAll('.pcard'),function(card){
+      card.style.removeProperty('--rx'); card.style.removeProperty('--ry');
+    });
+  });
+})();
 function hydrateLazyImages(){
   var view=document.getElementById('view-dex');
   if(!view||!view.classList.contains('on'))return;
@@ -2942,17 +3403,24 @@ var modal=document.getElementById('modal'),modalInner=document.getElementById('m
 function openModal(c){
   requestRealImage(c);
   var kind=c.galaxy?'GALAXY CARD · 星系卡':(c.kind==='planet'?'PLANET CARD · 星球卡':'CITY CARD · 城市卡');
+  var d=dupOf(c), s=starOf(c), wfx=wxEffectOf(c);
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
     '<div class="r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+'</div>'+
-    '<h3>'+esc(c.zh)+'</h3><div class="en">'+esc(c.en)+'</div>'+
+    '<h3>'+esc(c.zh)+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
     '<p>'+esc(c.desc)+'</p>'+
     '<div class="mkv"><div><span>卡片等级</span><b style="color:var(--rc)">'+esc(c.level)+' · '+esc(LEVEL_CN[c.level])+'</b></div>'+
     '<div><span>'+(c.kind==='planet'?'天体类别':'国家 / 地区')+'</span><b>'+esc(c.country)+'</b></div>'+
     '<div><span>稀有星级</span><b>'+esc(LEVEL_STARS[c.level])+'</b></div>'+
-    '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(CARDS.length,3)+'</b></div></div></div>';
+    '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(CARDS.length,3)+'</b></div></div>'+
+    '<div class="synthbox"><span>重复卡 <b>'+d+'</b> 张 · 闪星 <b>★'+s+'</b>'+(wfx?' · 限定「'+esc(wfx.label)+'」':'')+'</span>'+
+    (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
+        :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+'</div>'+
+    '</div>';
   modal.classList.add('show');
   document.getElementById('mclose').onclick=closeModal;
+  var sb=document.getElementById('synthBtn');
+  if(sb) sb.onclick=function(){ synthCard(c); };
 }
 function closeModal(){modal.classList.remove('show');}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
@@ -3027,6 +3495,32 @@ document.getElementById('importBtn').onclick=function(){
   rs();window.addEventListener('resize',rs,{passive:true});requestAnimationFrame(loop);
 })();
 
+/* 星系页星尘兑换的卡包到账 */
+function consumeGalaxyRewards(){
+  var n=0;
+  try{ n=Number(localStorage.getItem('siyyy_galaxy_reward_v1'))||0; }catch(e){}
+  if(n<=0)return;
+  for(var i=0;i<n;i++) st.pending=st.pending.concat(makePack(PACK_SIZE));
+  try{ localStorage.removeItem('siyyy_galaxy_reward_v1'); }catch(e){}
+  saveState();
+  setTimeout(function(){ toast('✦ 星系星尘兑换到账 · '+n+' 组卡包已加入待开'); },700);
+}
+
+/* 扩展按钮与初始化 */
+(function(){
+  var pb=document.getElementById('passportBtn');
+  if(pb) pb.onclick=function(){ sfx('click'); openPoster(); };
+  var sb=document.getElementById('sfxBtn');
+  if(sb) sb.onclick=function(){
+    sfxOn=!sfxOn;
+    try{ localStorage.setItem(SFX_KEY,sfxOn?'1':'0'); }catch(e){}
+    syncSfxBtn();
+    if(sfxOn)sfx('draw');
+  };
+})();
+syncSfxBtn(); renderLucky(); renderThemes(); renderTitles(); loadWeather();
+setInterval(renderLucky,60000);
+consumeGalaxyRewards();
 updateProgress();
 updateStateUI();
 renderPending();
