@@ -294,7 +294,10 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .modal{position:fixed;inset:0;z-index:60;display:none;padding:20px;background:rgba(2,4,10,.82);backdrop-filter:blur(8px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .modal.show{display:flex;align-items:flex-start;justify-content:center}
 .modal-inner{position:relative;display:flex;gap:28px;align-items:center;max-width:840px;width:100%;margin:auto;padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(18,24,44,.96),rgba(7,10,20,.98));box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
-body.modal-open{overflow:hidden}
+/* 弹窗打开时锁死背景滚动：html 禁止滚动 + body 固定定位（兼容手机触摸滑动与 iOS） */
+html.scroll-lock,html.scroll-lock body{overflow:hidden!important;overscroll-behavior:none}
+html.scroll-lock body{position:fixed;left:0;right:0;width:100%}
+html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px))}
 .modal-card{flex:none;width:min(320px,44vw);max-width:100%}
 /* 弹窗内的详情卡：不再用固定宽高比锁死高度，按内容自然撑开，避免底部等级栏/描述被裁 */
 .modal-inner .pcard{width:100%;height:auto;aspect-ratio:auto;flex:none}
@@ -881,7 +884,7 @@ body.modal-open{overflow:hidden}
 @keyframes pityBoxPulse{50%{box-shadow:0 0 34px -4px rgba(253,224,71,.95)}}
 .stage.pity-near .pouch{animation:pityGlow 1.5s ease-in-out infinite}
 @keyframes pityGlow{0%,100%{filter:drop-shadow(0 26px 44px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(253,224,71,.4))}50%{filter:drop-shadow(0 26px 44px rgba(0,0,0,.7)) drop-shadow(0 0 36px rgba(253,224,71,.95))}}
-.pack-summary{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,4,10,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto}
+.pack-summary{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,4,10,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .pack-summary.show{display:flex}
 .ps-panel{position:relative;width:min(560px,94vw);padding:26px 22px 20px;border-radius:24px;border:1px solid rgba(103,232,249,.32);background:radial-gradient(120% 80% at 50% 0%,rgba(30,36,72,.96),rgba(7,9,20,.98) 62%);box-shadow:0 30px 80px -30px #000,0 0 60px -24px rgba(103,232,249,.55);animation:psIn .42s cubic-bezier(.2,.9,.25,1) both}
 @keyframes psIn{0%{opacity:0;transform:translateY(26px) scale(.94)}100%{opacity:1;transform:none}}
@@ -4401,7 +4404,7 @@ function openShowcase(keepBatch){
   mi.classList.add('poster-modal');
   mi.innerHTML='<div class="poster-load">正在生成城市巡礼海报…<br><span style="font-size:11px;opacity:.65">正在加载城市真实照片，请稍候</span></div>';
   m.classList.add('show');
-  document.body.classList.add('modal-open');
+  lockBodyScroll();
   /* 关闭改由弹窗底部按钮/点击遮罩/ESC 触发 */
   var my=++showcaseSeq;
   setTimeout(function(){
@@ -4489,7 +4492,7 @@ function openPoster(themeId, opts){
   mi.classList.remove('card-modal');
   mi.classList.add('poster-modal');
   m.classList.add('show');
-  document.body.classList.add('modal-open');
+  lockBodyScroll();
   var seq=0;
   function bind(){
     /* 海报弹窗不再使用顶部关闭图标 */
@@ -5402,6 +5405,7 @@ function closePackSummary(){
   var el=document.getElementById('packSummary'); if(!el)return;
   el.classList.remove('show'); el.setAttribute('aria-hidden','true');
   psTimers.forEach(function(t){ clearTimeout(t); clearInterval(t); }); psTimers=[];
+  unlockBodyScroll();
 }
 function buildPackSummary(){
   var s=lastPackSummary; if(!s)return;
@@ -5435,6 +5439,7 @@ function buildPackSummary(){
       '<button class="abtn" type="button" id="psDone">关闭</button>'+
     '</div>';
   el.classList.add('show'); el.setAttribute('aria-hidden','false');
+  lockBodyScroll();
   (function fitPsCard(){
     var box=el.querySelector('.ps-card .pcard'), wrap=el.querySelector('.ps-card');
     if(box&&wrap){ var w=wrap.clientWidth||188; box.style.transform='scale('+(w/340).toFixed(4)+')'; }
@@ -6748,6 +6753,31 @@ document.getElementById('filters').addEventListener('click',function(e){
 });
 document.getElementById('dexSearch').addEventListener('input',function(){query=this.value.trim().toLowerCase();dexPage=1;renderDex();});
 
+/* ---------- 弹窗背景滚动锁 ----------
+ * 仅在 html 上设 overflow:hidden 在手机上仍可能被触摸滑动穿透，
+ * 这里同时把 body 固定定位并记录原滚动位置，关闭后原样恢复。 */
+var scrollLockY=0, scrollLocked=false;
+function lockBodyScroll(){
+  if(scrollLocked)return;
+  scrollLocked=true;
+  scrollLockY=window.pageYOffset||document.documentElement.scrollTop||0;
+  var sbw=Math.max(0,window.innerWidth-document.documentElement.clientWidth);
+  document.documentElement.style.setProperty('--sbw',sbw+'px');
+  document.documentElement.classList.add('scroll-lock');
+  document.body.style.top=(-scrollLockY)+'px';
+}
+function unlockBodyScroll(){
+  if(!scrollLocked)return;
+  if(document.querySelector('.modal.show,.pack-summary.show'))return;
+  scrollLocked=false;
+  document.documentElement.classList.remove('scroll-lock');
+  document.documentElement.style.removeProperty('--sbw');
+  document.body.style.top='';
+  var de=document.documentElement, prev=de.style.scrollBehavior;
+  de.style.scrollBehavior='auto';
+  window.scrollTo(0,scrollLockY);
+  de.style.scrollBehavior=prev;
+}
 var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
 function openModal(c){
   modalInner.classList.remove('poster-modal');
@@ -6789,7 +6819,7 @@ function openModal(c){
     '</div>';
   modal.classList.add('show');
   modal.scrollTop=0;
-  document.body.classList.add('modal-open');
+  lockBodyScroll();
   wxStageStop();
   if(c.variant)wxStageStart(wxStageRtForVariant(c),8000);
   if(typeof attachRadar==='function')attachRadar(c);
@@ -6801,7 +6831,7 @@ function openModal(c){
   var gb=document.getElementById('globeBtn');
   if(gb) gb.onclick=function(){ location.href='../globe/?city='+encodeURIComponent(c.zh)+(co?('&lat='+co[0]+'&lng='+co[1]):''); };
 }
-function closeModal(){modal.classList.remove('show');document.body.classList.remove('modal-open');wxStageStop();}
+function closeModal(){modal.classList.remove('show');unlockBodyScroll();wxStageStop();}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
 
@@ -7081,7 +7111,7 @@ function bindSaveUI(){
 function openInfoDialog(html){
   modalInner.classList.remove('poster-modal','card-modal');
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+html;
-  modal.classList.add('show'); document.body.classList.add('modal-open');
+  modal.classList.add('show'); lockBodyScroll();
   var b=document.getElementById('mclose'); if(b)b.onclick=closeModal;
 }
 function openOdds(){
