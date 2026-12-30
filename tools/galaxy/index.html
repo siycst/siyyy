@@ -616,7 +616,7 @@ var UR_MATCH={
   /* 星球卡补充对应 */
   '月球':['moon'],'地球':['earth'],'太阳':['sun']
 };
-var ownedObjIds={}, UR_TARGET_COUNT=0;
+var ownedObjIds={}, UR_TARGET_COUNT=0, GILT_MS=5000, giltT0=0;
 (function(){
   var ownedKeys={};
   try{
@@ -2118,17 +2118,30 @@ function drawObject(o,pr){
     ctx.globalAlpha=1; ctx.strokeStyle='#67e8f9'; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(9,size+7),0,6.283); ctx.stroke();
   }
-  /* 已收集 UR 天体：金色旋转虚线环 + 星标入驻标记 */
+  /* 已收集 UR 天体：金色入驻环只在刚打开时闪 5 秒，之后换成不遮图的小金标 */
   if (ownedObjIds && ownedObjIds[o.id]){
-    ctx.save();
     var tnow=performance.now();
-    var rr=Math.max(size+11,17)+Math.sin(tnow/620)*1.5;
-    ctx.globalAlpha=.92; ctx.strokeStyle='#fde047'; ctx.lineWidth=1.4;
-    ctx.setLineDash([4,4]); ctx.lineDashOffset=-(tnow/70)%8;
-    ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,6.283); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle='#fde68a'; ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('✦',pr.x,pr.y-rr-4);
+    if (!giltT0) giltT0=tnow;
+    var gt=tnow-giltT0;
+    var outer = _spr ? (o.kind==='solar' ? Math.max(size*1.85,14) : Math.max(size*2.35,13)) : Math.max(size+11,17);
+    var rr = outer+7;
+    ctx.save();
+    if (gt<GILT_MS){
+      var fade=Math.min(1,(GILT_MS-gt)/900);
+      var rad=rr+Math.sin(tnow/620)*1.6;
+      ctx.globalAlpha=.92*fade; ctx.strokeStyle='#fde047'; ctx.lineWidth=1.4;
+      ctx.setLineDash([4,4]); ctx.lineDashOffset=-(tnow/70)%8;
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,rad,0,6.283); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#fde68a'; ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+      ctx.fillText('✦',pr.x,pr.y-rad-4);
+    } else {
+      var bx=pr.x+rr*.72, by=pr.y-rr*.72;
+      ctx.globalAlpha=.9; ctx.fillStyle='rgba(6,10,22,.72)';
+      ctx.beginPath(); ctx.arc(bx,by-3.6,7.2,0,6.283); ctx.fill();
+      ctx.fillStyle='#fde68a'; ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+      ctx.fillText('✦',bx,by);
+    }
     ctx.restore();
   }
   var prominent = o.id==='earth' || (o.mag!=null && o.mag<=1.6) || (o.dist!=null && o.dist>1e6) || hovered===o || selected===o || mode==='dist';
