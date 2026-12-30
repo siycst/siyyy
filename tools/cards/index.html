@@ -452,9 +452,7 @@ body.modal-open{overflow:hidden}
 .dex .pcard-inner::after{content:"";position:absolute;inset:0;z-index:6;border-radius:13px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.26),transparent 62%)}
 .dex .pcard:hover .pcard-inner::after{opacity:1}
 .synthbox{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(253,224,71,.3);background:rgba(253,224,71,.06);font-family:var(--mono);font-size:10.5px;color:#fde68a;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-.modal-inner.poster-modal{display:block;max-width:min(720px,94vw);padding:18px;padding-top:58px}
-.modal-inner.poster-modal .mclose{z-index:8;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.42);background:rgba(96,116,168,.34);color:#fff;font-size:16px;font-weight:700;line-height:1;box-shadow:0 8px 20px -8px #000,inset 0 1px 0 rgba(255,255,255,.18);transition:.18s}
-.modal-inner.poster-modal .mclose:hover{border-color:rgba(248,113,113,.75);background:rgba(248,113,113,.32);color:#fff}
+.modal-inner.poster-modal{display:block;max-width:min(720px,94vw);padding:18px}
 .poster-wrap{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:100%;max-width:100%;margin:0 auto}
 .poster-wrap img{display:block;max-width:min(620px,100%);max-height:78vh;width:auto;height:auto;margin:0 auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px #000}
 .poster-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -4127,31 +4125,30 @@ function openShowcase(keepBatch){
   var m=document.getElementById('modal'), mi=document.getElementById('modalInner');
   mi.classList.remove('card-modal');
   mi.classList.add('poster-modal');
-  mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">正在生成城市巡礼海报…<br><span style="font-size:11px;opacity:.65">正在加载城市真实照片，请稍候</span></div>';
+  mi.innerHTML='<div class="poster-load">正在生成城市巡礼海报…<br><span style="font-size:11px;opacity:.65">正在加载城市真实照片，请稍候</span></div>';
   m.classList.add('show');
   document.body.classList.add('modal-open');
-  document.getElementById('mclose').onclick=closeModal;
+  /* 关闭改由弹窗底部按钮/点击遮罩/ESC 触发 */
   var my=++showcaseSeq;
   setTimeout(function(){
     if(my!==showcaseSeq)return;
     var p; try{ p=drawShowcase(); }catch(e){ p=Promise.reject(e); }
     p.then(function(url){
       if(my!==showcaseSeq)return;
-      mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
+      mi.innerHTML=
         '<div class="poster-wrap"><div class="poster-stage"><img src="'+url+'" alt="世界城市巡礼分享海报"></div>'+
         '<div class="poster-acts"><button class="abtn" type="button" id="showcaseShuffle" title="随机换一批城市"><span aria-hidden="true">🎲</span> 换一批</button>'+
         '<button class="abtn" type="button" id="showcaseCopy">复制链接</button>'+
         '<button class="abtn" type="button" id="showcaseShare">分享海报</button>'+
         '<button class="abtn" type="button" id="showcaseClose">关闭</button></div></div>';
-      document.getElementById('mclose').onclick=closeModal;
       document.getElementById('showcaseClose').onclick=closeModal;
       document.getElementById('showcaseCopy').onclick=function(){ sfx('click'); copyLinkText(showcaseLink(),'已复制分享链接，打开即可看到城市巡礼'); };
       document.getElementById('showcaseShare').onclick=function(){ sfx('click'); shareShowcase(url); };
       document.getElementById('showcaseShuffle').onclick=function(){ showcaseBatch=(showcaseBatch+1)%9999; sfx('flip'); openShowcase(true); };
     }).catch(function(){
       if(my!==showcaseSeq)return;
-      mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-load">生成失败，请稍后再试</div>';
-      document.getElementById('mclose').onclick=closeModal;
+      mi.innerHTML='<div class="poster-load">生成失败，请稍后再试</div>';
+      /* noop */
     });
   },40);
 }
@@ -4221,7 +4218,7 @@ function openPoster(themeId, opts){
   document.body.classList.add('modal-open');
   var seq=0;
   function bind(){
-    var mc=document.getElementById('mclose'); if(mc) mc.onclick=closeModal;
+    /* 海报弹窗不再使用顶部关闭图标 */
     var box=document.getElementById('pselect');
     if(box) Array.prototype.forEach.call(box.querySelectorAll('.pchip'),function(b){
       b.onclick=function(){
@@ -4234,7 +4231,7 @@ function openPoster(themeId, opts){
   }
   function loading(){
     var t=posterTheme?themeById(posterTheme):null;
-    mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-wrap">'+posterChips()+
+    mi.innerHTML='<div class="poster-wrap">'+posterChips()+
       '<div class="poster-load">正在生成'+(t?('「'+esc(t.name)+'」主题'):'')+'分享护照…<br><span style="font-size:11px;opacity:.65">'+(t?'当前已收录 '+themeProgress(t)+' / '+t.cards.length+' 张':'汇总全部已收录卡牌')+'</span></div></div>';
     bind();
   }
@@ -4247,8 +4244,7 @@ function openPoster(themeId, opts){
         if(my!==seq)return;
         var t=theme?themeById(theme):null;
         var label=t?(t.name+'护照'):'世界收藏护照';
-        mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
-          '<div class="poster-wrap">'+posterChips()+
+        mi.innerHTML='<div class="poster-wrap">'+posterChips()+
           '<div class="poster-stage"><img src="'+url+'" alt="'+esc(label)+'"></div>'+
           '<div class="poster-acts"><button class="abtn" type="button" id="posterShuffle" title="从已收录的卡牌里随机换 4 张"><span aria-hidden="true">🎲</span> 换一批</button>'+
           '<button class="abtn" type="button" id="posterCopy">复制链接</button>'+
@@ -4269,7 +4265,7 @@ function openPoster(themeId, opts){
         document.getElementById('posterShare').onclick=function(){ sfx('click'); sharePassport(url,theme); };
       }).catch(function(){
         if(my!==seq)return;
-        mi.innerHTML='<button class="mclose" type="button" id="mclose">✕</button><div class="poster-wrap">'+posterChips()+'<div class="poster-load">生成失败，请稍后再试</div></div>';
+        mi.innerHTML='<div class="poster-wrap">'+posterChips()+'<div class="poster-load">生成失败，请稍后再试</div></div>';
         bind();
       });
     },40);
