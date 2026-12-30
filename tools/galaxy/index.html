@@ -20,8 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #sky{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
 #sky.drag{cursor:grabbing}
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
-  background:radial-gradient(70% 65% at 50% 50%,transparent 42%,rgba(2,4,10,.74) 100%),
-    repeating-linear-gradient(0deg,rgba(103,232,249,.018) 0px,rgba(103,232,249,.018) 1px,transparent 1px,transparent 4px)}
+  background:radial-gradient(72% 68% at 50% 50%,transparent 48%,rgba(2,4,10,.6) 100%)}
 .hud{position:fixed;right:18px;bottom:18px;z-index:9;pointer-events:none;text-align:right;
   font-family:var(--mono);font-size:9px;line-height:1.7;letter-spacing:.12em;color:rgba(103,232,249,.62);
   text-shadow:0 0 8px rgba(103,232,249,.35)}
@@ -661,8 +660,10 @@ function exchangeDust(){
 var IMG_CACHE = {};
 function makeImage(o){
   if (IMG_CACHE[o.id]) return IMG_CACHE[o.id];
-  var W=360,H=200,c=document.createElement('canvas'); c.width=W; c.height=H;
+  var W=360,H=200,c=document.createElement('canvas'); c.width=W*2; c.height=H*2;
   var g=c.getContext('2d'), rnd=seeded(o.id), cx=W/2, cy=H/2;
+  /* 以 2 倍分辨率绘制（720×400），高分屏详情/悬浮卡图片不再发虚 */
+  g.scale(2,2);
   var bg=g.createRadialGradient(cx,cy,10,cx,cy,240);
   bg.addColorStop(0,'#0b1224'); bg.addColorStop(1,'#03050c');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
@@ -872,7 +873,7 @@ function makeImage(o){
       }
     }
   }
-  var url = c.toDataURL('image/jpeg',.86);
+  var url = c.toDataURL('image/jpeg',.94);
   IMG_CACHE[o.id]=url;
   return url;
 }
@@ -891,7 +892,7 @@ var drag=false, moved=false, downX=0, downY=0, lastX=0, lastY=0;
 var flyTarget=null;
 
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);
+  DPR=Math.min(window.devicePixelRatio||1,3);
   W=window.innerWidth; H=window.innerHeight;
   canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
   canvas.style.width=W+'px'; canvas.style.height=H+'px';
@@ -949,8 +950,9 @@ var NEB_PALS=[
   ['#fbbf24','#f59e0b','#fda4af'], ['#38bdf8','#818cf8','#c4b5fd']
 ];
 function makeNebSprite(pal,key){
-  var c=document.createElement('canvas'); c.width=c.height=260;
+  var c=document.createElement('canvas'); c.width=c.height=520;
   var g=c.getContext('2d'), rnd=seeded(key);
+  g.scale(2,2);
   for (var i=0;i<16;i++){
     var a=rnd()*6.283, d=Math.pow(rnd(),.72)*72;
     var x=130+Math.cos(a)*d, y=130+Math.sin(a)*d*.75, rad=24+rnd()*64, col=pal[i%pal.length];
@@ -976,12 +978,12 @@ function makeNebSprite(pal,key){
 }
 function buildNebula(){
   /* 远景柔雾：只作色彩底衬，立体感由下方天球云团提供 */
-  var w=1024,h=512,c=document.createElement('canvas'); c.width=w; c.height=h;
+  var w=1920,h=960,c=document.createElement('canvas'); c.width=w; c.height=h;
   var g=c.getContext('2d'), rnd=seeded('nms-nebula-atlas');
   var band=['#4f7cff','#a78bfa','#67e8f9','#f472b6','#fbbf24'];
-  g.save(); g.translate(w/2,h/2); g.rotate(-.26);
+  g.save(); g.translate(w/2,h/2); g.scale(w/1024,h/512); g.rotate(-.26);
   for (var i=0;i<32;i++){
-    var x=(rnd()-.5)*w*1.06, y=(rnd()-.5)*h*.46, r=70+rnd()*150, col=band[i%band.length];
+    var x=(rnd()-.5)*1024*1.06, y=(rnd()-.5)*512*.46, r=70+rnd()*150, col=band[i%band.length];
     var gr=g.createRadialGradient(x,y,0,x,y,r);
     gr.addColorStop(0,rgba(col,.12)); gr.addColorStop(.42,rgba(col,.05)); gr.addColorStop(1,'rgba(0,0,0,0)');
     g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill();
@@ -1010,20 +1012,48 @@ function buildNebula(){
   /* 穹顶星点：按方向投影，随视线自然聚散，而非平面滚动 */
   DOME_STARS=[];
   var cols=['#dbeafe','#ffffff','#fef3c7','#bfdbfe','#fbcfe8'];
-  for (var s=0;s<1100;s++){
+  for (var s=0;s<1200;s++){
     var u2=r()*2-1, ph=r()*6.283, sq2=Math.sqrt(1-u2*u2);
     DOME_STARS.push({dir:{x:sq2*Math.cos(ph),y:u2,z:sq2*Math.sin(ph)},
-      size:.45+Math.pow(r(),2.2)*1.5, a:.12+r()*.55, c:cols[Math.floor(r()*cols.length)], depth:.6+r()*.9});
+      size:.5+Math.pow(r(),2.1)*1.7, a:.16+r()*.6, c:cols[Math.floor(r()*cols.length)], depth:.6+r()*.9});
   }
+}
+var DOME_SPRITES=null;
+function domeSprites(){
+  if (DOME_SPRITES) return DOME_SPRITES;
+  DOME_SPRITES={};
+  ['#dbeafe','#ffffff','#fef3c7','#bfdbfe','#fbcfe8'].forEach(function(col){
+    var c=document.createElement('canvas'); c.width=c.height=48;
+    var g=c.getContext('2d');
+    var gr=g.createRadialGradient(24,24,0,24,24,24);
+    gr.addColorStop(0,'rgba(255,255,255,.95)');
+    gr.addColorStop(.16,rgba(col,.92));
+    gr.addColorStop(.4,rgba(col,.3));
+    gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(24,24,24,0,6.283); g.fill();
+    DOME_SPRITES[col]=c;
+  });
+  return DOME_SPRITES;
 }
 function drawDomeStars(b){
   if (!DOME_STARS) return;
+  var sprites=domeSprites();
   for (var i=0;i<DOME_STARS.length;i++){
     var s=DOME_STARS[i], pr=projectDir(s.dir,b);
     if (pr.f<.08 || pr.x<0 || pr.x>W || pr.y<0 || pr.y>H) continue;
     var sz=s.size*(.8+zoom*.35)*(.72+s.depth*.42)/Math.sqrt(Math.max(.25,pr.f));
-    ctx.globalAlpha=s.a*Math.min(1,pr.f*1.5);
-    ctx.fillStyle=s.c; ctx.fillRect(pr.x,pr.y,sz,sz);
+    var a=s.a*Math.min(1,pr.f*1.5);
+    /* 像素对齐 + 锐利亮核：星点不再因半像素绘制而发虚 */
+    var px=Math.round(pr.x*DPR)/DPR, py=Math.round(pr.y*DPR)/DPR;
+    if (sz>=.9){
+      var gr=sz*3.2;
+      ctx.globalAlpha=a*.8;
+      ctx.drawImage(sprites[s.c],px-gr/2,py-gr/2,gr,gr);
+    }
+    ctx.globalAlpha=Math.min(1,a*1.3);
+    ctx.fillStyle=s.c;
+    var core=Math.max(1/DPR,sz*.86);
+    ctx.fillRect(px-core/2,py-core/2,core,core);
   }
   ctx.globalAlpha=1;
 }
@@ -1032,10 +1062,10 @@ function drawNebula(b){
   if (!NEBULA) buildNebula();
   b=b||cameraBasis();
   ctx.save();
-  var tw=Math.max(W*1.6,1000), th=tw*.5;
+  var tw=Math.max(W*1.25,1400), th=Math.max(tw*.5,H*1.2);
   var shift=((yaw/(Math.PI*2))*tw)%tw;
-  var x0=cx-tw*.5-shift, y0=cy-th*.5-pitch*th*.24;
-  ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.24;
+  var x0=cx-tw*.5-shift, y0=cy-th*.5-pitch*th*.16;
+  ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.2;
   for (var k=-1;k<=1;k++) ctx.drawImage(NEBULA,x0+k*tw,y0,tw,th);
   /* 立体云团：按天球方向投影，近景云团叠加视差位移 */
   for (var i=0;i<NEB_PUFFS.length;i++){
@@ -1644,8 +1674,12 @@ function drawObject(o,pr){
     ctx.beginPath(); ctx.ellipse(pr.x,pr.y,size*1.5,size*.75,-.45,0,6.283); ctx.fill();
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(1,size*.38),0,6.283); ctx.fill();
   } else {
-    ctx.fillStyle=o.color; ctx.beginPath(); ctx.arc(pr.x,pr.y,size,0,6.283); ctx.fill();
-    if (o.kind==='star' && size>2.5){ ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(pr.x,pr.y,size*.42,0,6.283); ctx.fill(); }
+    var sx=Math.round(pr.x*DPR)/DPR, sy=Math.round(pr.y*DPR)/DPR;
+    ctx.fillStyle=o.color; ctx.beginPath(); ctx.arc(sx,sy,size,0,6.283); ctx.fill();
+    if (o.kind==='star'){
+      ctx.fillStyle='rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.arc(sx,sy,Math.max(1/DPR,size*(size>2.5?.42:.5)),0,6.283); ctx.fill();
+    }
   }
   if (hovered===o || selected===o){
     ctx.globalAlpha=1; ctx.strokeStyle='#67e8f9'; ctx.lineWidth=1.2;
@@ -1667,7 +1701,7 @@ function drawObject(o,pr){
   var prominent = o.id==='earth' || (o.mag!=null && o.mag<=1.6) || (o.dist!=null && o.dist>1e6) || hovered===o || selected===o || mode==='dist';
   if (showLabels && prominent){
     ctx.globalAlpha=hovered===o?1:.92;
-    ctx.font=(hovered===o?'bold ':'')+'10px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.font=(hovered===o?'bold ':'')+'11px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign='left';
     ctx.fillStyle='rgba(255,255,255,.96)'; (ctx.shadowColor='rgba(4,6,13,.95)',ctx.shadowBlur=4);
     var txt=o.zh + ((ownedObjIds&&ownedObjIds[o.id])?' ✦ 已入驻':'') + (mode==='dist' ? ' · '+fmtDist(relTrueDist(o)) : '');
