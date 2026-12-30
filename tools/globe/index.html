@@ -103,6 +103,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .cact button{flex:1;padding:8px;border-radius:9px;border:1px solid rgba(103,232,249,.34);background:rgba(103,232,249,.1);
   color:#e8f9ff;font-size:11px;cursor:pointer;transition:.2s}
 .cact button:hover{background:rgba(103,232,249,.2);border-color:var(--cyan)}
+/* 前往该城市的交通列表（列车 / 航班） */
+.transport{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.transport .th{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10px;color:var(--cyan);margin-bottom:6px}
+.transport .th em{font-style:normal;color:var(--muted);font-size:9px}
+.tlist{display:flex;flex-direction:column;gap:5px;max-height:210px;overflow-y:auto;scrollbar-width:thin}
+.trow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025);font-size:11px}
+.trow b{font-family:var(--mono);color:#fff;font-size:11px}
+.trow span{color:var(--muted);font-family:var(--mono);font-size:10px}
+.trow i{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px;white-space:nowrap}
+.tmore{font-size:10px;color:var(--muted);margin-top:6px}
+.cdup{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:10px;color:#fde68a}
+.cdup button{cursor:pointer;padding:3px 9px;border-radius:999px;border:1px solid rgba(253,224,71,.4);background:rgba(253,224,71,.08);color:#fde68a;font-size:10px}
+.cdup button.on{background:rgba(253,224,71,.28);color:#fff}
+.cbadge{position:absolute;right:10px;top:10px;padding:2px 8px;border-radius:999px;background:#fde047;color:#0b1220;font:bold 20px/1.3 ui-monospace,monospace;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .dbd{position:fixed;inset:0;z-index:13;background:rgba(2,4,10,.58);backdrop-filter:blur(3px);display:none}
 .dbd.show{display:block}
 /* 手机竖屏底部抽屉把手 */
@@ -642,6 +656,12 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function findObj(type,id){
     var arr = {flight:FLIGHTS,weather:WEATHER,news:NEWS,satellite:SATS,card:CARD_ITEMS}[type] || [];
     for (var i=0;i<arr.length;i++) if (arr[i].id===id) return arr[i];
+    if (type==='card'){
+      for (var j=0;j<CARD_ITEMS.length;j++){
+        var g = CARD_ITEMS[j]._group || [];
+        for (var k=0;k<g.length;k++) if (g[k].id===id) return g[k];
+      }
+    }
     return null;
   }
   function renderTabs(){
@@ -781,7 +801,11 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           '<div><span>实时天气</span><b>'+esc(wxText)+'</b></div>'+
           '<div><span>距北京直线距离</span><b>'+km.toLocaleString()+' km</b></div>'+
         '</div>'+
-        '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cdex">打开集卡页</button></div></div>';
+        (cd._count>1?'<div class="cdup"><span>同位置共 '+cd._count+' 张卡：</span>'+cd._group.map(function(g){
+          return '<button type="button" class="'+(g.id===cd.id?'on':'')+'" data-cardid="'+esc(g.id)+'">'+esc(g.country)+' '+esc(g.no)+'</button>';
+        }).join('')+'</div>':'')+
+        '<div class="cact"><button type="button" id="cfly">飞向这座城市</button><button type="button" id="cdex">打开集卡页</button></div>'+
+        '<div class="transport" id="transportBox"><div class="th"><span>前往这里的交通</span><em>正在查询车次与航班…</em></div></div></div>';
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
       html = '<div class="kicker">'+esc(o.tag)+' · 演示资讯</div><h2>'+esc(o.title)+'</h2>'+
@@ -819,7 +843,60 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       };
       var cd = document.getElementById('cdex');
       if (cd) cd.onclick = function(){ location.href = '../cards/'; };
+      if (selected.type==='card'){
+        var curCd = findObj('card', selected.id);
+        if (curCd) loadTransport(curCd);
+        Array.prototype.forEach.call(detailEl.querySelectorAll('.cdup button[data-cardid]'), function(b){
+          b.onclick = function(){
+            var id = b.getAttribute('data-cardid'), target = findObj('card', id);
+            if (!target) return;
+            if (target._img) target._hero = drawCardHero(target, target._img);
+            select('card', id);
+            withCardImage(target, function(im){
+              target._img = im; target._hero = drawCardHero(target, im);
+              if (selected.type==='card' && selected.id===id) renderDetail();
+            });
+          };
+        });
+      }
     }
+  }
+  /* 交通列表：国内显示 12306 列车 + 实时航班，国际显示实时航班 */
+  var transportSeq=0, transportCache={};
+  function transportRows(list, kind){
+    if(!list||!list.length)return '';
+    return list.map(function(x){
+      var sub = kind==='train'
+        ? ((x.fromCity||'')+'出发 · '+x.from+'→'+x.to+' · '+x.dep+'-'+x.arr+' · '+x.dur)
+        : ((x.fromName||'出发地')+' → '+(x.toName||'')+(x.airline?' · '+x.airline:''));
+      var right = kind==='train' ? (x.dep+' 开')
+        : (x.alt!=null ? Math.round(x.alt)+' m' : '');
+      return '<div class="trow"><b>'+esc(x.no)+'</b><span>'+esc(sub)+'</span><i>'+esc(right)+'</i></div>';
+    }).join('');
+  }
+  async function loadTransport(cd){
+    var box=document.getElementById('transportBox'); if(!box)return;
+    var seq=++transportSeq, city=cd.zh, ck=city+'|'+new Date().toDateString();
+    function paint(d,err){
+      if(seq!==transportSeq)return;
+      var cur=document.getElementById('transportBox'); if(!cur)return;
+      if(err){
+        cur.innerHTML='<div class="th"><span>前往这里的交通</span><em>暂不可用</em></div><div class="tmore">'+esc(err)+'</div>';
+        return;
+      }
+      var isDom=d.region==='国内';
+      var trainsHtml=isDom?(transportRows(d.trains,'train')||'<div class="tmore">当日暂无直达列车数据</div>'):'';
+      var flightsHtml=transportRows(d.flights,'flight')||'<div class="tmore">当前无前往该地的在途实时航班（ADS-B 恢复后自动显示）</div>';
+      cur.innerHTML='<div class="th"><span>前往这里的交通</span><em>'+(isDom?'国内 · 列车 + 航班':'国际 · 航班')+'</em></div>'+
+        (isDom?'<div class="tmore" style="margin:0 0 4px">✕ 火车列车 · '+esc(d.trainNote||'12306 实时时刻')+'</div><div class="tlist">'+trainsHtml+'</div>':'')+
+        '<div class="tmore" style="margin:8px 0 4px">✈ 航班 · 实时 ADS-B 航线</div><div class="tlist">'+flightsHtml+'</div>'+
+        '<div class="tmore">数据仅供参考，实际班次请以铁路 / 航司官方为准。</div>';
+    }
+    if(transportCache[ck]){ paint(transportCache[ck]); return; }
+    try{
+      var d=await fetchLive('/api/transport?city='+encodeURIComponent(city));
+      transportCache[ck]=d; paint(d);
+    }catch(e){ paint(null,'交通数据加载失败，请稍后重试'); }
   }
   function select(type,id){
     selected = {type:type,id:id};
@@ -1232,51 +1309,62 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   var CARD_IMG_CACHE={};
   function drawPhotoThumb(item, img){
-    var W=176, H=236;
+    /* 2× 画布：高 DPI / 拉近时不再发糊 */
+    var W=352, H=472;
     var c=document.createElement('canvas'); c.width=W; c.height=H;
     var g=c.getContext('2d');
-    var px=12, py=10, pw=W-24, ph=158;
-    g.fillStyle='#ffffff'; roundRectPath(g,6,4,W-12,H-8,16); g.fill();
-    g.save(); roundRectPath(g,px,py,pw,ph,11); g.clip();
+    var px=24, py=20, pw=W-48, ph=316;
+    g.fillStyle='#ffffff'; roundRectPath(g,12,8,W-24,H-16,32); g.fill();
+    g.save(); roundRectPath(g,px,py,pw,ph,22); g.clip();
     drawPhotoArea(g,img,px,py,pw,ph,cardHash(item.key));
     g.restore();
     /* 底部：左侧编号，右侧名称 */
-    var baseY=py+ph+32;
+    var baseY=py+ph+64;
     g.textBaseline='middle';
     g.fillStyle='#0b1220';
-    g.font='bold 17px ui-monospace,SFMono-Regular,Menlo,monospace';
+    g.font='bold 34px ui-monospace,SFMono-Regular,Menlo,monospace';
     g.textAlign='left';
     var noTxt=item.no||'';
-    g.fillText(noTxt,px+4,baseY);
+    g.fillText(noTxt,px+8,baseY);
     var noW=g.measureText(noTxt).width;
     var name=item.zh||'';
-    var maxW=Math.max(30,pw-8-noW-10);
-    var fs=15;
+    var maxW=Math.max(60,pw-16-noW-20);
+    var fs=30;
     g.textAlign='right';
-    while(fs>10){
+    while(fs>20){
       g.font='bold '+fs+'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
       if(g.measureText(name).width<=maxW) break;
       fs--;
     }
     g.fillStyle='#111827';
-    g.fillText(name,W-px-4,baseY,maxW);
+    g.fillText(name,W-px-8,baseY,maxW);
+    /* 同城市多张卡：右上角数量角标 */
+    if(item._count>1){
+      var tag='×'+item._count;
+      g.font='bold 26px ui-monospace,monospace';
+      var tw=g.measureText(tag).width+26;
+      g.fillStyle='#fde047';
+      roundRectPath(g,W-px-tw-10,py+10,tw,40,20); g.fill();
+      g.fillStyle='#0b1220'; g.textAlign='center';
+      g.fillText(tag,W-px-10-tw/2,py+31);
+    }
     return c.toDataURL('image/png');
   }
-  /* 详情卡用 2:1 横图：真实照片裁切铺满，无图时按城市生成占位风景 */
+  /* 详情卡用 2:1 高清横图：真实照片裁切铺满，无图时按城市生成占位风景 */
   function drawCardHero(item, img){
-    var W=640, H=320;
+    var W=1280, H=640;
     var c=document.createElement('canvas'); c.width=W; c.height=H;
     var g=c.getContext('2d');
     g.fillStyle='#07101f'; g.fillRect(0,0,W,H);
     drawPhotoArea(g,img,0,0,W,H,cardHash(item.key||item.zh||'card'));
-    var gr=g.createLinearGradient(0,150,0,H);
+    var gr=g.createLinearGradient(0,300,0,H);
     gr.addColorStop(0,'rgba(5,9,20,0)'); gr.addColorStop(1,'rgba(5,9,20,.82)');
-    g.fillStyle=gr; g.fillRect(0,150,W,H-150);
+    g.fillStyle=gr; g.fillRect(0,300,W,H-300);
     g.textBaseline='middle'; g.textAlign='right';
     g.fillStyle='rgba(255,255,255,.94)';
-    g.font='bold 30px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-    g.fillText(item.zh||'',W-30,H-46,W-160);
-    return c.toDataURL('image/jpeg',0.86);
+    g.font='bold 60px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    g.fillText(item.zh||'',W-60,H-92,W-320);
+    return c.toDataURL('image/jpeg',0.92);
   }
   function withCardImage(item, cb){
     if(!item.realUrl) return;
@@ -1306,7 +1394,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         Object.keys(o).forEach(function(x){ if(o[x]&&o[x]!=='0') imgs[x]=o[x]; });
       }catch(e){}
     });
-    var out=[], ord=0;
+    var groups={}, order=[];
     Object.keys(raw).forEach(function(key){
       if(!raw[key]||key.indexOf('C|')!==0)return;
       var parts=key.split('|'), zh=parts[1]||'', country=parts[2]||'';
@@ -1324,10 +1412,18 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         }catch(e){}
       }
       var h=cardHash(key);
-      out.push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,order:ord++,
+      if(!groups[zh]){ groups[zh]=[]; order.push(zh); }
+      groups[zh].push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,
         no:'#'+String(100+(h%900)),realUrl:imgUrl});
     });
-    /* 足迹航线按收录顺序（localStorage 键写入顺序）连接全部已收集城市 */
+    /* 同坐标/同名城市多张卡合并为一个标记，避免完全重叠只看到一张；详情内可逐张切换 */
+    var out=[];
+    order.forEach(function(zh){
+      var g=groups[zh], main=g[0];
+      main._group=g; main._count=g.length; main.order=out.length;
+      out.push(main);
+    });
+    /* 足迹航线按收录顺序连接全部已收集城市（同坐标已合并去重） */
     CARD_ROUTE_ITEMS=out.slice().sort(function(a,b){return a.order-b.order;});
     out.sort(function(a,b){return a.no.localeCompare(b.no);});
     return out.slice(0,90);
@@ -1385,6 +1481,22 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }
     applyLayerVisibility();
     updateCardClusters(true);
+    applyDeepLink();
+  }
+  var deepLinkDone=false;
+  function applyDeepLink(){
+    if(deepLinkDone||!viewer)return;
+    deepLinkDone=true;
+    var city=new URLSearchParams(location.search).get('city');
+    if(!city)return;
+    var found=CARD_ITEMS.find(function(it){ return it.zh===city; });
+    if(found){
+      select('card',found.id);
+      flyToCity(found.lng,found.lat);
+      toast('已定位到收藏城市 · '+found.zh);
+    }else{
+      toast('地图上还没有收录「'+city+'」的城市卡');
+    }
   }
   var routePlaying=false, routeStop=false, routeDot=null, routeIdx=0;
   function stopRouteTour(msg){
@@ -1405,7 +1517,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(items.length<2){ toast('至少收录 2 座城市才能生成足迹航线'); return; }
     routePlaying=true; routeStop=false; routeIdx=0;
     var rb=document.getElementById('routeBtn'); if(rb)rb.classList.add('on');
-    toast('✦ 开始播放足迹航线 · 共 '+items.length+' 站（再次点击可停止）');
+    toast('✦ 开始播放足迹航线 · 共 '+items.length+' 站，每站约 3.6 秒（再次点击可停止）');
     function flyNext(){
       if(routeStop||!routePlaying)return;
       if(routeIdx>=items.length){ stopRouteTour('✦ 足迹航线巡航结束'); return; }
@@ -1423,9 +1535,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }
       viewer.camera.flyTo({
         destination:Cesium.Cartesian3.fromDegrees(it.lng,it.lat,900000),
-        duration:1.7,
+        duration:3.6,
         easingFunction:Cesium.EasingFunction.QUADRATIC_IN_OUT,
-        complete:function(){ if(!routeStop)setTimeout(flyNext,160); }
+        complete:function(){ if(!routeStop)setTimeout(flyNext,900); }
       });
       toast('✦ 足迹航线 '+routeIdx+' / '+items.length+' · '+it.zh);
     }
@@ -1578,6 +1690,14 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         contextOptions:{ webgl:{ alpha:true, antialias:true } }
       });
       viewer.imageryLayers.removeAll();
+      /* 高 DPI 渲染 + 抗锯齿 + 更精细的瓦片误差阈值，提升地球与底图清晰度 */
+      viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2);
+      viewer.scene.globe.maximumScreenSpaceError = 1.2;
+      viewer.scene.globe.tileCacheSize = 400;
+      try { viewer.scene.postProcessStages.fxaa.enabled = true; } catch (e) {}
+      window.addEventListener('resize', function(){
+        try { viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2); } catch (e) {}
+      });
       var ctrl = viewer.scene.screenSpaceCameraController;
       ctrl.inertiaSpin = .92;
       ctrl.inertiaTranslate = .9;
