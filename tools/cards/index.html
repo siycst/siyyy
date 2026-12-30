@@ -847,6 +847,74 @@ body.modal-open{overflow:hidden}
   .radar-list{grid-template-columns:1fr}
 }
 
+/* ===== v33 抽卡爽感强化：悬念 / 冲击 / 结算 / 保底 / NEW ===== */
+.sus-veil{position:fixed;inset:0;z-index:43;pointer-events:none;opacity:0;background:radial-gradient(ellipse 74% 70% at 50% 46%,transparent 36%,rgba(2,4,10,.55) 70%,rgba(1,2,6,.94) 100%);transition:opacity .45s ease}
+.sus-veil.on{opacity:1}
+.stage.suspending .card-scene{animation:susPush var(--sus-d,800ms) cubic-bezier(.42,.05,.25,1) both}
+@keyframes susPush{0%{transform:scale(1)}70%{transform:scale(1.075)}100%{transform:scale(1.115)}}
+.flip.sus-back .card-turn{transform:rotateY(180deg);animation:susTremble .17s linear infinite}
+@keyframes susTremble{0%,100%{transform:rotateY(180deg) translate3d(0,0,0)}25%{transform:rotateY(180deg) translate3d(-1.1px,.8px,0)}75%{transform:rotateY(180deg) translate3d(1.1px,-.8px,0)}}
+.iris-sweep{position:fixed;inset:-18%;z-index:44;pointer-events:none;opacity:0;background:conic-gradient(from 200deg at 50% 46%,#f472b6,#fb923c,#fde047,#4ade80,#38bdf8,#a78bfa,#f472b6);mix-blend-mode:screen;filter:blur(46px);transform:scale(.4) rotate(-20deg)}
+.iris-sweep.go{animation:irisGo .95s cubic-bezier(.2,.72,.25,1) both}
+@keyframes irisGo{0%{opacity:0;transform:scale(.35) rotate(-30deg)}28%{opacity:.55}100%{opacity:0;transform:scale(1.55) rotate(42deg)}}
+.speed-lines{position:fixed;inset:-6%;z-index:45;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,.92) 0deg .32deg,transparent .32deg 3deg);
+  -webkit-mask:radial-gradient(circle at 50% 46%,transparent 0 22%,#000 40%,rgba(0,0,0,.35) 72%,transparent 100%);
+  mask:radial-gradient(circle at 50% 46%,transparent 0 22%,#000 40%,rgba(0,0,0,.35) 72%,transparent 100%)}
+.speed-lines.go{animation:speedGo .62s ease-out both}
+@keyframes speedGo{0%{opacity:0;transform:scale(1.38)}22%{opacity:.82}100%{opacity:0;transform:scale(.9)}}
+.new-stamp{position:absolute;left:11px;top:46px;z-index:9;padding:3px 8px;border:2px solid #fde047;border-radius:6px;color:#fef08a;font:900 13px/1 var(--mono);letter-spacing:.14em;font-style:normal;transform:rotate(-14deg);text-shadow:0 0 10px rgba(253,224,71,.9);background:rgba(12,9,2,.5);box-shadow:0 0 16px rgba(253,224,71,.55);animation:stampIn .5s cubic-bezier(.2,1.5,.3,1) both;pointer-events:none}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-14deg) scale(2.7)}55%{opacity:1;transform:rotate(-14deg) scale(.9)}100%{opacity:1;transform:rotate(-14deg) scale(1)}}
+.new-streak{position:absolute;right:14px;top:12px;z-index:20;padding:5px 12px;border-radius:999px;border:1px solid rgba(253,224,71,.72);background:rgba(22,15,2,.82);color:#fde68a;font:800 12px/1 var(--mono);letter-spacing:.08em;box-shadow:0 0 20px -4px rgba(253,224,71,.75);opacity:0;transform:scale(.8);transition:opacity .22s,transform .22s;pointer-events:none}
+.new-streak.show{opacity:1;transform:scale(1)}
+.new-streak.pop{animation:nsPop .42s cubic-bezier(.2,1.6,.3,1)}
+@keyframes nsPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+.pity-box{max-width:min(430px,92vw);margin:12px auto 2px;padding:10px 14px 11px;border-radius:14px;border:1px solid rgba(253,224,71,.22);background:rgba(251,191,36,.05);font-family:var(--mono);font-size:10.5px;color:var(--muted);transition:border-color .3s,background .3s,box-shadow .3s}
+.pity-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;letter-spacing:.06em}
+.pity-label{color:#fde68a}
+.pity-num{color:#fff;font-weight:700}
+.pity-box .pbar{display:block;width:100%;height:6px}
+.pity-box .pbar i{background:linear-gradient(90deg,#f59e0b,#fde047,#fb923c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pity-tip{margin-top:6px;letter-spacing:.03em;line-height:1.5}
+.pity-tip b{color:#fde68a}
+.pity-box.near{border-color:rgba(253,224,71,.75);background:rgba(251,191,36,.13);box-shadow:0 0 26px -8px rgba(253,224,71,.85);animation:pityBoxPulse 1.4s ease-in-out infinite}
+@keyframes pityBoxPulse{50%{box-shadow:0 0 34px -4px rgba(253,224,71,.95)}}
+.stage.pity-near .pouch{animation:pityGlow 1.5s ease-in-out infinite}
+@keyframes pityGlow{0%,100%{filter:drop-shadow(0 26px 44px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(253,224,71,.4))}50%{filter:drop-shadow(0 26px 44px rgba(0,0,0,.7)) drop-shadow(0 0 36px rgba(253,224,71,.95))}}
+.pack-summary{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,4,10,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto}
+.pack-summary.show{display:flex}
+.ps-panel{position:relative;width:min(560px,94vw);padding:26px 22px 20px;border-radius:24px;border:1px solid rgba(103,232,249,.32);background:radial-gradient(120% 80% at 50% 0%,rgba(30,36,72,.96),rgba(7,9,20,.98) 62%);box-shadow:0 30px 80px -30px #000,0 0 60px -24px rgba(103,232,249,.55);animation:psIn .42s cubic-bezier(.2,.9,.25,1) both}
+@keyframes psIn{0%{opacity:0;transform:translateY(26px) scale(.94)}100%{opacity:1;transform:none}}
+.ps-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:14px;cursor:pointer;z-index:3}
+.ps-x:hover{color:#fff;border-color:var(--cyan)}
+.ps-kicker{text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan);margin-bottom:16px}
+.ps-hero{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ps-card{position:relative;width:min(188px,44vw);flex:none;aspect-ratio:340/476;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px -18px #000;animation:psCardIn .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes psCardIn{0%{opacity:0;transform:scale(.72) rotate(-4deg)}100%{opacity:1;transform:none}}
+.ps-card .pcard{position:absolute;left:0;top:0;width:340px!important;height:476px!important;aspect-ratio:340/476;transform-origin:0 0;transform:scale(var(--ps-scale,1))}
+.ps-card-ph{display:grid;place-items:center;aspect-ratio:340/476;font:900 44px/1 var(--mono);color:#fff;background:rgba(255,255,255,.06)}
+.ps-info{flex:1 1 220px;min-width:200px;max-width:280px}
+.ps-best{font-size:13px;color:var(--muted);letter-spacing:.05em;margin-bottom:10px}
+.ps-best b{font-size:18px;color:#fde68a;font-family:var(--mono);margin-left:4px}
+.ps-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ps-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-family:var(--mono);font-size:10.5px;color:#e2e8f0;opacity:0;animation:psChip .4s cubic-bezier(.2,1.4,.3,1) forwards}
+@keyframes psChip{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(1)}}
+.ps-chip.lv-C{border-color:#94a3b8;color:#cbd5e1}
+.ps-chip.lv-U{border-color:#34d399;color:#6ee7b7}
+.ps-chip.lv-R{border-color:#38bdf8;color:#7dd3fc}
+.ps-chip.lv-RR{border-color:#a78bfa;color:#c4b5fd}
+.ps-chip.lv-SR{border-color:#f472b6;color:#f9a8d4}
+.ps-chip.lv-HR{border-color:#fbbf24;color:#fde68a}
+.ps-chip.lv-UR{border-color:#fde047;color:#fef08a;background:linear-gradient(120deg,rgba(253,224,71,.16),rgba(244,114,182,.14),rgba(103,232,249,.16))}
+.ps-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.ps-stat{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.ps-stat b{font-size:15px;color:#fff}
+.ps-stat b i{font-style:normal}
+.ps-stat.gold{border-color:rgba(253,224,71,.5);background:rgba(251,191,36,.09)}
+.ps-stat.gold b{color:#fde68a}
+.ps-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+@media(max-width:520px){.ps-panel{padding:24px 14px 16px}.ps-hero{gap:12px}.ps-card{width:min(150px,40vw)}.ps-info{min-width:0;max-width:100%;flex-basis:150px}.ps-best{font-size:12px}.ps-best b{font-size:15px}}
+@media (prefers-reduced-motion: reduce){.sus-veil,.iris-sweep,.speed-lines{display:none}}
 </style>
 <link rel="stylesheet" href="../../assets/nav.css">
 </head>
@@ -938,6 +1006,7 @@ body.modal-open{overflow:hidden}
 
       <div class="stage-dim" id="stageDim" aria-hidden="true"></div>
       <div class="pack-progress" id="packProgress" aria-hidden="true"></div>
+      <div class="new-streak" id="newStreak" aria-hidden="true"></div>
       <div class="flash" id="fxFlash" aria-hidden="true"></div>
       <div class="card-splash" id="cardSplash" aria-hidden="true"><b id="splashText"></b><u></u></div>
       <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
@@ -952,6 +1021,11 @@ body.modal-open{overflow:hidden}
         <span>图鉴收录 <b id="ownedCount">0</b> / <b id="totalCount">0</b></span>
         <span class="pbar"><i id="ownedBar"></i></span>
       </div>
+    </div>
+    <div class="pity-box" id="pityBox">
+      <div class="pity-top"><span class="pity-label">✦ HR+ 保底进度</span><span class="pity-num" id="pityNum">0 / 40</span></div>
+      <span class="pbar"><i id="pityBar"></i></span>
+      <div class="pity-tip" id="pityTip">再抽 40 张必出 HR+</div>
     </div>
     <div class="ten-grid" id="tenGrid"></div>
 
@@ -3109,7 +3183,7 @@ function noiseBurst(c,dur,vol,delay){
     src.connect(g); g.connect(sfxOut(c)); src.start(t);
   }catch(e){}
 }
-function auBell(c,f,d,vol,delay){
+function auBell(c,f,d,vol,delay,pan){
   try{
     var t=c.currentTime+(delay||0);
     [1,2.01,3.02].forEach(function(m,k){
@@ -3119,7 +3193,12 @@ function auBell(c,f,d,vol,delay){
       var v=(vol||.06)/(k+1.6);
       g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008);
       g.gain.exponentialRampToValueAtTime(.0001,t+d*(1-k*.18));
-      o.connect(g); g.connect(sfxOut(c)); o.start(t); o.stop(t+d+.05);
+      o.connect(g);
+      if(pan&&c.createStereoPanner){
+        try{ var pn=c.createStereoPanner(); pn.pan.value=Math.max(-1,Math.min(1,pan)); g.connect(pn); pn.connect(sfxOut(c)); }
+        catch(e){ g.connect(sfxOut(c)); }
+      }else g.connect(sfxOut(c));
+      o.start(t); o.stop(t+d+.05);
     });
   }catch(e){}
 }
@@ -3193,7 +3272,98 @@ function auThunder(c,delay,vol){
     auThump(c,60,20,1.5,.14*V,(delay||0)+.14);
   }catch(e){}
 }
-function sfx(kind){
+function auSub(c,f0,f1,d,vol,delay){
+  try{
+    var t=c.currentTime+(delay||0), o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.12,t+.018); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(sfxOut(c)); o.start(t); o.stop(t+d+.06);
+  }catch(e){}
+}
+function auHeart(c,vol,delay){
+  try{
+    if(!c)return;
+    var V=vol||1;
+    auThump(c,92,42,.17,.34*V,delay||0);
+    auThump(c,70,34,.20,.24*V,(delay||0)+.17);
+  }catch(e){}
+}
+/* 开牌前悬念：上升气流 + 升调音高线 + 加速心跳，长度与翻牌前等待对齐，结尾自然留白 */
+function auRiser(c,durMs,tier){
+  try{
+    if(!c)return;
+    var dur=Math.max(.16,(Number(durMs)||600)/1000);
+    var t0=c.currentTime+.01, sr=c.sampleRate, lvl=Math.max(0,Math.min(3,(tier||3)-3)), V=1+lvl*.22;
+    (function(){
+      var len=Math.max(1,Math.round(sr*dur)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0), i;
+      for(i=0;i<len;i++) ch[i]=Math.random()*2-1;
+      var src=c.createBufferSource(); src.buffer=buf;
+      var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=2.4;
+      bp.frequency.setValueAtTime(220,t0); bp.frequency.exponentialRampToValueAtTime(1800+lvl*700,t0+dur);
+      var hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=180;
+      var g=c.createGain(); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.2*V,t0+dur);
+      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(sfxOut(c)); src.start(t0);
+    })();
+    (function(){
+      var o=c.createOscillator(), g=c.createGain(), o2=c.createOscillator(), g2=c.createGain();
+      o.type='triangle'; o.frequency.setValueAtTime(110,t0); o.frequency.exponentialRampToValueAtTime(360+lvl*60,t0+dur);
+      o2.type='sine'; o2.frequency.setValueAtTime(330,t0); o2.frequency.exponentialRampToValueAtTime(1080+lvl*180,t0+dur);
+      g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.075*V,t0+dur);
+      g2.gain.setValueAtTime(.0001,t0); g2.gain.exponentialRampToValueAtTime(.035*V,t0+dur);
+      o.connect(g); o2.connect(g2); g.connect(sfxOut(c)); g2.connect(sfxOut(c));
+      o.start(t0); o.stop(t0+dur+.03); o2.start(t0); o2.stop(t0+dur+.03);
+    })();
+    var beats=tier>=6?7:(tier===5?6:(tier===4?5:4));
+    for(var i=0;i<beats;i++){
+      var frac=Math.pow(i/(beats-1),.78);
+      auHeart(c,.55+.45*lvl/3+.35*frac,frac*Math.max(.05,dur-.08));
+    }
+  }catch(e){}
+}
+/* 每个稀有度专属动机：tier3=RR 玻璃琶音 / tier4=SR 上行四音 / tier5=HR 金钟+下潜 / tier6=UR 号角铺底 */
+function tierStinger(c,tier){
+  try{
+    if(tier===3){
+      [1046.5,1318.5,1568,2093].forEach(function(f,i){ auBell(c,f,.34,.095,i*.055,(i%2?.32:-.32)); });
+      auPad(c,261.63,.5,.055,0); auHiss(c,.26,.03,.03,2400);
+    }else if(tier===4){
+      [587.33,659.25,880,1174.66].forEach(function(f,i){ auBell(c,f,.44,.10,i*.075,(i%2?.4:-.4)); });
+      auBell(c,2349.3,.7,.045,.32,.25);
+      auPad(c,293.66,.85,.065,0); auHiss(c,.55,.045,.05,2000); auSub(c,150,60,.5,.1,0);
+    }else if(tier===5){
+      [1046.5,1568,2093].forEach(function(f,i){ auBell(c,f,.55,.11,i*.085,(i-.5)*.5); });
+      auBell(c,3136,.8,.05,.3,0);
+      auPad(c,261.63,.75,.065,0); auSub(c,128,46,.55,.16,0); auHiss(c,.4,.045,0,2200);
+    }else{
+      [523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){ auBell(c,f,.62,.115,i*.065,(i%2?.5:-.5)); });
+      auBell(c,2093,.9,.06,.42,.3); auBell(c,2637,.9,.045,.5,-.3);
+      auPad(c,261.63,.95,.075,0); auPad(c,392,.9,.05,.12); auSub(c,142,42,.75,.2,0); auHiss(c,.85,.055,.04,1800); auThump(c,160,46,.55,.2,0);
+    }
+  }catch(e){}
+}
+/* 揭晓瞬间：更厚更长的收束音，UR 带 2 秒以上高频泛音尾音 */
+function tierHit(c,tier){
+  try{
+    if(tier===3){
+      [1046.5,1318.5,1568,2093].forEach(function(f,i){ auBell(c,f,.42,.1,i*.05,(i%2?.35:-.35)); });
+      auPad(c,261.63,.6,.06,.04); auHiss(c,.34,.035,.02,1900); auThump(c,170,60,.3,.12,0);
+    }else if(tier===4){
+      [880,1108.73,1318.5,1760].forEach(function(f,i){ auBell(c,f,.52,.115,i*.055,(i%2?.45:-.45)); });
+      auBell(c,2637,.8,.05,.36,.2);
+      auPad(c,220,.7,.07,.05); auThump(c,160,52,.38,.17,0); auHiss(c,.55,.05,.02,1700); auSub(c,135,48,.55,.13,0);
+    }else if(tier===5){
+      [783.99,1046.5,1318.5,1568,2093].forEach(function(f,i){ auBell(c,f,.62,.12,i*.055,(i%2?.5:-.5)); });
+      auBell(c,2637,.9,.055,.4,-.25); auBell(c,3136,.9,.045,.56,.25);
+      auPad(c,261.63,.85,.075,.04); auSub(c,132,44,.65,.22,0); auThump(c,170,46,.5,.19,0); auHiss(c,.6,.055,.02,1600);
+    }else{
+      [523.25,659.25,783.99,1046.5,1318.5,1568].forEach(function(f,i){ auBell(c,f,.72,.12,i*.065,(i%2?.55:-.55)); });
+      auBell(c,2093,1.1,.065,.42,.3); auBell(c,2637,1.3,.055,.58,-.3); auBell(c,3136,1.6,.045,.78,.15); auBell(c,4186,1.4,.03,1.0,-.15);
+      auPad(c,261.63,1.1,.08,.04); auPad(c,392,.95,.055,.16); auPad(c,523.25,.85,.04,.28);
+      auSub(c,150,40,.85,.27,0); auThump(c,180,42,.6,.22,0); auHiss(c,.9,.06,.02,1500);
+    }
+  }catch(e){}
+}
+function sfx(kind,a,b){
   if(!sfxOn)return;
   var c=audioCtx(); if(!c)return;
   try{
@@ -3212,6 +3382,11 @@ function sfx(kind){
     else if(kind==='flip'){ auHiss(c,.09,.035,0,2200); auThump(c,420,300,.07,.05,0); auBell(c,740,.12,.035,.01); }
     else if(kind==='swell'){ auPad(c,150,.8,.08,0); auPad(c,225,.7,.045,.08); auHiss(c,.55,.035,.05,1000); }
     else if(kind==='nav'){ auThump(c,500,360,.05,.035,0); }
+    else if(kind==='riser'){ auRiser(c,a,b); }
+    else if(kind==='heartbeat'){ auHeart(c,1,0); }
+    else if(kind==='tier3'||kind==='tier4'||kind==='tier5'||kind==='tier6'){ tierStinger(c,Number(kind.slice(4))); }
+    else if(kind==='hit3'||kind==='hit4'||kind==='hit5'||kind==='hit6'){ tierHit(c,Number(kind.slice(3))); }
+    else if(kind==='summary'){ tierStinger(c,Math.max(3,ptRankOf(lastPackSummary?lastPackSummary.best:'C'))); }
     else { auThump(c,520,400,.06,.04,0); }
   }catch(e){}
 }
@@ -4838,8 +5013,9 @@ function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.c
 var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine'),nextHit=document.getElementById('nextHit');
 var pouchEl=document.getElementById('pouch'),packProgress=document.getElementById('packProgress');
 var flipTimer=null, flowTimer=null, flowBusy=false;
+var revealSkip=null;
 /* 100bcards 式开包流程：实体卡包 → 向右拖拽撕开 → 包内逐张出卡 → 轻点翻面 → 本包合计 */
-var packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false};
+var packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false,newStreak:0,presented:false};
 /* 连翻时抽到这些稀有度会自动暂停，等用户点击继续 */
 var AUTO_PAUSE_LEVELS=['RR','SR','HR','UR'];
 function stageMode(mode){
@@ -4994,7 +5170,9 @@ function updatePackProgress(){
   var txt;
   if(packFlow.finished) txt='本包 '+packFlow.total+' 张 · 已全部翻开';
   else if(packFlow.current){
-    txt=packFlow.flipped?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击或滑动卡面继续'):('第 '+(packFlow.results.length+1)+' / '+packFlow.total+' 张 · 正在翻开…');
+    var curNo=Math.min(packFlow.total,Math.max(1,packFlow.results.length+(packFlow.flipped?0:1)));
+    txt=(packFlow.flipped&&packFlow.presented)?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击或滑动卡面继续')
+      :('第 '+curNo+' / '+packFlow.total+' 张 · 正在翻开…'+(revealSkip?'（点击屏幕加速）':''));
   }else txt='本包 '+packFlow.total+' 张';
   packProgress.innerHTML='<span>'+txt+'</span><span class="pp-dots">'+dots+'</span>';
   packProgress.classList.add('show');
@@ -5145,6 +5323,156 @@ function dimTo(v){ var d=document.getElementById('stageDim'); if(d)d.style.opaci
 function flashGo(glow,strength){ var f=document.getElementById('fxFlash'); if(!f)return; f.style.setProperty('--fx-glow',glow||'#67e8f9'); f.style.setProperty('--fx-a',String(strength==null?.8:strength)); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function splashGo(text,cls){ var sp=document.getElementById('cardSplash'),b=document.getElementById('splashText'); if(!sp)return; if(b)b.textContent=text; sp.className='card-splash '+(cls||''); void sp.offsetWidth; sp.classList.add('go'); }
 function splashHide(){ var sp=document.getElementById('cardSplash'); if(sp)sp.className='card-splash'; }
+/* ===== v33 抽卡爽感组件：悬念 / 震屏 / 冲击三段 / NEW / 结算 / 保底 ===== */
+function hapticForTier(tier){
+  return tier>=6?[60,40,20,30,60]:(tier===5?[16,36,20,36,26]:(tier===4?[18,40,24]:(tier===3?[14]:0)));
+}
+/* 衰减式震屏：直接作用在卡面上（不含 fixed 子元素，避免影响全屏层） */
+function shakeGo(tier){
+  if(fxReduced())return;
+  var el=document.getElementById('cardScene'); if(!el||!el.animate)return;
+  var amp=tier>=6?16:(tier===5?11:(tier===4?7:4));
+  var dur=tier>=6?620:(tier===5?520:(tier===4?420:280));
+  var frames=[];
+  for(var i=0;i<=12;i++){
+    var p=i/12, a=1-p, dx=(Math.random()*2-1)*amp*a, dy=(Math.random()*2-1)*amp*a*.85, rot=(Math.random()*2-1)*amp*.05*a;
+    frames.push({transform:'translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) rotate('+rot.toFixed(2)+'deg)'});
+  }
+  frames[12]={transform:'translate3d(0,0,0)'};
+  try{ el.animate(frames,{duration:dur,easing:'cubic-bezier(.2,.7,.3,1)'}); }catch(e){}
+}
+function irisGo(){
+  var el=document.getElementById('irisSweep'); if(!el||fxReduced())return;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+function speedLinesGo(){
+  var el=document.getElementById('speedLines'); if(!el||fxReduced())return;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+function susStart(tier,durMs){
+  durMs=Math.max(180,durMs||600);
+  if(stage)stage.style.setProperty('--sus-d',Math.round(durMs)+'ms');
+  if(!fxReduced()){
+    if(stage)stage.classList.add('suspending');
+    var v=document.getElementById('susVeil'); if(v)v.classList.add('on');
+    /* 展示卡背：翻牌前停住背面并轻微颤动 */
+    if(flip){ flip.classList.remove('hold'); flip.classList.add('sus-back'); }
+  }
+  sfx('riser',durMs,tier);
+}
+function susStop(){
+  var v=document.getElementById('susVeil'); if(v)v.classList.remove('on');
+  if(stage)stage.classList.remove('suspending');
+  if(flip)flip.classList.remove('sus-back');
+}
+function stampNewCard(isNew){
+  if(!isNew||!front)return;
+  try{ var stp=document.createElement('i'); stp.className='new-stamp'; stp.textContent='NEW'; front.appendChild(stp); }catch(e){}
+}
+function updateNewStreak(isNew){
+  var el=document.getElementById('newStreak'); if(!el)return;
+  if(isNew)packFlow.newStreak=(packFlow.newStreak||0)+1; else packFlow.newStreak=0;
+  if((packFlow.newStreak||0)>(packFlow.maxStreak||0))packFlow.maxStreak=packFlow.newStreak;
+  var n=packFlow.newStreak||0;
+  if(n>=2){
+    el.textContent='连新 ×'+n;
+    el.classList.add('show');
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }else el.classList.remove('show','pop');
+}
+function hideNewStreak(){ var el=document.getElementById('newStreak'); if(el)el.classList.remove('show','pop'); }
+function pityLeft(){ return Math.max(0,PITY_HR-(Number(st.pity)||0)); }
+function pityNear(){ var l=pityLeft(); return l>0&&l<=5; }
+function renderPity(){
+  var box=document.getElementById('pityBox'); if(!box)return;
+  var pit=Math.max(0,Math.min(PITY_HR,Number(st.pity)||0)), left=Math.max(0,PITY_HR-pit), near=left>0&&left<=5;
+  box.classList.toggle('near',near);
+  if(stage)stage.classList.toggle('pity-near',near);
+  var num=document.getElementById('pityNum'); if(num)num.textContent=pit+' / '+PITY_HR;
+  var bar=document.getElementById('pityBar'); if(bar)bar.style.width=Math.min(100,pit/PITY_HR*100).toFixed(1)+'%';
+  var tip=document.getElementById('pityTip');
+  if(tip){
+    if(left>0) tip.innerHTML='再抽 <b>'+left+'</b> 张必出 <b>HR+</b>'+(near?' · 即将保底！':'');
+    else tip.innerHTML='下一张必出 <b>HR+</b>（出 HR/UR 后重新计数）';
+  }
+}
+/* 本包结算弹窗 */
+var lastPackSummary=null, psTimers=[];
+function closePackSummary(){
+  var el=document.getElementById('packSummary'); if(!el)return;
+  el.classList.remove('show'); el.setAttribute('aria-hidden','true');
+  psTimers.forEach(function(t){ clearTimeout(t); clearInterval(t); }); psTimers=[];
+}
+function buildPackSummary(){
+  var s=lastPackSummary; if(!s)return;
+  var el=document.getElementById('packSummary'), body=document.getElementById('psBody');
+  if(!el||!body)return;
+  var order=['C','U','R','RR','SR','HR','UR'];
+  var chips=order.filter(function(l){return s.counts[l];}).map(function(l,i){
+    return '<span class="ps-chip lv-'+l+'" style="animation-delay:'+(150+i*90)+'ms">'+l+' <b>×'+s.counts[l]+'</b></span>';
+  }).join('');
+  var cardHtml='';
+  if(s.bestCard){
+    try{ cardHtml=cardHTML(s.bestCard,false,false,false,s.bestWxRt||undefined); }catch(e){ cardHtml=''; }
+  }
+  body.innerHTML=
+    '<div class="ps-kicker">PACK COMPLETE · 本包结算</div>'+
+    '<div class="ps-hero">'+
+      '<div class="ps-card r-'+s.best+'">'+(cardHtml||'<div class="ps-card-ph">'+s.best+'</div>')+'</div>'+
+      '<div class="ps-info">'+
+        '<div class="ps-best">最高稀有度 <b>'+s.best+'</b>'+(s.gold?' · 金卡包 '+s.gold+' 张':'')+'</div>'+
+        '<div class="ps-chips">'+chips+'</div>'+
+        '<div class="ps-stats">'+
+          '<div class="ps-stat"><span>新收录</span><b><i id="psNew">0</i> 张</b></div>'+
+          '<div class="ps-stat"><span>进度</span><b>+<i id="psGain">0</i></b></div>'+
+          '<div class="ps-stat"><span>本包</span><b>'+s.total+' 张</b></div>'+
+          (s.newStreak>1?'<div class="ps-stat gold"><span>连新</span><b>×'+s.newStreak+'</b></div>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="ps-acts">'+
+      '<button class="drawbtn" type="button" id="psAgain">'+(st.pending.length?'✦ 再开一包':'去卡池货架领包')+'</button>'+
+      '<button class="abtn" type="button" id="psDone">关闭</button>'+
+    '</div>';
+  el.classList.add('show'); el.setAttribute('aria-hidden','false');
+  (function fitPsCard(){
+    var box=el.querySelector('.ps-card .pcard'), wrap=el.querySelector('.ps-card');
+    if(box&&wrap){ var w=wrap.clientWidth||188; box.style.transform='scale('+(w/340).toFixed(4)+')'; }
+  })();
+  function countTo(id,to,dur){
+    var e=document.getElementById(id); if(!e)return;
+    var t0=performance.now();
+    var iv=setInterval(function(){
+      var p=Math.min(1,(performance.now()-t0)/dur), ee=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      e.textContent=String(Math.round(to*ee));
+      if(p>=1){ clearInterval(iv); e.textContent=String(to); }
+    },16);
+    psTimers.push(iv);
+  }
+  countTo('psNew',s.newCount,620); countTo('psGain',s.gainTotal,680);
+  var again=document.getElementById('psAgain'); if(again)again.onclick=function(){
+    closePackSummary();
+    if(st.pending.length){
+      resetStageToPack();
+      activePackStart=null;
+      syncStageBack(); renderPending(); updateStateUI();
+      try{ stage.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+      setTimeout(function(){ beginTear(false); },60);
+    }else{
+      toast('暂无待开卡包 · 到卡池货架领取');
+      var m=document.getElementById('marketGrid'); if(m)try{ m.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+    }
+  };
+  var done=document.getElementById('psDone'); if(done)done.onclick=closePackSummary;
+  var x=document.getElementById('psClose'); if(x)x.onclick=closePackSummary;
+  el.onclick=function(e){ if(e.target===el)closePackSummary(); };
+}
+function showPackSummary(){
+  if(!lastPackSummary)return;
+  buildPackSummary();
+  try{ sfx('summary'); }catch(e){}
+}
+
 function placeTwinkle(el){ el.style.left=(6+Math.random()*88).toFixed(1)+'%'; el.style.top=(4+Math.random()*92).toFixed(1)+'%'; el.style.setProperty('--s',(9+Math.random()*13).toFixed(1)+'px'); el.style.setProperty('--d',(1.5+Math.random()*1.9).toFixed(2)+'s'); el.style.setProperty('--delay',(-Math.random()*3).toFixed(2)+'s'); }
 function setTwinkles(tier){
   var box=document.getElementById('cardTwinkles'); if(!box)return;
@@ -5178,8 +5506,10 @@ function resetStageToPack(){
   clearTimeout(flipTimer); clearTimeout(flowTimer); clearCardTimers();
   if(flipAnim){ try{ flipAnim.cancel(); }catch(e){} flipAnim=null; }
   flowBusy=false;
-  packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false,lastLevel:''};
-  stage.classList.remove('hit','ultra','tear','opening','lit','grabbing');
+  packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false,lastLevel:'',newStreak:0,presented:false};
+  revealSkip=null; susStop(); closePackSummary(); hideNewStreak();
+  stage.style.removeProperty('--sus-d');
+  stage.classList.remove('hit','ultra','tear','opening','lit','grabbing','suspending');
   stage.removeAttribute('data-tier');
   if(flip){ flip.className='flip hold'; flip.removeAttribute('style'); }
   if(front)front.innerHTML='';
@@ -5275,7 +5605,8 @@ function startPackCards(p,auto){
   var q=[];
   p.indices.forEach(function(i){ var it=st.pending[i]; if(it)q.push(it); });
   if(!q.length){ resetStageToPack(); syncStageBack(); return; }
-  packFlow={active:true,finished:false,queue:q,total:q.length,dealt:0,current:null,flipped:false,results:[],auto:!!auto,paused:false,lastLevel:''};
+  packFlow={active:true,finished:false,queue:q,total:q.length,dealt:0,current:null,flipped:false,results:[],auto:!!auto,paused:false,lastLevel:'',newStreak:0,maxStreak:0,presented:false};
+  hideNewStreak();
   stage.classList.remove('opening');
   flowBusy=true;
   stageMode('card');
@@ -5291,7 +5622,10 @@ function dealNext(){
   while(packFlow.dealt<packFlow.queue.length&&st.pending.indexOf(packFlow.queue[packFlow.dealt])<0) packFlow.dealt++;
   if(packFlow.dealt>=packFlow.queue.length||packFlow.results.length>=packFlow.total){ finishPack(); return; }
   var item=packFlow.queue[packFlow.dealt];
-  packFlow.current=item; packFlow.flipped=false; flowBusy=true;
+  packFlow.current=item; packFlow.flipped=false; flowBusy=true; packFlow.presented=false;
+  revealSkip=null; susStop();
+  /* 保底临近：翻牌前加一声心跳 */
+  if(pityNear()){ try{ sfx('heartbeat'); vib(18); }catch(e){} }
   stage.classList.remove('lit');
   stage.removeAttribute('data-tier');
   if(flip){ flip.className='flip hold'; flip.removeAttribute('style'); }
@@ -5316,6 +5650,7 @@ function advanceCard(dir){
   if(flowBusy||!packFlow.active||!packFlow.current||!packFlow.flipped) return;
   if(packFlow.results.length>=packFlow.total){ finishPack(); return; }
   flowBusy=true;
+  revealSkip=null; susStop();
   clearCardTimers();
   sfx('flip');
   var d=dir||1;
@@ -5364,12 +5699,32 @@ function flipCurrent(){
   function T(ms){ return Math.round(ms*k); }
   function present(){
     if(gen!==cardGen)return;
+    susStop();
     stage.classList.add('lit');
     flip.classList.remove('hold');
     flip.classList.add('reveal-'+tier);
+    packFlow.presented=true;
+    if(tier>=3){
+      shakeGo(tier);
+      var hp=hapticForTier(tier); if(hp)vib(hp);
+      flashGo(tier>=6?'#ffffff':(tier===5?'#fde68a':(tier===4?'#f9a8d4':'#c4b5fd')),tier>=6?.8:(tier===5?.55:.42));
+    }else if(tier===2)vib(10);
+    else if(tier===1)vib(8);
+    stampNewCard(!dup);
+    updateNewStreak(!dup);
     if(wxRt)wxStageStart(wxRt);
   }
   var revealWait=620*k;
+  /* 悬念前置：在正式翻牌前按等级蓄力（镜头慢推 + 暗角 + riser + 加速心跳），翻牌前 150ms 抽空声音与暗角形成对比 */
+  var presentAtMap={3:620,4:2150,5:2250,6:3050}, susSpec=[0,0,0,600,1100,1400,1800];
+  if(tier>=3&&presentAtMap[tier]!=null){
+    var pAt=T(presentAtMap[tier]);
+    var sSpec=Math.round(susSpec[tier]*k);
+    var sStart=Math.max(0,pAt-sSpec-150);
+    var sDur=Math.max(220,pAt-150-sStart);
+    cardLater(sStart,function(){ if(gen!==cardGen)return; susStart(tier,sDur); });
+    cardLater(Math.max(0,pAt-150),function(){ var sv=document.getElementById('susVeil'); if(sv)sv.classList.remove('on'); });
+  }
   if(tier===0){
     /* C 普通：安静入场，无光环 / 无粒子 / 无摇摆 */
     present(); sfx('draw');
@@ -5397,9 +5752,9 @@ function flipCurrent(){
     fxBand(['#ede9fe','#a78bfa','#c4b5fd'],{duration:1.7,thick:.42,amp:16,alpha:.5});
     fxBand(['#f5f3ff','#c4b5fd','#ede9fe'],{duration:1.9,thick:.26,amp:12,alpha:.36,delay:.2});
     fxBubbles(cxl,window.innerHeight+10,18,{colors:colors,spreadX:window.innerWidth*.5,size:[3,10],rise:[120,240],life:[2,3]});
-    cardLater(T(620),function(){ present(); sfx('flip'); });
+    cardLater(T(620),function(){ present(); sfx('tier3'); });
     cardLater(T(1750),function(){
-      sfx('rare');
+      sfx('hit3');
       fxRipples(cx,cy,colors,4,big*.78,2,.28);
       fxEmit(cx,cy,52,{colors:colors,spread:FX_TAU,speed:[80,330],life:[1,2],size:[1.3,3.6],gravity:-30,drag:1.8,jitter:rect.width*.9});
     });
@@ -5413,9 +5768,9 @@ function flipCurrent(){
     fxBand(pink.slice().reverse(),{duration:2.5,thick:.38,amp:16,alpha:.32,delay:.2});
     fxBubbles(cxl,window.innerHeight+10,34,{colors:colors,spreadX:window.innerWidth*.55,size:[4,14],rise:[140,300],life:[2.2,3.4]});
     cardLater(T(300),function(){ splashGo('SR','sr'); sfx('star'); });
-    cardLater(T(2150),function(){ present(); sfx('flip'); });
+    cardLater(T(2150),function(){ present(); sfx('tier4'); });
     cardLater(T(3300),function(){
-      sfx('ur');
+      sfx('hit4');
       fxRipples(cx,cy,colors,5,big*.92,2.3,.26);
       fxEmit(cx,cy,70,{colors:colors,spread:FX_TAU,speed:[90,350],life:[1.1,2.2],size:[1.3,3.8],gravity:-36,drag:1.8,jitter:rect.width*1.1});
       fxBubbles(cx,rect.bottom-10,18,{colors:colors,spreadX:rect.width*.7,size:[2,6],rise:[40,130],life:[1.4,2.2]});
@@ -5430,13 +5785,13 @@ function flipCurrent(){
     fxBand(gld.slice().reverse(),{duration:2.7,thick:.42,amp:18,alpha:.34,delay:.22});
     fxBubbles(cxl,window.innerHeight+10,40,{colors:colors,spreadX:window.innerWidth*.55,size:[4,15],rise:[140,310],life:[2.2,3.4]});
     cardLater(T(320),function(){ splashGo(c.level==='HR'?'HR':c.level,(c.level||'hr').toLowerCase()); sfx('star'); });
-    cardLater(T(2250),function(){ present(); sfx('flip'); });
+    cardLater(T(2250),function(){ present(); sfx('tier5'); });
     cardLater(T(3050),function(){
       var f=document.getElementById('cardFoil'); if(f)f.className='card-foil';
       flip.classList.add('foil');
     });
     cardLater(T(3550),function(){
-      sfx('ur');
+      sfx('hit5');
       fxRipples(cx,cy,colors,5,big*.95,2.3,.26);
       fxEmit(cx,cy,72,{colors:colors,spread:FX_TAU,speed:[90,350],life:[1.1,2.2],size:[1.3,3.8],gravity:-36,drag:1.8,jitter:rect.width*1.1});
     });
@@ -5444,7 +5799,7 @@ function flipCurrent(){
     revealWait=5100*k;
   }else{
     /* UR 究极 / 金卡：全彩极光 + 彩虹箔面溶解 + 常驻虹彩星屑 */
-    dimTo(.78); sfx('ur');
+    dimTo(.78); sfx('swell');
     var holo=['#f472b6','#fb923c','#fde047','#4ade80','#38bdf8','#a78bfa','#f472b6'];
     var beats=[330,860,1330,1740];
     beats.forEach(function(d,i){
@@ -5457,13 +5812,14 @@ function flipCurrent(){
       fxEmit(cxl+(Math.random()-.5)*window.innerWidth*.6,cyl+(Math.random()-.5)*window.innerHeight*.4,3,{colors:holo,spread:FX_TAU,speed:[20,90],life:[1.2,2.4],size:[1.4,3],gravity:-30,drag:1.6});
     });
     cardLater(T(1990),function(){
-      sfx('ur');
+      sfx('tier6');
       splashGo(c.level,(c.level||'ur').toLowerCase());
-      flashGo('#ffffff');
+      flashGo('#ffffff',.9); irisGo(); shakeGo(6); vib(hapticForTier(6));
       fxBand(holo,{duration:2.8,thick:.85,amp:26,alpha:.58});
       fxBand(holo.slice().reverse(),{duration:3,thick:.4,amp:18,alpha:.32,delay:.25});
       fxBubbles(cxl,window.innerHeight+10,44,{colors:colors,spreadX:window.innerWidth*.55,size:[4,15],rise:[140,320],life:[2.2,3.4]});
     });
+    cardLater(T(2270),function(){ speedLinesGo(); });
     cardLater(T(3050),function(){
       var f=document.getElementById('cardFoil'); if(f)f.className='card-foil';
       flip.classList.add('foil'); present(); sfx('flip');
@@ -5480,7 +5836,7 @@ function flipCurrent(){
       })();
     });
     cardLater(T(5450),function(){
-      sfx('ur');
+      sfx('hit6'); shakeGo(6); irisGo(); vib(hapticForTier(6));
       fxRipples(cx,cy,colors,6,big*1.05,2.4,.24);
       fxEmit(cx,cy,92,{colors:colors,spread:FX_TAU,speed:[100,420],life:[1.2,2.4],size:[1.3,4],gravity:-40,drag:1.8,jitter:rect.width*1.2});
     });
@@ -5512,8 +5868,20 @@ function flipCurrent(){
     (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
     (left>0?' <span class="rl-tip">· 点击或滑动卡面继续（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计</span>');
   if(item._wish)toast('♡ 心愿达成 · '+c.zh+'，已从心愿单移除');
-  packFlow.results.push({level:c.level,gold:!!item.gold,zh:c.zh,wx:item._wx||''});
+  packFlow.results.push({level:c.level,gold:!!item.gold,zh:c.zh,wx:item._wx||'',isNew:!dup,gain:gain,tier:tier,wxRt:wxRt||null,card:showC});
   packFlow.lastLevel=c.level;
+  /* 演出期间点击屏幕 / 卡面：直接快进到本张结果 */
+  revealSkip=function(){
+    if(!packFlow.active||packFlow.current!==item||!packFlow.flipped||!flowBusy)return;
+    if(packFlow.presented!==true){
+      if(tier>=5){ try{ var ff=document.getElementById('cardFoil'); if(ff)ff.className='card-foil'; flip.classList.add('foil'); }catch(e){} }
+      try{ present(); }catch(e){}
+      try{ sfx(tier>=6?'tier6':(tier===5?'tier5':(tier===4?'tier4':(tier===3?'tier3':'flip')))); }catch(e){}
+    }
+    clearCardTimers(); susStop(); dimTo(0); splashHide();
+    revealSkip=null; packFlow.presented=false;
+    doneReveal();
+  };
   updatePackProgress(); syncStageButtons();
 
   cardLater(revealWait,function(){
@@ -5524,6 +5892,7 @@ function flipCurrent(){
 function doneReveal(){
   if(!packFlow.active) return;
   flowBusy=false;
+  revealSkip=null; packFlow.presented=false; susStop();
   var total=packFlow.total, got=packFlow.results.length;
   if(packFlow.auto&&got<total&&AUTO_PAUSE_LEVELS.indexOf(packFlow.lastLevel)>=0){
     packFlow.paused=true;
@@ -5544,22 +5913,34 @@ function doneReveal(){
 /* 本包合计 */
 function finishPack(){
   clearTimeout(flipTimer); clearTimeout(flowTimer);
-  flowBusy=false;
+  flowBusy=false; revealSkip=null; susStop();
   /* 保留最后一张限定卡的天气舞台效果，直到切下一张或重开卡包 */
-  packFlow.active=false; packFlow.finished=true; packFlow.auto=false; packFlow.paused=false; packFlow.current=null;
-  var order=['C','U','R','RR','SR','HR','UR'], counts={}, gold=0, best='C', bestOrder=-1;
+  packFlow.active=false; packFlow.finished=true; packFlow.auto=false; packFlow.paused=false; packFlow.current=null; packFlow.presented=false;
+  var order=['C','U','R','RR','SR','HR','UR'], counts={}, gold=0, best='C', bestOrder=-1, bestRec=null;
+  var newCount=0, gainTotal=0;
   packFlow.results.forEach(function(r){
     counts[r.level]=(counts[r.level]||0)+1;
     if(r.gold)gold++;
-    var o=order.indexOf(r.level); if(o>bestOrder){bestOrder=o;best=r.level;}
+    if(r.isNew)newCount++;
+    gainTotal+=Number(r.gain)||0;
+    var o=order.indexOf(r.level); if(o>bestOrder){bestOrder=o;best=r.level;bestRec=r;}
   });
   var names=order.filter(function(l){return counts[l];}).map(function(l){return '<b>'+l+'</b>×'+counts[l];});
   var n=packFlow.results.length;
   resultLine.innerHTML='<b>✦ 本包 '+n+' 张已全部翻开</b> · 最高 <b>'+best+'</b>'+(gold?'（含金卡包 '+gold+' 张）':'')+
     ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(st.pending.length?' · 下一包已保留在下方待开区，不会自动开':' · 暂无更多待开卡，等待领取新卡包')+'</span>';
   activePackStart=null;
+  hideNewStreak();
+  /* 本包结算数据：最高稀有度卡面、稀有度计数、新收录与进度、最高连新 */
+  lastPackSummary={
+    total:n, counts:counts, gold:gold, best:best,
+    bestCard:bestRec?bestRec.card:null, bestWxRt:bestRec?bestRec.wxRt:null,
+    newCount:newCount, gainTotal:gainTotal, newStreak:Math.max(packFlow.maxStreak||0,packFlow.newStreak||0)
+  };
   if(best==='UR'||best==='HR') sfx('level');
   updatePackProgress(); renderPending(); syncStageBack(); pack3dApply(); syncStageButtons(); syncNextHit();
+  clearTimeout(finishPack._sum);
+  finishPack._sum=setTimeout(function(){ if(packFlow.finished)showPackSummary(); },520);
 }
 function beginTear(auto){
   if(flowBusy) return;
@@ -5592,7 +5973,10 @@ function beginNextPack(auto){
 }
 /* 主按钮 / 点击卡面：按当前阶段推进（撕包 → 翻开 → 下一张 → 再开一包） */
 function stagePrimaryAction(explicit){
-  if(flowBusy) return;
+  if(flowBusy){
+    if(revealSkip&&packFlow.active&&packFlow.flipped){ revealSkip(); }
+    return;
+  }
   if(stage.classList.contains('mode-pack')){ beginTear(false); return; }
   if(packFlow.active){
     if(packFlow.paused){ packFlow.auto=false; packFlow.paused=false; }
@@ -6185,6 +6569,9 @@ document.getElementById('openAllBtn').onclick=stageAutoAction;
 nextHit.onclick=stagePrimaryAction;
 flip.addEventListener('click',stagePrimaryAction);
 flip.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stagePrimaryAction(); } });
+stage.addEventListener('click',function(e){
+  if(flowBusy&&revealSkip&&packFlow.active&&packFlow.flipped&&!(e.target&&e.target.closest&&e.target.closest('#flip'))) revealSkip();
+});
 function renderPending(){
   var grid=document.getElementById('pendingGrid');
   var packs=buildPendingPacks();
@@ -6229,6 +6616,7 @@ function updateStateUI(){
     ?('每 10 张为一包 · 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'暂无待开卡片 · 到卡池货架领取卡包';
   syncStageButtons();
+  if(typeof renderPity==='function')renderPity();
   if(typeof checkAchievements==='function')checkAchievements();
   if(typeof marketTick==='function')marketTick();
 }
@@ -7105,6 +7493,15 @@ setView(location.hash.slice(1)||'draw',true);
 })();
 })();
 </script>
+<div class="sus-veil" id="susVeil" aria-hidden="true"></div>
+<div class="iris-sweep" id="irisSweep" aria-hidden="true"></div>
+<div class="speed-lines" id="speedLines" aria-hidden="true"></div>
+<div class="pack-summary" id="packSummary" aria-hidden="true">
+  <div class="ps-panel" role="dialog" aria-modal="true" aria-label="本包结算">
+    <button class="ps-x" type="button" id="psClose" aria-label="关闭结算">✕</button>
+    <div id="psBody"></div>
+  </div>
+</div>
 <canvas class="wx-canvas" id="wxCanvas" aria-hidden="true"></canvas>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
