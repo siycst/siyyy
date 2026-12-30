@@ -608,5 +608,6 @@ if(typedEl){
 resize();if(reduceMotion)render(0);else{nextMeteor=performance.now()/1000+1.4;start();}
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>
