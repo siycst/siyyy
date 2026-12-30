@@ -1028,16 +1028,6 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         C.Cartographic.fromDegrees(f.toLng,f.toLat)
       );
       f._geo = geo;
-      var coords = [];
-      for (var i=0;i<=48;i++){
-        var pt = geo.interpolateUsingFraction(i/48);
-        coords.push(C.Cartesian3.fromRadians(pt.longitude,pt.latitude,160000));
-      }
-      var line = viewer.entities.add({
-        id: 'route:'+f.id,
-        polyline: { positions:coords, width:2.2, arcType:C.ArcType.GEODESIC,
-          material:new C.PolylineDashMaterialProperty({ color:col('#67e8f9',.62), dashLength:14 }) }
-      });
       var axis = (f.track != null && (f.gs == null || f.gs > 150))
         ? planeAxisByTrack(f.lat, f.lng, f.track)
         : planeHeading(f.p, geo);
@@ -1057,7 +1047,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           horizontalOrigin:C.HorizontalOrigin.CENTER,
           distanceDisplayCondition: new C.DistanceDisplayCondition(0,45000000) }
       });
-      entByLayer.flights.push(line, plane);
+      entByLayer.flights.push(plane);
       planeEnt[f.id] = plane;
     });
     applyLayerVisibility();
@@ -1572,25 +1562,6 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         try{ if(typeof updateCardClusters==='function') updateCardClusters(true); }catch(err){}
       });
     });
-    /* 足迹航线：按收录顺序连接已收集城市 */
-    if(CARD_ROUTE_ITEMS.length>=2){
-      try{
-        var rpts=CARD_ROUTE_ITEMS.map(function(it){ return C.Cartesian3.fromDegrees(it.lng,it.lat,15000); });
-        var rline=viewer.entities.add({
-          id:'card:route',
-          polyline:{
-            positions:rpts,
-            width:3.2,
-            arcType:C.ArcType.GEODESIC,
-            material:new C.PolylineGlowMaterialProperty({
-              glowPower:0.28,
-              color:C.Color.fromCssColorString('#67e8f9').withAlpha(0.88)
-            })
-          }
-        });
-        entByLayer.cards.push(rline);
-      }catch(err){}
-    }
     applyLayerVisibility();
     updateCardClusters(true);
     applyDeepLink();
