@@ -150,6 +150,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .tchip.scope{border-color:rgba(251,191,36,.5);color:#fde68a;background:rgba(251,191,36,.08)}
 .tchip.scope.all{color:#bae6fd;border-color:rgba(103,232,249,.5);background:rgba(103,232,249,.1)}
 
+/* v38 省会城市右侧竖向展开的地标 / 美食卡列表：独立滚动，不与地球拖动冲突 */
+.album-stack{position:fixed;z-index:22;width:268px;max-width:calc(100vw - 20px);max-height:min(66vh,560px);
+  display:none;flex-direction:column;border:1px solid rgba(103,232,249,.42);border-radius:14px;
+  background:rgba(8,13,26,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 28px -12px rgba(103,232,249,.5);
+  overscroll-behavior:contain;-webkit-overscroll-behavior:contain;touch-action:pan-y}
+.album-stack.show{display:flex}
+.as-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(103,232,249,.22);
+  font-family:var(--mono);font-size:11px;color:var(--cyan);flex:none;user-select:none}
+.as-head b{color:#fff;font-size:13px;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.as-head small{margin-left:auto;color:#fde68a;font-size:10px}
+.as-close{border:1px solid rgba(103,232,249,.35);background:rgba(103,232,249,.08);color:#bae6fd;
+  border-radius:7px;width:24px;height:24px;cursor:pointer;flex:none;font-size:12px;line-height:1}
+.as-list{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  touch-action:pan-y;padding:8px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;
+  scrollbar-color:rgba(103,232,249,.45) transparent}
+.as-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:9px;cursor:pointer;
+  border:1px solid rgba(148,163,184,.18);background:rgba(255,255,255,.035);transition:.15s}
+.as-item:hover{border-color:rgba(103,232,249,.5);background:rgba(103,232,249,.1)}
+.as-item img{width:44px;height:58px;object-fit:cover;border-radius:5px;flex:none;border:1px solid rgba(255,255,255,.18)}
+.as-txt{min-width:0;flex:1}
+.as-txt b{display:block;font-size:12px;color:#eef6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-txt small{display:block;margin-top:3px;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.as-kind{font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:5px;white-space:nowrap;flex:none}
+.as-kind.landmark{color:#bae6fd;background:rgba(56,189,248,.16);border:1px solid rgba(125,211,252,.35)}
+.as-kind.food{color:#fed7aa;background:rgba(251,146,60,.16);border:1px solid rgba(251,146,60,.35)}
+@media(max-width:720px){.album-stack{width:232px;max-height:52vh}}
 .toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-8px);z-index:40;
   padding:8px 16px;border-radius:999px;background:rgba(13,18,34,.95);border:1px solid rgba(103,232,249,.4);
   color:var(--cyan);font-family:var(--mono);font-size:11px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
@@ -264,7 +291,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <input class="wf-search" id="wsearch" type="search" placeholder="搜索城市…" autocomplete="off">
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（国内默认仅显示省会，可在卡册标签栏切换全部/省会），点击可看大图；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
+  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（国内默认仅显示省会，地标与美食叠加在省会卡后，右上角显示个数，点击省会即可在右侧竖向展开并按序号上下滑动；可在卡册标签栏切换全部/省会）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -687,8 +714,11 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     for (var i=0;i<arr.length;i++) if (arr[i].id===id) return arr[i];
     if (type==='card'){
       for (var j=0;j<CARD_ITEMS.length;j++){
-        var g = CARD_ITEMS[j]._group || [];
-        for (var k=0;k<g.length;k++) if (g[k].id===id) return g[k];
+        var lists = [CARD_ITEMS[j]._group || [], CARD_ITEMS[j]._attached || []];
+        for (var li=0;li<lists.length;li++){
+          var g = lists[li];
+          for (var k=0;k<g.length;k++) if (g[k].id===id) return g[k];
+        }
       }
     }
     return null;
@@ -1346,6 +1376,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   /* 卡册全部显示：不再聚合/隐藏，只做轻微缩放；靠近屏幕中心或鼠标位置的卡片自动放大一点 */
   var lastClusterAt=0, cardMouse={x:0,y:0,on:false};
+  document.addEventListener('pointerdown',function(e){
+    if(albumStackKey&&albumStackEl&&!albumStackEl.contains(e.target))closeAlbumStack(true);
+  },true);
   window.addEventListener('pointermove',function(e){
     try{
       if(!viewer)return;
@@ -1376,11 +1409,91 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       updateCardClusters(true);
     }
   }
+  /* v38 省会卡右侧竖向展开地标 / 美食列表：独立滚动且暂停地球自转与相机拖动 */
+  var albumStackEl=null, albumStackKey=null;
+  function closeAlbumStack(silent){
+    if(albumStackEl){ albumStackEl.classList.remove('show'); albumStackEl.innerHTML=''; }
+    albumStackKey=null;
+    pauseUntil=performance.now()+900;
+    try{ if(viewer)viewer.scene.screenSpaceCameraController.enableInputs=true; }catch(e){}
+    if(!silent&&CARD_FAN_OPEN_KEY)collapseCardFan(true);
+  }
+  function tuneAlbumStack(){
+    if(!albumStackEl||!albumStackEl.classList.contains('show'))return;
+    var rec=CARD_REC_BY_KEY[albumStackKey];
+    if(!rec||!rec._vis){ closeAlbumStack(true); return; }
+    var win=rec._win||{x:window.innerWidth/2,y:window.innerHeight/2};
+    var W=albumStackEl.offsetWidth||268, H=albumStackEl.offsetHeight||260;
+    var cardW=Math.max(90,Math.min(220,(rec._scale||0.2)*352));
+    var left=Math.min(window.innerWidth-W-10,Math.max(10,win.x+cardW*0.42+10));
+    var top=Math.min(window.innerHeight-H-70,Math.max(60,win.y-(rec._scale||0.2)*472*0.55));
+    albumStackEl.style.left=Math.round(left)+'px';
+    albumStackEl.style.top=Math.round(top)+'px';
+  }
+  function openAlbumStack(key){
+    var rec=CARD_REC_BY_KEY[key];
+    if(!rec||!rec.item||!rec.item._attached||!rec.item._attached.length)return;
+    var it=rec.item, list=it._attached.slice().sort(function(a,b){return a.no.localeCompare(b.no);});
+    if(!albumStackEl){
+      albumStackEl=document.createElement('div');
+      albumStackEl.className='album-stack'; albumStackEl.id='albumStack';
+      albumStackEl.setAttribute('role','dialog'); albumStackEl.setAttribute('aria-label','省会城市附属卡列表');
+      document.body.appendChild(albumStackEl);
+      /* 彻底隔离滚动 / 拖动事件，地球不会跟着转 */
+      ['wheel','pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mousemove'].forEach(function(ev){
+        albumStackEl.addEventListener(ev,function(e){ e.stopPropagation(); },{passive:true});
+      });
+    }
+    albumStackKey=key;
+    pauseUntil=Number.POSITIVE_INFINITY;
+    try{ if(viewer)viewer.scene.screenSpaceCameraController.enableInputs=false; }catch(e){}
+    var nLand=list.filter(function(x){return x.kind==='landmark';}).length, nFood=list.length-nLand;
+    albumStackEl.innerHTML=
+      '<div class="as-head"><b>'+esc(it.zh)+'</b><small>地标 '+nLand+' · 美食 '+nFood+' · 共 '+list.length+'</small>'+
+      '<button class="as-close" type="button" aria-label="收起">✕</button></div>'+
+      '<div class="as-list">'+list.map(function(a){
+        var thumb=drawPhotoThumb(a,a._img||null);
+        return '<div class="as-item" data-aid="'+esc(a.id)+'">'+
+          '<img src="'+thumb+'" alt="'+esc(a.zh)+'">'+
+          '<div class="as-txt"><b>'+esc(a.zh)+'</b><small>'+esc(a.no)+' · '+(a.kind==='food'?'美食卡':'地标卡')+'</small></div>'+
+          '<span class="as-kind '+a.kind+'">'+(a.kind==='food'?'美食':'地标')+'</span></div>';
+      }).join('')+'</div>';
+    albumStackEl.querySelector('.as-close').onclick=function(){ closeAlbumStack(); };
+    Array.prototype.forEach.call(albumStackEl.querySelectorAll('.as-item'),function(row){
+      row.onclick=function(e){
+        e.stopPropagation();
+        var aid=row.getAttribute('data-aid');
+        closeAlbumStack(true);
+        select('card',aid);
+      };
+    });
+    albumStackEl.classList.add('show');
+    tuneAlbumStack();
+    /* 附属卡真实照片异步补齐后刷新缩略图 */
+    list.forEach(function(a){
+      if(!a.realUrl||a._img)return;
+      withCardImage(a,function(im){
+        a._img=im;
+        try{ a._hero=drawCardHero(a,im); }catch(err){}
+        if(albumStackKey===key&&albumStackEl){
+          var row=albumStackEl.querySelector('[data-aid="'+a.id+'"] img');
+          if(row)row.src=drawPhotoThumb(a,im);
+        }
+      });
+    });
+  }
   function handleCardClick(cid){
     var itm=findObj('card',cid);
     if(!itm) return;
     var anchorKey=itm._anchor||itm.key;
     var grec=CARD_REC_BY_KEY[anchorKey];
+    if(grec&&grec.item&&grec.item._attached&&grec.item._attached.length){
+      if(albumStackKey===anchorKey&&albumStackEl&&albumStackEl.classList.contains('show')){ closeAlbumStack(); return; }
+      if(CARD_FAN_OPEN_KEY)collapseCardFan(true);
+      openAlbumStack(anchorKey);
+      return;
+    }
+    if(albumStackKey)closeAlbumStack(true);
     if(grec&&grec.fan){
       if(CARD_FAN_OPEN_KEY===anchorKey){
         if(cid===anchorKey){ collapseCardFan(); return; }
@@ -1429,6 +1542,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function updateCardClusters(force){
     if(!viewer) return;
+    if(albumStackKey) tuneAlbumStack();
     if(!layers.cards){
       CARD_ENTS.forEach(function(r){ r.e.show=false; r.single=false; r._vis=false; });
       CARD_FAN_ENTS.forEach(function(ce){ ce.show=false; });
@@ -1667,15 +1781,21 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }
     g.fillStyle='#111827';
     g.fillText(name,W-px-8,baseY,maxW);
-    /* 同城市多张卡：右上角数量角标 */
-    if(item._count>1){
-      var tag='×'+item._count;
+    /* v38 右上角显示挂在省会后的地标 / 美食卡总个数（例：3 地标 + 5 美食 → 8） */
+    var badge=item._badge||0;
+    if(badge>0){
+      var tag=String(badge);
       g.font='bold 26px ui-monospace,monospace';
-      var tw=g.measureText(tag).width+26;
-      g.fillStyle='#fde047';
-      roundRectPath(g,W-px-tw-10,py+10,tw,40,20); g.fill();
-      g.fillStyle='#0b1220'; g.textAlign='center';
-      g.fillText(tag,W-px-10-tw/2,py+31);
+      var r=23, bx=W-px-r-8, by=py+r+8;
+      g.save();
+      g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=8;
+      var bgd=g.createLinearGradient(bx-r,by-r,bx+r,by+r);
+      bgd.addColorStop(0,'#fde047'); bgd.addColorStop(1,'#fb923c');
+      g.fillStyle=bgd; g.beginPath(); g.arc(bx,by,r,0,6.283); g.fill();
+      g.lineWidth=2.5; g.strokeStyle='#fffbeb'; g.stroke();
+      g.restore();
+      g.fillStyle='#0b1220'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText(tag,bx,by+1);
     }
     return c.toDataURL('image/png');
   }
@@ -1749,6 +1869,169 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var R=6371000*planetDisplayRadius(meta);
     return Cesium.Cartesian3.fromElements(vx*R, vz*R, vy*R);
   }
+  /* v38 地标 / 美食归属省会城市：国内只显示省会城市，地标与美食叠加挂在省会卡后 */
+  var CAPITAL_OF_PROVINCE={'北京市':'北京','天津市':'天津','上海市':'上海','重庆市':'重庆','河北省':'石家庄','山西省':'太原','内蒙古自治区':'呼和浩特','辽宁省':'沈阳','吉林省':'长春','黑龙江省':'哈尔滨','江苏省':'南京','浙江省':'杭州','安徽省':'合肥','福建省':'福州','江西省':'南昌','山东省':'济南','河南省':'郑州','湖北省':'武汉','湖南省':'长沙','广东省':'广州','广西壮族自治区':'南宁','海南省':'海口','四川省':'成都','贵州省':'贵阳','云南省':'昆明','西藏自治区':'拉萨','陕西省':'西安','甘肃省':'兰州','青海省':'西宁','宁夏回族自治区':'银川','新疆维吾尔自治区':'乌鲁木齐','中国香港特别行政区':'中国香港','中国澳门特别行政区':'中国澳门','中国台湾省':'中国台北','台湾省':'中国台北','台湾':'中国台北'};
+  var CARD_GEO={
+  "L|布达拉宫":"拉萨",
+  "L|莫高窟":"兰州",
+  "L|北京中轴线":"北京",
+  "L|鸟巢":"北京",
+  "L|曲阜孔庙":"济南",
+  "L|台北101":"中国台北",
+  "L|北京大兴国际机场":"北京",
+  "L|上海中心大厦":"上海",
+  "L|中国尊":"北京",
+  "L|东方明珠":"上海",
+  "L|广州塔":"广州",
+  "L|南京长江大桥":"南京",
+  "L|武汉长江大桥":"武汉",
+  "L|平遥古城":"太原",
+  "L|岳阳楼":"长沙",
+  "L|开平碉楼":"广州",
+  "L|哈尔滨圣索菲亚教堂":"哈尔滨",
+  "L|苏州博物馆":"南京",
+  "L|西安城墙":"西安",
+  "L|天津之眼":"天津",
+  "L|重庆来福士":"重庆",
+  "L|沈阳故宫":"沈阳",
+  "L|晋祠":"太原",
+  "L|六和塔":"杭州",
+  "L|上海博物馆":"上海",
+  "L|青岛栈桥":"济南",
+  "L|青岛天主教堂":"济南",
+  "L|深圳平安金融中心":"广州",
+  "L|广州陈家祠":"广州",
+  "L|珠海大剧院":"广州",
+  "L|成都天府国际机场":"成都",
+  "L|南京中山陵":"南京",
+  "L|兰州中山桥":"兰州",
+  "L|新疆国际大巴扎":"乌鲁木齐",
+  "L|大昭寺":"拉萨",
+  "L|香港会议展览中心":"中国香港",
+  "L|天津瓷房子":"天津",
+  "L|杜甫草堂":"成都",
+  "L|哈尔滨大剧院":"哈尔滨",
+  "L|甲秀楼":"贵阳",
+  "L|三坊七巷":"福州",
+  "L|大召寺":"呼和浩特",
+  "L|塔尔寺":"西宁",
+  "L|天心阁":"长沙",
+  "L|双塔寺":"太原",
+  "L|佛山祖庙":"广州",
+  "L|崇圣寺三塔":"昆明",
+  "L|长城":"北京",
+  "L|故宫":"北京",
+  "L|兵马俑":"西安",
+  "L|黄鹤楼":"武汉",
+  "L|天坛":"北京",
+  "L|港珠澳大桥":"广州",
+  "L|三峡大坝":"武汉",
+  "L|应县木塔":"太原",
+  "L|赵州桥":"石家庄",
+  "L|央视总部大楼":"北京",
+  "L|国家大剧院":"北京",
+  "L|矮寨大桥":"长沙",
+  "L|大雁塔":"西安",
+  "L|滕王阁":"南昌",
+  "L|福建土楼":"福州",
+  "L|外滩":"上海",
+  "L|悬空寺":"太原",
+  "L|小雁塔":"西安",
+  "L|雷峰塔":"杭州",
+  "L|洪崖洞":"重庆",
+  "L|赤崁楼":"中国台北",
+  "L|大三巴牌坊":"中国澳门",
+  "L|中银大厦":"中国香港",
+  "L|隆兴寺":"石家庄",
+  "L|靖江王城":"南宁",
+  "L|乔家大院":"太原",
+  "F|北京烤鸭":"北京",
+  "F|煎饼馃子":"天津",
+  "F|上海小笼包":"上海",
+  "F|重庆火锅":"重庆",
+  "F|驴肉火烧":"石家庄",
+  "F|刀削面":"太原",
+  "F|手把肉":"呼和浩特",
+  "F|酸菜白肉":"沈阳",
+  "F|延边冷面":"长春",
+  "F|锅包肉":"哈尔滨",
+  "F|扬州炒饭":"南京",
+  "F|东坡肉":"杭州",
+  "F|臭鳜鱼":"合肥",
+  "F|佛跳墙":"福州",
+  "F|瓦罐汤":"南昌",
+  "F|葱烧海参":"济南",
+  "F|烩面":"郑州",
+  "F|热干面":"武汉",
+  "F|剁椒鱼头":"长沙",
+  "F|虾饺":"广州",
+  "F|螺蛳粉":"南宁",
+  "F|文昌鸡":"海口",
+  "F|回锅肉":"成都",
+  "F|酸汤鱼":"贵阳",
+  "F|过桥米线":"昆明",
+  "F|酥油茶":"拉萨",
+  "F|肉夹馍":"西安",
+  "F|兰州牛肉面":"兰州",
+  "F|手抓羊肉":"西宁",
+  "F|羊杂碎":"银川",
+  "F|大盘鸡":"乌鲁木齐",
+  "F|台湾牛肉面":"中国台北",
+  "F|港式云吞面":"中国香港",
+  "F|葡式蛋挞":"中国澳门",
+  "F|麻婆豆腐":"成都",
+  "F|担担面":"成都",
+  "F|钵钵鸡":"成都",
+  "F|羊肉泡馍":"西安",
+  "F|凉皮":"西安",
+  "F|肠粉":"广州",
+  "F|煲仔饭":"广州",
+  "F|潮州牛肉丸":"广州",
+  "F|双皮奶":"广州",
+  "F|盐水鸭":"南京",
+  "F|松鼠鳜鱼":"南京",
+  "F|西湖醋鱼":"杭州",
+  "F|宁波汤圆":"杭州",
+  "F|长沙臭豆腐":"长沙",
+  "F|武昌鱼":"武汉",
+  "F|开封灌汤包":"郑州",
+  "F|北京炸酱面":"北京",
+  "F|上海生煎包":"上海",
+  "F|重庆小面":"重庆",
+  "F|哈尔滨红肠":"哈尔滨",
+  "F|烤羊肉串":"乌鲁木齐",
+  "F|馕":"乌鲁木齐",
+  "F|汽锅鸡":"昆明",
+  "F|乳扇":"昆明",
+  "F|丝娃娃":"贵阳",
+  "F|老友粉":"南宁",
+  "F|桂林米粉":"南宁",
+  "F|清补凉":"海口",
+  "F|椰子鸡":"海口",
+  "F|鱼丸汤":"福州",
+  "F|沙茶面":"福州",
+  "F|面线糊":"福州",
+  "F|南昌拌粉":"南昌",
+  "F|过油肉":"太原",
+  "F|烧麦":"呼和浩特",
+  "F|酿皮":"西宁",
+  "F|台湾卤肉饭":"中国台北",
+  "F|鸡蛋仔":"中国香港",
+  "F|猪扒包":"中国澳门"
+};
+  function capOfPlace(x){
+    if(!x)return '';
+    if(x==='中国台北')return '台北';
+    if(x==='香港')return '中国香港';
+    if(x==='澳门')return '中国澳门';
+    if(CN_CAPITALS[x])return x;
+    if(CAPITAL_OF_PROVINCE[x])return CAPITAL_OF_PROVINCE[x];
+    for(var k in CAPITAL_OF_PROVINCE){
+      var short=k.replace(/(维吾尔|回族|壮族)?自治区$|特别行政区$|省$|市$/,'');
+      if(short.length>=2&&(x.indexOf(short)===0||short.indexOf(x)===0))return CAPITAL_OF_PROVINCE[k];
+    }
+    return '';
+  }
   function loadCardItems(){
     var raw={}, imgs={};
     try{ raw=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{}; }catch(e){}
@@ -1759,9 +2042,20 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         Object.keys(o).forEach(function(x){ if(o[x]&&o[x]!=='0') imgs[x]=o[x]; });
       }catch(e){}
     });
-    var groups={}, order=[], planets=[];
+    var groups={}, order=[], planets=[], attached={};
+    function addAttached(key,cap,kind,imgs){
+      if(!cap||!CN_CAPITALS[cap])return;
+      var parts=key.split('|'), zh=parts[1]||'', country=CARD_GEO[key]?(parts[2]||'中国'):'中国';
+      var cc=CARD_COORDS[cap]; if(!cc)return;
+      if(!attached[cap])attached[cap]=[];
+      var h=cardHash(key);
+      attached[cap].push({id:key,key:key,zh:zh,country:country,kind:kind,
+        lat:cc[0],lng:cc[1],no:'#'+String(100+(h%900)),realUrl:imgs[key]||null});
+    }
     Object.keys(raw).forEach(function(key){
       if(!raw[key])return;
+      if(key.indexOf('L|')===0){ addAttached(key,CARD_GEO[key]||'','landmark',imgs); return; }
+      if(key.indexOf('F|')===0){ addAttached(key,CARD_GEO[key]||'','food',imgs); return; }
       if(key.indexOf('P|')===0){
         var pzh=key.slice(2), pm=PLANET_SKY[pzh];
         if(!pm) return;
@@ -1794,13 +2088,29 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       groups[zh].push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,
         no:'#'+String(100+(h%900)),realUrl:imgUrl});
     });
-    /* 同坐标/同名城市多张卡合并为一个标记，避免完全重叠只看到一张；点击可展开堆叠 */
+    /* 同坐标/同名城市多张卡合并为一个标记；地标与美食按归属省会挂在该省会卡后 */
     var cityOut=[];
     order.forEach(function(zh){
       var g=groups[zh], main=g[0];
       g.forEach(function(m){ m._group=g; m._count=g.length; m._anchor=main.key; });
+      var att=(attached[zh]||[]).slice().sort(function(a,b){return a.no.localeCompare(b.no);});
+      main._attached=att;
+      main._badge=att.length+Math.max(0,g.length-1);
       main.order=cityOut.length;
       cityOut.push(main);
+      delete attached[zh];
+    });
+    /* 抽到地标/美食但还没抽到该省会城市卡时，用省会锚点卡片承载这些附属卡 */
+    Object.keys(attached).forEach(function(cap){
+      var att=attached[cap].slice().sort(function(a,b){return a.no.localeCompare(b.no);});
+      if(!att.length)return;
+      var cc=CARD_COORDS[cap]; if(!cc)return;
+      var key='C|'+cap+'|中国';
+      var anchor={id:key,key:key,zh:cap,country:'中国',lat:cc[0],lng:cc[1],
+        no:'#'+String(100+(cardHash(key)%900)),realUrl:null,_group:[],_count:1,
+        _attached:att,_badge:att.length,_synthetic:true};
+      anchor.order=cityOut.length;
+      cityOut.push(anchor);
     });
     /* 足迹航线按收录顺序连接全部已收集城市（同坐标已合并去重，不含星球卡） */
     CARD_ROUTE_ITEMS=cityOut.slice().sort(function(a,b){return a.order-b.order;});
