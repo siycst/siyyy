@@ -2132,7 +2132,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       g.forEach(function(m){ m._group=g; m._count=g.length; m._anchor=main.key; });
       var att=(attached[zh]||[]).slice().sort(function(a,b){return a.no.localeCompare(b.no);});
       main._attached=att;
-      main._badge=att.length+Math.max(0,g.length-1);
+      main._badge=att.length;
       main.order=cityOut.length;
       cityOut.push(main);
       delete attached[zh];
