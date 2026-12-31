@@ -751,6 +751,17 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .card-edge{position:absolute;inset:0;border-radius:20px;background:linear-gradient(160deg,var(--edge,#cbd5e1),var(--edge2,#64748b));transform:translateZ(-1px);pointer-events:none;backface-visibility:hidden}
 .card-edge.e2{transform:translateZ(-2px)}
 .card-edge.e3{transform:translateZ(-3px);box-shadow:0 30px 44px -16px rgba(0,0,0,.9)}
+/* v48 卡片厚度：抽卡卡面（.card-turn）与图鉴详情卡（.msp-turn）旋到侧面时露出 6px 卡芯夹层，不再是零厚纸片 */
+.card-turn,.msp-turn{--card-t:6px}
+.card-side{position:absolute;pointer-events:none;border-radius:2px;z-index:12;
+  background:linear-gradient(90deg,var(--edge2,#64748b) 0%,var(--edge,#cbd5e1) 14%,#f1ead9 34%,#fbf6ea 50%,#ece3d0 66%,var(--edge,#cbd5e1) 86%,var(--edge2,#64748b) 100%)}
+.card-side.l,.card-side.r{top:5px;bottom:5px;width:var(--card-t)}
+.card-side.l{left:0;transform-origin:left center;transform:translateZ(calc(var(--card-t) / 2)) rotateY(90deg)}
+.card-side.r{right:0;transform-origin:right center;transform:translateZ(calc(var(--card-t) / 2)) rotateY(-90deg)}
+.card-side.t,.card-side.b{left:5px;right:5px;height:var(--card-t);
+  background:linear-gradient(180deg,var(--edge2,#64748b) 0%,var(--edge,#cbd5e1) 14%,#f1ead9 34%,#fbf6ea 50%,#ece3d0 66%,var(--edge,#cbd5e1) 86%,var(--edge2,#64748b) 100%)}
+.card-side.t{top:0;transform-origin:center top;transform:translateZ(calc(var(--card-t) / -2)) rotateX(90deg)}
+.card-side.b{bottom:0;transform-origin:center bottom;transform:translateZ(calc(var(--card-t) / -2)) rotateX(-90deg)}
 .flip.tier-0{--edge:#cbd5e1;--edge2:#64748b}
 .flip.tier-1{--edge:#6ee7b7;--edge2:#047857;--tw:#34d399;--twc:#d1fae5}
 .flip.tier-2{--edge:#7dd3fc;--edge2:#0369a1;--tw:#38bdf8;--twc:#e0f2fe}
@@ -1333,6 +1344,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <i class="card-edge e1" aria-hidden="true"></i>
             <i class="card-edge e2" aria-hidden="true"></i>
             <i class="card-edge e3" aria-hidden="true"></i>
+            <i class="card-side l" aria-hidden="true"></i><i class="card-side r" aria-hidden="true"></i><i class="card-side t" aria-hidden="true"></i><i class="card-side b" aria-hidden="true"></i>
             <div class="face back"><div class="cardback" id="cardBack"><div class="cb-pattern" aria-hidden="true"></div><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO FLIP · 轻点卡面翻面</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div><div class="paper-grain" aria-hidden="true"></div></div></div>
             <div class="face front" id="front"></div>
             <div class="card-sheen" aria-hidden="true"></div>
@@ -8677,6 +8689,7 @@ function openModal(c){
       '<i class="card-lit f" aria-hidden="true"></i><i class="card-shade f" aria-hidden="true"></i><i class="card-grating" aria-hidden="true"></i>'+
       '<div class="msp-cardback" aria-hidden="true"><div class="cardback match-face r-'+c.level+'"><div class="cb-pattern" aria-hidden="true"></div><div class="cb-emblem">✦</div><div class="cb-label">'+esc(c.level)+' · '+esc(LEVEL_CN[c.level])+'</div><div class="cb-pack">'+esc(c.zh)+'</div><div class="paper-grain" aria-hidden="true"></div></div></div>'+
       '<i class="card-lit b" aria-hidden="true"></i><i class="card-shade b" aria-hidden="true"></i>'+
+      '<i class="card-side l" aria-hidden="true"></i><i class="card-side r" aria-hidden="true"></i><i class="card-side t" aria-hidden="true"></i><i class="card-side b" aria-hidden="true"></i>'+
     '</div></div></div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+(c.variant?' · '+esc(c.variant.label):'')+'</div>'+
     '<h3>'+esc(c.zh)+(pshort?' <span class="modal-prov">'+esc(pshort)+'</span>':'')+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
