@@ -929,8 +929,8 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .card-lit.b,.card-shade.b{transform:rotateY(180deg) translateZ(1.5px)}
 .card-lit{mix-blend-mode:screen;opacity:var(--lstr,.52);
   background:
-    radial-gradient(ellipse 42% 32% at var(--lx,78%) var(--ly,18%),rgba(255,255,255,.88) 0%,rgba(255,252,236,.44) 24%,rgba(255,255,255,.1) 56%,transparent 78%),
-    linear-gradient(126deg,transparent 18%,rgba(255,255,255,.22) 38%,rgba(255,255,255,.05) 45%,transparent 55%)}
+    radial-gradient(ellipse 52% 40% at var(--lx,78%) var(--ly,18%),rgba(255,255,255,.74) 0%,rgba(255,252,236,.4) 26%,rgba(255,255,255,.1) 58%,transparent 80%),
+    linear-gradient(126deg,transparent 18%,rgba(255,255,255,.2) 38%,rgba(255,255,255,.05) 45%,transparent 55%)}
 .card-shade{mix-blend-mode:multiply;opacity:var(--lsh,.25);
   background:
     radial-gradient(ellipse 86% 78% at var(--lx,78%) var(--ly,18%),transparent 28%,rgba(5,9,22,.42) 72%,rgba(2,5,14,.72) 100%),
@@ -943,7 +943,36 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
   background:
     radial-gradient(ellipse 86% 78% at var(--blx,22%) var(--bly,18%),transparent 28%,rgba(5,9,22,.42) 72%,rgba(2,5,14,.72) 100%),
     linear-gradient(314deg,rgba(4,7,18,.48) 0%,rgba(4,7,18,.12) 36%,transparent 60%)}
-.flip.spin .card-sheen{opacity:.58}
+.flip.spin .card-sheen{opacity:.44}
+/* v41 纸质卡片质感：细密纸纤维颗粒 + 哑光漫反射 + 纸芯倒角；不模糊、不缩放照片，保持原有清晰度 */
+:root{
+  --paper-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.24'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.stage.mode-card .pcard,.modal-card .pcard{
+  border-color:rgba(252,246,234,.52);
+  background:
+    var(--paper-grain) 0 0/160px 160px,
+    linear-gradient(145deg,rgba(255,251,240,.24),rgba(255,247,230,.07) 38%,rgba(212,222,240,.08) 72%,rgba(255,251,240,.2)),
+    var(--rf,linear-gradient(145deg,rgba(255,255,255,.22),rgba(103,232,249,.12) 38%,rgba(167,139,250,.16) 72%,rgba(255,255,255,.18)));
+  box-shadow:0 22px 60px -26px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,252,244,.26),inset 0 1px 1px rgba(255,255,255,.32),inset 0 -2px 3px rgba(0,0,0,.28),0 16px 44px -22px var(--rglow,transparent);
+}
+.stage.mode-card .pcard::after,.modal-card .pcard::after{
+  content:"";position:absolute;inset:0;z-index:8;border-radius:inherit;pointer-events:none;
+  background:
+    var(--paper-grain) 0 0/160px 160px,
+    repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.016) 0 1px,transparent 1px 4px),
+    linear-gradient(128deg,rgba(255,250,236,.1) 0%,transparent 34%,rgba(255,255,255,.02) 62%,rgba(10,14,28,.1) 100%);
+  mix-blend-mode:soft-light;opacity:.85;
+}
+.stage.mode-card .cardback .paper-grain{
+  position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:
+    var(--paper-grain) 0 0/160px 160px,
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.015) 0 1px,transparent 1px 4px);
+  mix-blend-mode:soft-light;opacity:.85;
+}
 /* 存档区 */
 .acode#saveBox{min-height:88px}
 @media(max-width:620px){
@@ -1099,7 +1128,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <i class="card-edge e1" aria-hidden="true"></i>
             <i class="card-edge e2" aria-hidden="true"></i>
             <i class="card-edge e3" aria-hidden="true"></i>
-            <div class="face back"><div class="cardback" id="cardBack"><div class="cb-pattern" aria-hidden="true"></div><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO FLIP · 轻点卡面翻面</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div></div></div>
+            <div class="face back"><div class="cardback" id="cardBack"><div class="cb-pattern" aria-hidden="true"></div><div class="cb-emblem" id="cbEmblem">✦</div><div class="cb-label" id="cbLabel">TAP TO FLIP · 轻点卡面翻面</div><div class="cb-pack" id="stagePack"></div><div class="cb-pending"><b id="stagePending">0</b> 张待开</div><div class="paper-grain" aria-hidden="true"></div></div></div>
             <div class="face front" id="front"></div>
             <div class="card-sheen" aria-hidden="true"></div>
             <div class="card-foil" id="cardFoil" aria-hidden="true"></div>
