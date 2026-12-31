@@ -1113,6 +1113,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
       <button class="fchip" type="button" data-f="city">城市卡</button>
       <button class="fchip" type="button" data-f="planet">星球卡</button>
       <button class="fchip" type="button" data-f="landmark">地标卡</button>
+      <button class="fchip" type="button" data-f="food">美食卡</button>
       <button class="fchip" type="button" data-f="country">国家/省份</button>
       <button class="fchip" type="button" data-f="sp">异画卡</button>
       <button class="fchip" type="button" data-f="variant">限定卡</button>
@@ -2469,6 +2470,324 @@ var LANDMARK_DATA = [
   ['帆船酒店','Burj Al Arab','阿联酋','SR','harbor','night','迪拜海岸外形似风帆的七星级酒店，是全球最奢华的度假地标之一。'],
   ['帕特农神庙','Parthenon','希腊','SR','ancient','azure','雅典卫城山顶的古希腊神庙，多立克石柱与黄金比例至今仍是建筑典范。'],
   ['庞贝古城','Pompeii','意大利','SR','ancient','gold','被维苏威火山灰掩埋的罗马古城，街道、壁画与面包房凝固在公元 79 年。'],
+  /* ===== v36 新增：中国建筑 ===== */
+  ["天坛", "Temple of Heaven", "中国", "HR", "ancient", "gold", "明清皇帝祭天祈谷之所，三重檐祈年殿的蓝色琉璃瓦在阳光下如伞盖擎天。", ""],
+  ["北京中轴线", "Beijing Central Axis", "中国", "HR", "ancient", "gold", "纵贯京城南北七百余年的城市轴线，钟鼓楼、故宫与天安门依次排开。", ""],
+  ["鸟巢", "Bird's Nest", "中国", "HR", "modern", "night", "国家体育场以交错的钢结构编织成巨大鸟巢，是北京奥运最具标志性的场馆。", "国家体育场 (北京)"],
+  ["港珠澳大桥", "Hong Kong–Zhuhai–Macao Bridge", "中国", "HR", "bridge", "dusk", "跨越伶仃洋的跨海大桥，三座斜拉桥塔与人工岛把三地连成一线。", ""],
+  ["三峡大坝", "Three Gorges Dam", "中国", "HR", "river", "azure", "横锁长江的世界最大水利枢纽，泄洪时白浪翻涌、雾气升腾。", ""],
+  ["应县木塔", "Yingxian Wooden Pagoda", "中国", "HR", "pagoda", "gold", "辽代建造的全木结构楼阁式塔，历经千年风雨与地震仍巍然屹立。", ""],
+  ["赵州桥", "Zhaozhou Bridge", "中国", "HR", "bridge", "dawn", "隋代李春设计的敞肩石拱桥，单孔跨度惊人，一千四百年仍在通行。", ""],
+  ["曲阜孔庙", "Temple of Confucius", "中国", "HR", "palace", "gold", "纪念孔子的宏大庙宇建筑群，黄瓦红墙、古柏参天，与孔府孔林相依。", "曲阜孔庙"],
+  ["台北101", "Taipei 101", "中国台湾", "HR", "skyline", "night", "曾为世界第一高楼的竹节状摩天大楼，跨年烟花是台北最亮的瞬间。", ""],
+  ["北京大兴国际机场", "Beijing Daxing International Airport", "中国", "SR", "modern", "dusk", "凤凰展翼般的航站楼，五指廊构型把旅客步行到登机口的距离压到最短。", ""],
+  ["上海中心大厦", "Shanghai Tower", "中国", "SR", "skyline", "night", "螺旋上升的玻璃摩天楼，中国第一高楼，云顶观景台俯瞰陆家嘴。", ""],
+  ["中国尊", "CITIC Tower", "中国", "SR", "skyline", "dusk", "以古代礼器“尊”为造型的北京第一高楼，挺拔的曲线收束于天际。", "中国尊 (北京)"],
+  ["东方明珠", "Oriental Pearl Tower", "中国", "SR", "skyline", "night", "浦东的电视塔由大小球体串起，是上海人最熟悉的天际线坐标。", "东方明珠广播电视塔"],
+  ["广州塔", "Canton Tower", "中国", "SR", "skyline", "night", "纤细扭腰的双曲面电视塔，被昵称为小蛮腰，珠江夜色因它而生辉。", ""],
+  ["央视总部大楼", "CCTV Headquarters", "中国", "SR", "modern", "dusk", "两座倾斜塔楼在空中折接成环的总部大楼，造型争议与话题并存。", "中央广播电视总台总部大楼"],
+  ["国家大剧院", "National Centre for the Performing Arts", "中国", "SR", "modern", "night", "长安街畔半浸水中的钛壳穹顶，像一滴巨蛋浮在湖面上。", "国家大剧院"],
+  ["南京长江大桥", "Nanjing Yangtze River Bridge", "中国", "SR", "bridge", "dusk", "中国人自行设计建造的双层公铁两用长江大桥，桥头堡红旗飘扬。", ""],
+  ["武汉长江大桥", "Wuhan Yangtze River Bridge", "中国", "SR", "bridge", "dawn", "万里长江第一桥，公铁两用，在龟山与蛇山之间横跨天堑。", ""],
+  ["矮寨大桥", "Aizhai Bridge", "中国", "SR", "bridge", "azure", "悬在湘西峡谷上空的特大悬索桥，云雾从桥下漫过时宛如天桥。", ""],
+  ["平遥古城", "Pingyao Ancient City", "中国", "SR", "ancient", "gold", "保存完整的明清县城，城墙、票号与院落记录着晋商票号的辉煌。", "平遥古城"],
+  ["大雁塔", "Giant Wild Goose Pagoda", "中国", "SR", "pagoda", "gold", "唐代玄奘为存放佛经而造的楼阁式砖塔，慈恩寺里的古朴剪影。", ""],
+  ["滕王阁", "Pavilion of Prince Teng", "中国", "SR", "pagoda", "dusk", "赣江之滨的江南名楼，落霞与孤鹜齐飞的千古名句让它名扬天下。", ""],
+  ["岳阳楼", "Yueyang Tower", "中国", "SR", "pagoda", "dusk", "洞庭湖畔的江南名楼，三层盔顶纯木结构，先忧后乐的名句在此写就。", ""],
+  ["福建土楼", "Fujian Tulou", "中国", "SR", "ancient", "azure", "闽西山区夯土筑成的圆形与方形大屋，一族同居一楼，形如土堡。", ""],
+  ["开平碉楼", "Kaiping Diaolou", "中国", "SR", "fortress", "azure", "侨乡田野间的中西合璧碉楼，防御与定居功能结合，塔楼密布。", "开平碉楼与村落"],
+  ["哈尔滨圣索菲亚教堂", "Saint Sophia Cathedral, Harbin", "中国", "SR", "cathedral", "azure", "拜占庭式洋葱顶砖木教堂，墨绿色穹顶与红砖墙是哈尔滨的标志。", "圣索菲亚教堂 (哈尔滨)"],
+  ["外滩", "The Bund", "中国", "SR", "skyline", "night", "黄浦江西岸的万国建筑博览群，哥特、巴洛克与新古典主义楼宇一字排开。", ""],
+  ["苏州博物馆", "Suzhou Museum", "中国", "SR", "garden", "dawn", "贝聿铭设计的新馆，白墙灰瓦与几何光影呼应江南园林。", ""],
+  ["西安城墙", "Xi'an City Wall", "中国", "SR", "fortress", "dusk", "中国现存最完整的古代城垣之一，城墙上的垛口与箭楼围出完整的古都。", ""],
+  ["天津之眼", "Tianjin Eye", "中国", "SR", "skyline", "night", "架在海河桥上的巨型摩天轮，转一圈把津城夜色尽收眼底。", ""],
+  ["重庆来福士", "Raffles City Chongqing", "中国", "SR", "skyline", "night", "两江交汇处的弧形塔楼群，横向水晶连廊如帆船横架在楼顶。", "重庆来福士广场"],
+  ["沈阳故宫", "Mukden Palace", "中国", "RR", "palace", "gold", "清军入关前的皇家宫殿，满族建筑与大政殿八旗排列独具特色。", "沈阳故宫"],
+  ["晋祠", "Jinci", "中国", "RR", "temples", "azure", "太原悬瓮山下的祠堂与园林，圣母殿与鱼沼飞梁是宋代建筑珍品。", ""],
+  ["悬空寺", "Hanging Temple", "中国", "RR", "temples", "azure", "恒山峭壁间凌空而建的木结构寺庙，梁柱半插崖壁，千年不倒。", ""],
+  ["小雁塔", "Small Wild Goose Pagoda", "中国", "RR", "pagoda", "dawn", "唐代密檐式砖塔，塔顶曾震裂又合拢，安静地立在荐福寺中。", ""],
+  ["雷峰塔", "Leifeng Pagoda", "中国", "RR", "pagoda", "dusk", "西湖夕照里的楼阁式塔，白娘子的传说让它成为江南最浪漫的塔影。", ""],
+  ["六和塔", "Liuhe Pagoda", "中国", "RR", "pagoda", "azure", "钱塘江畔的宋代砖木塔，登塔远眺江潮，是杭州的镇水之塔。", ""],
+  ["上海博物馆", "Shanghai Museum", "中国", "RR", "modern", "gold", "人民广场上的鼎形建筑，青铜、陶瓷与书画馆藏享誉海内外。", ""],
+  ["青岛栈桥", "Zhanqiao", "中国", "RR", "harbor", "azure", "伸入青岛湾的百年长桥，尽头的回澜阁与海鸥构成海滨风景。", "栈桥"],
+  ["青岛天主教堂", "St. Michael's Cathedral, Qingdao", "中国", "RR", "cathedral", "azure", "青岛老城区的哥特式双塔教堂，红瓦屋顶与钟声是海城的记忆。", "圣弥爱尔大教堂"],
+  ["深圳平安金融中心", "Ping An Finance Centre", "中国", "RR", "skyline", "night", "福田中心的超高层写字楼，锥形轮廓在夜色中直插云端。", "平安金融中心"],
+  ["广州陈家祠", "Chen Clan Ancestral Hall", "中国", "RR", "temples", "gold", "岭南祠堂建筑的集大成者，木雕、砖雕与灰塑繁复精致。", "陈家祠"],
+  ["珠海大剧院", "Zhuhai Grand Theatre", "中国", "RR", "opera", "night", "海岛上的一大一小两片贝壳形歌剧院，被称作日月贝。", ""],
+  ["成都天府国际机场", "Chengdu Tianfu International Airport", "中国", "RR", "modern", "dawn", "太阳神鸟造型的航站楼，国际航班从这里连接西南。", ""],
+  ["洪崖洞", "Hongyadong", "中国", "RR", "ancient", "night", "嘉陵江畔依山而建的吊脚楼群，夜晚灯火层层叠叠宛如童话。", ""],
+  ["南京中山陵", "Sun Yat-sen Mausoleum", "中国", "RR", "palace", "azure", "紫金山南麓的纪念建筑群，蓝瓦白墙与长长石阶庄严肃穆。", ""],
+  ["兰州中山桥", "Zhongshan Bridge", "中国", "RR", "bridge", "dusk", "黄河上的第一座铁桥，百年钢桁架横跨浊浪滔滔的母亲河。", "中山桥 (兰州)"],
+  ["新疆国际大巴扎", "Grand Bazaar, Urumqi", "中国", "RR", "bazaar", "sand", "乌鲁木齐的伊斯兰风格市场，土黄色砖塔与穹顶下商品琳琅。", "新疆国际大巴扎"],
+  ["大昭寺", "Jokhang", "中国", "RR", "temples", "gold", "拉萨老城中心的藏传佛教寺院，金顶与信徒的长头是雪域的心脏。", ""],
+  ["赤崁楼", "Chihkan Tower", "中国台湾", "RR", "fortress", "dusk", "台南的红砖楼阁，原为荷兰人修建的普罗民遮城。", ""],
+  ["大三巴牌坊", "Ruins of St. Paul's", "中国澳门", "RR", "cathedral", "gold", "圣保禄教堂被大火焚毁后留下的石砌前壁，浮雕精美。", ""],
+  ["中银大厦", "Bank of China Tower", "中国香港", "RR", "skyline", "night", "贝聿铭以竹子为灵感设计的三角几何塔楼，刀锋般的立面照亮中环。", "中银大厦"],
+  ["香港会议展览中心", "Hong Kong Convention and Exhibition Centre", "中国香港", "RR", "harbor", "azure", "湾仔海边的飞鸟形屋顶，伸展的弧面成为维多利亚港的新标志。", ""],
+  ["天津瓷房子", "Porcelain House", "中国", "RR", "castle", "azure", "用数亿片古瓷与瓷器装点的洋楼，外墙琉璃璀璨。", "瓷房子"],
+  ["杜甫草堂", "Du Fu Thatched Cottage", "中国", "RR", "ancient", "azure", "诗圣杜甫在成都的故居，竹林与茅屋间回响着千古诗篇。", ""],
+  ["哈尔滨大剧院", "Harbin Opera House", "中国", "RR", "opera", "azure", "湿地上的洁白流线型建筑，像被风雪雕出的雪丘。", ""],
+  ["甲秀楼", "Jiaxiu Pavilion", "中国", "RR", "pagoda", "azure", "贵阳南明河上的三层木楼阁，夜色中倒影如画。", ""],
+  ["三坊七巷", "Sanfang Qixiang", "中国", "RR", "ancient", "dusk", "福州老城的清代街巷，白墙黛瓦与名人故居相邻。", ""],
+  ["隆兴寺", "Longxing Temple", "中国", "RR", "temples", "gold", "正定古城的北宋寺院，摩尼殿与铜铸大悲菩萨闻名。", ""],
+  ["大召寺", "Dazhao Temple", "中国", "RR", "temples", "azure", "呼和浩特的藏传佛教寺院，银佛与壁画是镇寺之宝。", ""],
+  ["塔尔寺", "Kumbum Monastery", "中国", "RR", "temples", "gold", "西宁湟水谷地的藏传佛教圣地，酥油花、壁画与堆绣并称三绝。", ""],
+  ["天心阁", "Tianxin Pavilion", "中国", "RR", "pagoda", "dusk", "长沙古城墙上的三层阁楼，登阁眺望岳麓与湘江。", ""],
+  ["双塔寺", "Twin Pagodas Temple", "中国", "RR", "pagoda", "azure", "太原东南的明代双塔，砖雕细腻、并肩而立。", "双塔寺 (太原)"],
+  ["佛山祖庙", "Zumiao Temple", "中国", "RR", "temples", "gold", "岭南民间祠庙，三雕两塑与醒狮文化汇聚一堂。", "佛山祖庙"],
+  ["靖江王城", "Jingjiang Princes' City", "中国", "RR", "palace", "azure", "明代靖江藩王府邸，城墙与承运殿遗址藏在独秀峰下。", "靖江王府"],
+  ["崇圣寺三塔", "Three Pagodas", "中国", "RR", "pagoda", "azure", "大理苍山下的三座白塔，主塔千寻，倒映洱海。", "崇圣寺三塔"],
+  ["乔家大院", "Qiao Family Compound", "中国", "RR", "ancient", "sand", "晋商宅院的代表，城堡式院落里砖雕木雕层层铺陈。", "乔家大院"],
+  /* ===== v36 新增：世界建筑 ===== */
+  ["圣马可大教堂", "St Mark's Basilica", "意大利", "SR", "cathedral", "gold", "威尼斯圣马可广场上的拜占庭式大教堂，金色马赛克与五座穹顶熠熠生辉。", "圣马可大教堂"],
+  ["米兰大教堂", "Milan Cathedral", "意大利", "SR", "cathedral", "azure", "哥特式白色大理石巨构，百余座尖塔与金色圣母像直指苍穹。", "米兰主教座堂"],
+  ["圣母百花大教堂", "Florence Cathedral", "意大利", "SR", "domes", "dusk", "布鲁内莱斯基设计的巨大砖红穹顶，是文艺复兴建筑的起点。", "圣母百花大教堂"],
+  ["罗马万神殿", "Pantheon, Rome", "意大利", "RR", "domes", "gold", "古罗马保存最完好的建筑，穹顶中央的圆洞让天光倾泻而下。", "万神殿 (罗马)"],
+  ["塞维利亚大教堂", "Seville Cathedral", "西班牙", "SR", "cathedral", "dusk", "世界最大的哥特式教堂之一，吉拉尔达塔原为清真寺宣礼塔。", "塞维利亚主教座堂"],
+  ["毕尔巴鄂古根海姆博物馆", "Guggenheim Museum Bilbao", "西班牙", "SR", "modern", "azure", "钛金属曲面在河畔翻卷，盖里设计的博物馆让整座城市重获新生。", "毕尔巴鄂古根海姆博物馆"],
+  ["巴特罗之家", "Casa Batlló", "西班牙", "RR", "modern", "dusk", "高迪改造的贵族住宅，屋脊如龙背、阳台如面具，曲线无处不在。", "巴特罗之家"],
+  ["马德里王宫", "Royal Palace of Madrid", "西班牙", "RR", "palace", "gold", "欧洲最大的王宫之一，三千余间房间内极尽巴洛克奢华。", "马德里王宫"],
+  ["贝伦塔", "Belém Tower", "葡萄牙", "SR", "fortress", "azure", "特茹河口的曼努埃尔式石塔，大航海时代的守望者。", "贝伦塔"],
+  ["热罗尼莫斯修道院", "Jerónimos Monastery", "葡萄牙", "RR", "cathedral", "gold", "曼努埃尔式修道院，航海家达伽马长眠于此。", "热罗尼莫斯修道院"],
+  ["阿姆斯特丹王宫", "Royal Palace of Amsterdam", "荷兰", "RR", "palace", "gold", "建立在万余根木桩之上的古典市政厅，后来成为王室宫殿。", "阿姆斯特丹王宫"],
+  ["鹿特丹伊拉斯谟桥", "Erasmus Bridge", "荷兰", "RR", "bridge", "azure", "斜拉桥白色单臂斜塔被称作天鹅，跨过新马斯河。", "伊拉斯谟桥"],
+  ["布鲁塞尔原子球塔", "Atomium", "比利时", "RR", "modern", "azure", "为世博会建造的原子结构建筑，九个银色球体由管道相连。", "原子球塔"],
+  ["布拉格天文钟", "Prague Astronomical Clock", "捷克", "SR", "spire", "gold", "老城广场上的中世纪天文钟，整点报时使徒木偶鱼贯而出。", "布拉格天文钟"],
+  ["圣维特主教座堂", "St. Vitus Cathedral", "捷克", "SR", "cathedral", "dusk", "布拉格城堡内的哥特式大教堂，彩色玻璃与飞扶壁高耸入云。", "圣维特主教座堂"],
+  ["渔人堡", "Fisherman's Bastion", "匈牙利", "RR", "castle", "dawn", "布达城堡山上的白色新哥特式观景台，俯瞰多瑙河与国会大厦。", "渔人堡"],
+  ["霍夫堡皇宫", "Hofburg", "奥地利", "SR", "palace", "gold", "哈布斯堡王朝冬宫，茜茜公主博物馆与皇家珍宝馆坐落其中。", "霍夫堡皇宫"],
+  ["美景宫", "Belvedere, Vienna", "奥地利", "RR", "palace", "dawn", "萨伏依欧根亲王的巴洛克夏宫，克里姆特名画《吻》收藏于此。", "美景宫"],
+  ["慕尼黑新市政厅", "New Town Hall (Munich)", "德国", "RR", "palace", "dusk", "玛利亚广场旁的哥特复兴式市政厅，木偶报时每天都在上演。", "慕尼黑新市政厅"],
+  ["柏林电视塔", "Berlin Television Tower", "德国", "RR", "skyline", "night", "东德时期建成的城市最高点，球形观景台俯瞰柏林全城。", "柏林电视塔"],
+  ["巴黎先贤祠", "Panthéon", "法国", "SR", "domes", "dawn", "法兰西伟人的安息之所，伏尔泰、雨果与居里夫妇长眠于此。", "先贤祠 (巴黎)"],
+  ["巴黎圣心堂", "Sacré-Cœur", "法国", "SR", "cathedral", "gold", "蒙马特高地上的白色拜占庭式教堂，穹顶俯瞰整个巴黎。", "圣心圣殿 (巴黎)"],
+  ["奥赛博物馆", "Musée d'Orsay", "法国", "RR", "modern", "dusk", "由旧火车站改建的印象派殿堂，巨大的拱形穹顶下悬挂名画。", "奥赛博物馆"],
+  ["蓬皮杜中心", "Centre Pompidou", "法国", "RR", "modern", "azure", "管线外露的高科技建筑，内部是欧洲最大的现代艺术馆。", "蓬皮杜中心"],
+  ["威斯敏斯特教堂", "Westminster Abbey", "英国", "SR", "cathedral", "gold", "历代英国君主加冕与安葬的哥特式教堂，诗人角群星长眠。", "威斯敏斯特教堂"],
+  ["圣保罗大教堂", "St Paul's Cathedral", "英国", "SR", "domes", "azure", "伦敦大火的劫后重生，雷恩设计的穹顶是英国国教的象征。", "圣保罗大教堂 (伦敦)"],
+  ["大英博物馆", "British Museum", "英国", "SR", "ancient", "dawn", "古典柱廊后的世界文明殿堂，罗塞塔石碑与帕特农雕像引人朝圣。", "大英博物馆"],
+  ["伦敦眼", "London Eye", "英国", "RR", "skyline", "night", "泰晤士河南岸的巨型摩天轮，为千禧年而建，如今是伦敦地标。", "伦敦眼"],
+  ["爱丁堡城堡", "Edinburgh Castle", "英国", "SR", "fortress", "dusk", "火山岩上的苏格兰古堡，俯瞰爱丁堡老城的灰色石屋。", "爱丁堡城堡"],
+  ["冬宫", "Winter Palace", "俄罗斯", "SR", "palace", "gold", "圣彼得堡涅瓦河畔的巴洛克宫殿，埃尔米塔日博物馆的藏品浩瀚如海。", "冬宫"],
+  ["滴血救世主教堂", "Church of the Savior on Blood", "俄罗斯", "SR", "domes", "dusk", "沙皇遇刺地点上建起的教堂，五彩洋葱顶如糖果般绚丽。", "滴血救世主教堂"],
+  ["斯德哥尔摩市政厅", "Stockholm City Hall", "瑞典", "RR", "palace", "dusk", "梅拉伦湖畔的红砖市政厅，蓝厅宴会与诺贝尔奖晚宴闻名。", "斯德哥尔摩市政厅"],
+  ["赫尔辛基主教座堂", "Helsinki Cathedral", "芬兰", "RR", "cathedral", "azure", "白色新古典主义教堂高踞议会广场台阶之上，绿穹顶洁白肃穆。", "赫尔辛基主教座堂"],
+  ["哈尔格林姆教堂", "Hallgrímskirkja", "冰岛", "RR", "cathedral", "azure", "雷克雅未克的混凝土教堂，阶状立面如玄武岩柱与冰川。", "哈尔格林姆教堂"],
+  ["布吕根", "Bryggen", "挪威", "RR", "harbor", "azure", "卑尔根港口的彩色木屋排楼，汉萨同盟商人的百年街檐。", "布吕根"],
+  ["西庸城堡", "Chillon Castle", "瑞士", "RR", "castle", "azure", "日内瓦湖畔的西庸古堡，石塔与廊桥立在湖水与葡萄园之间。", "西庸城堡"],
+  ["瓦维尔城堡", "Wawel Castle", "波兰", "RR", "castle", "gold", "克拉科夫山丘上的王室城堡，大教堂里安葬着波兰历代国王。", "瓦维尔城堡"],
+  ["杜布罗夫尼克城墙", "Walls of Dubrovnik", "克罗地亚", "RR", "fortress", "dusk", "亚得里亚海边的中世纪城墙与堡垒，俯瞰红瓦老城与碧海。", "杜布罗夫尼克城墙"],
+  ["苏莱曼尼耶清真寺", "Süleymaniye Mosque", "土耳其", "RR", "domes", "dusk", "伊斯坦布尔山丘上的奥斯曼帝国清真寺，锡南设计的巨型穹顶俯瞰金角湾。", "苏莱曼尼耶清真寺"],
+  ["加拉塔塔", "Galata Tower", "土耳其", "RR", "spire", "night", "贝伊奥卢区的石塔，登顶俯瞰金角湾与博斯普鲁斯海峡。", "加拉塔塔"],
+  ["东京塔", "Tokyo Tower", "日本", "SR", "spire", "night", "红白相间的铁塔高过埃菲尔，是昭和年代东京的象征。", "东京塔"],
+  ["东京晴空塔", "Tokyo Skytree", "日本", "SR", "spire", "azure", "世界最高的广播塔之一，银白塔身直入云端。", "东京晴空塔"],
+  ["浅草寺", "Sensō-ji", "日本", "SR", "temples", "dusk", "东京最古老的寺院，雷门大红灯笼与仲见世商店街人潮不息。", "浅草寺"],
+  ["清水寺", "Kiyomizu-dera", "日本", "SR", "temples", "dawn", "京都东山悬空的木舞台，春樱秋枫从清水舞台铺开。", "清水寺"],
+  ["金阁寺", "Kinkaku-ji", "日本", "SR", "temples", "gold", "鹿苑寺的舍利殿，金箔外墙与镜湖池倒影交相辉映。", "金阁寺"],
+  ["姬路城", "Himeji Castle", "日本", "SR", "castle", "azure", "号称白鹭城的白色天守，重重屋檐是日式城堡的巅峰。", "姬路城"],
+  ["伏见稻荷大社", "Fushimi Inari-taisha", "日本", "RR", "temples", "dusk", "千本鸟居蜿蜒上稻荷山的朱红隧道。", "伏见稻荷大社"],
+  ["东大寺", "Tōdai-ji", "日本", "RR", "temples", "azure", "奈良大佛所在的巨型木构大殿，世界最大的木建筑之一。", "东大寺"],
+  ["景福宫", "Gyeongbokgung", "韩国", "SR", "palace", "dusk", "朝鲜王朝的正宫，光化门的飞檐与庆会楼的池塘相映。", "景福宫"],
+  ["佛国寺", "Bulguksa", "韩国", "RR", "temples", "azure", "新罗古都庆州的石寺，青云桥与多宝塔等石构工艺精湛。", "佛国寺"],
+  ["仰光大金塔", "Shwedagon Pagoda", "缅甸", "SR", "pagoda", "gold", "缅甸最神圣的佛塔，塔身贴满金箔，在暮色中熠熠生辉。", "仰光大金塔"],
+  ["婆罗浮屠", "Borobudur", "印度尼西亚", "HR", "temples", "dawn", "世界最大的佛教塔群，层层石阶上排列着数百座佛塔与浮雕。", "婆罗浮屠"],
+  ["普兰巴南", "Prambanan", "印度尼西亚", "SR", "temples", "dusk", "爪哇岛上高耸的印度教神庙群，百座尖塔指向天穹。", "普兰巴南"],
+  ["双子塔", "Petronas Towers", "马来西亚", "SR", "skyline", "night", "吉隆坡的银色双塔，中段天桥把两座塔楼相连。", "双峰塔"],
+  ["滨海湾金沙", "Marina Bay Sands", "新加坡", "SR", "skyline", "night", "三座塔楼托起船形空中花园，夜晚灯光与水幕秀照亮滨海湾。", "滨海湾金沙"],
+  ["鱼尾狮", "Merlion", "新加坡", "RR", "harbor", "dawn", "新加坡河口的狮头鱼身像，张口喷水望向滨海湾。", "鱼尾狮"],
+  ["圣奥古斯丁教堂", "San Agustin Church", "菲律宾", "RR", "cathedral", "gold", "马尼拉王城区的石砌巴洛克教堂，抗震结构历经多次地震。", "圣奥古斯丁教堂 (马尼拉)"],
+  ["琥珀堡", "Amber Fort", "印度", "RR", "fortress", "sand", "斋浦尔山丘上的琥珀色堡垒，镜宫与城墙蜿蜒如长城。", "琥珀堡"],
+  ["顾特卜塔", "Qutb Minar", "印度", "RR", "spire", "dawn", "德里南郊的红砂岩宣礼塔，雕刻繁复，高达七十二米。", "顾特卜塔"],
+  ["莲花寺", "Lotus Temple", "印度", "RR", "temples", "azure", "新德里的巴哈伊礼拜堂，白色大理石花瓣层层绽放。", "莲花寺 (新德里)"],
+  ["狮子岩", "Sigiriya", "斯里兰卡", "SR", "fortress", "dawn", "巨岩顶部的古代宫殿遗址，壁画与水池悬在百米高空。", "锡吉里耶"],
+  ["波斯波利斯", "Persepolis", "伊朗", "SR", "ancient", "sand", "阿契美尼德王朝的礼仪宫殿，石柱与浮雕记录万国来朝。", "波斯波利斯"],
+  ["伊玛目清真寺", "Shah Mosque", "伊朗", "RR", "domes", "azure", "伊斯法罕伊玛目广场上的蓝色穹顶清真寺，釉砖纹样如孔雀开屏。", "伊玛目清真寺"],
+  ["自由纪念塔", "Azadi Tower", "伊朗", "RR", "spire", "dusk", "德黑兰的自由塔，白色大理石拱券如伊朗传统拱门。", "自由纪念塔"],
+  ["圆顶清真寺", "Dome of the Rock", "以色列", "SR", "domes", "gold", "耶路撒冷老城的金色圆顶，伊斯兰第三圣地。", "圆顶清真寺"],
+  ["雷吉斯坦", "Registan", "乌兹别克斯坦", "SR", "palace", "azure", "撒马尔罕的经学院广场，三座釉砖拱门在阳光下泛蓝。", "雷吉斯坦"],
+  ["谢赫扎耶德大清真寺", "Sheikh Zayed Grand Mosque", "阿联酋", "SR", "domes", "azure", "阿布扎比的白色大理石清真寺，百余座穹顶与水晶吊灯金碧辉煌。", "谢赫扎耶德大清真寺"],
+  ["阿布扎比卢浮宫", "Louvre Abu Dhabi", "阿联酋", "RR", "modern", "dusk", "海上穹顶叠出光雨，藏品跨越人类文明。", "阿布扎比卢浮宫"],
+  ["伊斯兰艺术博物馆", "Museum of Islamic Art, Doha", "卡塔尔", "RR", "modern", "azure", "贝聿铭在多哈海滨建造的立方体博物馆，光影如伊斯兰纹样。", "伊斯兰艺术博物馆 (多哈)"],
+  ["布鲁克林大桥", "Brooklyn Bridge", "美国", "SR", "bridge", "dusk", "纽约东河上的石塔悬索桥，哥特式桥塔与钢索是纽约的经典剪影。", "布鲁克林大桥"],
+  ["白宫", "White House", "美国", "SR", "palace", "azure", "华盛顿宾夕法尼亚大道的总统官邸，新古典主义柱廊简洁庄重。", "白宫"],
+  ["美国国会大厦", "United States Capitol", "美国", "SR", "domes", "dawn", "国会山上的白色穹顶，自由雕像矗立在圆顶顶端。", "美国国会大厦"],
+  ["拉什莫尔山", "Mount Rushmore", "美国", "SR", "mountain", "dawn", "南达科他州花岗岩上雕刻的四位总统头像。", "拉什莫尔山"],
+  ["圣路易斯拱门", "Gateway Arch", "美国", "RR", "modern", "azure", "美洲最高的人造纪念碑，不锈钢悬链拱门立于密西西比河畔。", "圣路易斯拱门"],
+  ["克莱斯勒大厦", "Chrysler Building", "美国", "RR", "skyline", "azure", "装饰艺术风格的纽约摩天楼，层叠不锈钢冠顶在阳光下闪耀。", "克莱斯勒大厦"],
+  ["加拿大国家电视塔", "CN Tower", "加拿大", "SR", "spire", "night", "多伦多天际线的针塔，观景台悬在四百多米高空。", "加拿大国家电视塔"],
+  ["蒙特利尔圣母圣殿", "Notre-Dame Basilica (Montreal)", "加拿大", "RR", "cathedral", "azure", "哥特复兴式教堂，深蓝穹顶绘满金色星辰。", "蒙特利尔圣母圣殿"],
+  ["墨西哥城大都会大教堂", "Mexico City Metropolitan Cathedral", "墨西哥", "RR", "cathedral", "gold", "宪法广场旁的美洲最大教堂，双塔与熔金圣坛堂。", "墨西哥城主教座堂"],
+  ["特奥蒂瓦坎", "Teotihuacán", "墨西哥", "SR", "pyramid", "dawn", "众神之城的太阳金字塔与月亮金字塔，亡灵大道贯穿其间。", "特奥蒂瓦坎"],
+  ["巴西利亚大教堂", "Cathedral of Brasília", "巴西", "SR", "cathedral", "azure", "尼迈耶设计的皇冠状曲线教堂，玻璃穹顶透进天光。", "巴西利亚大教堂"],
+  ["布宜诺斯艾利斯方尖碑", "Obelisco de Buenos Aires", "阿根廷", "RR", "spire", "dusk", "七月九日大道上的白色方尖碑，阿根廷首都的心脏。", "布宜诺斯艾利斯方尖碑"],
+  ["科隆剧院", "Teatro Colón", "阿根廷", "RR", "opera", "gold", "布宜诺斯艾利斯的百年歌剧殿堂，声学效果被奉为世界前列。", "科隆剧院"],
+  ["摩艾石像", "Moai", "智利", "SR", "mountain", "dawn", "复活节岛上的巨石人像，面朝大海沉默守望。", "摩艾石像"],
+  ["哈瓦那大教堂", "Havana Cathedral", "古巴", "RR", "cathedral", "azure", "巴洛克曲面的双塔教堂，老城广场的石板路旁。", "哈瓦那大教堂"],
+  ["阿布辛贝神庙", "Abu Simbel", "埃及", "SR", "ancient", "sand", "拉美西斯二世在砂岩上凿出的巨像神庙，日出时阳光直射圣所。", "阿布辛贝神庙"],
+  ["亚历山大图书馆", "Bibliotheca Alexandrina", "埃及", "RR", "modern", "azure", "地中海畔的巨蛋形图书馆，外墙刻满世界文字。", "亚历山大图书馆"],
+  ["哈桑二世清真寺", "Hassan II Mosque", "摩洛哥", "SR", "domes", "azure", "建在海边的摩洛哥巨寺，宣礼塔高耸，部分殿堂悬于大西洋之上。", "哈桑二世清真寺"],
+  ["拉利贝拉岩石教堂", "Rock-Hewn Churches, Lalibela", "埃塞俄比亚", "SR", "ancient", "gold", "从整块火山岩中向下凿出的教堂群，被称为非洲的新耶路撒冷。", "拉利贝拉岩石教堂"],
+  ["大津巴布韦", "Great Zimbabwe", "津巴布韦", "RR", "ancient", "sand", "撒哈拉以南非洲最大的石砌遗址，曲墙高塔不用任何灰浆。", "大津巴布韦"],
+  ["杰内大清真寺", "Great Mosque of Djenné", "马里", "SR", "ancient", "sand", "萨赫勒平原的泥砖建筑杰作，每年雨季前全城为它抹泥。", "杰内大清真寺"],
+  ["悉尼海港大桥", "Sydney Harbour Bridge", "澳大利亚", "SR", "bridge", "azure", "悉尼海港上的钢铁拱桥，被称作衣架子，与歌剧院相依。", "悉尼海港大桥"],
+  ["天空塔", "Sky Tower", "新西兰", "RR", "spire", "night", "奥克兰市中心的观光塔，俯瞰两座海港与火山。", "天空塔"],
+];
+/* v36 美食卡：省级 / 地区 / 国家代表美食（级别越高卡级越高） */
+var FOOD_DATA = [
+  ["火锅", "Hot Pot", "中国", "中国", "country", "HR", "火锅", "围炉涮煮的国民美食，麻辣与清汤同锅，万物皆可入涮。", ""],
+  ["寿司", "Sushi", "日本", "日本", "country", "HR", "寿司", "醋饭配生鱼片，江户时代流传至今的日本代表味道。", ""],
+  ["披萨", "Pizza", "意大利", "意大利", "country", "HR", "披萨", "那不勒斯的圆面饼铺上番茄与奶酪，烤出焦香软韧的世界主食。", ""],
+  ["汉堡包", "Hamburger", "美国", "美国", "country", "HR", "汉堡包", "两片面包夹住牛肉饼与蔬菜，美式快餐的代表符号。", ""],
+  ["塔可", "Taco", "墨西哥", "墨西哥", "country", "HR", "墨西哥夹饼", "玉米饼对折夹入烤肉、洋葱与莎莎酱，街头最爱的墨西哥小吃。", ""],
+  ["泡菜", "Kimchi", "韩国", "韩国", "country", "SR", "韩式泡菜", "辣酱腌渍的白菜，酸辣爽脆，是韩国餐桌的必备。", ""],
+  ["冬阴功汤", "Tom Yum", "泰国", "泰国", "country", "SR", "冬阴功", "酸辣鲜香的泰国虾汤，香茅、柠檬叶与辣椒交织。", ""],
+  ["越南河粉", "Pho", "越南", "越南", "country", "SR", "越南河粉", "牛骨清汤浇在米线上，加豆芽与九层塔，越南国民早餐。", ""],
+  ["咖喱", "Curry", "印度", "印度", "country", "SR", "咖喱", "香料慢炖的浓稠酱汁，配米饭或烤饼，南亚餐桌的主角。", ""],
+  ["印尼炒饭", "Nasi Goreng", "印度尼西亚", "印度尼西亚", "country", "SR", "印尼炒饭", "甜酱油与虾酱炒出的焦香米饭，上面盖一个煎蛋。", ""],
+  ["西班牙海鲜饭", "Paella", "西班牙", "西班牙", "country", "SR", "西班牙海鲜饭", "平底浅锅焖出的番红花米饭，铺满虾、贻贝与鱿鱼。", ""],
+  ["长棍面包", "Baguette", "法国", "法国", "country", "SR", "长棍面包", "法国人每日离不了的外脆内软长棍，表皮裂出金色纹路。", ""],
+  ["德国香肠", "Bratwurst", "德国", "德国", "country", "SR", "德国香肠", "德式烤肠配酸菜与面包，啤酒节上的经典搭配。", ""],
+  ["炸鱼薯条", "Fish and Chips", "英国", "英国", "country", "SR", "炸鱼薯条", "鳕鱼裹面糊炸至金黄，配粗薯条与豌豆泥，英伦国民餐。", ""],
+  ["木萨卡", "Moussaka", "希腊", "希腊", "country", "SR", "木萨卡", "茄子、肉酱与白酱层层烤制的希腊焗菜。", ""],
+  ["罗宋汤", "Borscht", "俄罗斯", "俄罗斯", "country", "SR", "罗宋汤", "甜菜根熬出的紫红浓汤，加酸奶油与莳萝。", ""],
+  ["巴西黑豆饭", "Feijoada", "巴西", "巴西", "country", "SR", "黑豆饭", "黑豆与猪肉慢炖，配米饭与橙片，巴西的周末大餐。", ""],
+  ["秘鲁酸橘汁腌鱼", "Ceviche", "秘鲁", "秘鲁", "country", "SR", "酸橘汁腌鱼", "生鱼块用青柠汁腌熟，拌洋葱与辣椒，清爽开胃。", ""],
+  ["肉汁奶酪薯条", "Poutine", "加拿大", "加拿大", "country", "SR", "肉汁奶酪薯条", "薯条上浇肉汁与奶酪凝块，魁北克的暖心小吃。", ""],
+  ["奶酪火锅", "Cheese Fondue", "瑞士", "瑞士", "country", "SR", "奶酪火锅", "融化的奶酪小锅慢煮，用长叉蘸面包分食。", ""],
+  ["塔吉锅", "Tagine", "摩洛哥", "摩洛哥", "country", "SR", "塔吉锅", "锥形陶盖锁住蒸汽，肉与蔬菜在香料中慢焖。", ""],
+  ["库莎丽", "Koshary", "埃及", "埃及", "country", "SR", "库莎丽", "米饭、扁豆与通心粉混拌，浇番茄酱与炸洋葱。", ""],
+  ["英吉拉", "Injera", "埃塞俄比亚", "埃塞俄比亚", "country", "SR", "英吉拉", "发酵苔麸薄饼酸香松软，用来卷起各式炖菜。", ""],
+  ["库斯库斯", "Couscous", "突尼斯", "突尼斯", "country", "SR", "古斯米", "细碎的蒸粗麦粒配羊肉与蔬菜，北非的主食。", ""],
+  ["鹰嘴豆泥", "Hummus", "黎巴嫩", "黎巴嫩", "country", "SR", "鹰嘴豆泥", "鹰嘴豆与芝麻酱打成的顺滑蘸酱，配烤饼撕着吃。", ""],
+  ["肉派", "Meat Pie", "澳大利亚", "澳大利亚", "country", "SR", "肉派", "酥皮包住浓汁肉馅，澳洲街头与球场的国民小吃。", ""],
+  ["帕夫洛娃", "Pavlova", "新西兰", "新西兰", "country", "SR", "帕夫洛娃", "外脆内软的蛋白霜蛋糕，铺奶油与奇异果、莓果。", ""],
+  ["阿多波", "Adobo", "菲律宾", "菲律宾", "country", "SR", "阿多波", "鸡肉或猪肉用醋、酱油与蒜慢焖，酸咸下饭。", ""],
+  ["椰浆饭", "Nasi Lemak", "马来西亚", "马来西亚", "country", "SR", "椰浆饭", "椰浆煮饭配参巴辣酱、花生与江鱼仔，香气浓郁。", ""],
+  ["辣椒螃蟹", "Chili Crab", "新加坡", "新加坡", "country", "SR", "辣椒螃蟹", "蟹块裹上番茄与辣椒勾出的甜辣酱汁，配炸馒头蘸食。", ""],
+  ["阿莫克鱼", "Fish Amok", "柬埔寨", "柬埔寨", "country", "SR", "阿莫克", "鱼肉裹椰浆与香料蒸成慕斯状，以香蕉叶盛放。", "Amok (dish)"],
+  ["抓饭", "Pilaf", "乌兹别克斯坦", "乌兹别克斯坦", "country", "SR", "抓饭", "羊肉、胡萝卜与米饭油润同焖，中亚待客的主食。", ""],
+  ["古拉什", "Goulash", "匈牙利", "匈牙利", "country", "SR", "古拉什", "牛肉、土豆与红椒粉炖成浓汤，匈牙利的国菜。", ""],
+  ["萨赫蛋糕", "Sachertorte", "奥地利", "奥地利", "country", "SR", "萨赫蛋糕", "巧克力海绵蛋糕夹杏子酱，外覆黑巧克力淋面。", ""],
+  ["华夫饼", "Waffle", "比利时", "比利时", "country", "SR", "比利时华夫饼", "格子状面糊烘烤酥脆，撒糖粉或配水果奶油。", ""],
+  ["瑞典肉丸", "Swedish Meatballs", "瑞典", "瑞典", "country", "SR", "瑞典肉丸", "肉丸配土豆泥、肉汁与越橘酱，宜家餐厅让它风靡全球。", ""],
+  ["贝伦蛋挞", "Pastel de Nata", "葡萄牙", "葡萄牙", "country", "SR", "葡萄牙蛋挞", "酥皮蛋奶挞烤出焦糖斑点，贝伦区老街的甜蜜传说。", "Pastel de nata"],
+  ["马介休", "Bacalhau", "葡萄牙", "葡萄牙", "country", "SR", "马介休", "盐腌鳕鱼与土豆、橄榄油同炒，葡萄牙最骄傲的食材。", ""],
+  ["丹麦酥", "Danish Pastry", "丹麦", "丹麦", "country", "SR", "丹麦酥", "千层面团裹入黄油与果酱，酥松香甜的北欧点心。", ""],
+  ["烟熏三文鱼", "Smoked Salmon", "挪威", "挪威", "country", "SR", "烟熏三文鱼", "冰海三文鱼盐渍冷熏，薄片配莳萝与黑麦面包。", ""],
+  ["古巴三明治", "Cuban Sandwich", "古巴", "古巴", "country", "SR", "古巴三明治", "火腿、烤肉与奶酪压烤成酥脆长包，古巴移民的味道。", ""],
+  ["阿雷帕", "Arepa", "哥伦比亚", "哥伦比亚", "country", "SR", "阿雷帕", "玉米面饼烤至鼓起，夹入奶酪或烤肉。", ""],
+  ["恩潘纳达", "Empanada", "智利", "智利", "country", "SR", "恩潘纳达", "半月形馅饼包入肉、洋葱与鸡蛋，拉丁美洲的国民点心。", ""],
+  ["牙买加烤鸡", "Jerk Chicken", "牙买加", "牙买加", "country", "SR", "牙买加烤鸡", "多香果与辣椒腌透的鸡肉用炭火慢烤，辛香猛烈。", ""],
+  ["博博提", "Bobotie", "南非", "南非", "country", "SR", "博博提", "咖喱肉末上覆蛋奶糊烤至金黄，酸甜咸香。", ""],
+  ["英式下午茶", "Afternoon Tea", "英国", "英国", "country", "SR", "英式下午茶", "三层点心架配红茶，司康抹凝脂奶油与果酱。", ""],
+  ["咖椰吐司", "Kaya Toast", "新加坡", "新加坡", "country", "SR", "咖椰吐司", "炭烤吐司夹咖椰酱与黄油，配半熟蛋与咖啡。", ""],
+  ["韩式炸鸡", "Korean Fried Chicken", "韩国", "韩国", "country", "SR", "韩式炸鸡", "二次油炸的酥脆鸡块裹甜辣酱或酱油蒜香。", ""],
+  ["北京烤鸭", "Peking Duck", "中国", "北京", "province", "SR", "北京烤鸭", "果木炭火烤出枣红脆皮，片鸭卷葱丝黄瓜蘸甜面酱。", ""],
+  ["煎饼馃子", "Jianbing", "中国", "天津", "province", "SR", "煎饼馃子", "绿豆面摊饼打蛋，裹上馃子或薄脆，撒葱花与酱料。", ""],
+  ["上海小笼包", "Xiaolongbao", "中国", "上海", "province", "SR", "小笼包", "薄皮收褶包住鲜肉与汤汁，提起像灯笼、放下像菊花。", ""],
+  ["重庆火锅", "Chongqing Hot Pot", "中国", "重庆", "province", "SR", "重庆火锅", "牛油红汤翻滚辣椒花椒，毛肚与鸭肠涮烫即食。", ""],
+  ["驴肉火烧", "Donkey Burger", "中国", "河北", "province", "RR", "驴肉火烧", "卤驴肉夹入酥脆火烧，外焦里嫩、肉香四溢。", ""],
+  ["刀削面", "Knife-shaved Noodles", "中国", "山西", "province", "RR", "刀削面", "面团托在手中用刀片削入沸水，面叶中厚边薄，浇卤或炒制。", ""],
+  ["手把肉", "Hand-grabbed Mutton", "中国", "内蒙古", "province", "RR", "手把肉", "大块羊肉清水煮熟，手抓蘸盐或韭菜花，草原的原味。", ""],
+  ["酸菜白肉", "Sour Cabbage and Pork", "中国", "辽宁", "province", "RR", "酸菜白肉", "酸白菜切丝与五花肉同炖，酸香解腻的东北炖菜。", "Suan cai"],
+  ["延边冷面", "Cold Noodles", "中国", "吉林", "province", "RR", "冷面", "荞麦面泡在带冰碴的牛肉汤里，配辣白菜与梨片。", "Naengmyeon"],
+  ["锅包肉", "Guobaorou", "中国", "黑龙江", "province", "SR", "锅包肉", "里脊挂糊炸酥，浇糖醋汁，外脆里嫩酸甜开胃。", ""],
+  ["扬州炒饭", "Yangzhou Fried Rice", "中国", "江苏", "province", "SR", "扬州炒饭", "粒粒分明的蛋炒饭，配虾仁、火腿与青豆。", ""],
+  ["东坡肉", "Dongpo Pork", "中国", "浙江", "province", "SR", "东坡肉", "五花肉用黄酒酱油慢炖至红亮软糯，肥而不腻。", ""],
+  ["臭鳜鱼", "Stinky Mandarin Fish", "中国", "安徽", "province", "RR", "臭鳜鱼", "鳜鱼腌制发酵后红烧，闻着臭吃着鲜香入骨。", ""],
+  ["佛跳墙", "Buddha Jumps Over the Wall", "中国", "福建", "province", "SR", "佛跳墙", "鲍鱼、海参、花胶等食材封在坛中慢煨，荤香四溢。", ""],
+  ["瓦罐汤", "Clay Pot Soup", "中国", "江西", "province", "RR", "瓦罐汤", "小瓦罐炭火慢炖数小时，汤清味醇，配拌粉最佳。", ""],
+  ["葱烧海参", "Braised Sea Cucumber", "中国", "山东", "province", "SR", "葱烧海参", "鲁菜名菜，海参软糯配大葱段，酱香浓郁。", ""],
+  ["烩面", "Hui Mian", "中国", "河南", "province", "SR", "烩面", "宽厚面条在羊肉骨汤里烩煮，配海带丝与豆腐皮。", ""],
+  ["热干面", "Hot Dry Noodles", "中国", "湖北", "province", "SR", "热干面", "碱水面拌芝麻酱、萝卜丁与辣油，武汉人的过早首选。", ""],
+  ["剁椒鱼头", "Steamed Fish Head with Chilies", "中国", "湖南", "province", "SR", "剁椒鱼头", "鳙鱼头铺满红亮剁椒蒸熟，鲜辣滑嫩。", ""],
+  ["虾饺", "Har Gow", "中国", "广东", "province", "SR", "虾饺", "澄面皮薄透亮，包住整只鲜虾，广式早茶的点心之王。", ""],
+  ["螺蛳粉", "Luosifen", "中国", "广西", "province", "SR", "螺蛳粉", "酸笋、腐竹与米粉泡在螺蛳汤里，酸辣鲜香争议十足。", ""],
+  ["文昌鸡", "Wenchang Chicken", "中国", "海南", "province", "RR", "文昌鸡", "海南四大名菜之首，白切后皮黄肉嫩，蘸桔子酱。", ""],
+  ["回锅肉", "Twice-Cooked Pork", "中国", "四川", "province", "SR", "回锅肉", "五花肉先煮后炒，配蒜苗与郫县豆瓣，川菜之首。", ""],
+  ["酸汤鱼", "Sour Soup Fish", "中国", "贵州", "province", "RR", "酸汤鱼", "红酸汤煮江鱼，配木姜子与西红柿，酸辣开胃。", "Sour soup fish"],
+  ["过桥米线", "Crossing-the-Bridge Rice Noodles", "中国", "云南", "province", "SR", "过桥米线", "滚烫鸡汤端上桌，生肉片与米线依次烫熟。", ""],
+  ["酥油茶", "Butter Tea", "中国", "西藏", "province", "RR", "酥油茶", "砖茶熬煮后与酥油、盐搅打，咸香暖身的藏地饮品。", ""],
+  ["肉夹馍", "Roujiamo", "中国", "陕西", "province", "SR", "肉夹馍", "腊汁肉剁碎夹入白吉馍，馍酥肉烂、满口浓香。", ""],
+  ["兰州牛肉面", "Lanzhou Beef Noodles", "中国", "甘肃", "province", "SR", "兰州牛肉面", "一清二白三红四绿五黄，手拉面条配牛肉汤与辣油。", ""],
+  ["手抓羊肉", "Hand-grabbed Lamb", "中国", "青海", "province", "RR", "手抓羊肉", "清水煮熟的大块羊肉，蘸椒盐或蒜泥，鲜嫩无膻。", ""],
+  ["羊杂碎", "Sheep Offal Soup", "中国", "宁夏", "province", "RR", "羊杂碎", "羊肚、羊肝等切碎煮汤，撒香菜与辣椒，西北人的早餐。", ""],
+  ["大盘鸡", "Dapanji", "中国", "新疆", "province", "SR", "大盘鸡", "鸡块与土豆、青椒红烧，拌入宽皮带面吸尽汤汁。", ""],
+  ["台湾牛肉面", "Taiwanese Beef Noodles", "中国", "中国台湾", "province", "SR", "台湾牛肉面", "红烧汤头浓郁微辣，大块牛腱配筋道面条。", "Beef noodle soup"],
+  ["港式云吞面", "Wonton Noodles", "中国", "中国香港", "province", "SR", "云吞面", "鲜虾云吞配竹升面与大地鱼汤，细面爽弹。", ""],
+  ["葡式蛋挞", "Portuguese-style Egg Tart", "中国", "中国澳门", "province", "SR", "葡式蛋挞", "澳门街头的酥皮蛋奶挞，焦糖斑点是灵魂。", "Pastel de nata"],
+  ["麻婆豆腐", "Mapo Tofu", "中国", "成都", "city", "RR", "麻婆豆腐", "嫩豆腐在豆瓣酱与花椒里翻滚，麻辣烫嫩鲜香酥。", ""],
+  ["担担面", "Dan Dan Noodles", "中国", "成都", "city", "R", "担担面", "芽菜肉末与红油花椒拌面，麻辣干香。", ""],
+  ["钵钵鸡", "Bobo Chicken", "中国", "乐山", "city", "R", "钵钵鸡", "竹签串起食材浸在红油或藤椒汤里，冷吃更入味。", ""],
+  ["羊肉泡馍", "Yangrou Paomo", "中国", "西安", "city", "RR", "羊肉泡馍", "掰碎的馍块泡进羊肉汤里煮透，配糖蒜与辣酱。", ""],
+  ["凉皮", "Liangpi", "中国", "西安", "city", "R", "凉皮", "洗面蒸出的筋道凉皮，浇辣油与醋，夏日解暑。", ""],
+  ["肠粉", "Rice Noodle Roll", "中国", "广州", "city", "RR", "肠粉", "米浆蒸成薄皮卷入肉蛋与虾仁，淋豉油食用。", ""],
+  ["煲仔饭", "Claypot Rice", "中国", "广州", "city", "R", "煲仔饭", "砂锅焖饭铺腊味，锅底结出焦脆饭焦。", ""],
+  ["潮州牛肉丸", "Chaozhou Beef Balls", "中国", "潮州", "city", "RR", "潮州牛肉丸", "手工捶打成胶的牛肉丸，久煮弹牙，咬开爆汁。", "Beef ball"],
+  ["双皮奶", "Double Skin Milk", "中国", "顺德", "city", "R", "双皮奶", "水牛奶蒸出的两层奶皮，香甜嫩滑。", ""],
+  ["盐水鸭", "Salted Duck", "中国", "南京", "city", "RR", "盐水鸭", "桂花时节的盐水鸭皮白肉嫩，咸鲜清香。", ""],
+  ["松鼠鳜鱼", "Squirrel Mandarin Fish", "中国", "苏州", "city", "R", "松鼠鳜鱼", "鳜鱼剞花炸成松鼠状，浇酸甜番茄汁。", ""],
+  ["西湖醋鱼", "West Lake Fish in Vinegar", "中国", "杭州", "city", "RR", "西湖醋鱼", "草鱼汆熟浇糖醋芡汁，酸甜中带着蟹味。", ""],
+  ["宁波汤圆", "Tangyuan", "中国", "宁波", "city", "R", "汤圆", "糯米皮包黑芝麻猪油馅，咬开流心香甜。", ""],
+  ["长沙臭豆腐", "Stinky Tofu", "中国", "长沙", "city", "RR", "臭豆腐", "黑色豆腐块炸脆后浇辣椒酱，闻臭吃香。", ""],
+  ["武昌鱼", "Wuchang Fish", "中国", "武汉", "city", "RR", "武昌鱼", "清蒸鳊鱼，肉质细嫩，因名句而闻名。", ""],
+  ["开封灌汤包", "Soup Dumplings", "中国", "开封", "city", "R", "灌汤包", "皮薄馅足、汤汁丰盈，先开窗后喝汤。", ""],
+  ["北京炸酱面", "Zhajiangmian", "中国", "北京", "city", "RR", "炸酱面", "黄瓜丝豆芽配肉丁黄酱，拌上筋道面条。", ""],
+  ["上海生煎包", "Shengjian Bao", "中国", "上海", "city", "RR", "生煎馒头", "平底锅煎出金黄脆底，内里肉汁滚烫。", ""],
+  ["重庆小面", "Chongqing Noodles", "中国", "重庆", "city", "RR", "重庆小面", "碱水面拌红油、花椒与豌豆杂酱，麻辣鲜香。", ""],
+  ["哈尔滨红肠", "Harbin Red Sausage", "中国", "哈尔滨", "city", "RR", "哈尔滨红肠", "烟熏蒜香的红肠，切片配面包或直接吃。", ""],
+  ["烤羊肉串", "Chuanr", "中国", "乌鲁木齐", "city", "RR", "羊肉串", "炭火上滋滋作响的羊肉串，撒孜然与辣椒面。", ""],
+  ["馕", "Naan", "中国", "喀什", "city", "R", "馕", "馕坑烤出的圆形面饼，耐放抗饿，新疆人的主食。", ""],
+  ["汽锅鸡", "Steam Pot Chicken", "中国", "昆明", "city", "RR", "汽锅鸡", "特制汽锅用蒸汽蒸出的鸡汤，清亮鲜美。", ""],
+  ["乳扇", "Rushan", "中国", "大理", "city", "R", "乳扇", "牛奶制成的薄片乳扇，烤后抹玫瑰酱或夹白糖。", ""],
+  ["丝娃娃", "Silk Doll", "中国", "贵阳", "city", "R", "丝娃娃", "薄面皮卷入十多种素菜丝，蘸酸辣汁一口吞下。", "Siwawa"],
+  ["老友粉", "Laoyou Rice Noodles", "中国", "南宁", "city", "R", "老友粉", "酸笋、豆豉与肉末炒香后煮粉，酸辣开胃。", ""],
+  ["桂林米粉", "Guilin Rice Noodles", "中国", "桂林", "city", "RR", "桂林米粉", "干捞米粉配卤水、锅烧与酸豆角。", ""],
+  ["清补凉", "Qingbuliang", "中国", "海口", "city", "R", "清补凉", "椰奶或糖水配豆类、芋头与水果的海南甜品。", "Ching bo leung"],
+  ["椰子鸡", "Coconut Chicken", "中国", "三亚", "city", "R", "椰子鸡", "椰子水做汤底煮文昌鸡，清甜椰香。", ""],
+  ["鱼丸汤", "Fish Balls", "中国", "福州", "city", "R", "福州鱼丸", "鱼肉打浆包肉馅，汤清丸弹。", ""],
+  ["沙茶面", "Shacha Noodles", "中国", "厦门", "city", "R", "沙茶面", "沙茶酱汤底煮面，加鱿鱼、豆腐与鸭血。", ""],
+  ["面线糊", "Mianxianhu", "中国", "泉州", "city", "R", "面线糊", "细面线煮成糊状，加醋肉、海蛎与油条。", ""],
+  ["南昌拌粉", "Nanchang Mixed Rice Noodles", "中国", "南昌", "city", "R", "南昌拌粉", "米粉拌辣椒油、花生与萝卜干，配瓦罐汤。", ""],
+  ["过油肉", "Guoyou Rou", "中国", "太原", "city", "R", "过油肉", "里脊滑油后与木耳、蒜苔同炒，晋菜第一。", ""],
+  ["烧麦", "Shaomai", "中国", "呼和浩特", "city", "RR", "烧麦", "薄如蝉翼的面皮包羊肉馅，捏成石榴状蒸熟。", ""],
+  ["酿皮", "Niangpi", "中国", "西宁", "city", "R", "酿皮", "面浆蒸成的厚凉皮，浇辣油与醋，筋道爽口。", ""],
+  ["台湾卤肉饭", "Braised Pork Rice", "中国", "台北", "city", "RR", "卤肉饭", "肥瘦相间的肉臊慢卤，浇在白饭上配卤蛋。", "Lu rou fan"],
+  ["鸡蛋仔", "Egg Waffle", "中国", "中国香港", "city", "RR", "鸡蛋仔", "蜂窝状蛋浆烤制，外脆内软，街头香气扑鼻。", ""],
+  ["猪扒包", "Pork Chop Bun", "中国", "中国澳门", "city", "R", "猪扒包", "烤脆的面包夹现炸猪排，简单却满足。", ""],
+  ["章鱼烧", "Takoyaki", "日本", "大阪", "city", "RR", "章鱼烧", "面糊中裹章鱼块，烤成圆球，淋酱汁与木鱼花。", ""],
+  ["大阪烧", "Okonomiyaki", "日本", "大阪", "city", "RR", "大阪烧", "卷心菜面糊煎成厚饼，加五花肉、酱汁与蛋黄酱。", ""],
+  ["拉面", "Ramen", "日本", "东京", "city", "RR", "拉面", "猪骨或酱油汤底配叉烧、半熟蛋与海苔。", ""],
+  ["天妇罗", "Tempura", "日本", "东京", "city", "RR", "天妇罗", "面衣薄脆的炸虾与蔬菜，蘸天汁食用。", ""],
+  ["怀石料理", "Kaiseki", "日本", "京都", "city", "RR", "怀石料理", "应季食材按序上桌的日料艺术形式。", ""],
+  ["札幌味噌拉面", "Sapporo Miso Ramen", "日本", "札幌", "city", "R", "札幌拉面", "味噌汤底加玉米黄油与豆芽，浓郁偏咸。", ""],
+  ["石锅拌饭", "Bibimbap", "韩国", "首尔", "city", "RR", "石锅拌饭", "石锅底锅巴与蔬菜、肉末、辣酱拌匀。", ""],
+  ["部队锅", "Budae Jjigae", "韩国", "首尔", "city", "R", "部队锅", "火腿、午餐肉、泡面与年糕同煮的辣汤。", ""],
+  ["泰式炒河粉", "Pad Thai", "泰国", "曼谷", "city", "RR", "泰式炒河粉", "河粉与虾、豆芽、鸡蛋同炒，拌罗望子酸甜汁。", ""],
+  ["青木瓜沙拉", "Som Tam", "泰国", "曼谷", "city", "R", "青木瓜沙拉", "青木瓜丝捣拌鱼露、青柠与小辣椒，酸辣爽脆。", ""],
+  ["越式法包", "Bánh Mì", "越南", "河内", "city", "RR", "越南法包", "法棍夹入肉酱、黄瓜与腌菜，东西交融。", ""],
+  ["海南鸡饭", "Hainanese Chicken Rice", "新加坡", "新加坡", "city", "RR", "海南鸡饭", "白切鸡配鸡油饭，蘸黑酱油与姜蓉。", ""],
+  ["肉骨茶", "Bak Kut Teh", "马来西亚", "吉隆坡", "city", "RR", "肉骨茶", "排骨与药材胡椒炖汤，配米饭与油条。", ""],
+  ["坦都里烤鸡", "Tandoori Chicken", "印度", "新德里", "city", "RR", "坦都里烤鸡", "酸奶香料腌渍后入泥炉烤，外皮焦红、肉质多汁。", ""],
+  ["土耳其冰淇淋", "Turkish Ice Cream", "土耳其", "伊斯坦布尔", "city", "RR", "土耳其冰淇淋", "用兰茎粉制成、能拉丝且耐嚼的冰淇淋。", ""],
+  ["玛格丽特披萨", "Pizza Margherita", "意大利", "那不勒斯", "city", "RR", "玛格丽特披萨", "番茄、马苏里拉与罗勒，意大利国旗的三色。", ""],
+  ["意式卡邦尼面", "Carbonara", "意大利", "罗马", "city", "RR", "培根蛋面", "鸡蛋、奶酪与咸肉裹住长面，浓滑咸香。", ""],
+  ["马卡龙", "Macaron", "法国", "巴黎", "city", "RR", "马卡龙", "杏仁小圆饼夹甘纳许或果酱，少女的酥胸。", ""],
+  ["法式焗蜗牛", "Escargots", "法国", "巴黎", "city", "RR", "法式焗蜗牛", "蜗牛配蒜香欧芹黄油，烤得滋滋作响。", ""],
+  ["贝果", "Bagel", "美国", "纽约", "city", "RR", "贝果", "水煮后烘烤的环形面包，外韧内软，夹烟熏三文鱼最经典。", ""],
+  ["纽约芝士蛋糕", "New York Cheesecake", "美国", "纽约", "city", "R", "芝士蛋糕", "重奶油奶酪蛋糕，底部是全麦饼底。", ""],
+  ["加州卷", "California Roll", "美国", "洛杉矶", "city", "R", "加州卷", "蟹柳、牛油果与黄瓜的翻转寿司卷，美式改良。", ""],
+  ["鳄梨酱", "Guacamole", "墨西哥", "墨西哥城", "city", "RR", "鳄梨酱", "牛油果与番茄、洋葱、青柠捣成的酱，配玉米片。", ""],
+  ["鱼子酱", "Caviar", "俄罗斯", "莫斯科", "city", "RR", "鱼子酱", "鲟鱼卵盐渍而成，颗粒爆开是海洋的咸鲜。", ""],
+  ["咖喱香肠", "Currywurst", "德国", "柏林", "city", "RR", "咖喱香肠", "切段烤肠浇番茄咖喱酱，柏林的街头之王。", ""],
+  ["椒盐卷饼", "Pretzel", "德国", "慕尼黑", "city", "RR", "椒盐卷饼", "面团打结后碱水浸泡烘烤，表皮深棕、撒粗盐。", ""],
+  ["维也纳炸肉排", "Wiener Schnitzel", "奥地利", "维也纳", "city", "RR", "维也纳炸肉排", "小牛肉拍薄挂面包糠炸至金黄，配柠檬片。", ""],
+  ["塔帕斯", "Tapas", "西班牙", "巴塞罗那", "city", "RR", "塔帕斯", "各种小盘冷热下酒菜，随点随吃。", ""],
+  ["吉事果", "Churros", "西班牙", "马德里", "city", "RR", "吉拿棒", "长条面团油炸后撒糖，蘸热巧克力。", ""],
+  ["意式冰淇淋", "Gelato", "意大利", "罗马", "city", "RR", "意式冰淇淋", "比美式冰淇淋更低脂绵密，手工现制。", ""],
+  ["英式早餐", "Full English Breakfast", "英国", "伦敦", "city", "RR", "英式早餐", "煎蛋、培根、香肠、豆子与吐司的丰盛早餐。", ""],
+  ["法拉费", "Falafel", "埃及", "开罗", "city", "RR", "法拉费", "鹰嘴豆泥丸炸酥，夹饼配蔬菜与芝麻酱。", ""],
+  ["苏格兰威士忌", "Scotch Whisky", "英国", "爱丁堡", "city", "R", "苏格兰威士忌", "泥煤与橡木桶陈酿的烈酒，烟熏暖喉。", ""],
 ];
 var PROVINCE_DATA = [
   ['北京','Beijing','HR','ancient','gold','首都，千年古都的中轴线与现代大都市的天际线在此重叠。'],
@@ -2509,7 +2828,11 @@ var REGION_SCENES = ['skyline','modern','harbor','ancient','cathedral','mountain
 var REGION_SKIES = ['dawn','dusk','azure','gold','night'];
 (function buildRegionCards(){
   LANDMARK_DATA.forEach(function(r,i){
-    var c={id:'l'+(i+1),key:'L|'+r[0],kind:'landmark',zh:r[0],en:r[1],country:r[2],level:r[3],scene:r[4],sky:r[5],desc:r[6],no:CARDS.length+1};
+    var c={id:'l'+(i+1),key:'L|'+r[0],kind:'landmark',zh:r[0],en:r[1],country:r[2],level:r[3],scene:r[4],sky:r[5],desc:r[6],wt:r[7]||'',we:r[8]||'',no:CARDS.length+1};
+    CARDS.push(c); BY_KEY[c.key]=c; BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c);
+  });
+  FOOD_DATA.forEach(function(r,i){
+    var c={id:'f'+(i+1),key:'F|'+r[0],kind:'food',zh:r[0],en:r[1],country:r[2],region:r[3],scope:r[4],level:r[5],wt:r[6]||'',desc:r[7],we:r[8]||'',scene:'food',sky:['gold','dusk','azure','dawn','sand'][i%5],no:CARDS.length+1};
     CARDS.push(c); BY_KEY[c.key]=c; BY_ID[c.id]=c; (BY_LEVEL[c.level]=BY_LEVEL[c.level]||[]).push(c);
   });
   PROVINCE_DATA.forEach(function(r,i){
@@ -3355,12 +3678,51 @@ function drawPlanetArt(g,c,rnd){
     g.beginPath();g.arc(sx,sy,sr,0,6.283);g.fill();
   }
 }
+function drawFoodArt(g,c,rnd){
+  var W=900,H=600;
+  paintSky(g,c,rnd);
+  var tg=g.createLinearGradient(0,300,0,H);
+  tg.addColorStop(0,'rgba(38,24,16,0)');tg.addColorStop(.42,'#2b1a12');tg.addColorStop(1,'#140b07');
+  g.fillStyle=tg;g.fillRect(0,290,W,H-290);
+  var lg=g.createRadialGradient(450,300,40,450,300,430);
+  lg.addColorStop(0,'rgba(253,224,171,.26)');lg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=lg;g.fillRect(0,0,W,H);
+  var cx=450, cy=392, rx=228, ry=96;
+  var pal=[['#b45309','#f59e0b','#fde68a'],['#b91c1c','#ef4444','#fca5a5'],['#166534','#22c55e','#bbf7d0'],['#9a3412','#fb923c','#fed7aa'],['#6d28d9','#a78bfa','#ddd6fe']];
+  var p=pal[Math.floor(rnd()*pal.length)];
+  g.fillStyle='rgba(2,6,16,.45)';g.beginPath();g.ellipse(cx,cy+36,rx+26,ry+14,0,0,6.283);g.fill();
+  g.fillStyle='#e8e3d8';g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,6.283);g.fill();
+  g.fillStyle='#cbc4b5';g.beginPath();g.ellipse(cx,cy+8,rx*.9,ry*.82,0,0,6.283);g.fill();
+  g.fillStyle='#f4f1ea';g.beginPath();g.ellipse(cx,cy,rx*.78,ry*.7,0,0,6.283);g.fill();
+  g.fillStyle=p[0];g.beginPath();g.ellipse(cx,cy-4,rx*.56,ry*.5,0,0,6.283);g.fill();
+  for(var i=0;i<28;i++){
+    var a=rnd()*6.283,d=rnd()*.9,x=cx+Math.cos(a)*rx*.46*d,y=cy-10+Math.sin(a)*ry*.36*d;
+    g.fillStyle=i%3===0?p[2]:(i%3===1?p[1]:'#7c2d12');
+    g.beginPath();g.ellipse(x,y,10+rnd()*16,7+rnd()*10,rnd()*3,0,6.283);g.fill();
+  }
+  for(var k=0;k<9;k++){
+    g.fillStyle=['#22c55e','#dc2626','#fef08a'][k%3];
+    g.beginPath();g.arc(cx-130+rnd()*260,cy-30+rnd()*60,5+rnd()*5,0,6.283);g.fill();
+  }
+  g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=6;g.lineCap='round';
+  for(var st=0;st<3;st++){
+    var sx=cx-70+st*70;
+    g.beginPath();g.moveTo(sx,cy-52);
+    g.bezierCurveTo(sx-26,cy-112,sx+26,cy-152,sx-6,cy-214);g.stroke();
+  }
+  g.save();g.translate(706,296);g.rotate(.5);
+  g.fillStyle='#7c2d12';g.fillRect(0,0,10,220);g.fillRect(22,0,10,220);g.restore();
+  var vg=g.createRadialGradient(450,300,140,450,300,560);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(2,5,14,.5)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+}
 function makeCardArt(c){
   if(ART_CACHE[c.id])return ART_CACHE[c.id];
   var cv=document.createElement('canvas');cv.width=900;cv.height=600;
   var g=cv.getContext('2d'),rnd=seeded('siyyy-card-'+c.id);
   if(c.kind==='planet')drawPlanetArt(g,c,rnd);
   else if(c.kind==='country'||c.kind==='province')drawRegionArt(g,c,rnd);
+  else if(c.kind==='food')drawFoodArt(g,c,rnd);
   else drawCityArt(g,c,rnd);
   var url=cv.toDataURL('image/png');ART_CACHE[c.id]=url;return url;
 }
@@ -3377,6 +3739,10 @@ function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
 if(imgLegacy) saveImgMap();
+/* v36：地标卡与美食卡改用维基实拍图，清掉旧的地标缓存（此前为百度随机图） */
+var imgPurged=0;
+Object.keys(imgMap).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0){ delete imgMap[k]; imgPurged++; } });
+if(imgPurged) saveImgMap();
 var WP_TITLE_FIX={
  '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
  '大阪·奈良':'Nara','大阪·神户':'Kobe','渥太华·魁北克市':'Quebec City','温哥华·维多利亚':'Victoria, British Columbia',
@@ -3416,7 +3782,7 @@ function imgUrlOf(j){
   if(j.url.indexOf('/api/wikipic?url=')>=0){
     var src=j.source;
     if(typeof src==='string'&&/\/\d+px-/.test(src)){
-      var small=src.replace(/\/\d+px-/,'/500px-');
+      var small=src.replace(/\/\d+px-/,j.big?'/800px-':'/500px-');
       if(small!==src)return API_ORIGIN+'/api/wikipic?url='+encodeURIComponent(small);
     }
   }
@@ -3430,7 +3796,32 @@ function cardImgApi(c){
     '&en='+encodeURIComponent(wpTitle(c))+
     '&kind='+((c.kind==='planet'||c.galaxy)?'planet':'city');
 }
+function fetchWikiImg(title,lang,signal){
+  return fetch(API_ORIGIN+'/api/wikiimg?v=6&lang='+lang+'&title='+encodeURIComponent(title),signal?{signal:signal}:undefined)
+    .then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){ return (j&&j.url)?j:null; })
+    .catch(function(){ return null; });
+}
 function fetchCardImg(c,signal){
+  if(c.kind==='landmark'||c.kind==='food'){
+    /* 建筑 / 美食：优先维基条目实拍（zh 主标题 → 英文标题 → 百度图库兜底） */
+    var tries=[{t:c.wt||c.zh,l:'zh'}];
+    if(c.we)tries.push({t:c.we,l:'en'});
+    if(c.en)tries.push({t:c.en,l:'en'});
+    var uniq=[];
+    tries.forEach(function(x){ if(x.t&&!uniq.some(function(y){return y.t===x.t&&y.l===x.l;}))uniq.push(x); });
+    function step(i){
+      if(i>=uniq.length){
+        var fb=API_ORIGIN+'/api/cardimg?v=5&title='+encodeURIComponent(c.wt||c.zh)+'&en='+encodeURIComponent(wpTitle(c))+'&kind=city';
+        return fetch(fb,signal?{signal:signal}:undefined).then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; });
+      }
+      return fetchWikiImg(uniq[i].t,uniq[i].l,signal).then(function(j){
+        if(j){ j.big=true; return j; }
+        return step(i+1);
+      });
+    }
+    return step(0);
+  }
   var legacy=imgLegacyApi;
   return fetch(cardImgApi(c),signal?{signal:signal}:undefined).then(function(r){
     /* Worker 尚未部署新接口时，自动回退旧维基接口 */
@@ -4336,7 +4727,9 @@ var THEMES=[
   {id:'food',name:'美食之都',title:'人间老饕',icon:'🍜',match:function(c){return c.kind==='city'&&/(成都|重庆|广州|西安|长沙|武汉|南京|扬州|苏州|杭州|潮州|汕头|顺德|中国澳门|中国香港|乐山|兰州|乌鲁木齐|延吉|天津|北京|上海|东京|大阪|京都|首尔|釜山|曼谷|清迈|河内|胡志明|新加坡|槟城|吉隆坡|新德里|孟买|伊斯坦布尔|罗马|那不勒斯|巴黎|里昂|马德里|巴塞罗那|墨西哥城|利马|波哥大|台北|泉州|福州|厦门|青岛|哈尔滨|沈阳|大连|贵阳|昆明|南宁|海口|三亚|拉萨|顺德|顺德)/.test(c.zh);}},
   {id:'canal',name:'运河港口',title:'大航海家',icon:'⚓',match:function(c){return c.kind==='city'&&/(威尼斯|阿姆斯特丹|鹿特丹|汉堡|伦敦|利物浦|上海|宁波|杭州|苏州|扬州|泉州|广州|中国香港|新加坡|安特卫普|布宜诺斯艾利斯|巴拿马|亚历山大|大连|青岛|厦门|舟山|釜山|横滨|神户|长崎|马赛|马六甲|斯德哥尔摩|哥本哈根|奥斯陆|赫尔辛基|里约热内卢|海参崴|函馆|小樽|都柏林|里斯本|波尔图|热那亚|那不勒斯|伊斯坦布尔|迪拜|孟买|加尔各答|天津|福州|烟台|威海|南通|连云港)/.test(c.zh);}},
   {id:'campus',name:'名校古城',title:'学院派旅人',icon:'🎓',match:function(c){return c.kind==='city'&&/(剑桥|牛津|波士顿|海德堡|慕尼黑|柏林|巴黎|博洛尼亚|京都|奈良|北京|上海|中国香港|新加坡|东京|首尔|悉尼|墨尔本|多伦多|爱丁堡|都柏林|鲁汶|乌普萨拉|格拉斯哥|曼彻斯特|马德里|罗马|维也纳|布拉格|苏黎世|纽黑文|普林斯顿|斯坦福|伯克利)/.test(c.zh);}},
-  {id:'desert',name:'荒漠绿洲',title:'沙漠之舟',icon:'🏜',match:function(c){return c.kind==='city'&&/(敦煌|吐鲁番|喀什|撒哈拉|迪拜|阿布扎比|多哈|利雅得|开罗|卢克索|马拉喀什|瓦尔扎扎特|佩特拉|乌鲁鲁|阿塔卡马|乌尤尼|突尼斯|凯鲁万|大马士革|伊斯法罕|亚兹德|设拉子|喀布尔|卡拉奇|银川|中卫|张掖|酒泉|哈密|和田|阿克苏|库车|库尔勒|格尔木|德令哈|茶卡)/.test(c.zh);}}
+  {id:'desert',name:'荒漠绿洲',title:'沙漠之舟',icon:'🏜',match:function(c){return c.kind==='city'&&/(敦煌|吐鲁番|喀什|撒哈拉|迪拜|阿布扎比|多哈|利雅得|开罗|卢克索|马拉喀什|瓦尔扎扎特|佩特拉|乌鲁鲁|阿塔卡马|乌尤尼|突尼斯|凯鲁万|大马士革|伊斯法罕|亚兹德|设拉子|喀布尔|卡拉奇|银川|中卫|张掖|酒泉|哈密|和田|阿克苏|库车|库尔勒|格尔木|德令哈|茶卡)/.test(c.zh);}},
+  {id:'gourmet',name:'环球美食',title:'世界食神',icon:'🍲',match:function(c){return c.kind==='food';}},
+  {id:'buildings',name:'建筑巡礼',title:'凝固乐章',icon:'🏗',match:function(c){return c.kind==='landmark'&&!/瀑布|峡谷|礁/.test(c.zh);}}
 ];
 THEMES.forEach(function(t){ t.cards=CARDS.filter(t.match); });
 function themeProgress(t){ var n=0; t.cards.forEach(function(c){ if(owned[c.key])n++; }); return n; }
@@ -5113,22 +5506,23 @@ function provinceShortOf(c){
 }
 function cardTypeLabel(c){
   if(c.sp)return '异画卡'; if(c.variant)return '限定卡'; if(c.galaxy)return '星系卡';
-  if(c.kind==='planet')return '星球卡'; if(c.kind==='landmark')return '地标卡';
+  if(c.kind==='planet')return '星球卡'; if(c.kind==='landmark')return '地标卡'; if(c.kind==='food')return '美食卡';
   if(c.kind==='country')return '国家卡'; if(c.kind==='province')return '省级卡'; return '城市卡';
 }
 function cardStat2(c){
   if(c.sp)return c.level+' SP'; if(c.variant)return c.variant.label; if(c.galaxy)return c.level+' 星系';
   if(c.kind==='planet')return c.level+' 星球';
-  if(c.kind==='landmark')return c.level+' 地标'; if(c.kind==='country')return c.level+' 国家';
+  if(c.kind==='landmark')return c.level+' 地标'; if(c.kind==='food')return c.level+' 美食'; if(c.kind==='country')return c.level+' 国家';
   if(c.kind==='province')return c.level+' 省份'; return 'CITY';
 }
 function cardCatLabel(c){
   if(c.sp)return '异画'; if(c.kind==='planet')return '天体'; if(c.kind==='landmark')return '地标';
+  if(c.kind==='food')return c.scope==='country'?'国家美食':(c.scope==='province'?'省级美食':'地区美食');
   if(c.kind==='country')return '国家'; if(c.kind==='province')return '省级行政区'; return '城市';
 }
 function cardOwnerLabel(c){
   if(c.kind==='planet')return '归属'; if(c.kind==='country')return '所属大洲'; if(c.kind==='province')return '国家';
-  if(c.kind==='landmark'||c.sp)return '所在国家'; return '国家 / 地区';
+  if(c.kind==='landmark'||c.sp)return '所在国家'; if(c.kind==='food')return c.scope==='country'?'代表国家':'发源地'; return '国家 / 地区';
 }
 function cardModalKicker(c){
   if(c.sp)return 'SP CARD · 异画卡';
@@ -5136,9 +5530,14 @@ function cardModalKicker(c){
   if(c.galaxy)return 'GALAXY CARD · 星系卡';
   if(c.kind==='planet')return 'PLANET CARD · 星球卡';
   if(c.kind==='landmark')return 'LANDMARK CARD · 地标卡';
+  if(c.kind==='food')return 'FOOD CARD · 美食卡';
   if(c.kind==='country')return 'COUNTRY CARD · 国家卡';
   if(c.kind==='province')return 'REGION CARD · 省级卡';
   return 'CITY CARD · 城市卡';
+}
+function cardOwnerValue(c){
+  if(c.kind==='food'&&c.scope!=='country'&&c.region)return c.country+'·'+c.region;
+  return c.country;
 }
 function cardHTML(c,locked,gold,lazy,wxRt){
   var typeLabel=cardTypeLabel(c);
@@ -5165,7 +5564,7 @@ function cardHTML(c,locked,gold,lazy,wxRt){
         (wnow?'<div class="wx-now"><span class="wn-time" data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>'+esc(wnow.text)+'</div>':'')+
         '<p class="pc-desc">'+esc(locked?'尚未收录这张卡牌，去抽卡试试运气吧。':c.desc)+'</p>'+
         '<div class="pc-stats"><span>类别 <b>'+cardCatLabel(c)+'</b></span>'+
-        '<span>'+cardOwnerLabel(c)+' <b>'+esc(locked?'???':c.country)+'</b></span>'+
+        '<span>'+cardOwnerLabel(c)+' <b>'+esc(locked?'???':cardOwnerValue(c))+'</b></span>'+
         '<span>编号 <b>'+pad(c.no,3)+'</b></span></div>'+
       '</div>'+
       '<div class="pc-grade"><span class="g-badge">'+esc(locked?'?':c.level)+'</span>'+
@@ -5287,7 +5686,7 @@ function makePack(n){
 
 var XP_GAIN={C:1,U:1,R:1,RR:2,SR:3,HR:4,UR:5};
 function xpGainOf(level){ var v=XP_GAIN[level]; return v==null?1:v; }
-var GOLD_CITY=CARDS.filter(function(c){return (c.kind==='city'||c.kind==='sp'||c.kind==='landmark'||c.kind==='country'||c.kind==='province')&&(c.level==='SR'||c.level==='HR');});
+var GOLD_CITY=CARDS.filter(function(c){return (c.kind==='city'||c.kind==='sp'||c.kind==='landmark'||c.kind==='food'||c.kind==='country'||c.kind==='province')&&(c.level==='SR'||c.level==='HR');});
 var GOLD_PLANET=CARDS.filter(function(c){return c.kind==='planet'&&!c.galaxy&&c.level==='UR';});
 var GOLD_GALAXY=CARDS.filter(function(c){return !!c.galaxy&&c.level==='UR';});
 function drawGoldCard(){
@@ -7162,6 +7561,7 @@ function matches(c){
   if(filter==='planet'&&c.kind!=='planet')return false;
   if(filter==='variant'&&!c.variant)return false;
   if(filter==='landmark'&&c.kind!=='landmark')return false;
+  if(filter==='food'&&c.kind!=='food')return false;
   if(filter==='country'&&c.kind!=='country'&&c.kind!=='province')return false;
   if(filter==='sp'&&!c.sp)return false;
   if(LEVELS.indexOf(filter)>=0&&c.level!==filter)return false;
@@ -7337,7 +7737,7 @@ function openModal(c){
     '<h3>'+esc(c.zh)+(pshort?' <span class="modal-prov">'+esc(pshort)+'</span>':'')+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
     '<p>'+esc(c.desc)+'</p>'+
     '<div class="mkv"><div><span>卡片等级</span><b style="color:var(--rc)">'+esc(c.level)+' · '+esc(LEVEL_CN[c.level])+'</b></div>'+
-    '<div><span>'+cardOwnerLabel(c)+'</span><b>'+esc(c.country)+'</b></div>'+
+    '<div><span>'+cardOwnerLabel(c)+'</span><b>'+esc(cardOwnerValue(c))+'</b></div>'+
     '<div><span>稀有星级</span><b>'+esc(LEVEL_STARS[c.level])+'</b></div>'+
     '<div><span>图鉴编号</span><b>No.'+pad(c.no,3)+' / '+pad(DEX_CARDS.length,3)+'</b></div></div>'+
     extra+
@@ -7345,7 +7745,7 @@ function openModal(c){
     (wnow?' · <span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>':'')+'</span>'+
     (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
         :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+
-    '<button class="abtn" id="globeBtn" type="button">◈ 飞到这里</button>'+
+    ((co||c.kind==='city'||c.kind==='province'||c.kind==='country')?'<button class="abtn" id="globeBtn" type="button">◈ 飞到这里</button>':'')+
     '</div>'+
     '</div>';
   modal.classList.add('show');
@@ -7922,11 +8322,12 @@ function syncMarketHint(){
 var RADAR_AXES={
   city:['风景','历史','美食','自然','交通','人气'],
   planet:['体积','距离','光环','卫星','温度','神秘'],
-  galaxy:['尺度','恒星','黑洞','星云','年龄','神秘']
+  galaxy:['尺度','恒星','黑洞','星云','年龄','神秘'],
+  food:['风味','香气','口碑','稀有','色泽','人气']
 };
 function radarValues(c){
   var rnd=seeded(c.key+'|radar');
-  var axes=c.galaxy?RADAR_AXES.galaxy:(c.kind==='planet'?RADAR_AXES.planet:RADAR_AXES.city);
+  var axes=c.galaxy?RADAR_AXES.galaxy:(c.kind==='planet'?RADAR_AXES.planet:(c.kind==='food'?RADAR_AXES.food:RADAR_AXES.city));
   var base=(LEVELS.indexOf(c.level)+1)/7;
   return axes.map(function(n,i){
     var v=Math.round(30+base*44+rnd()*30);
@@ -7951,7 +8352,7 @@ function radarHTML(c){
   }
   var list=data.map(function(d){ return '<div><span>'+d.name+'</span><b>'+d.val+'</b></div>'; }).join('');
   var sum=Math.round(data.reduce(function(a,b){ return a+b.val; },0)/n);
-  return '<div class="radar-box"><h4>◈ '+(c.galaxy?'星系':(c.kind==='planet'?'星球':(c.kind==='landmark'?'地标':(c.kind==='country'?'国家':(c.kind==='province'?'省份':(c.sp?'异画':'城市'))))))+'档案 · 六维评估</h4>'+
+  return '<div class="radar-box"><h4>◈ '+(c.galaxy?'星系':(c.kind==='planet'?'星球':(c.kind==='landmark'?'地标':(c.kind==='food'?'美食':(c.kind==='country'?'国家':(c.kind==='province'?'省份':(c.sp?'异画':'城市'))))))) +'档案 · 六维评估</h4>'+
     '<div class="radar-wrap"><svg width="208" height="200" viewBox="0 0 208 200" aria-label="六维雷达图">'+rings+spokes+
     '<polygon points="'+vp.join(' ')+'" fill="rgba(103,232,249,.2)" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'+dots+labels+'</svg>'+
     '<div><div class="radar-list">'+list+'</div><div class="radar-note">综合评分 <b style="color:'+col+'">'+sum+'</b> / 100 · 稀有度 '+esc(c.level)+' · 编号 No.'+pad(c.no,3)+'</div></div></div>'+
