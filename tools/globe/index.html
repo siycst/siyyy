@@ -315,7 +315,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <button class="tchip" type="button" data-theme="peak">⛰ 世界之巅</button>
   <button class="tchip" type="button" data-theme="silk">🐫 丝路古道</button>
   <button class="tchip" type="button" data-theme="cosmos">✦ 星辰大海</button>
-  <button class="tchip scope" type="button" id="cnScopeChip" title="点击切换国内城市卡显示范围">🏙 国内：仅省会</button>
+  <button class="tchip scope on" type="button" id="cnScopeChip" title="显示 / 隐藏已收集省份的地图高亮">🗺 省界高亮：开</button>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -366,6 +366,10 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     {id:'s4',name:'Sentinel-2A',type:'地球观测卫星',inc:98.6,alt:'786 km',speed:'7.45 km/s',period:100,color:'#f472b6',phase:5.1,h:1800000}
   ];
 
+  var IS_DESKTOP=(function(){
+    try{ return window.innerWidth>=1024 && window.matchMedia('(hover:hover) and (pointer:fine)').matches; }
+    catch(e){ return window.innerWidth>=1024; }
+  })();
   var layers = {flights:true,weather:true,news:true,satellites:true,cards:true};
   var activeLayer = 'flights';
   var selected = {type:'flight',id:'f1'};
@@ -852,6 +856,23 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           '</div>'+
           '<div class="sub" style="margin-top:10px">星球卡参照星系页相对地球的真实方位与距离顺序，经对数压缩后悬浮在地球周围；距离与方位非实时星历。</div>'+
           '<div class="cact"><button type="button" id="cdex">打开集卡页</button></div></div>';
+      } else if(cd.kind==='province'){
+        var pnLand=(cd._attached||[]).filter(function(x){return x.kind==='landmark';}).length;
+        var pnFood=(cd._attached||[]).length-pnLand;
+        var pnCity=cd._cities||0;
+        html = '<img id="cardBigImg" src="'+cd._hero+'" alt="'+esc(cd.zh)+'省卡">'+
+          '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭卡片">✕</button>'+
+          '<div class="kicker">PROVINCE CARD · '+esc(cd.no)+'</div>'+
+          '<div class="ctitle">✦ '+esc(cd.zh)+' <span style="font-size:12px;color:var(--muted)">'+(cd._drawn?'省卡':'省卡 · 按省内收藏生成')+'</span></div>'+
+          '<div class="cen">中国 · 省级行政区 · '+cd.lat.toFixed(2)+'°N, '+cd.lng.toFixed(2)+'°E</div>'+
+          '<p class="cintro">'+(cd._drawn?'这张省卡已收录到你的世界卡册。':'还未抽到该省卡，已按省内地标 / 美食 / 城市收藏生成省级入口。')+'省内地标、美食与城市卡统一归到省卡下，点击省卡可在右侧展开全部地标与美食。</p>'+
+          '<div class="kv">'+
+            '<div><span>省内城市卡</span><b>'+pnCity+' 张</b></div>'+
+            '<div><span>地标卡</span><b>'+pnLand+' 张</b></div>'+
+            '<div><span>美食卡</span><b>'+pnFood+' 张</b></div>'+
+            '<div><span>省内合计</span><b>'+(pnCity+pnLand+pnFood)+' 张</b></div>'+
+          '</div>'+
+          '<div class="cact"><button type="button" id="cfly">飞向该省</button><button type="button" id="cdex">打开集卡页</button></div></div>';
       } else {
       /* 城市名片：当地时间 / 时差 / 实时天气 / 距北京大圆距离 */
       var wNow=null;
@@ -922,7 +943,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if (cd) cd.onclick = function(){ location.href = '../cards/'; };
       if (selected.type==='card'){
         var curCd = findObj('card', selected.id);
-        if (curCd && !curCd.planet) loadTransport(curCd);
+        if (curCd && !curCd.planet && curCd.kind!=='province') loadTransport(curCd);
         Array.prototype.forEach.call(detailEl.querySelectorAll('.cdup button[data-cardid]'), function(b){
           b.onclick = function(){
             var id = b.getAttribute('data-cardid'), target = findObj('card', id);
@@ -991,6 +1012,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }
     activeLayer = {flight:'flights',weather:'weather',news:'news',satellite:'satellites',card:'weather'}[type] || 'flights';
     renderTabs(); renderFeed(); renderDetail();
+    if (typeof syncProvinceHighlightStyle === 'function') syncProvinceHighlightStyle();
   }
   function flyToCity(lng,lat){
     pauseUntil = performance.now() + 1600;
@@ -1206,7 +1228,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     '桂林':[25.27,110.29],'丽江':[26.87,100.23],'大理':[25.59,100.23],'三亚':[18.25,109.51],
     '五渔村':[44.11,9.73],'关岛':[13.44,144.79]
   };
-  var CARD_ITEMS = [];
+  var CARD_ITEMS = [], PROV_ITEMS = [];
   var CARD_ENTS = [], CARD_CLUSTER_ENTS = [], CARD_CLUSTER_INFO = {}, CLUSTER_THUMB_CACHE = {};
   /* 类苹果相册：多张城市卡叠放成一张缩略图，右上角只保留一个数量角标 */
   function drawStackThumb(recs){
@@ -1268,7 +1290,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           horizontalOrigin:C.HorizontalOrigin.CENTER,
           verticalOrigin:C.VerticalOrigin.BOTTOM,
           pixelOffset:new C.Cartesian2(0,-2),
-          scaleByDistance:new C.NearFarScalar(300000,0.78,18000000,0.27),
+          eyeOffset:new C.Cartesian3(0,0,-4000),
+          disableDepthTestDistance:Number.POSITIVE_INFINITY,
+          scaleByDistance:new C.NearFarScalar(300000,IS_DESKTOP?1.15:0.78,18000000,IS_DESKTOP?0.42:0.27),
           distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
         }
       });
@@ -1286,28 +1310,14 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     {id:'silk',match:function(c){return /(西安|敦煌|喀什|吐鲁番|乌鲁木齐|兰州|银川|撒马尔罕|布哈拉|伊斯坦布尔|大马士革|巴格达|德黑兰|伊斯法罕|开罗|亚历山大|雅典|罗马|威尼斯|塔什干|阿拉木图|设拉子|安塔利亚|卡帕多奇亚)/.test(c.zh);}}
   ];
   var CARD_THEME='all';
-  /* 国内城市卡显示范围：默认只显示省会 / 直辖市 / 港澳台，可切换显示全部国内城市（按本机保存） */
-  var CN_CAPITALS={'北京':1,'天津':1,'上海':1,'重庆':1,'石家庄':1,'太原':1,'呼和浩特':1,'沈阳':1,'长春':1,'哈尔滨':1,'南京':1,'杭州':1,'合肥':1,'福州':1,'南昌':1,'济南':1,'郑州':1,'武汉':1,'长沙':1,'广州':1,'南宁':1,'海口':1,'成都':1,'贵阳':1,'昆明':1,'拉萨':1,'西安':1,'兰州':1,'西宁':1,'银川':1,'乌鲁木齐':1,'中国香港':1,'香港':1,'中国澳门':1,'澳门':1,'中国台北':1,'台北':1,'台湾':1};
-  var CN_SCOPE_KEY='siyyy_globe_cnscope_v1';
-  var CN_SCOPE='capital';
-  try{ var _cns=localStorage.getItem(CN_SCOPE_KEY); if(_cns==='all'||_cns==='capital') CN_SCOPE=_cns; }catch(e){}
-  function isDomesticItem(item){
-    if(!item) return false;
-    var c=String(item.country||'');
-    return c==='中国'||c==='中国香港'||c==='中国澳门'||c==='中国台湾';
-  }
-  function cardMatchesScope(item){
-    if(CN_SCOPE==='all') return true;
-    if(!isDomesticItem(item)) return true;
-    var zh=String(item.zh||'');
-    if(CN_CAPITALS[zh]) return true;
-    var toks=zh.split(/[·•\s\/\-—（）()]+/);
-    for(var i=0;i<toks.length;i++){ if(CN_CAPITALS[toks[i]]) return true; }
-    return false;
-  }
+  /* v41 国内卡片改为按省聚合显示（不再显示省会城市卡），原筛选按钮改为“省界高亮”开关 */
+  var PROV_HL_KEY='siyyy_globe_provhl_v1', PROV_HL_ON=true;
+  try{ var _phl=localStorage.getItem(PROV_HL_KEY); if(_phl==='0') PROV_HL_ON=false; }catch(e){}
+  function cardMatchesScope(item){ return true; }
   function cardMatchesTheme(item,id){
     if(!id||id==='all') return true;
     if(id==='cosmos') return false;
+    if(item&&item.kind==='province') return true;
     var t=null;
     for(var i=0;i<CARD_THEMES.length;i++){ if(CARD_THEMES[i].id===id){ t=CARD_THEMES[i]; break; } }
     if(!t) return true;
@@ -1315,7 +1325,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function themedCardCount(id){
     if(id==='cosmos') return 0;
-    return CARD_ITEMS.filter(function(it){ return cardMatchesTheme(it,id)&&cardMatchesScope(it); }).length;
+    return CARD_ITEMS.filter(function(it){ return it.kind!=='province'&&cardMatchesTheme(it,id)&&cardMatchesScope(it); }).length;
   }
   function cardScaleAt(height,near,nearV,far,farV){
     if(height<=near) return nearV;
@@ -1334,23 +1344,20 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   var cnScopeChip=document.getElementById('cnScopeChip');
   function syncScopeChip(){
     if(!cnScopeChip) return;
-    var all=CN_SCOPE==='all';
-    cnScopeChip.textContent=all?'🏙 国内：全部':'🏙 国内：仅省会';
-    cnScopeChip.classList.toggle('all',all);
-    cnScopeChip.title=all?'点击切换为仅显示省会城市':'点击切换为显示全部国内城市';
+    cnScopeChip.textContent=PROV_HL_ON?'🗺 省界高亮：开':'🗺 省界高亮：关';
+    cnScopeChip.classList.toggle('on',PROV_HL_ON);
+    cnScopeChip.classList.toggle('all',PROV_HL_ON);
+    cnScopeChip.title=PROV_HL_ON?'点击关闭已收集省份的地图高亮':'点击开启已收集省份的地图高亮';
   }
-  function setCnScope(v,announce){
-    if(typeof collapseCardFan==='function') collapseCardFan(true);
-    CN_SCOPE=v==='all'?'all':'capital';
-    try{ localStorage.setItem(CN_SCOPE_KEY,CN_SCOPE); }catch(e){}
+  function toggleProvHighlight(){
+    PROV_HL_ON=!PROV_HL_ON;
+    try{ localStorage.setItem(PROV_HL_KEY,PROV_HL_ON?'1':'0'); }catch(e){}
     syncScopeChip();
-    updateCardClusters(true);
-    if(announce){
-      var total=CARD_ITEMS.length, shown=CN_SCOPE==='all'?total:CARD_ITEMS.filter(cardMatchesScope).length;
-      toast(CN_SCOPE==='all'?('国内城市卡 · 显示全部 '+total+' 张'):('国内城市卡 · 仅显示省会 '+shown+' / '+total+' 张'));
-    }
+    if(typeof renderProvinceHighlights==='function') renderProvinceHighlights();
+    if(typeof syncProvinceHighlightStyle==='function') syncProvinceHighlightStyle();
+    toast(PROV_HL_ON?'🗺 已开启已收集省份的地图高亮':'🗺 已关闭已收集省份的地图高亮');
   }
-  if(cnScopeChip){ cnScopeChip.addEventListener('click',function(){ setCnScope(CN_SCOPE==='all'?'capital':'all',true); }); }
+  if(cnScopeChip){ cnScopeChip.addEventListener('click',toggleProvHighlight); }
   function syncThemeBar(){
     if(themeBarEl){
       themeBarEl.hidden=!layers.cards;
@@ -1426,7 +1433,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!rec||!rec._vis){ closeAlbumStack(true); return; }
     var win=rec._win||{x:window.innerWidth/2,y:window.innerHeight/2};
     var W=albumStackEl.offsetWidth||268, H=albumStackEl.offsetHeight||260;
-    var cardW=Math.max(90,Math.min(220,(rec._scale||0.2)*352));
+    var cardW=Math.max(90,Math.min(360,(rec._scale||0.2)*(IS_DESKTOP?239:176)));
     var left=Math.min(window.innerWidth-W-10,Math.max(10,win.x+cardW*0.42+10));
     var top=Math.min(window.innerHeight-H-70,Math.max(60,win.y-(rec._scale||0.2)*472*0.55));
     albumStackEl.style.left=Math.round(left)+'px';
@@ -1439,7 +1446,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!albumStackEl){
       albumStackEl=document.createElement('div');
       albumStackEl.className='album-stack'; albumStackEl.id='albumStack';
-      albumStackEl.setAttribute('role','dialog'); albumStackEl.setAttribute('aria-label','省会城市附属卡列表');
+      albumStackEl.setAttribute('role','dialog'); albumStackEl.setAttribute('aria-label','省卡附属卡列表');
       document.body.appendChild(albumStackEl);
       /* 彻底隔离滚动 / 拖动事件，地球不会跟着转 */
       ['wheel','pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mousemove'].forEach(function(ev){
@@ -1516,10 +1523,10 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var vis=!!rec._vis;
     var members=fan.members, n=members.length;
     var baseSc=rec._scale||0.2;
-    var fanSc=Math.max(baseSc,Math.min(.42,baseSc*1.62));
+    var fanSc=Math.max(baseSc,Math.min(IS_DESKTOP?0.72:0.42,baseSc*1.62));
     var gap=.64*352*fanSc;
     var winW=rec._winW||window.innerWidth;
-    var maxSpread=Math.min((n-1)*gap, Math.max(190, Math.min(winW*0.72, 560)));
+    var maxSpread=Math.min((n-1)*gap, Math.max(190, Math.min(winW*0.78, IS_DESKTOP?820:560)));
     for(var i=0;i<n;i++){
       var m=members[i], bb=m.e.billboard;
       if(!vis){ m.e.show=false; continue; }
@@ -1557,8 +1564,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var w=scene.canvas.clientWidth||window.innerWidth, h=scene.canvas.clientHeight||window.innerHeight;
     var carto=C.Cartographic.fromCartesian(camera.positionWC);
     var height=carto?carto.height:8000000;
-    /* 整体更小：近处 0.40、远处 0.115，留出空间让所有卡片都能同时存在 */
-    var base=cardScaleAt(height,300000,0.40,18000000,0.115);
+    /* 桌面端放大显示，移动端保持紧凑 */
+    var _desk=IS_DESKTOP;
+    var base=cardScaleAt(height,300000,_desk?0.78:0.40,18000000,_desk?0.22:0.115);
     var minDim=Math.min(w,h)||600;
     var cr=minDim*0.52, mr=minDim*0.34;
     var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
@@ -1727,10 +1735,37 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     vg.addColorStop(0,'rgba(3,6,15,0)'); vg.addColorStop(1,'rgba(3,6,15,.35)');
     g.fillStyle=vg; g.fillRect(x,y+h*.55,w,h*.45);
   }
+  function drawProvinceArt(g,it,x,y,w,h){
+    var hh=cardHash(it.key||it.zh||'prov');
+    var pal=[['#0e2744','#f0a35e'],['#0d2b3f','#67e8f9'],['#251a3f','#f0abfc'],['#0f2f2c','#fcd34d']][hh%4];
+    var bg=g.createLinearGradient(x,y,x+(hh%3-1)*w,y+h);
+    bg.addColorStop(0,pal[0]); bg.addColorStop(1,pal[1]);
+    g.fillStyle=bg; g.fillRect(x,y,w,h);
+    var sun=g.createRadialGradient(x+w*.7,y+h*.26,w*.02,x+w*.7,y+h*.26,w*.3);
+    sun.addColorStop(0,'rgba(255,244,214,.85)'); sun.addColorStop(.35,'rgba(255,214,150,.32)'); sun.addColorStop(1,'rgba(255,214,150,0)');
+    g.fillStyle=sun; g.beginPath(); g.arc(x+w*.7,y+h*.26,w*.36,0,6.283); g.fill();
+    var layers=[[.56,'rgba(7,18,34,.42)'],[.65,'rgba(7,18,34,.62)'],[.76,'rgba(5,12,24,.86)']];
+    for(var l=0;l<layers.length;l++){
+      var base=layers[l][0]; g.fillStyle=layers[l][1];
+      g.beginPath(); g.moveTo(x,y+h);
+      for(var i=0;i<=12;i++){
+        var u=i/12, px=x+u*w;
+        var py=y+h*base+Math.sin(u*7+(hh%9)+l*2)*h*.055+Math.cos(u*13+((hh>>3)%7)+l)*h*.025;
+        g.lineTo(px,py);
+      }
+      g.lineTo(x+w,y+h); g.closePath(); g.fill();
+    }
+    g.strokeStyle='rgba(186,230,253,.42)'; g.lineWidth=Math.max(2,w*.02); g.beginPath();
+    g.moveTo(x-w*.05,y+h*.84);
+    g.bezierCurveTo(x+w*.3,y+h*.72,x+w*.5,y+h*.94,x+w*1.05,y+h*.78);
+    g.stroke();
+    g.fillStyle='rgba(255,247,214,.92)'; g.beginPath(); g.arc(x+w*.22,y+h*.75,Math.max(3,w*.035),0,6.283); g.fill();
+  }
   function drawPhotoArea(g,img,x,y,w,h,seed,item){
     g.save();
     g.beginPath(); g.rect(x,y,w,h); g.clip();
     if(item&&item.planet){ drawPlanetArt(g,item,x,y,w,h); g.restore(); return; }
+    if(item&&item.kind==='province'&&!(img&&(img.naturalWidth||img.width))){ drawProvinceArt(g,item,x,y,w,h); g.restore(); return; }
     if(img&&(img.naturalWidth||img.width)){
       var iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, ar=w/h;
       if(iw&&ih){
@@ -1765,7 +1800,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     /* 缩略图缓存 + 球体使用小尺寸 WebP：卡片多时不再反复编码大 PNG 堵塞主线程 */
     var key=(item&&item.key?item.key:'?')+'|'+(img?'1':'0')+'|'+((item&&item._badge)||0)+'|'+(compact?'c':'f');
     if(THUMB_CACHE[key])return THUMB_CACHE[key];
-    var s=compact?.5:1;
+    var s=compact?(IS_DESKTOP?0.68:0.5):1;
     var W=Math.round(352*s), H=Math.round(472*s);
     var c=document.createElement('canvas'); c.width=W; c.height=H;
     var g=c.getContext('2d');
@@ -2055,18 +2090,57 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   "F|鸡蛋仔":"中国香港",
   "F|猪扒包":"中国澳门"
 };
-  function capOfPlace(x){
+  /* v41 省级聚合数据：国内卡片不再显示省会/城市，统一按省级行政区聚合 */
+  var PROVINCES=[
+    {k:'北京',full:'北京市',ad:110000,cap:'北京'},{k:'天津',full:'天津市',ad:120000,cap:'天津'},
+    {k:'河北',full:'河北省',ad:130000,cap:'石家庄'},{k:'山西',full:'山西省',ad:140000,cap:'太原'},
+    {k:'内蒙古',full:'内蒙古自治区',ad:150000,cap:'呼和浩特'},{k:'辽宁',full:'辽宁省',ad:210000,cap:'沈阳'},
+    {k:'吉林',full:'吉林省',ad:220000,cap:'长春'},{k:'黑龙江',full:'黑龙江省',ad:230000,cap:'哈尔滨'},
+    {k:'上海',full:'上海市',ad:310000,cap:'上海'},{k:'江苏',full:'江苏省',ad:320000,cap:'南京'},
+    {k:'浙江',full:'浙江省',ad:330000,cap:'杭州'},{k:'安徽',full:'安徽省',ad:340000,cap:'合肥'},
+    {k:'福建',full:'福建省',ad:350000,cap:'福州'},{k:'江西',full:'江西省',ad:360000,cap:'南昌'},
+    {k:'山东',full:'山东省',ad:370000,cap:'济南'},{k:'河南',full:'河南省',ad:410000,cap:'郑州'},
+    {k:'湖北',full:'湖北省',ad:420000,cap:'武汉'},{k:'湖南',full:'湖南省',ad:430000,cap:'长沙'},
+    {k:'广东',full:'广东省',ad:440000,cap:'广州'},{k:'广西',full:'广西壮族自治区',ad:450000,cap:'南宁'},
+    {k:'海南',full:'海南省',ad:460000,cap:'海口'},{k:'重庆',full:'重庆市',ad:500000,cap:'重庆'},
+    {k:'四川',full:'四川省',ad:510000,cap:'成都'},{k:'贵州',full:'贵州省',ad:520000,cap:'贵阳'},
+    {k:'云南',full:'云南省',ad:530000,cap:'昆明'},{k:'西藏',full:'西藏自治区',ad:540000,cap:'拉萨'},
+    {k:'陕西',full:'陕西省',ad:610000,cap:'西安'},{k:'甘肃',full:'甘肃省',ad:620000,cap:'兰州'},
+    {k:'青海',full:'青海省',ad:630000,cap:'西宁'},{k:'宁夏',full:'宁夏回族自治区',ad:640000,cap:'银川'},
+    {k:'新疆',full:'新疆维吾尔自治区',ad:650000,cap:'乌鲁木齐'},{k:'中国台湾',full:'台湾省',ad:710000,cap:'中国台北'},
+    {k:'中国香港',full:'香港特别行政区',ad:810000,cap:'中国香港'},{k:'中国澳门',full:'澳门特别行政区',ad:820000,cap:'中国澳门'}
+  ];
+  var PROV_BY_KEY={},PROV_BY_AD={},PROV_BY_CAP={},PROV_LOOKUP={};
+  PROVINCES.forEach(function(p){
+    PROV_BY_KEY[p.k]=p; PROV_BY_AD[p.ad]=p; PROV_BY_CAP[p.cap]=p;
+    PROV_LOOKUP[p.k]=p.k; PROV_LOOKUP[p.full]=p.k; PROV_LOOKUP[p.cap]=p.k;
+  });
+  ['中国台湾','台湾','台湾省','中国台北','台北'].forEach(function(x){PROV_LOOKUP[x]='中国台湾';});
+  ['中国香港','香港','香港特别行政区'].forEach(function(x){PROV_LOOKUP[x]='中国香港';});
+  ['中国澳门','澳门','澳门特别行政区'].forEach(function(x){PROV_LOOKUP[x]='中国澳门';});
+  var PROV_CITY_MAP={"中国台湾·台北":"中国台湾","广州":"广东","深圳":"广东","成都":"四川","杭州":"浙江","西安":"陕西","南京":"江苏","武汉":"湖北","厦门":"福建","青岛":"山东","阿坝·九寨沟":"四川","丽江":"云南","敦煌":"甘肃","喀什":"新疆","凤凰":"湖南","苏州":"江苏","无锡":"江苏","宁波":"浙江","温州":"浙江","绍兴":"浙江","嘉兴":"浙江","湖州":"浙江","台州":"浙江","金华":"浙江","衢州":"浙江","丽水":"浙江","舟山":"浙江","常州":"江苏","南通":"江苏","徐州":"江苏","扬州":"江苏","镇江":"江苏","泰州":"江苏","盐城":"江苏","淮安":"江苏","连云港":"江苏","宿迁":"江苏","烟台":"山东","威海":"山东","潍坊":"山东","淄博":"山东","临沂":"山东","济宁":"山东","泰安":"山东","德州":"山东","聊城":"山东","滨州":"山东","菏泽":"山东","枣庄":"山东","东营":"山东","日照":"山东","洛阳":"河南","开封":"河南","南阳":"河南","新乡":"河南","许昌":"河南","焦作":"河南","安阳":"河南","商丘":"河南","周口":"河南","驻马店":"河南","平顶山":"河南","信阳":"河南","漯河":"河南","濮阳":"河南","鹤壁":"河南","三门峡":"河南","宜昌":"湖北","襄阳":"湖北","荆州":"湖北","黄石":"湖北","十堰":"湖北","孝感":"湖北","荆门":"湖北","黄冈":"湖北","咸宁":"湖北","随州":"湖北","恩施":"湖北","株洲":"湖南","湘潭":"湖南","衡阳":"湖南","岳阳":"湖南","常德":"湖南","郴州":"湖南","邵阳":"湖南","益阳":"湖南","永州":"湖南","怀化":"湖南","娄底":"湖南","张家界":"湖南","吉首":"湖南","赣州":"江西","九江":"江西","上饶":"江西","宜春":"江西","吉安":"江西","抚州":"江西","景德镇":"江西","萍乡":"江西","新余":"江西","鹰潭":"江西","泉州":"福建","漳州":"福建","莆田":"福建","三明":"福建","南平":"福建","龙岩":"福建","宁德":"福建","佛山":"广东","东莞":"广东","珠海":"广东","中山":"广东","惠州":"广东","汕头":"广东","湛江":"广东","江门":"广东","肇庆":"广东","茂名":"广东","揭阳":"广东","梅州":"广东","清远":"广东","韶关":"广东","河源":"广东","阳江":"广东","潮州":"广东","云浮":"广东","桂林":"广西","柳州":"广西","北海":"广西","梧州":"广西","玉林":"广西","百色":"广西","河池":"广西","钦州":"广西","防城港":"广西","贺州":"广西","贵港":"广西","来宾":"广西","崇左":"广西","三亚":"海南","儋州":"海南","琼海":"海南","万宁":"海南","文昌":"海南","绵阳":"四川","德阳":"四川","宜宾":"四川","泸州":"四川","乐山":"四川","南充":"四川","自贡":"四川","攀枝花":"四川","眉山":"四川","广元":"四川","遂宁":"四川","内江":"四川","广安":"四川","达州":"四川","雅安":"四川","巴中":"四川","资阳":"四川","阿坝":"四川","甘孜":"四川","凉山":"四川","遵义":"贵州","六盘水":"贵州","安顺":"贵州","毕节":"贵州","铜仁":"贵州","黔东南":"贵州","黔南":"贵州","黔西南":"贵州","大理":"云南","曲靖":"云南","玉溪":"云南","保山":"云南","昭通":"云南","普洱":"云南","临沧":"云南","红河":"云南","文山":"云南","楚雄":"云南","德宏":"云南","西双版纳":"云南","宝鸡":"陕西","咸阳":"陕西","渭南":"陕西","延安":"陕西","榆林":"陕西","汉中":"陕西","安康":"陕西","商洛":"陕西","铜川":"陕西","天水":"甘肃","嘉峪关":"甘肃","酒泉":"甘肃","张掖":"甘肃","武威":"甘肃","平凉":"甘肃","庆阳":"甘肃","定西":"甘肃","陇南":"甘肃","临夏":"甘肃","甘南":"甘肃","海东":"青海","格尔木":"青海","德令哈":"青海","石嘴山":"宁夏","吴忠":"宁夏","固原":"宁夏","中卫":"宁夏","包头":"内蒙古","鄂尔多斯":"内蒙古","赤峰":"内蒙古","通辽":"内蒙古","呼伦贝尔":"内蒙古","乌兰察布":"内蒙古","巴彦淖尔":"内蒙古","乌海":"内蒙古","兴安盟":"内蒙古","锡林郭勒":"内蒙古","阿拉善":"内蒙古","大连":"辽宁","鞍山":"辽宁","抚顺":"辽宁","本溪":"辽宁","丹东":"辽宁","锦州":"辽宁","营口":"辽宁","阜新":"辽宁","辽阳":"辽宁","盘锦":"辽宁","铁岭":"辽宁","朝阳":"辽宁","葫芦岛":"辽宁","吉林":"吉林","延边":"吉林","四平":"吉林","通化":"吉林","白山":"吉林","松原":"吉林","白城":"吉林","辽源":"吉林","齐齐哈尔":"黑龙江","牡丹江":"黑龙江","佳木斯":"黑龙江","大庆":"黑龙江","绥化":"黑龙江","鸡西":"黑龙江","鹤岗":"黑龙江","双鸭山":"黑龙江","伊春":"黑龙江","七台河":"黑龙江","黑河":"黑龙江","大兴安岭":"黑龙江","唐山":"河北","秦皇岛":"河北","邯郸":"河北","保定":"河北","张家口":"河北","承德":"河北","沧州":"河北","廊坊":"河北","衡水":"河北","邢台":"河北","运城":"山西","临汾":"山西","大同":"山西","长治":"山西","晋城":"山西","朔州":"山西","晋中":"山西","忻州":"山西","吕梁":"山西","阳泉":"山西","高雄":"中国台湾","台中":"中国台湾","台南":"中国台湾","花莲":"中国台湾","基隆":"中国台湾","新竹":"中国台湾","嘉义":"中国台湾","宜兰":"中国台湾","垦丁":"中国台湾","合肥":"安徽","福州":"福建","南昌":"江西","济南":"山东","郑州":"河南","长沙":"湖南","海口":"海南","贵阳":"贵州","昆明":"云南","拉萨":"西藏","兰州":"甘肃","西宁":"青海","银川":"宁夏","乌鲁木齐":"新疆","呼和浩特":"内蒙古","沈阳":"辽宁","长春":"吉林","哈尔滨":"黑龙江","石家庄":"河北","太原":"山西","芜湖":"安徽","马鞍山":"安徽","安庆":"安徽","滁州":"安徽","阜阳":"安徽","蚌埠":"安徽","淮南":"安徽","淮北":"安徽","铜陵":"安徽","池州":"安徽","宣城":"安徽","亳州":"安徽","宿州":"安徽","黄山":"安徽","昆山":"江苏","江阴":"江苏","张家港":"江苏","常熟":"江苏","太仓":"江苏","宜兴":"江苏","溧阳":"江苏","义乌":"浙江","东阳":"浙江","诸暨":"浙江","余姚":"浙江","慈溪":"浙江","乐清":"浙江","瑞安":"浙江","温岭":"浙江","临海":"浙江","乌镇":"浙江","西塘":"浙江","周庄":"江苏","同里":"江苏","南浔":"浙江","西递":"安徽","宏村":"安徽","婺源":"江西","千岛湖":"浙江","莫干山":"浙江","曲阜":"山东","邹城":"山东","青州":"山东","蓬莱":"山东","长岛":"山东","满洲里":"内蒙古","额尔古纳":"内蒙古","根河":"内蒙古","二连浩特":"内蒙古","漠河":"黑龙江","抚远":"黑龙江","绥芬河":"黑龙江","珲春":"黑龙江","兴城":"辽宁","顺德":"广东","开平":"广东","台山":"广东","南澳":"广东","阳朔":"广西","凭祥":"广西","东兴":"广西","五指山":"海南","陵水":"海南","香格里拉":"云南","腾冲":"云南","瑞丽":"云南","建水":"云南","元阳":"云南","弥勒":"云南","平遥":"山西","韩城":"陕西","华阴":"陕西","神木":"陕西","都江堰":"四川","青城山":"四川","阆中":"四川","峨眉山":"四川","江油":"四川","广汉":"四川","稻城":"四川","康定":"四川","理塘":"四川","色达":"四川","若尔盖":"四川","夏河":"甘肃","同仁":"青海","茶卡":"青海","祁连":"青海","吐鲁番":"新疆","伊宁":"新疆","喀纳斯":"新疆","阿勒泰":"新疆","阿克苏":"新疆","库车":"新疆","和田":"新疆","石河子":"新疆","克拉玛依":"新疆","哈密":"新疆","库尔勒":"新疆","日喀则":"西藏","林芝":"西藏","山南":"西藏","昌都":"西藏","日喀则·珠峰":"西藏","南宁":"广西","长白山":"吉林","伊犁":"新疆","阿尔山":"内蒙古","五大连池":"黑龙江","延吉":"吉林","玉树":"青海","阿里":"西藏","锡林浩特":"内蒙古","北京市":"北京","天津市":"天津","上海市":"上海","重庆市":"重庆","河北省":"河北","山西省":"山西","内蒙古自治区":"内蒙古","辽宁省":"辽宁","吉林省":"吉林","黑龙江省":"黑龙江","江苏省":"江苏","浙江省":"浙江","安徽省":"安徽","福建省":"福建","江西省":"江西","山东省":"山东","河南省":"河南","湖北省":"湖北","湖南省":"湖南","广东省":"广东","广西壮族自治区":"广西","海南省":"海南","四川省":"四川","贵州省":"贵州","云南省":"云南","西藏自治区":"西藏","陕西省":"陕西","甘肃省":"甘肃","青海省":"青海","宁夏回族自治区":"宁夏","新疆维吾尔自治区":"新疆","台湾省":"中国台湾","香港特别行政区":"中国香港","澳门特别行政区":"中国澳门","北京":"北京","天津":"天津","上海":"上海","重庆":"重庆","中国台北":"中国台湾","中国香港":"中国香港","中国澳门":"中国澳门","台北":"中国台湾","香港":"中国香港","澳门":"中国澳门","贵州":"贵州","福建":"福建","青海":"青海","陕西":"陕西","湖南":"湖南","云南":"云南","新疆":"新疆","四川":"四川","内蒙古":"内蒙古","海南":"海南","河北":"河北","黑龙江":"黑龙江","浙江":"浙江","江西":"江西","辽宁":"辽宁","湖北":"湖北","宁夏":"宁夏","山西":"山西","山东":"山东","安徽":"安徽","广东":"广东","中国台湾":"中国台湾","江苏":"江苏","河南":"河南","西藏":"西藏","广西":"广西","甘肃":"甘肃","台湾":"中国台湾","九寨沟":"四川","湘西":"湖南"};
+  function provOfPlace(x){
     if(!x)return '';
-    if(x==='中国台北')return '台北';
-    if(x==='香港')return '中国香港';
-    if(x==='澳门')return '中国澳门';
-    if(CN_CAPITALS[x])return x;
-    if(CAPITAL_OF_PROVINCE[x])return CAPITAL_OF_PROVINCE[x];
+    x=String(x);
+    if(PROV_LOOKUP[x])return PROV_LOOKUP[x];
+    var last=x.indexOf('·')>=0?x.split('·').pop():x;
+    if(PROV_LOOKUP[last])return PROV_LOOKUP[last];
+    if(PROV_CITY_MAP[x])return PROV_CITY_MAP[x];
+    if(PROV_CITY_MAP[last])return PROV_CITY_MAP[last];
+    var cap=CAPITAL_OF_PROVINCE[x];
+    if(cap){ var p=PROV_BY_CAP[cap]; if(p)return p.k; }
     for(var k in CAPITAL_OF_PROVINCE){
       var short=k.replace(/(维吾尔|回族|壮族)?自治区$|特别行政区$|省$|市$/,'');
-      if(short.length>=2&&(x.indexOf(short)===0||short.indexOf(x)===0))return CAPITAL_OF_PROVINCE[k];
+      if(short.length>=2&&(x.indexOf(short)===0||short.indexOf(x)===0)){
+        var c2=CAPITAL_OF_PROVINCE[k], p2=PROV_BY_CAP[c2];
+        if(p2)return p2.k;
+      }
     }
     return '';
+  }
+  function isDomesticCard(zh,country){
+    var c=String(country||'');
+    return c==='中国'||c==='中国香港'||c==='中国澳门'||c==='中国台湾';
   }
   function loadCardItems(){
     var raw={}, imgs={};
@@ -2078,22 +2152,53 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         Object.keys(o).forEach(function(x){ if(o[x]&&o[x]!=='0') imgs[x]=o[x]; });
       }catch(e){}
     });
-    var groups={}, order=[], planets=[], attached={}, wmap={};
-    WEATHER.forEach(function(x){ if(x.city)wmap[x.city]=x; if(x.name)wmap[x.name]=x; });
-    function addAttached(key,cap,kind,imgs){
-      if(!cap||!CN_CAPITALS[cap])return;
-      var parts=key.split('|'), zh=parts[1]||'', country=CARD_GEO[key]?(parts[2]||'中国'):'中国';
-      var cc=CARD_COORDS[cap]; if(!cc)return;
-      if(!attached[cap])attached[cap]=[];
-      var h=cardHash(key);
-      attached[cap].push({id:key,key:key,zh:zh,country:country,kind:kind,
-        lat:cc[0],lng:cc[1],no:'#'+String(100+(h%900)),realUrl:imgs[key]||null});
+    var groups={}, order=[], planets=[], provMap={}, provList=[], cached={};
+    WEATHER.forEach(function(x){ if(x.city)cached[x.city]=x; if(x.name)cached[x.name]=x; });
+    function cleanImgUrl(u){
+      /* 旧缓存若是 250px 低清图，展示时自动改用 500px 清晰版 */
+      if(u&&u.indexOf('/api/wikipic?url=')>=0){
+        try{
+          var pos=u.indexOf('url=')+4, target=decodeURIComponent(u.slice(pos));
+          var sharp=target.replace(/\/\d+px-/,'/500px-');
+          if(sharp!==target) u=u.slice(0,pos)+encodeURIComponent(sharp);
+        }catch(e){}
+      }
+      return u;
+    }
+    function ensureProvince(pk){
+      if(provMap[pk])return provMap[pk];
+      var p=PROV_BY_KEY[pk]; if(!p)return null;
+      var cc=CARD_COORDS[p.cap]||CARD_COORDS[p.k]; if(!cc)return null;
+      var key='A|'+pk, h=cardHash(key);
+      var im=(imgs[key]&&imgs[key]!=='0')?cleanImgUrl(imgs[key]):null;
+      var item={id:key,key:key,zh:pk,country:'中国',kind:'province',prov:pk,
+        lat:cc[0],lng:cc[1],no:'#'+String(100+(h%900)),
+        realUrl:im,_img:null,_group:[],_count:1,_attached:[],_badge:0,_cities:0,_drawn:false,_prov:pk};
+      item._group=[item]; item._anchor=key;
+      provMap[pk]=item; provList.push(item);
+      return item;
     }
     Object.keys(raw).forEach(function(key){
       if(!raw[key])return;
-      if(key.indexOf('L|')===0){ addAttached(key,CARD_GEO[key]||'','landmark',imgs); return; }
-      if(key.indexOf('F|')===0){ addAttached(key,CARD_GEO[key]||'','food',imgs); return; }
-      if(key.indexOf('P|')===0){
+      var parts=key.split('|'), pre=parts[0]||'', zh=parts[1]||'', country=parts[2]||'';
+      if(pre==='A'){
+        var pk=provOfPlace(zh);
+        if(pk){ var pi=ensureProvince(pk); if(pi) pi._drawn=true; }
+        return;
+      }
+      if(pre==='L'||pre==='F'){
+        var place=CARD_GEO[key]||'';
+        if(!place)return;
+        var pk2=provOfPlace(place);
+        if(!pk2)return;
+        var pi2=ensureProvince(pk2); if(!pi2)return;
+        var h=cardHash(key);
+        pi2._attached.push({id:key,key:key,zh:zh,country:'中国',kind:pre==='L'?'landmark':'food',
+          lat:pi2.lat,lng:pi2.lng,no:'#'+String(100+(h%900)),
+          realUrl:(imgs[key]&&imgs[key]!=='0')?cleanImgUrl(imgs[key]):null,_prov:pk2});
+        return;
+      }
+      if(pre==='P'){
         var pzh=key.slice(2), pm=PLANET_SKY[pzh];
         if(!pm) return;
         var ph=cardHash(key);
@@ -2105,55 +2210,137 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         planets.push(pit);
         return;
       }
-      if(key.indexOf('C|')!==0)return;
-      var parts=key.split('|'), zh=parts[1]||'', country=parts[2]||'';
-      var w=wmap[zh];
+      if(pre!=='C')return;
+      /* 国内城市卡不再单独显示，按所在省并入省卡 */
+      if(isDomesticCard(zh,country)){
+        var pk3=provOfPlace(zh);
+        if(pk3){ var pi3=ensureProvince(pk3); if(pi3) pi3._cities=(pi3._cities||0)+1; }
+        return;
+      }
+      var w=cached[zh];
       var lat=w?w.lat:null, lng=w?w.lng:null;
       if(lat==null&&CARD_COORDS[zh]){ lat=CARD_COORDS[zh][0]; lng=CARD_COORDS[zh][1]; }
       if(typeof lat!=='number'||typeof lng!=='number')return;
-      var imgUrl=(imgs[key]&&imgs[key]!=='0')?imgs[key]:null;
-      /* 旧缓存若是 250px 低清图，展示时自动改用 500px 清晰版 */
-      if(imgUrl&&imgUrl.indexOf('/api/wikipic?url=')>=0){
-        try{
-          var pos=imgUrl.indexOf('url=')+4, target=decodeURIComponent(imgUrl.slice(pos));
-          var sharp=target.replace(/\/\d+px-/,'/500px-');
-          if(sharp!==target) imgUrl=imgUrl.slice(0,pos)+encodeURIComponent(sharp);
-        }catch(e){}
-      }
-      var h=cardHash(key);
+      var imgUrl=(imgs[key]&&imgs[key]!=='0')?cleanImgUrl(imgs[key]):null;
+      var h2=cardHash(key);
       if(!groups[zh]){ groups[zh]=[]; order.push(zh); }
       groups[zh].push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,
-        no:'#'+String(100+(h%900)),realUrl:imgUrl});
+        no:'#'+String(100+(h2%900)),realUrl:imgUrl});
     });
-    /* 同坐标/同名城市多张卡合并为一个标记；地标与美食按归属省会挂在该省会卡后 */
+    /* 外围城市：同坐标/同名多张卡合并为一个标记 */
     var cityOut=[];
     order.forEach(function(zh){
       var g=groups[zh], main=g[0];
       g.forEach(function(m){ m._group=g; m._count=g.length; m._anchor=main.key; });
-      var att=(attached[zh]||[]).slice().sort(function(a,b){return a.no.localeCompare(b.no);});
-      main._attached=att;
-      main._badge=att.length;
-      main.order=cityOut.length;
+      main._attached=[]; main._badge=0; main.order=cityOut.length;
       cityOut.push(main);
-      delete attached[zh];
     });
-    /* 抽到地标/美食但还没抽到该省会城市卡时，用省会锚点卡片承载这些附属卡 */
-    Object.keys(attached).forEach(function(cap){
-      var att=attached[cap].slice().sort(function(a,b){return a.no.localeCompare(b.no);});
-      if(!att.length)return;
-      var cc=CARD_COORDS[cap]; if(!cc)return;
-      var key='C|'+cap+'|中国';
-      var anchor={id:key,key:key,zh:cap,country:'中国',lat:cc[0],lng:cc[1],
-        no:'#'+String(100+(cardHash(key)%900)),realUrl:null,_group:[],_count:1,
-        _attached:att,_badge:att.length,_synthetic:true};
-      anchor.order=cityOut.length;
-      cityOut.push(anchor);
+    /* 省份：抽到省卡，或省内有地标/美食/城市卡时显示省卡；地标与美食统一挂在省卡后 */
+    provList.forEach(function(it){
+      var att=it._attached.slice().sort(function(a,b){return a.no.localeCompare(b.no);});
+      it._attached=att; it._badge=att.length;
     });
-    /* 足迹航线按收录顺序连接全部已收集城市（同坐标已合并去重，不含星球卡） */
+    var shownProv=provList.filter(function(it){ return it._drawn||it._attached.length||it._cities>0; });
+    shownProv.forEach(function(it){ it.order=cityOut.length; cityOut.push(it); });
+    PROV_ITEMS=shownProv;
+    /* 足迹航线按收录顺序连接全部已收集城市与省份（同坐标已合并去重，不含星球卡） */
     CARD_ROUTE_ITEMS=cityOut.slice().sort(function(a,b){return a.order-b.order;});
     var out=cityOut.concat(planets);
     out.sort(function(a,b){return a.no.localeCompare(b.no);});
     return out.slice(0,420);
+  }
+  /* ===== v41 已收集省份地图高亮（全国省级边界一次加载，按省渲染面 + 描边） ===== */
+  var PROV_GEO_URL='https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json';
+  var PROV_GEO=null, PROV_GEO_REQ=null, PROV_GEO_CBS=[], PROV_ENTS={};
+  function loadProvinceGeo(cb){
+    if(PROV_GEO){ cb(PROV_GEO); return; }
+    PROV_GEO_CBS.push(cb);
+    if(PROV_GEO_REQ)return;
+    PROV_GEO_REQ=fetch(PROV_GEO_URL).then(function(r){ return r.json(); }).then(function(fc){
+      PROV_GEO=fc;
+      var cbs=PROV_GEO_CBS; PROV_GEO_CBS=[];
+      cbs.forEach(function(fn){ try{ fn(fc); }catch(e){} });
+    }).catch(function(){ PROV_GEO_REQ=null; PROV_GEO_CBS=[]; });
+  }
+  function provHierarchy(geom){
+    var C=Cesium;
+    if(!geom||!geom.coordinates)return null;
+    var polys=geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;
+    function ring(r){ var arr=[]; for(var i=0;i<r.length;i++) arr.push(C.Cartesian3.fromDegrees(+r[i][0],+r[i][1])); return arr; }
+    return polys.map(function(rings){
+      var outer=ring(rings[0]), holes=[];
+      for(var i=1;i<rings.length;i++) holes.push(new C.PolygonHierarchy(ring(rings[i])));
+      return new C.PolygonHierarchy(outer,holes);
+    });
+  }
+  function provColor(strong){
+    var C=Cesium;
+    return strong
+      ? {fill:C.Color.fromCssColorString('#fbbf24').withAlpha(.46),line:C.Color.fromCssColorString('#fff7d6').withAlpha(.98)}
+      : {fill:C.Color.fromCssColorString('#f59e0b').withAlpha(.24),line:C.Color.fromCssColorString('#fde68a').withAlpha(.9)};
+  }
+  function renderProvinceHighlights(){
+    if(!viewer||typeof Cesium==='undefined')return;
+    var on=!!layers.cards&&PROV_HL_ON;
+    var items=PROV_ITEMS||[];
+    if(!on){
+      Object.keys(PROV_ENTS).forEach(function(ad){ try{ PROV_ENTS[ad].show=false; }catch(e){} });
+      return;
+    }
+    if(!items.length)return;
+    var need={};
+    items.forEach(function(it){ var p=PROV_BY_KEY[it.prov||it.zh]; if(p) need[p.ad]=p; });
+    Object.keys(PROV_ENTS).forEach(function(ad){ try{ PROV_ENTS[ad].show=!!need[ad]; }catch(e){} });
+    var missing=Object.keys(need).filter(function(ad){ return !PROV_ENTS[ad]; });
+    if(!missing.length){ syncProvinceHighlightStyle(); return; }
+    loadProvinceGeo(function(fc){
+      if(!viewer)return;
+      var feats={};
+      (fc.features||[]).forEach(function(f){ var ad=Number(f.properties&&f.properties.adcode); if(ad)feats[ad]=f; });
+      var C=Cesium;
+      Object.keys(need).forEach(function(ad){
+        if(PROV_ENTS[ad])return;
+        var f=feats[ad]; if(!f)return;
+        var h=provHierarchy(f.geometry); if(!h)return;
+        try{
+          var col=provColor(false);
+          var ent=viewer.entities.add({
+            id:'provhl:'+ad,
+            polygon:{
+              hierarchy:h,
+              height:100,
+              material:new C.ColorMaterialProperty(col.fill),
+              outline:true,
+              outlineColor:col.line,
+              outlineWidth:1.6,
+              show:!!(layers.cards&&PROV_HL_ON)
+            }
+          });
+          PROV_ENTS[ad]=ent;
+        }catch(e){}
+      });
+      syncProvinceHighlightStyle();
+    });
+  }
+  function syncProvinceHighlightStyle(){
+    if(!viewer||typeof Cesium==='undefined')return;
+    var selProv='';
+    if(selected&&selected.type==='card'){
+      var cd=findObj('card',selected.id);
+      if(cd&&cd.kind==='province') selProv=cd.prov||cd.zh;
+    }
+    var items=PROV_ITEMS||[];
+    items.forEach(function(it){
+      var pk=it.prov||it.zh, p=PROV_BY_KEY[pk]; if(!p)return;
+      var ent=PROV_ENTS[p.ad]; if(!ent)return;
+      var strong=pk===selProv, col=provColor(strong);
+      try{
+        ent.show=!!(layers.cards&&PROV_HL_ON);
+        ent.polygon.material=new Cesium.ColorMaterialProperty(col.fill);
+        ent.polygon.outlineColor=col.line;
+        ent.polygon.outlineWidth=strong?3:1.6;
+      }catch(e){}
+    });
   }
   var CARD_FAN_ENTS=[], CARD_REC_BY_KEY={};
   var thumbRefreshTimer=0;
@@ -2195,7 +2382,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           verticalOrigin:isPlanet?C.VerticalOrigin.CENTER:C.VerticalOrigin.BOTTOM,
           pixelOffset:new C.Cartesian2(0,isPlanet?0:-2),
           scale:0.2,
-          disableDepthTestDistance:isPlanet?Number.POSITIVE_INFINITY:0,
+          eyeOffset:isPlanet?new C.Cartesian3(0,0,0):new C.Cartesian3(0,0,-4000),
+          disableDepthTestDistance:Number.POSITIVE_INFINITY,
           distanceDisplayCondition:new C.DistanceDisplayCondition(0,isPlanet?5e8:30000000)
         }
       });
@@ -2218,6 +2406,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
               verticalOrigin:C.VerticalOrigin.BOTTOM,
               pixelOffset:new C.Cartesian2(0,-2),
               scale:0.2,
+              eyeOffset:new C.Cartesian3(0,0,-4000),
+              disableDepthTestDistance:Number.POSITIVE_INFINITY,
               distanceDisplayCondition:new C.DistanceDisplayCondition(0,30000000)
             }
           });
@@ -2240,6 +2430,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     });
     applyLayerVisibility();
     updateCardClusters(true);
+    if(typeof renderProvinceHighlights==='function') renderProvinceHighlights();
     applyDeepLink();
   }
   var deepLinkDone=false;
@@ -2249,9 +2440,12 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var q=new URLSearchParams(location.search), city=q.get('city');
     if(!city)return;
     var found=CARD_ITEMS.find(function(it){ return it.zh===city; });
+    if(!found && typeof provOfPlace==='function'){
+      var _pk=provOfPlace(city);
+      if(_pk) found=CARD_ITEMS.find(function(it){ return it.kind==='province'&&(it.prov||it.zh)===_pk; });
+    }
     if(found){
       if(found.planet){ toast('✦ 星球卡已显示在地球周围太空中'); return; }
-      if(!cardMatchesScope(found)) setCnScope('all',false);
       if(!layers.cards){ layers.cards=true; var cb=document.getElementById('cardsBtn'); if(cb)cb.classList.add('on'); applyLayerVisibility(); }
       select('card',found.id);
       flyToCity(found.lng,found.lat);
@@ -2389,6 +2583,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if (typeof updateCardClusters === 'function') updateCardClusters(true);
     if (typeof syncThemeBar === 'function') syncThemeBar();
     if (typeof updateWeatherVisibility === 'function') updateWeatherVisibility(true);
+    if (typeof renderProvinceHighlights === 'function') renderProvinceHighlights();
   }
   function satPosition(s, t){
     var u = t * (24*60/s.period) * .06 + s.phase;
@@ -2532,10 +2727,18 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         /* 卡片优先于同位置的气象点，避免点击堆叠卡片被天气标记抢走 */
         var eid=null;
         for(var i=0;i<ids.length;i++){ if(ids[i].indexOf('card:')===0||ids[i].indexOf('cardcluster:')===0){ eid=ids[i]; break; } }
+        if(!eid){ for(var k2=0;k2<ids.length;k2++){ if(ids[k2].indexOf('provhl:')===0){ eid=ids[k2]; break; } } }
         if(!eid){ for(var j=0;j<ids.length;j++){ if(ids[j].indexOf('plane:')===0||ids[j].indexOf('weather:')===0){ eid=ids[j]; break; } } }
         if(!eid) eid=ids[0]||null;
         if(CARD_FAN_OPEN_KEY && !(eid && eid.indexOf('card:')===0)) collapseCardFan(true);
-        if (typeof eid === 'string' && eid.indexOf('plane:')===0){
+        if (typeof eid === 'string' && eid.indexOf('provhl:')===0){
+          var pv=PROV_BY_AD[Number(eid.slice(7))];
+          if(pv){
+            var pit=null;
+            for(var pi0=0;pi0<PROV_ITEMS.length;pi0++){ if((PROV_ITEMS[pi0].prov||PROV_ITEMS[pi0].zh)===pv.k){ pit=PROV_ITEMS[pi0]; break; } }
+            if(pit) handleCardClick(pit.id);
+          }
+        } else if (typeof eid === 'string' && eid.indexOf('plane:')===0){
           select('flight', eid.slice(6));
         } else if (typeof eid === 'string' && eid.indexOf('weather:')===0){
           select('weather', eid.slice(8));
@@ -2549,7 +2752,18 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       handler.setInputAction(function(movement){
         var pick = viewer.scene.pick(movement.endPosition);
         var eid = pick && pick.id && pick.id.id;
-        if (typeof eid === 'string' && eid.indexOf('weather:')===0){
+        if (typeof eid === 'string' && eid.indexOf('provhl:')===0){
+          var pv2=PROV_BY_AD[Number(eid.slice(7))];
+          if(pv2){
+            var pitem=null;
+            for(var pi1=0;pi1<PROV_ITEMS.length;pi1++){ if((PROV_ITEMS[pi1].prov||PROV_ITEMS[pi1].zh)===pv2.k){ pitem=PROV_ITEMS[pi1]; break; } }
+            gtip.innerHTML = '<b>🗺 '+esc(pv2.k)+'</b> · 已收集省份'+
+              '<small>'+(pitem&&pitem._badge?('地标 / 美食 '+pitem._badge+' 张 · 点击展开'):'点击查看省卡')+'</small>';
+            gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
+            gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
+            gtip.classList.add('show');
+          }
+        } else if (typeof eid === 'string' && eid.indexOf('weather:')===0){
           var w = findObj('weather', eid.slice(8));
           if (w){
             var info = getCityInfo(w);
@@ -2562,7 +2776,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         } else if (typeof eid === 'string' && eid.indexOf('card:')===0){
           var cd = findObj('card', eid.slice(5));
           if (cd){
-            var tipSub = cd.planet ? '已收录星球卡 · 点击查看大图' : (cd._count>1 && cd._anchor===cd.key ? '已收录城市卡 ×'+cd._count+' · 点击展开堆叠' : '已收录城市卡 · 点击查看大图');
+            var tipSub = cd.planet ? '已收录星球卡 · 点击查看大图'
+              : (cd.kind==='province' ? ('省卡 · 地标/美食 '+((cd._attached||[]).length)+' 张 · 点击'+(cd._attached&&cd._attached.length?'展开':'查看'))
+              : (cd._count>1 && cd._anchor===cd.key ? '已收录城市卡 ×'+cd._count+' · 点击展开堆叠' : '已收录城市卡 · 点击查看大图'));
             gtip.innerHTML = '<b>▣ '+esc(cd.zh)+' '+esc(cd.no)+'</b> · '+esc(cd.country)+
               '<small>'+tipSub+'</small>';
             gtip.style.left = Math.min(window.innerWidth-220, movement.endPosition.x+14)+'px';
