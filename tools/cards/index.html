@@ -1394,7 +1394,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 
     <div class="section-title pending-title">
       <h2>待开卡片 <b id="pendingCount">0</b> 张</h2>
-      <span id="pendingSub">每 10 张为一包 · 点卡包切换 · 右滑撕开</span>
+      <span id="pendingSub">每 10 张为一包（美食/地标每包最多 3 张）· 点卡包切换 · 右滑撕开</span>
     </div>
     <div class="pending-grid" id="pendingGrid"></div>
 
@@ -1476,7 +1476,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报（支持「换一批」随机换 9 座城市），均可保存图片分享。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与卡池货架领取互不影响。</li>
-            <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通、美食、地标、洲际、东半球、南半球、国家紫卡包等主题，每包随机 1~10 张；金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。标题右侧「一键领取」可把所有已就绪的卡包一次领完。</li>
+            <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通、美食、地标、洲际、东半球、南半球、国家紫卡包等主题，每包随机 1~10 张；美食卡包、地标卡包无论货架领取还是随机获得（签到、升级礼包等）每包最多 3 张（货架领取 80% 出 1 张、20% 出 2 张），待开区里也按每包最多 3 张分包；金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。标题右侧「一键领取」可把所有已就绪的卡包一次领完。</li>
             <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
             <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
@@ -6420,8 +6420,8 @@ var PACK_META={
   continent:{name:'洲际绿卡',emblem:'◆',cls:'continent',count:'1~10 张同洲城市'},
   country:{name:'国家紫卡',emblem:'❖',cls:'country',count:'1~10 张同国城市'},
   limit:{name:'限定卡包',emblem:'✧',cls:'limit',count:'天气限定卡'},
-  food:{name:'美食卡包',emblem:'🍜',cls:'food',count:'1~10 张全球美食'},
-  landmark:{name:'地标卡包',emblem:'🏛',cls:'landmark',count:'1~10 张建筑地标'},
+  food:{name:'美食卡包',emblem:'🍜',cls:'food',count:'最多 3 张全球美食'},
+  landmark:{name:'地标卡包',emblem:'🏛',cls:'landmark',count:'最多 3 张建筑地标'},
   east:{name:'东半球卡包',emblem:'🌏',cls:'east',count:'1~10 张东半球卡'},
   west:{name:'西半球卡包',emblem:'🌎',cls:'west',count:'1~10 张西半球卡'},
   north:{name:'北半球卡包',emblem:'🧭',cls:'north',count:'1~10 张北半球卡'},
@@ -6429,10 +6429,13 @@ var PACK_META={
 };
 var THEME_PACK_IDS=['food','landmark','east','west','north','south'];
 function randPackCount(){ return 1+Math.floor(Math.random()*10); }
-/* 美食 / 地标卡包：80% 出 1 张、20% 出 2 张（其余卡包仍为 1~10 张） */
+/* 美食 / 地标卡包：货架领取 80% 出 1 张、20% 出 2 张；任意来源（货架/签到/升级礼包等）每包最多 3 张（其余卡包仍为 1~10 张） */
+var MINI_PACK_MAX=3;
+function isMiniPackType(t){ return t==='food'||t==='landmark'; }
 function randMiniCount(){ return Math.random()<0.8?1:2; }
+function capMiniCount(t,n){ return isMiniPackType(t)?Math.min(MINI_PACK_MAX,n):n; }
 function makeThemedPack(t,n){
-  var arr=[], k=Math.max(1,Math.min(10,Number(n)||randPackCount()));
+  var arr=[], cap=isMiniPackType(t)?MINI_PACK_MAX:10, k=Math.max(1,Math.min(cap,Number(n)||randPackCount()));
   for(var i=0;i<k;i++) arr.push({t:t,pack:true});
   return arr;
 }
@@ -6470,6 +6473,7 @@ function makeClaimPack(n,opts){
 /* 新用户默认赠送 100 张待开卡；老用户首次打开新版也一次性补发 100 张 */
 function levelGiftPack(lv){
   var n=randPackCount(), t=(lv%10===0)?'gold':pickThemePack();
+  n=capMiniCount(t,n);
   return makeClaimPack(n, {theme:(lv%10===0?null:t),noWhite:lv%10===0,guaranteeGold:lv%10===0,bonus:true});
 }
 function grantLevelGiftCards(n,lvBase){
@@ -6593,10 +6597,12 @@ function buildPendingPacks(){
   var packs=[];
   order.forEach(function(gk){
     var g=groups[gk], list=g.list, total=list.length, t=pendingType(g.it);
-    var chunks=Math.ceil(total/PACK_SIZE);
-    for(var s=0;s<total;s+=PACK_SIZE){
-      var idxs=list.slice(s,s+PACK_SIZE);
-      packs.push({gk:gk,type:t,it:g.it,start:idxs[0],indices:idxs,count:idxs.length,total:total,packNo:Math.floor(s/PACK_SIZE)+1,packTotal:chunks});
+    /* 美食 / 地标待开卡：每包最多 3 张，超过则继续分包 */
+    var size=isMiniPackType(t)?MINI_PACK_MAX:PACK_SIZE;
+    var chunks=Math.ceil(total/size);
+    for(var s=0;s<total;s+=size){
+      var idxs=list.slice(s,s+size);
+      packs.push({gk:gk,type:t,it:g.it,start:idxs[0],indices:idxs,count:idxs.length,total:total,packNo:Math.floor(s/size)+1,packTotal:chunks});
     }
   });
   packs.sort(function(a,b){ return (PACK_RANK[a.type]-PACK_RANK[b.type])||(a.start-b.start); });
@@ -8636,7 +8642,7 @@ function updateStateUI(){
   var nLimit=st.pending.filter(function(p){return p.limit;}).length;
   var sp=(nGold||nGreen||nPurple||nLimit)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple+(nLimit?' / 限定 '+nLimit:'')):'';
   setTx(document.getElementById('pendingSub'),st.pending.length
-    ?('每 10 张为一包 · 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
+    ?('每 10 张为一包（美食/地标每包最多 3 张）· 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
     :'暂无待开卡片 · 到卡池货架领取卡包');
   syncStageButtons();
   if(typeof renderPity==='function')renderPity();
@@ -8977,6 +8983,7 @@ function renderCheckin(force){
     ck.streak=(ck.last===dayStr(yest))?(ck.streak+1):1;
     ck.last=dayStr(t);
     var reward=randPackCount(), theme=pickThemePack();
+    reward=capMiniCount(theme,reward);
     st.pending=st.pending.concat(makeThemedPack(theme,reward));
     st.packLeft+=reward;
     saveCheckin(); saveState();
@@ -9451,7 +9458,7 @@ function claimAllMarket(){
 }
 function syncMarketHint(){
   var sub=document.getElementById('marketSub');
-  if(sub)sub.textContent='统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张（美食/地标 1~2 张，80% 出 1 张）';
+  if(sub)sub.textContent='统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张（美食/地标最多 3 张，货架 80% 出 1 张、20% 出 2 张）';
 }
 
 /* ---------- 8. 光栅视差：卡面随鼠标移动高光 ---------- */
