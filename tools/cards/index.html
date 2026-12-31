@@ -1444,7 +1444,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
       <div class="acards">
         <div class="acard wide">
           <h3><i>01 /</i> 卡片等级与进度点</h3>
-          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并<b>直接赠送 5 张随机卡到待开区</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低，无需手动开箱）；逢 10 级的赠卡不含普通白卡且至少 1 张金卡。普通卡池带保底：累计抽到 15 张 SR 后，下一张必出 UR，抽到 UR 后重新累计；点「◈ 概率与保底」可随时查看实时概率与保底进度。</p>
+          <p>城市卡按知名度分六级，不分 UR；星球与星系卡全部为最高等级 UR。抽到卡片即积累进度点：<b>C 1 / U 1 / R 1 / RR 2 / SR 3 / HR 4 / UR 5</b>。每累计 10 点升 1 级并<b>直接赠送 5 张随机卡到待开区</b>（混有白卡、洲际绿卡、国家紫卡与金卡，稀有度越高概率越低，无需手动开箱）；逢 10 级的赠卡不含普通白卡且至少 1 张金卡。任意卡包带保底：累计抽到 15 张 SR 后（普通 / 美食 / 地标 / 半球 / 洲际 / 国家 / 金卡包抽到的 SR 均计入），下一张必出 UR，抽到 UR 后重新累计；点「◈ 概率与保底」可随时查看实时概率与保底进度。</p>
           <div class="aranks">
             <span class="arank r-C"><b>C</b><span>普通 · +0</span></span>
             <span class="arank r-U"><b>U</b><span>非凡 · +0</span></span>
@@ -7212,19 +7212,16 @@ function resolvePendingItem(item){
   }
   var c=resolveDrawCard(item);
   if(!c) return null;
-  /* UR 保底：普通卡池与普通卡包抽到的卡，每抽到 1 张 SR 计 1 个，
+  /* UR 保底：任意卡包（普通 / 美食 / 地标 / 洲际 / 国家 / 东西南北半球 / 金卡包）抽到的 SR 均计 1 个，
      满 15 个后下一张必出 UR（从尚未拥有的 UR 里优先取）；抽到 UR 后重新累计 */
-  var pityPool=(!item.t||item.t==='normal')&&!item.gold;
-  if(pityPool){
-    if((st.urPity||0)>=PITY_SP && c.level!=='UR'){
-      var urAll=BY_LEVEL['UR']||[];
-      var urAvail=urAll.filter(function(x){ return !owned[x.key]; });
-      var urPick=urAvail.length?urAvail:urAll;
-      if(urPick.length) c=urPick[Math.floor(Math.random()*urPick.length)];
-    }
-    if(c.level==='UR') st.urPity=0;
-    else if(c.level==='SR') st.urPity=Math.min(PITY_SP,(st.urPity||0)+1);
+  if ((st.urPity || 0) >= PITY_SP && c.level !== 'UR') {
+    var urAll = BY_LEVEL['UR'] || [];
+    var urAvail = urAll.filter(function (x) { return !owned[x.key]; });
+    var urPick = urAvail.length ? urAvail : urAll;
+    if (urPick.length) c = urPick[Math.floor(Math.random() * urPick.length)];
   }
+  if (c.level === 'UR') st.urPity = 0;
+  else if (c.level === 'SR') st.urPity = Math.min(PITY_SP, (st.urPity || 0) + 1);
   st.pending.splice(idx,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
   var dup=isOwned(c);
@@ -9069,9 +9066,9 @@ function openOdds(){
   var html='<div class="odds-box"><div class="kicker">DROP RATES · 概率与保底</div><h3>抽卡概率公示</h3>'+
     '<p class="odds-sub">普通卡池每张卡按下列权重抽取；每包最后一张至少为 RR；洲际绿卡、国家紫卡与金卡为独立投放。</p>'+
     rows+
-    '<div class="odds-pity"><div>✦ UR 保底进度：已累计 <b>'+pit+'</b> / '+PITY_SP+' 张 SR</div>'+
+    '<div class="odds-pity"><div>✦ UR 保底进度：已累计 <b>'+pit+'</b> / '+PITY_SP+' 张 SR（任意卡包 SR 均计入）</div>'+
     '<span class="pbar"><i style="width:'+Math.min(100,pit/PITY_SP*100).toFixed(1)+'%"></i></span>'+
-    '<div>再累计 <b>'+toUR+'</b> 张 <b>SR</b>必出 <b>UR</b>（抽到 UR 后重新累计）</div></div>'+
+    '<div>再累计 <b>'+toUR+'</b> 张 <b>SR</b>必出 <b>UR</b>（下一张任意卡包必出，抽到 UR 后重新累计）</div></div>'+
     '<div class="odds-pity" style="border-color:rgba(103,232,249,.3);background:rgba(103,232,249,.06);color:#bae6fd"><div>当前等级 Lv.'+st.level+' · 每累计 10 点经验提升 1 级并<b>直接赠送 5 张随机卡到待开区</b>（逢 10 级无白卡且至少 1 张金卡）</div></div></div>';
   openInfoDialog(html); sfx('nav');
 }
@@ -9858,5 +9855,42 @@ function acceptGift(raw,quiet){
 </div>
 <canvas class="wx-canvas" id="wxCanvas" aria-hidden="true"></canvas>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+<script>
+/* 版本自检：用户离开页面后再回来（切后台 / 切标签 / 返回）时，向服务器取一份最新页面做指纹比对；
+   站点已发布新版本就强制刷新，避免长期停留在旧版本。10 秒内只自动刷新一次，防止死循环。 */
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;
+  var BASE=location.origin+location.pathname;
+  function sign(t){ var h=5381,i=0; for(;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0; return t.length+':'+h; }
+  function grab(){ return fetch(BASE+'?__v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
+  var base='', busy=false, lastCheck=0;
+  function boot(){ grab().then(function(t){ if(t&&!base)base=sign(t); }); }
+  function check(){
+    if(busy)return; var now=Date.now();
+    if(now-lastCheck<1200)return; lastCheck=now; busy=true;
+    grab().then(function(t){
+      busy=false; if(!t)return;
+      var s=sign(t);
+      if(!base){ base=s; return; }
+      if(s===base)return;
+      var guard=0; try{ guard=Number(sessionStorage.getItem('siyyy_auto_reload_at')||0); }catch(e){}
+      if(Date.now()-guard<10000){ base=s; return; }
+      try{ sessionStorage.setItem('siyyy_auto_reload_at',String(Date.now())); }catch(e){}
+      base=s;
+      location.reload();
+    });
+  }
+  boot();
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible')check(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted)check(); });
+  window.addEventListener('focus',function(){ check(); });
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='siyyy-sw-updated')check(); });
+      navigator.serviceWorker.getRegistration().then(function(reg){ if(reg&&reg.update)reg.update(); }).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
