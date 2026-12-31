@@ -425,13 +425,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .lucky-row .pbar{width:64px}
 .dex-progress{display:flex;justify-content:center;margin-top:10px}
 .dex-progress .progress-box{margin-top:0;padding:8px 16px}
-/* ===== 第二轮扩展：心愿单 / 每日签到 / 稀有度进度 ===== */
-.wish-row{margin:9px auto 0;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:#f9a8d4}
-.wish-chip{cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid rgba(249,168,212,.45);background:rgba(249,168,212,.1);color:#fbcfe8;display:inline-flex;align-items:center;gap:5px;transition:.2s;font-family:var(--mono);font-size:10.5px}
-.wish-chip:hover{background:rgba(249,168,212,.24);color:#fff}
-.wish-chip em{font-style:normal;opacity:.7;font-size:9px}
-.wish-add{position:absolute;top:7px;right:7px;z-index:6;cursor:pointer;width:26px;height:26px;border-radius:50%;border:1px solid rgba(249,168,212,.5);background:rgba(10,14,28,.85);color:#f9a8d4;font-size:13px;line-height:24px;text-align:center;transition:.2s;padding:0}
-.wish-add:hover,.wish-add.on{background:rgba(249,168,212,.28);color:#fff;border-color:#f9a8d4}
+/* ===== 第二轮扩展：每日签到 / 稀有度进度 ===== */
 .checkin{margin:10px auto 0;max-width:560px;padding:9px 14px;border-radius:14px;border:1px solid rgba(167,139,250,.28);background:rgba(167,139,250,.06);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:#ddd6fe}
 .checkin b{color:#fff}
 .checkin-days{display:flex;gap:5px}
@@ -1192,11 +1186,10 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭共 6 种，打雷也计入限定；夜景限定已取消）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报（支持「换一批」随机换 9 座城市），均可保存图片分享。</li>
-            <li><b>心愿单</b>：在图鉴未收录基础卡右上角点 ♡ 可加入心愿（最多 3 张），抽卡时有 30% 概率优先命中心愿卡，达成后自动移出心愿单。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与卡池货架领取互不影响。</li>
             <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通、美食、地标、洲际、东半球、南半球、国家紫卡包等主题，每包随机 1~10 张；金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。</li>
             <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
-            <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、心愿、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
+            <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
@@ -1240,7 +1233,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
           </div>
           <textarea class="acode" id="backupCode" placeholder="点击「导出进度码」生成备份；或粘贴进度码后点「导入进度码」合并收录记录" spellcheck="false"></textarea>
           <h3 style="margin-top:20px"><i>06 /</i> 完整存档导出 / 导入</h3>
-          <p>把整份进度（卡牌、待开卡包、等级、重复卡、心愿、签到、货架、成就与设置）打包成一份 JSON，可复制或下载；换设备粘贴或选择文件即可完整恢复。</p>
+          <p>把整份进度（卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置）打包成一份 JSON，可复制或下载；换设备粘贴或选择文件即可完整恢复。</p>
           <div class="abackup">
             <button class="abtn" id="saveCopyBtn" type="button">导出并复制</button>
             <button class="abtn" id="saveDownBtn" type="button">下载存档</button>
@@ -5907,14 +5900,7 @@ function readRaw(){
 function saveOwned(){
   try{ localStorage.setItem(STORE,JSON.stringify(owned)); }catch(e){}
 }
-function markOwned(c){
-  owned[c.key]=1; saveOwned();
-  /* 心愿卡若由其它途径抽到，自动从心愿单移除 */
-  if(typeof wishes!=='undefined'&&wishes.indexOf(c.key)>=0){
-    wishes=wishes.filter(function(k){ return k!==c.key; });
-    saveWishes(); renderWishes();
-  }
-}
+function markOwned(c){ owned[c.key]=1; saveOwned(); }
 function isOwned(c){ return !!owned[c.key]; }
 function updateProgress(){
   var n=CARDS.filter(isOwned).length;
@@ -6782,7 +6768,7 @@ function resolvePendingItem(item){
     if(dexRendered)renderDex();
     return {c:lc,dup:ldup,vc:lc,wxRt:lwxRt};
   }
-  var c=wishBonus(item,resolveDrawCard(item));
+  var c=resolveDrawCard(item);
   if(!c) return null;
   st.pending.splice(idx,1);
   if(item.pack)st.packLeft=Math.max(0,st.packLeft-1);
@@ -7105,9 +7091,7 @@ function flipCurrent(){
     (wnow?' · <span style="color:#bae6fd"><span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span> · '+esc(wnow.text)+'</span>':'')+
     (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
     (item._wx?' · <span style="color:#7dd3fc;font-weight:700">✦ 限定「'+esc(item._wx)+(wxRt&&wxRt.sub?' · '+wxRt.sub:'')+'」</span>':'')+
-    (item._wish?' · <span style="color:#f9a8d4">♡ 心愿达成</span>':'')+
     (left>0?' <span class="rl-tip">· 点击卡面继续 · 上下左右拖动可 720° 旋转看卡背与顶底（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计 · 上下左右拖动可 720° 旋转看卡背与顶底</span>');
-  if(item._wish)toast('♡ 心愿达成 · '+c.zh+'，已从心愿单移除');
   packFlow.results.push({level:c.level,gold:!!item.gold,zh:c.zh,wx:item._wx||'',isNew:!dup,gain:gain,tier:tier,wxRt:wxRt||null,card:showC});
   packFlow.lastLevel=c.level;
   /* 演出期间点击屏幕 / 卡面：直接快进到本张结果 */
@@ -8018,15 +8002,6 @@ function renderDex(){
   dex.innerHTML=html||'<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)">没有匹配的卡牌</div>';
   Array.prototype.forEach.call(dex.children,function(el,i){
     var c=list[i];if(!c)return;
-    if(!c.variant&&!isOwned(c)){
-      var isWish=wishes.indexOf(c.key)>=0;
-      var wb=document.createElement('button');
-      wb.type='button'; wb.className='wish-add'+(isWish?' on':'');
-      wb.textContent=isWish?'♥':'♡';
-      wb.title=isWish?'取消心愿':'加入心愿单';
-      wb.onclick=function(e){ e.stopPropagation(); toggleWish(c.key); };
-      el.appendChild(wb);
-    }
     el.onclick=function(){if(isOwned(c))openModal(c);else toast('尚未收录 · 抽到后即可查看完整卡面');};
   });
   var varTotal=DEX_CARDS.length-CARDS.length;
@@ -8252,50 +8227,6 @@ function consumeGalaxyRewards(){
   setTimeout(function(){ toast('✦ 星系星尘兑换到账 · '+n+' 组卡包已加入待开'); },700);
 }
 
-/* ===== 心愿单：图鉴未收录卡可许愿，抽卡有 30% 概率优先命中 ===== */
-var WISH_KEY='siyyy_cards_wish_v1', WISH_MAX=3, wishes=[];
-function loadWishes(){
-  try{
-    var a=JSON.parse(localStorage.getItem(WISH_KEY)||'[]');
-    if(Array.isArray(a)) wishes=a.filter(function(k){ return !!BY_KEY[k]&&!owned[k]; }).slice(0,WISH_MAX);
-  }catch(e){ wishes=[]; }
-}
-function saveWishes(){ try{ localStorage.setItem(WISH_KEY,JSON.stringify(wishes)); }catch(e){} }
-function toggleWish(k){
-  if(!BY_KEY[k]||owned[k])return;
-  var i=wishes.indexOf(k);
-  if(i>=0){ wishes.splice(i,1); saveWishes(); renderWishes(); if(dexRendered)renderDex(); return; }
-  if(wishes.length>=WISH_MAX){ toast('♡ 心愿单最多 '+WISH_MAX+' 张 · 先取消一个再添加'); return; }
-  wishes.push(k); saveWishes(); sfx('star'); renderWishes(); if(dexRendered)renderDex();
-  toast('♡ 已加入心愿单 · 抽卡时有 30% 概率优先命中');
-}
-function renderWishes(){
-  var row=document.getElementById('wishRow'); if(!row)return;
-  if(!wishes.length){
-    row.innerHTML='<span style="color:var(--muted)">♡ 心愿单空 · 在图鉴未收录卡右上角点 ♡ 许愿（最多 '+WISH_MAX+' 张）</span>';
-    return;
-  }
-  row.innerHTML='<span>♡ 心愿单</span>'+wishes.map(function(k){
-    var c=BY_KEY[k];
-    return '<button class="wish-chip" type="button" data-k="'+esc(k)+'" title="点击取消心愿">'+esc(c?c.zh:k)+' <em>'+(c?c.level:'')+'</em> ×</button>';
-  }).join('');
-  Array.prototype.forEach.call(row.querySelectorAll('.wish-chip'),function(b){
-    b.onclick=function(){ toggleWish(b.getAttribute('data-k')); };
-  });
-}
-function wishBonus(item,c){
-  item._wish=false;
-  if(!wishes.length||!c||item.t==='continent'||item.t==='country'||item.gold)return c;
-  if(Math.random()>=0.30)return c;
-  var cand=wishes.map(function(k){ return BY_KEY[k]; }).filter(function(x){ return x&&!owned[x.key]; });
-  if(!cand.length)return c;
-  var pick=cand[Math.floor(Math.random()*cand.length)];
-  wishes=wishes.filter(function(k){ return k!==pick.key; });
-  saveWishes(); renderWishes();
-  item._wish=true;
-  return pick;
-}
-
 /* ===== 每日签到：连签 7 天循环，奖励 2/3/5/6/8/10/12 张 ===== */
 var CHECK_KEY='siyyy_cards_checkin_v1', CHECK_REWARDS=[2,3,5,6,8,10,12], ck={last:'',streak:0};
 function loadCheckin(){
@@ -8382,7 +8313,7 @@ function renderRarBar(){
  * 迷你卡包 / 撕口光尘 / 光栅视差 / 雷达档案 / 卡池货架 / 成就 / 分层音效）
  * ============================================================ */
 /* ---------- 1. 完整存档导出 / 导入 / 清空 ---------- */
-var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_wish_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1'];
+var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1'];
 function buildSavePayload(){
   var data={};
   SAVE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null)data[k]=v; }catch(e){} });
@@ -8438,7 +8369,7 @@ function bindSaveUI(){
   if(cl){
     cl.onclick=function(){
       if(cl.getAttribute('data-ok')!=='1'){ cl.setAttribute('data-ok','1'); cl.textContent='再点一次确认清空'; saveMsg('将清空本机全部收集进度，再点一次确认',true); clearTimeout(cl._t); cl._t=setTimeout(function(){ cl.removeAttribute('data-ok'); cl.textContent='清空数据'; },4200); return; }
-      try{ SAVE_KEYS.forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+      try{ SAVE_KEYS.forEach(function(k){ localStorage.removeItem(k); }); localStorage.removeItem('siyyy_cards_wish_v1'); }catch(e){}
       saveMsg('已清空，正在刷新…'); setTimeout(function(){ location.reload(); },420);
     };
   }
@@ -8840,8 +8771,8 @@ function checkAchievements(){
   setInterval(function(){ marketTick(); },1000);
 })();
 
-loadWishes(); loadCheckin();
-syncSfxBtn(); renderLucky(); renderThemes(); renderWishes(); renderCheckin(); loadWeather(true);
+loadCheckin();
+syncSfxBtn(); renderLucky(); renderThemes(); renderCheckin(); loadWeather(true);
 setInterval(renderLucky,60000);
 setInterval(renderCheckin,60000);
 consumeGalaxyRewards();
