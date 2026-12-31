@@ -803,7 +803,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 /* 旋转期间暂停舞台与背景上所有无限动画（含星云漂移、卡面烫金流光），把合成帧留给卡片本身 */
 .card-spinning .nebula,.card-spinning .card-scene *,.card-spinning .card-rays,.card-spinning .card-pool i,.card-spinning .msp-turn *{animation-play-state:paused!important}
 /* 旋转期间天气特效（雨/雪/雷）继续播放，不随其他卡面动画暂停 */
-.card-spinning .card-scene .wx-l,.card-spinning .card-scene .wx-veil::after,.card-spinning .card-scene .wx-bolt,.card-spinning .card-scene .wx-flash{animation-play-state:running!important}
+.card-spinning .wx-l,.card-spinning .wx-veil::after,.card-spinning .wx-bolt,.card-spinning .wx-flash{animation-play-state:running!important}
 
 .card-sheen{position:absolute;inset:0;border-radius:20px;z-index:3;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.32) 43%,rgba(255,255,255,.07) 50%,transparent 58%) no-repeat;
