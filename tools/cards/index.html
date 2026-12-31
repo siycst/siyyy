@@ -1171,6 +1171,62 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .ps-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 @media(max-width:520px){.ps-panel{padding:24px 14px 16px}.ps-hero{gap:12px}.ps-card{width:min(150px,40vw)}.ps-info{min-width:0;max-width:100%;flex-basis:150px}.ps-best{font-size:12px}.ps-best b{font-size:15px}}
 @media (prefers-reduced-motion: reduce){.sus-veil,.iris-sweep,.speed-lines{display:none}}
+
+/* ===== v45 实时天气/昼夜卡面 · 环球护照集章 · 赠卡明信片 ===== */
+/* 实时天气 / 昼夜卡面：默认层叠保留原暗角，按当地昼夜微调色调 */
+.pcard.wxw .pc-art::after{z-index:2}
+.pcard.wxw-day .pc-art::after{background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 30%,rgba(2,6,16,.18)),radial-gradient(circle at 84% 8%,rgba(255,246,214,.22),transparent 38%)}
+.pcard.wxw-golden .pc-art::after{background:linear-gradient(180deg,rgba(255,228,200,.1),transparent 34%,rgba(2,6,16,.2)),radial-gradient(circle at 82% 12%,rgba(253,186,116,.36),rgba(251,146,60,.1) 34%,transparent 58%)}
+.pcard.wxw-night .pc-art::after{background:linear-gradient(180deg,rgba(6,12,34,.5) 0%,rgba(10,18,44,.2) 40%,rgba(4,10,26,.46) 100%),radial-gradient(circle at 82% 12%,rgba(219,234,254,.3),transparent 36%)}
+.pcard.wxw .wx-veil{opacity:.62}
+.pcard.wxw .wx-veil.wx-i3{opacity:.82}
+.dex .pcard.wxw .wx-veil{display:none}
+.wxw-tag{position:absolute;left:8px;top:8px;z-index:6;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:rgba(4,8,18,.74);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;font-family:var(--mono);font-size:9px;line-height:1.5;letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(4px);white-space:nowrap}
+/* 环球护照集章 */
+.pp-book{border-radius:24px;overflow:hidden;border:1px solid rgba(214,180,110,.42);background:linear-gradient(160deg,#141a2c,#0a0e1c);box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
+.pp-cover{position:relative;padding:26px 24px 22px;background:radial-gradient(circle at 86% 0%,rgba(214,180,110,.22),transparent 56%),linear-gradient(135deg,#1b2238,#0c1122);border-bottom:1px solid rgba(214,180,110,.28)}
+.pp-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:#e6c583}
+.pp-cover h2{margin:10px 0 8px;font-size:23px;letter-spacing:.02em;color:#fdf6e3}
+.pp-cover p{margin:0;max-width:62ch;color:#b9c0d6;font-size:13px;line-height:1.8}
+.pp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-top:18px}
+.pp-stat{padding:10px 12px;border-radius:12px;border:1px solid rgba(214,180,110,.28);background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:2px}
+.pp-stat b{font-family:var(--mono);font-size:19px;color:#fde9b8;letter-spacing:.02em}
+.pp-stat span{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:#9aa3c0}
+.pp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pp-page{padding:22px 20px 26px;background:linear-gradient(180deg,#f7f0e0 0%,#efe5cf 100%);color:#2a2118;position:relative}
+.pp-page+.pp-page{border-top:1px dashed rgba(120,90,40,.32)}
+.pp-page::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--grain-powder) 0 0/180px 180px;opacity:.35;mix-blend-mode:multiply}
+.pp-sec-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;font-size:15px;font-weight:700;letter-spacing:.06em;color:#3b2a14;margin-bottom:16px;position:relative}
+.pp-sec-title span{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.08em;color:#8a6b3a}
+.pp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;position:relative}
+.pp-chip{cursor:pointer;padding:5px 11px;border-radius:999px;border:1px solid rgba(120,90,40,.35);background:rgba(255,255,255,.42);color:#5b4527;font-family:var(--mono);font-size:10px;transition:.2s}
+.pp-chip:hover{border-color:#8a6b3a}
+.pp-chip.on{background:#3b2a14;border-color:#3b2a14;color:#fdf3dc}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px;position:relative}
+.pp-cont{margin-bottom:20px;position:relative}
+.pp-cont-head{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font-size:12.5px;font-weight:700;color:#5b4527;letter-spacing:.08em}
+.pp-cont-head span{font-family:var(--mono);font-weight:400;font-size:10px;color:#8a6b3a}
+.pp-stamp{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:2px 0;font:inherit;color:inherit}
+.pp-s-circle{width:88px;height:88px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:9px 6px 6px;text-align:center;transform:rotate(var(--rot,-3deg));position:relative;transition:transform .22s,box-shadow .22s}
+.pp-stamp.on .pp-s-circle{border:2.5px solid var(--ink,#b91c1c);box-shadow:inset 0 0 0 3px rgba(255,255,255,.4),inset 0 0 0 4.5px var(--ink,#b91c1c);color:var(--ink,#b91c1c);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.66),rgba(255,255,255,0) 62%)}
+.pp-s-circle b{font-size:14px;line-height:1.1;letter-spacing:.02em;max-width:100%;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pp-stamp.long .pp-s-circle b{font-size:10.5px;line-height:1.15}
+.pp-s-circle small{font-family:var(--mono);font-size:7.5px;letter-spacing:.14em;opacity:.9}
+.pp-s-circle .pp-s-star{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;opacity:.85}
+.pp-stamp:not(.on) .pp-s-circle{border:2px dashed rgba(120,90,40,.3);color:rgba(120,90,40,.52)}
+.pp-stamp:not(.on) .pp-s-circle b{font-weight:500}
+.pp-s-cap{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:#8a6b3a;max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-stamp.on .pp-s-cap{color:#7a3b1e}
+.pp-stamp:hover .pp-s-circle{transform:rotate(var(--rot,-3deg)) scale(1.07)}
+.pp-tip{margin-top:6px;font-size:11.5px;color:#8a6b3a;line-height:1.7;position:relative}
+@media (max-width:520px){.pp-cover{padding:20px 16px 18px}.pp-cover h2{font-size:19px}.pp-page{padding:18px 12px 22px}.pp-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:13px 6px}.pp-s-circle{width:78px;height:78px}.pp-s-circle b{font-size:12.5px}.pp-stamp.long .pp-s-circle b{font-size:9.5px}}
+/* 赠卡明信片弹窗 */
+.gift-card{width:100%;padding:8px 4px 2px;min-width:0}
+.gift-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--cyan)}
+.gift-card h3{margin:10px 0 8px;font-size:21px;color:#fff}
+.gift-sub{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.8}
+.gift-code{min-height:76px!important;font-size:11px!important;line-height:1.7;word-break:break-all}
+.gift-msg{font-family:var(--mono);font-size:10.5px;color:var(--cyan)}
 </style>
 <link rel="stylesheet" href="../../assets/nav.css">
 </head>
@@ -1193,6 +1249,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
   <div class="viewtabs" id="viewTabs" role="tablist" aria-label="集卡页面切换">
     <button class="vtab on" type="button" data-v="draw" role="tab" aria-selected="true">✦ 抽卡</button>
     <button class="vtab" type="button" data-v="dex" role="tab" aria-selected="false">图鉴</button>
+    <button class="vtab" type="button" data-v="passport" role="tab" aria-selected="false">护照</button>
     <button class="vtab" type="button" data-v="about" role="tab" aria-selected="false">说明</button>
   </div>
 
@@ -1332,6 +1389,10 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
     <div class="pager" id="dexPager"></div>
   </section>
 
+  <section class="view" id="view-passport" role="tabpanel">
+    <div id="ppRoot"></div>
+  </section>
+
   <section class="view" id="view-about" role="tabpanel">
     <div class="about">
       <div class="ahead">
@@ -1368,6 +1429,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
             <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
+            <li><b>环球护照与赠卡</b>：顶部「护照」页把已收藏的卡按中国 34 个省级行政区与世界各国盖成印章，抽到某省 / 某国任意一张卡即盖章并记录日期，按大洲统计点亮进度，点印章可回看卡牌；卡牌详情里「✉ 寄出明信片」可生成赠卡码或链接，对方在护照页或说明页粘贴即可收下。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
             <tr><th>等级</th><th>概率</th><th>范围</th></tr>
@@ -1409,7 +1471,14 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <span id="backupMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)"></span>
           </div>
           <textarea class="acode" id="backupCode" placeholder="点击「导出进度码」生成备份；或粘贴进度码后点「导入进度码」合并收录记录" spellcheck="false"></textarea>
-          <h3 style="margin-top:20px"><i>06 /</i> 完整存档导出 / 导入</h3>
+          <h3 style="margin-top:20px"><i>06 /</i> 赠卡与明信片</h3>
+          <p>已收录的卡牌可在卡片详情里点「✉ 寄出明信片」生成赠卡码或赠卡链接，发给朋友后在下方粘贴并点「✉ 收下这张卡」即可收录；赠卡不会扣减自己的收藏，收下的当天也会在护照上盖下一枚新印章。</p>
+          <div class="abackup">
+            <button class="abtn" id="giftImportBtn" type="button">✉ 收下这张卡</button>
+            <span id="giftImportMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)"></span>
+          </div>
+          <textarea class="acode" id="giftImportCode" placeholder="在这里粘贴朋友发来的赠卡码（SIYYY-GIFT-…）或赠卡链接" spellcheck="false"></textarea>
+          <h3 style="margin-top:20px"><i>07 /</i> 完整存档导出 / 导入</h3>
           <p>把整份进度（卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置）打包成一份 JSON，可复制或下载；换设备粘贴或选择文件即可完整恢复。</p>
           <div class="abackup">
             <button class="abtn" id="saveCopyBtn" type="button">导出并复制</button>
@@ -6016,7 +6085,7 @@ function cardOwnerValue(c){
   if(c.kind==='food'&&c.scope!=='country'&&c.region)return c.country+'·'+c.region;
   return c.country;
 }
-function cardHTML(c,locked,gold,lazy,wxRt){
+function cardHTML(c,locked,gold,lazy,wxRt,quiet){
   var typeLabel=cardTypeLabel(c);
   var pshort=locked?'':provinceShortOf(c);
   var stat2=cardStat2(c);
@@ -6026,13 +6095,26 @@ function cardHTML(c,locked,gold,lazy,wxRt){
   var stn=locked?0:starOf(c);
   var wfx=locked?null:(wxRt||wxEffectOf(c));
   var wnow=locked?null:wxNowOf(c);
-  var cls='pcard r-'+c.level+(c.sp?' sp':'')+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+(wfx?' '+wfx.cls:'')+(wfx&&wfx.night?' wx-isnight':'');
+  var wlive=locked?null:(!wfx&&typeof wxLiveOf==='function'?wxLiveOf(c):null);
+  var cls='pcard r-'+c.level+(c.sp?' sp':'')+(locked?' locked':'')+(stn>0&&!locked?' holo':'')+
+    (wfx?' '+wfx.cls:'')+(wfx&&wfx.night?' wx-isnight':'')+
+    (wlive?(' wxw wxw-'+wlive.phase+(wlive.kind?' '+wlive.cls:'')):'');
+  var wxHtml='';
+  if(wfx){
+    wxHtml=(wfx.night?'<span class="wx-nightfilm"></span>':'')+
+      '<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i></span>'+
+      (wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':'');
+  }else if(wlive&&!quiet&&wlive.kind){
+    wxHtml='<span class="wx-veil '+esc(wlive.cls)+' '+esc(wlive.iCls)+'" aria-hidden="true"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i></span>'+
+      (wlive.kind==='thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':'');
+  }
+  var wxTag=wlive?('<span class="wxw-tag" title="'+esc(wlive.city+' · '+wlive.cond+' · '+(wlive.night?'夜间':'白天'))+'">'+esc(wlive.icon)+' '+esc(wlive.t)+(wlive.night?' ☾':'')+'</span>'):'';
   return '<div class="'+cls+'">'+
     '<div class="pcard-inner">'+
       '<div class="pc-head"><span class="pc-name">'+esc(locked?'???':c.zh)+(pshort?'<i class="pc-prov">'+esc(pshort)+'</i>':'')+'<em>'+esc(locked?'':c.en)+'</em></span>'+
       '<span class="pc-hp">'+(locked?'???':stat2)+'</span></div>'+
       '<div class="pc-art">'+(img?'<img src="'+img+'"'+lazyAttr+' data-card="'+esc(imgKey)+'" alt="'+esc(c.zh)+'插画/宣传图">':'')+
-      (wfx?(wfx.night?'<span class="wx-nightfilm"></span>':'')+'<span class="wx-veil '+esc(wfx.cls)+' '+esc(wfx.iCls||'wx-i2')+'"><i class="wx-l wx-l1"></i><i class="wx-l wx-l2"></i><i class="wx-l wx-l3"></i></span>'+(wfx.cls==='wx-thunder'?'<span class="wx-bolt"></span><i class="wx-flash"></i>':''):'')+
+      wxHtml+wxTag+
       (stn?'<span class="pc-star">'+'★'.repeat(Math.max(1,stn))+(stn>1?'×'+stn:'')+'</span>':'')+
       '<span class="pc-atag">'+esc(typeLabel)+'</span>'+
       '<span class="pc-ano">No.'+pad(c.no,3)+'</span><i class="lent-glare" aria-hidden="true"></i></div>'+
@@ -6079,7 +6161,7 @@ function readRaw(){
 function saveOwned(){
   try{ localStorage.setItem(STORE,JSON.stringify(owned)); }catch(e){}
 }
-function markOwned(c){ owned[c.key]=1; saveOwned(); }
+function markOwned(c){ owned[c.key]=1; recordSeal(c.key); saveOwned(); }
 function isOwned(c){ return !!owned[c.key]; }
 function updateProgress(){
   var n=CARDS.filter(isOwned).length;
@@ -7081,6 +7163,7 @@ function flipCurrent(){
     toast('全部卡片已收集完成，暂无新卡可抽');
     packFlow.dealt=packFlow.queue.length; packFlow.current=null; flowBusy=false; finishPack(); return;
   }
+  loadWeather();
   var c=res.c, dup=res.dup, wxRt=res.wxRt||null, showC=(wxRt&&res.vc)?res.vc:c;
   clearCardTimers(); fxClear(); wxStageStop(); splashHide(); dimTo(0);
   front.innerHTML=cardHTML(showC,false,false,false,wxRt||undefined);
@@ -8208,7 +8291,7 @@ function renderDex(){
   var total=dexFiltered.length, pages=Math.max(1,Math.ceil(total/DEX_PAGE));
   if(dexPage>pages)dexPage=pages;
   var start=(dexPage-1)*DEX_PAGE, list=dexFiltered.slice(start,start+DEX_PAGE), html='';
-  list.forEach(function(c){ html+=cardHTML(c,!isOwned(c),false,true); });
+  list.forEach(function(c){ html+=cardHTML(c,!isOwned(c),false,true,undefined,true); });
   var dex=document.getElementById('dex');
   dex.innerHTML=html||'<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)">没有匹配的卡牌</div>';
   Array.prototype.forEach.call(dex.children,function(el,i){
@@ -8338,6 +8421,7 @@ function openModal(c){
     (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
         :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+
     ((co||c.kind==='city'||c.kind==='province'||c.kind==='country')?'<button class="abtn" id="globeBtn" type="button">◈ 飞到这里</button>':'')+
+    ((isOwned(c)&&BY_KEY[c.key]&&!c.variant)?'<button class="abtn" id="giftBtn" type="button">✉ 寄出明信片</button>':'')+
     '</div>'+
     '</div>';
   modal.classList.add('show');
@@ -8353,6 +8437,8 @@ function openModal(c){
   if(sb) sb.onclick=function(){ synthCard(c); };
   var gb=document.getElementById('globeBtn');
   if(gb) gb.onclick=function(){ location.href='../globe/?city='+encodeURIComponent(c.zh)+(co?('&lat='+co[0]+'&lng='+co[1]):''); };
+  var giftb=document.getElementById('giftBtn');
+  if(giftb) giftb.onclick=function(){ if(typeof openGiftSend==='function')openGiftSend(c); };
 }
 function closeModal(){modal.classList.remove('show');unlockBodyScroll();wxStageStop();}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
@@ -8361,7 +8447,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()
 /* ============================================================
  * 视图切换：默认抽卡，图鉴与说明按需进入
  * ============================================================ */
-var VIEW_NAMES=['draw','dex','about'];
+var VIEW_NAMES=['draw','dex','passport','about'];
 function setView(v,noHash){
   if(VIEW_NAMES.indexOf(v)<0)v='draw';
   VIEW_NAMES.forEach(function(n){
@@ -8374,6 +8460,7 @@ function setView(v,noHash){
     b.setAttribute('aria-selected',on?'true':'false');
   });
   if(v==='dex'){ if(!dexRendered)renderDex(); else hydrateLazyImages(); }
+  if(v==='passport'&&typeof renderPassport==='function')renderPassport();
   if(!noHash){
     try{ history.replaceState(null,'','#'+v); }catch(e){ location.hash=v; }
     window.scrollTo({top:0,behavior:'auto'});
@@ -8403,7 +8490,7 @@ document.getElementById('importBtn').onclick=function(){
     var lines=b64dec(txt).split('\n');
     lines.forEach(function(k){
       k=k.trim();if(!k)return;
-      if(BY_KEY[k]&&!owned[k]){owned[k]=1;added++;}
+      if(BY_KEY[k]&&!owned[k]){owned[k]=1;recordSeal(k);added++;}
     });
     saveOwned();updateProgress();if(dexRendered)renderDex();
     backupMsg.textContent='导入完成 · 新增收录 '+added+' 张，原有进度已保留。';
@@ -8524,7 +8611,7 @@ function renderRarBar(){
  * 迷你卡包 / 撕口光尘 / 光栅视差 / 雷达档案 / 卡池货架 / 成就 / 分层音效）
  * ============================================================ */
 /* ---------- 1. 完整存档导出 / 导入 / 清空 ---------- */
-var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1'];
+var SAVE_KEYS=['siyyy_cards_v1','siyyy_cards_state_v1','siyyy_cards_extra_v1','siyyy_cards_checkin_v1','siyyy_market_v1','siyyy_ach_v1','siyyy_sfx_v1','siyyy_cards_seal_v1'];
 function buildSavePayload(){
   var data={};
   SAVE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null)data[k]=v; }catch(e){} });
@@ -8992,6 +9079,360 @@ updateStateUI();
 renderPending();
 setInterval(updateStateUI,500);
 setView(location.hash.slice(1)||'draw',true);
+
+/* ============================================================
+ * v45 新增：环球护照集章 / 赠卡明信片 / 实时天气与昼夜卡面
+ * ============================================================ */
+/* ---------- 1) 首次收录日期（护照盖章日期） ---------- */
+var SEAL_STORE='siyyy_cards_seal_v1', seals={};
+(function loadSeals(){
+  try{
+    var o=JSON.parse(localStorage.getItem(SEAL_STORE)||'{}');
+    if(o&&typeof o==='object'){
+      Object.keys(o).forEach(function(k){ if(typeof o[k]==='number'&&o[k]>0)seals[k]=o[k]; });
+    }
+  }catch(e){}
+})();
+function saveSeals(){ try{ localStorage.setItem(SEAL_STORE,JSON.stringify(seals)); }catch(e){} }
+function recordSeal(k){
+  if(!k||seals[k])return;
+  seals[k]=Date.now(); saveSeals();
+}
+
+/* ---------- 2) 实时天气 / 昼夜联动卡面 ---------- */
+function liveWxAnchor(c){
+  if(!c||c.kind==='planet'||c.galaxy||c.kind==='country')return '';
+  var a='';
+  if(c.kind==='province'){
+    if(c.zh==='中国台湾')a='中国台北';
+    else if(c.zh==='中国香港')a='中国香港';
+    else if(c.zh==='中国澳门')a='中国澳门';
+    else a=cardAnchorCity(c);
+  }else if(c.kind==='landmark'||c.kind==='food'){
+    a=CARD_GEO[c.key]||cardAnchorCity(c)||'';
+  }else{
+    a=c.spCity||c.zh||'';
+  }
+  if(!a)return '';
+  if(!WX_MAP[a]){
+    var b=a.replace(/^中国/,'');
+    if(WX_MAP[b])a=b;
+  }
+  return WX_MAP[a]?a:'';
+}
+function wxLiveOf(c){
+  var city=liveWxAnchor(c); if(!city)return null;
+  var w=WX_MAP[city]; if(!w)return null;
+  var lx=wxCardByZh(city);
+  if(!lx){
+    var ctry=(c&&c.country)||'';
+    if(city==='中国香港'||city==='香港')ctry='中国香港';
+    else if(city==='中国澳门'||city==='澳门')ctry='中国澳门';
+    else if(city==='中国台湾'||city==='中国台北'||city==='台北')ctry='中国台湾';
+    lx={zh:city,country:ctry};
+  }
+  var lh=cityLocalHour(lx);
+  var night=(lh!=null&&(lh<5.5||lh>=18.5));
+  var phase=(lh==null?'day':(night?'night':((lh<7.5||lh>=16.8)?'golden':'day')));
+  var cond=w.cond?String(w.cond):'';
+  var kind='';
+  if(/雷|闪电/.test(cond))kind='thunder';
+  else if(/雪|霰|冰雹/.test(cond))kind='snow';
+  else if(/雨/.test(cond))kind='rain';
+  else if(/雾|霾|沙|尘/.test(cond))kind='fog';
+  var lv=2;
+  if(kind==='thunder')lv=wxIntensityOf(cond,'thunder');
+  else if(kind==='snow')lv=wxIntensityOf(cond,'snow');
+  else if(kind==='rain')lv=wxIntensityOf(cond,'rain');
+  return {city:city,kind:kind,cls:kind?('wx-'+kind):'',iCls:'wx-i'+lv,iLv:lv,night:night,phase:phase,
+    cond:cond,t:w.t||'',icon:w.icon||'',sub:wxSubLabel(kind,lv)};
+}
+
+/* ---------- 3) 环球护照（集章） ---------- */
+var PP_STATE={cont:'all'}, PP_IDX=null;
+var PP_CONT_INK={'亚洲':'#b3261e','欧洲':'#1d4ed8','非洲':'#047857','北美洲':'#6d28d9','南美洲':'#b45309','大洋洲':'#0e7490','其他':'#475569'};
+function ppHash(str){ var h=2166136261; str=String(str||''); for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function ppDateStr(ts){
+  if(!ts)return '';
+  var d=new Date(ts);
+  return d.getFullYear()+'.'+pad(d.getMonth()+1,2)+'.'+pad(d.getDate(),2);
+}
+function ppProvInk(k){ var pal=['#b91c1c','#a61b1b','#9f1239','#b22a1a','#8f1d1d']; return pal[ppHash(k)%pal.length]; }
+function provKeyOfName(n){
+  if(!n)return '';
+  n=String(n).trim();
+  if(n==='中国台湾'||n==='台湾'||n==='台湾省'||n==='中国台北'||n==='台北')return '中国台湾';
+  if(n==='中国香港'||n==='香港'||n==='中国香港特别行政区'||n==='香港特别行政区')return '中国香港';
+  if(n==='中国澳门'||n==='澳门'||n==='中国澳门特别行政区'||n==='澳门特别行政区')return '中国澳门';
+  var sh=n.replace(/(维吾尔|回族|壮族)?自治区$|特别行政区$|省$|市$/,'');
+  for(var i=0;i<PROVINCE_DATA.length;i++){ if(PROVINCE_DATA[i][0]===sh)return sh; }
+  return '';
+}
+function provKeyOfCard(c){
+  if(!c)return '';
+  if(c.kind==='province')return c.zh;
+  var ct=c.country||'';
+  if(ct==='中国香港'||ct==='中国澳门'||ct==='中国台湾')return ct;
+  if(ct!=='中国')return '';
+  if(c.kind==='city'||c.kind==='sp'||c.variant){
+    var city=(c.kind==='sp')?(c.spCity||c.zh):c.zh;
+    return provKeyOfName(PROVINCE_OF[city]||'');
+  }
+  if(c.kind==='landmark'||c.kind==='food'){
+    var a=CARD_GEO[c.key]||'';
+    var p=PROVINCE_OF[a]||'';
+    if(!p&&a){ var ck=wxCardByZh(a); if(ck)p=PROVINCE_OF[ck.zh]||''; }
+    return provKeyOfName(p);
+  }
+  return '';
+}
+function countryKeyOfCard(c){
+  if(!c||c.kind==='planet'||c.galaxy)return '';
+  if(c.kind==='country')return c.zh;
+  if(c.kind==='province')return '中国';
+  return countryNorm(c.country||'');
+}
+function ppBuildIndex(){
+  if(PP_IDX)return PP_IDX;
+  var provs={}, cts={};
+  PROVINCE_DATA.forEach(function(r){
+    provs[r[0]]={key:r[0],zh:r[0],en:r[1],level:r[2],cards:[],date:0,openKey:''};
+  });
+  CARDS.forEach(function(c){
+    if(c.kind==='planet'||c.galaxy)return;
+    var ck=countryKeyOfCard(c); if(!ck)return;
+    if(!cts[ck])cts[ck]={key:ck,zh:ck,en:COUNTRY_EN[ck]||ck,continent:CONTINENT_OF[ck]||'其他',cards:[],date:0,openKey:''};
+  });
+  if(!cts['中国'])cts['中国']={key:'中国',zh:'中国',en:'China',continent:'亚洲',cards:[],date:0,openKey:''};
+  PP_IDX={provs:provs,cts:cts};
+  return PP_IDX;
+}
+function ppPickOpen(arr,want){
+  var i, f;
+  for(i=0;i<want.length;i++){
+    f=null;
+    for(var j=0;j<arr.length;j++){ if(arr[j].c.kind===want[i]){ f=arr[j]; break; } }
+    if(f)return f.key;
+  }
+  return arr.length?arr[0].key:'';
+}
+function ppCompute(){
+  var idx=ppBuildIndex(), provs=idx.provs, cts=idx.cts;
+  Object.keys(provs).forEach(function(k){ var p=provs[k]; p.cards=[]; p.date=0; p.openKey=''; });
+  Object.keys(cts).forEach(function(k){ var q=cts[k]; q.cards=[]; q.date=0; q.openKey=''; });
+  Object.keys(owned).forEach(function(k){
+    var c=BY_KEY[k]||DEX_BY_KEY[k]; if(!c)return;
+    if(c.kind==='planet'||c.galaxy)return;
+    var ts=seals[k]||(c.baseKey?seals[c.baseKey]:0)||0;
+    var pk=provKeyOfCard(c);
+    if(pk&&provs[pk]){
+      var p=provs[pk]; p.cards.push({c:c,key:k,ts:ts});
+      if(ts&&(!p.date||ts<p.date))p.date=ts;
+    }
+    var ck=countryKeyOfCard(c);
+    if(ck&&cts[ck]){
+      var q=cts[ck]; q.cards.push({c:c,key:k,ts:ts});
+      if(ts&&(!q.date||ts<q.date))q.date=ts;
+    }
+  });
+  Object.keys(provs).forEach(function(k){ provs[k].openKey=ppPickOpen(provs[k].cards,['province','city','sp']); });
+  Object.keys(cts).forEach(function(k){ cts[k].openKey=ppPickOpen(cts[k].cards,['country','city','sp']); });
+  return idx;
+}
+function ppStampHTML(o,ink){
+  var on=o.cards.length>0;
+  var rot=(ppHash(o.key+'|stamp')%150)/10-7.5;
+  var cls='pp-stamp'+(on?' on':'')+((String(o.zh).length>4)?' long':'');
+  var date=on?(o.date?ppDateStr(o.date):'早前收录'):'待盖';
+  var title=on?(o.zh+' · 已盖章'+(o.date?(' · '+ppDateStr(o.date)):'')+' · 点击查看卡牌'):(o.zh+' · 未盖章 · 抽到当地任意一张卡即可盖章');
+  return '<button type="button" class="'+cls+'" style="--ink:'+ink+';--rot:'+rot.toFixed(1)+'deg" data-open="'+(on?esc(o.openKey):'')+'" data-zh="'+esc(o.zh)+'" title="'+esc(title)+'">'+
+    '<span class="pp-s-circle"><i class="pp-s-star">✦</i><b>'+esc(o.zh)+'</b><small>'+(on?'SIYYY':'· · ·')+'</small></span>'+
+    '<span class="pp-s-cap">'+esc(date)+'</span></button>';
+}
+function ppWorldHTML(countryList){
+  var conts=CONTINENTS.concat(['其他']);
+  var html='';
+  conts.forEach(function(ct){
+    if(PP_STATE.cont!=='all'&&PP_STATE.cont!==ct)return;
+    var list=countryList.filter(function(q){ return q.continent===ct; });
+    if(!list.length)return;
+    list.sort(function(a,b){
+      var d=(b.cards.length>0?1:0)-(a.cards.length>0?1:0);
+      return d||a.zh.localeCompare(b.zh,'zh-Hans-CN');
+    });
+    var on=list.filter(function(q){ return q.cards.length>0; }).length;
+    html+='<div class="pp-cont"><div class="pp-cont-head">'+esc(ct)+' <span>已盖 '+on+' / '+list.length+'</span></div>'+
+      '<div class="pp-grid">'+list.map(function(q){ return ppStampHTML(q,PP_CONT_INK[ct]||PP_CONT_INK['其他']); }).join('')+'</div></div>';
+  });
+  return html||'<div style="padding:30px 10px;color:#8a6b3a;font-size:12px">这一洲还没有可收集的国家卡</div>';
+}
+function renderPassport(){
+  var root=document.getElementById('ppRoot'); if(!root)return;
+  var idx=ppCompute(), provs=idx.provs, cts=idx.cts;
+  var provList=PROVINCE_DATA.map(function(r){ return provs[r[0]]; });
+  var provOn=provList.filter(function(p){ return p.cards.length>0; }).length;
+  var countryList=Object.keys(cts).map(function(k){ return cts[k]; });
+  var countryOn=countryList.filter(function(q){ return q.cards.length>0; }).length;
+  var contOn=0, contOf={};
+  CONTINENTS.forEach(function(ct){
+    var list=countryList.filter(function(q){ return q.continent===ct; });
+    var n=list.filter(function(q){ return q.cards.length>0; }).length;
+    contOf[ct]={total:list.length,on:n};
+    if(n>0)contOn++;
+  });
+  var html='<div class="pp-book">'+
+    '<div class="pp-cover">'+
+      '<div class="pp-kicker">WORLD PASSPORT · 环球护照</div>'+
+      '<h2>走过的世界，都盖成了一枚印章</h2>'+
+      '<p>抽到某个省份或国家的任意一张卡，就会在护照上留下第一枚印章与日期；集齐一片大洲，就能点亮整页。点已盖章的印章可以回看那张卡。</p>'+
+      '<div class="pp-stats">'+
+        '<div class="pp-stat"><b>'+provOn+' / '+provList.length+'</b><span>中国 · 省级印章</span></div>'+
+        '<div class="pp-stat"><b>'+countryOn+' / '+countryList.length+'</b><span>世界 · 国家印章</span></div>'+
+        '<div class="pp-stat"><b>'+contOn+' / '+CONTINENTS.length+'</b><span>点亮大洲</span></div>'+
+        '<div class="pp-stat"><b>'+(provOn+countryOn)+'</b><span>累计盖章</span></div>'+
+      '</div>'+
+      '<div class="pp-actions">'+
+        '<button class="abtn" type="button" id="ppGiftBtn">✉ 接受赠卡</button>'+
+        '<button class="abtn" type="button" id="ppPosterBtn">✦ 生成分享长图</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="pp-page">'+
+      '<div class="pp-sec-title">中国 · 省级印章 <span>已盖 '+provOn+' / '+provList.length+'</span></div>'+
+      '<div class="pp-grid">'+provList.map(function(p){ return ppStampHTML(p,ppProvInk(p.key)); }).join('')+'</div>'+
+    '</div>'+
+    '<div class="pp-page">'+
+      '<div class="pp-sec-title">世界 · 国家印章 <span>已盖 '+countryOn+' / '+countryList.length+'</span></div>'+
+      '<div class="pp-chips" id="ppChips">'+
+        '<button type="button" class="pp-chip'+(PP_STATE.cont==='all'?' on':'')+'" data-c="all">全部 '+countryOn+'/'+countryList.length+'</button>'+
+        CONTINENTS.map(function(ct){ return '<button type="button" class="pp-chip'+(PP_STATE.cont===ct?' on':'')+'" data-c="'+esc(ct)+'">'+esc(ct)+' '+contOf[ct].on+'/'+contOf[ct].total+'</button>'; }).join('')+
+      '</div>'+
+      '<div id="ppWorld">'+ppWorldHTML(countryList)+'</div>'+
+    '</div>'+
+    '<div class="pp-page" style="padding-top:16px;padding-bottom:18px"><div class="pp-tip">※ 印章日期为首次收录该省份 / 国家卡牌的日期；旧版已收录但未记录日期的卡牌会显示「早前收录」。赠卡收下后也会在收下的当天盖章。</div></div>'+
+  '</div>';
+  root.innerHTML=html;
+  var giftBtn=document.getElementById('ppGiftBtn');
+  if(giftBtn)giftBtn.onclick=function(){ openGiftReceive(''); };
+  var posterBtn=document.getElementById('ppPosterBtn');
+  if(posterBtn)posterBtn.onclick=function(){ sfx('click'); openPoster(); };
+  if(!root._ppBound){
+    root._ppBound=true;
+    root.addEventListener('click',function(e){
+      var t=e.target;
+      var b=t&&t.closest?t.closest('.pp-stamp'):null;
+      if(b){
+        var k=b.getAttribute('data-open');
+        var card=k?(BY_KEY[k]||DEX_BY_KEY[k]):null;
+        if(card){ sfx('click'); openModal(card); }
+        else toast('尚未盖章 · 抽到该省份 / 国家的任意一张卡即可盖章');
+        return;
+      }
+      var chip=t&&t.closest?t.closest('.pp-chip'):null;
+      if(chip){
+        PP_STATE.cont=chip.getAttribute('data-c');
+        renderPassport();
+      }
+    });
+  }
+}
+
+/* ---------- 4) 赠卡明信片（纯前端口令，无需服务器） ---------- */
+function giftB64u(str){ return btoa(unescape(encodeURIComponent(String(str)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function giftUnB64u(str){
+  str=String(str||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(str.length%4)str+='=';
+  return decodeURIComponent(escape(atob(str)));
+}
+function giftCodeOf(c){ return 'SIYYY-GIFT-'+giftB64u(JSON.stringify({v:1,k:c.key,t:Date.now()})); }
+function parseGift(raw){
+  var tmp=String(raw||'').trim(); if(!tmp)return null;
+  var m=tmp.match(/[?&]gift=([^&#\s]+)/); if(m)tmp=m[1];
+  try{ tmp=decodeURIComponent(tmp); }catch(e){}
+  tmp=tmp.replace(/^SIYYY-GIFT-/i,'').replace(/\s+/g,'');
+  try{
+    var o=JSON.parse(giftUnB64u(tmp));
+    if(!o||o.v!==1||!o.k)return null;
+    var c=BY_KEY[o.k]; if(!c)return null;
+    return {c:c,t:o.t||0,code:tmp};
+  }catch(e){ return null; }
+}
+function giftMsgSet(t,el){ var m=el||document.getElementById('giftMsg'); if(m)m.textContent=t; }
+function giftCopyText(txt,el,okMsg){
+  function fb(){ try{ if(el){ el.focus(); el.select(); } document.execCommand('copy'); }catch(e){} }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); },function(){ fb(); toast(okMsg); });
+  }else{ fb(); toast(okMsg); }
+}
+function openGiftSend(c){
+  if(!c||!c.key)return;
+  var code=giftCodeOf(c);
+  var link=location.origin+location.pathname+'?gift='+encodeURIComponent(code);
+  var html='<div class="gift-card">'+
+    '<div class="gift-kicker">POSTCARD · 旅行明信片</div>'+
+    '<h3>✉ 寄出「'+esc(c.zh)+'」</h3>'+
+    '<p class="gift-sub">把下面的赠卡码或链接发给朋友，对方在「护照 → ✉ 接受赠卡」粘贴即可收下这张卡；你自己的收藏不会减少。</p>'+
+    '<textarea class="acode gift-code" id="giftCodeBox" readonly spellcheck="false"></textarea>'+
+    '<div class="abackup">'+
+      '<button class="abtn" type="button" id="giftCopyCode">复制赠卡码</button>'+
+      '<button class="abtn" type="button" id="giftCopyLink">复制分享链接</button>'+
+      '<span id="giftMsg" class="gift-msg"></span>'+
+    '</div>'+
+  '</div>';
+  openInfoDialog(html);
+  var box=document.getElementById('giftCodeBox');
+  if(box)box.value=code;
+  var cc=document.getElementById('giftCopyCode');
+  if(cc)cc.onclick=function(){ giftCopyText(code,box,'已复制赠卡码 · 发给朋友即可'); };
+  var cl=document.getElementById('giftCopyLink');
+  if(cl)cl.onclick=function(){ giftCopyText(link,box,'已复制赠卡链接 · 打开即可收下'); };
+}
+function openGiftReceive(prefill){
+  var html='<div class="gift-card">'+
+    '<div class="gift-kicker">RECEIVE · 接受赠卡</div>'+
+    '<h3>收下一张寄来的卡</h3>'+
+    '<p class="gift-sub">粘贴朋友发来的赠卡码（SIYYY-GIFT-…）或赠卡链接，点「收下这张卡」即可收录进卡册；已有收藏不会被覆盖。</p>'+
+    '<textarea class="acode gift-code" id="giftInputBox" placeholder="在这里粘贴赠卡码或赠卡链接" spellcheck="false"></textarea>'+
+    '<div class="abackup">'+
+      '<button class="abtn" type="button" id="giftAcceptBtn">✉ 收下这张卡</button>'+
+      '<span id="giftMsg" class="gift-msg"></span>'+
+    '</div>'+
+  '</div>';
+  openInfoDialog(html);
+  var box=document.getElementById('giftInputBox');
+  if(box&&prefill)box.value=prefill;
+  if(box)setTimeout(function(){ try{ box.focus(); }catch(e){} },60);
+  var btn=document.getElementById('giftAcceptBtn');
+  if(btn)btn.onclick=function(){ acceptGift(box?box.value:''); };
+}
+function acceptGift(raw,quiet){
+  var g=parseGift(raw);
+  if(!g){ giftMsgSet('赠卡码无效，请检查是否完整复制'); if(!quiet)toast('✉ 赠卡码无效，请检查是否完整复制'); return null; }
+  if(owned[g.c.key]){ giftMsgSet('已经拥有「'+g.c.zh+'」了，无需重复收下'); if(!quiet)toast('✉ 已经拥有「'+g.c.zh+'」了'); return null; }
+  markOwned(g.c);
+  updateProgress();
+  if(typeof dexRendered!=='undefined'&&dexRendered)renderDex();
+  var pv=document.getElementById('view-passport');
+  if(pv&&pv.classList.contains('on'))renderPassport();
+  try{ if(typeof checkAchievements==='function')checkAchievements(); }catch(e){}
+  sfx('star');
+  giftMsgSet('已收录「'+g.c.zh+'」· 已盖上一枚新印章');
+  if(!quiet)toast('✉ 收下赠卡 · '+g.c.zh+' '+g.c.level);
+  try{ if(location.search&&location.search.indexOf('gift=')>=0)history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+  return g.c;
+}
+(function initGiftUI(){
+  var b=document.getElementById('giftImportBtn'), box=document.getElementById('giftImportCode'), msg=document.getElementById('giftImportMsg');
+  if(b&&box){
+    b.onclick=function(){
+      var g=parseGift(box.value);
+      if(!g){ if(msg){ msg.textContent='赠卡码无效，请检查是否完整复制'; msg.style.color='#fca5a5'; } return; }
+      if(owned[g.c.key]){ if(msg){ msg.textContent='已经拥有「'+g.c.zh+'」了'; msg.style.color='var(--cyan)'; } return; }
+      var c=acceptGift(box.value,true);
+      if(c&&msg){ msg.textContent='已收录「'+c.zh+'」· 已盖上一枚新印章'; msg.style.color='var(--cyan)'; }
+    };
+  }
+})();
+
 /* 可传播分享链接：?passport=主题&b=批次&c=卡面keys 或 ?showcase=1 */
 (function openSharedLink(){
   try{
@@ -9006,6 +9447,14 @@ setView(location.hash.slice(1)||'draw',true);
     }else if(q.get('showcase')==='1'){
       openShowcase();
     }
+  }catch(e){}
+})();
+/* v45 赠卡链接：?gift=... 自动识别并打开展卡确认 */
+(function openGiftLink(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var g=q.get('gift'); if(!g)return;
+    setTimeout(function(){ openGiftReceive(decodeURIComponent(g)); },650);
   }catch(e){}
 })();
 })();
