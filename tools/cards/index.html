@@ -4288,12 +4288,15 @@ function synthCard(c){
 /* ---- 音效与震动（WebAudio 合成，无外部资源）---- */
 var SFX_KEY='siyyy_sfx_v1';
 var sfxOn=(function(){ try{ return localStorage.getItem(SFX_KEY)!=='0'; }catch(e){ return true; } })();
-var AC=null;
+var AC=null, _lastGestureAt=0;
 function audioCtx(){
   if(!sfxOn)return null;
   var A=window.AudioContext||window.webkitAudioContext; if(!A)return null;
+  if(AC&&AC.state==='closed'){ AC=null; _sfxBus=null; }
   if(!AC){ try{ AC=new A(); }catch(e){ return null; } }
-  if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
+  if(AC.state!=='running'&&!document.hidden){
+    try{ var p=AC.resume(); if(p&&p.then)p.then(function(){},function(){}); }catch(e){}
+  }
   return AC;
 }
 /* 全局音效总线：统一提亮音量并经压缩器限幅，避免叠加音效削波失真 */
@@ -4306,9 +4309,32 @@ function sfxOut(c){
     var comp=c.createDynamicsCompressor();
     comp.threshold.value=-8; comp.knee.value=8; comp.ratio.value=12; comp.attack.value=.003; comp.release.value=.2;
     g.connect(comp); comp.connect(c.destination);
-    _sfxBus={c:c,node:g};
+    _sfxBus={c:c,node:g,comp:comp};
     return g;
   }catch(e){ return c.destination; }
+}
+/* 切走页面 / 切到后台：立刻断开总线并挂起音频时钟，避免长尾音效冻结后回来一起炸响或残留卡住 */
+function sfxCutSound(){
+  try{
+    if(_sfxBus){
+      try{ if(AC&&_sfxBus.node&&_sfxBus.node.gain)_sfxBus.node.gain.cancelScheduledValues(AC.currentTime||0); }catch(e){}
+      try{ if(_sfxBus.node&&_sfxBus.node.disconnect)_sfxBus.node.disconnect(); }catch(e){}
+      try{ if(_sfxBus.comp&&_sfxBus.comp.disconnect)_sfxBus.comp.disconnect(); }catch(e){}
+    }
+  }catch(e){}
+  _sfxBus=null;
+}
+function sfxSuspendAll(){
+  sfxCutSound();
+  try{ if(AC&&AC.state==='running'){ var p=AC.suspend(); if(p&&p.catch)p.catch(function(){}); } }catch(e){}
+}
+function sfxResumeAll(){
+  if(!sfxOn)return;
+  try{
+    if(AC&&(AC.state==='suspended'||AC.state==='interrupted')){
+      var p=AC.resume(); if(p&&p.catch)p.catch(function(){});
+    }
+  }catch(e){}
 }
 function beep(c,freq,dur,type,vol,delay,toFreq){
   try{
@@ -4393,32 +4419,42 @@ function auThunder(c,delay,vol){
     var t0=c.currentTime+(delay||0), sr=c.sampleRate, V=vol||1;
     /* 近处炸裂：带通 + 高通噪声短促爆发 */
     (function(){
-      var d=.3, len=Math.max(1,Math.round(sr*d)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0), i;
+      var d=.34, len=Math.max(1,Math.round(sr*d)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0), i;
       for(i=0;i<len;i++){ var e=Math.pow(1-i/len,3); ch[i]=(Math.random()*2-1)*e; }
       var src=c.createBufferSource(); src.buffer=buf;
-      var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(1700,t0); bp.frequency.exponentialRampToValueAtTime(420,t0+d); bp.Q.value=.75;
-      var hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=520;
+      var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(1600,t0); bp.frequency.exponentialRampToValueAtTime(360,t0+d); bp.Q.value=.72;
+      var hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=460;
       var g=c.createGain(); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.24*V,t0+.012); g.gain.exponentialRampToValueAtTime(.0001,t0+d);
       src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(sfxOut(c)); src.start(t0);
     })();
-    /* 滚雷：多段低通棕噪声，滤波截止随衰减下潜、振幅带起伏 */
-    var lanes=[{d:2.4,cut:560,to:120,g:.34,dt:.02},{d:2.0,cut:380,to:86,g:.27,dt:.2},{d:1.6,cut:250,to:64,g:.19,dt:.52}];
+    /* 闷雷：多层低通棕噪声，越往后越低沉，总时长约 5 秒，带缓慢起伏与远端余震 */
+    var lanes=[
+      {d:2.6,cut:520,to:120,g:.30,dt:.02,roll:6.2,lp:.945,ph:.6},
+      {d:3.4,cut:360,to:84,g:.25,dt:.16,roll:4.8,lp:.955,ph:1.9},
+      {d:4.4,cut:230,to:58,g:.20,dt:.42,roll:3.6,lp:.965,ph:3.1},
+      {d:5.2,cut:150,to:42,g:.15,dt:.78,roll:2.6,lp:.972,ph:4.4},
+      {d:3.8,cut:120,to:38,g:.10,dt:1.25,roll:2.0,lp:.976,ph:5.2}
+    ];
     lanes.forEach(function(L){
-      var len=Math.max(1,Math.round(sr*L.d)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0), lp=0, i;
+      var len=Math.max(1,Math.round(sr*L.d)), buf=c.createBuffer(1,len,sr), ch=buf.getChannelData(0), lp=0, i, roll=.64, tt;
       for(i=0;i<len;i++){
-        var w=Math.random()*2-1; lp=lp*.945+w*.055;
-        var t=i/len, att=Math.min(1,t*20), dec=Math.pow(1-t,1.55);
-        var mod=.68+.32*Math.sin(t*34+Math.random()*1.4);
-        ch[i]=(lp*2.6+w*.22)*att*dec*mod;
+        var w=Math.random()*2-1; lp=lp*L.lp+w*(1-L.lp);
+        if((i&255)===0){
+          tt=i/len;
+          roll=.64+.26*Math.sin(tt*Math.PI*2*L.roll+L.ph)+.12*Math.sin(tt*Math.PI*2*L.roll*2.3+L.ph*1.7);
+        }
+        var t=i/len, att=Math.min(1,t*(L.dt<.2?16:26)), dec=Math.pow(1-t,1.45);
+        ch[i]=(lp*3.1+w*.18)*att*dec*roll;
       }
       var src=c.createBufferSource(); src.buffer=buf;
       var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(L.cut,t0+L.dt); f.frequency.exponentialRampToValueAtTime(L.to,t0+L.dt+L.d);
-      var g=c.createGain(); g.gain.setValueAtTime(.0001,t0+L.dt); g.gain.exponentialRampToValueAtTime(L.g*V,t0+L.dt+.06); g.gain.exponentialRampToValueAtTime(.0001,t0+L.dt+L.d);
+      var g=c.createGain(); g.gain.setValueAtTime(.0001,t0+L.dt); g.gain.exponentialRampToValueAtTime(Math.max(.0002,L.g*V),t0+L.dt+.09); g.gain.exponentialRampToValueAtTime(.0001,t0+L.dt+L.d);
       src.connect(f); f.connect(g); g.connect(sfxOut(c)); src.start(t0+L.dt);
     });
-    /* 次低频震动 */
-    auThump(c,88,24,1.15,.2*V,delay||0);
-    auThump(c,60,20,1.5,.14*V,(delay||0)+.14);
+    /* 次低频震动 + 延长余震：第一波冲击之后仍能听到低沉的尾巴 */
+    auThump(c,88,24,1.2,.18*V,delay||0);
+    auThump(c,64,20,2.6,.14*V,(delay||0)+.16);
+    auThump(c,50,17,3.4,.09*V,(delay||0)+.85);
   }catch(e){}
 }
 function auSub(c,f0,f1,d,vol,delay){
@@ -4513,8 +4549,10 @@ function tierHit(c,tier){
   }catch(e){}
 }
 function sfx(kind,a,b){
-  if(!sfxOn)return;
+  if(!sfxOn||document.hidden)return;
   var c=audioCtx(); if(!c)return;
+  /* 上下文尚未恢复（如移动端需用户手势解锁）时不再堆积待播音效，避免恢复瞬间一串声音同时炸出 */
+  if(c.state!=='running'&&Date.now()-_lastGestureAt>700)return;
   try{
     if(kind==='charge'){ auPad(c,220,.28,.035,0); auBell(c,620,.12,.045,0); }
     else if(kind==='draw'){ auBell(c,523.25,.3,.075,0); auBell(c,783.99,.25,.04,.055); auPad(c,261.63,.36,.05,0); auThump(c,180,90,.12,.06,0); }
@@ -4541,6 +4579,20 @@ function sfx(kind,a,b){
 }
 function vib(p){ if(!sfxOn||!navigator.vibrate)return; try{ navigator.vibrate(p); }catch(e){} }
 function syncSfxBtn(){ var b=document.getElementById('sfxBtn'); if(b)b.textContent=sfxOn?'♪ 音效 开':'♪ 音效 关'; }
+/* 切后台/切标签页：停掉在播的长音效并挂起；回来时恢复，并在任意手势时再兜底解锁一次 */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)sfxSuspendAll(); else sfxResumeAll();
+});
+window.addEventListener('pagehide',sfxSuspendAll);
+window.addEventListener('pageshow',sfxResumeAll);
+['pointerdown','touchstart','keydown'].forEach(function(ev){
+  window.addEventListener(ev,function(){
+    _lastGestureAt=Date.now();
+    if(!sfxOn)return;
+    var c=audioCtx();
+    if(c&&c.state!=='running'){ try{ var p=c.resume(); if(p&&p.catch)p.catch(function(){}); }catch(e){} }
+  },{capture:true,passive:true});
+});
 
 /* ---- 天气与昼夜限定卡面 ---- */
 var WX_MAP={}, wxLoaded=0, wxNowUTC=0, wxInflight=false, wxRetryAt=0, wxCtrl=null;
@@ -8619,7 +8671,7 @@ function renderRarBar(){
     sfxOn=!sfxOn;
     try{ localStorage.setItem(SFX_KEY,sfxOn?'1':'0'); }catch(e){}
     syncSfxBtn();
-    if(sfxOn)sfx('draw');
+    if(sfxOn){ sfx('draw'); } else { sfxSuspendAll(); }
   };
 })();
 
