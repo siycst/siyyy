@@ -593,5 +593,42 @@ resize();if(reduceMotion)render(0);else{nextMeteor=performance.now()/1000+1.4;st
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+<script>
+/* 版本自检：用户离开页面后再回来（切后台 / 切标签 / 返回）时，向服务器取一份最新页面做指纹比对；
+   站点已发布新版本就强制刷新，避免长期停留在旧版本。10 秒内只自动刷新一次，防止死循环。 */
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;
+  var BASE=location.origin+location.pathname;
+  function sign(t){ var h=5381,i=0; for(;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0; return t.length+':'+h; }
+  function grab(){ return fetch(BASE+'?__v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
+  var base='', busy=false, lastCheck=0;
+  function boot(){ grab().then(function(t){ if(t&&!base)base=sign(t); }); }
+  function check(){
+    if(busy)return; var now=Date.now();
+    if(now-lastCheck<1200)return; lastCheck=now; busy=true;
+    grab().then(function(t){
+      busy=false; if(!t)return;
+      var s=sign(t);
+      if(!base){ base=s; return; }
+      if(s===base)return;
+      var guard=0; try{ guard=Number(sessionStorage.getItem('siyyy_auto_reload_at')||0); }catch(e){}
+      if(Date.now()-guard<10000){ base=s; return; }
+      try{ sessionStorage.setItem('siyyy_auto_reload_at',String(Date.now())); }catch(e){}
+      base=s;
+      location.reload();
+    });
+  }
+  boot();
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible')check(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted)check(); });
+  window.addEventListener('focus',function(){ check(); });
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='siyyy-sw-updated')check(); });
+      navigator.serviceWorker.getRegistration().then(function(reg){ if(reg&&reg.update)reg.update(); }).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
