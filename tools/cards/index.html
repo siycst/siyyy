@@ -1469,7 +1469,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
         <div class="acard">
           <h3><i>02 /</i> 领取与抽卡节奏</h3>
           <ul>
-            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>SR 及以上稀有度</b>自动暂停（RR 不暂停）；连翻途中<b>点击屏幕 / 卡面</b>也会立即暂停（任意等级卡都能停下来查看），点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
+            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>SR 及以上稀有度</b>自动暂停（RR 不暂停）；连翻途中<b>点击屏幕 / 卡面</b>也会立即暂停（任意等级卡都能停下来查看），点「继续连翻」接着翻；自动连开完当前包后，待开区里的下一包会<b>自动替补上来继续连开</b>（点击屏幕或「停止连开」可取消）。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭共 6 种，打雷也计入限定；夜景限定已取消）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
@@ -6806,7 +6806,12 @@ function syncStageButtons(){
     S(a,'⚡ 连翻本包',false);
     return;
   }
-  /* 本包已开完：不自动开下一包，只提供「回到未拆卡包」或「去待开区选包」 */
+  /* 本包已开完：自动连开中会短暂提示并把下一包自动替补上来，手动开完则停在待开区选包 */
+  if(packFlow.chaining){
+    S(d,'… 自动连开下一包',true);
+    S(a,'⏸ 停止连开',false);
+    return;
+  }
   var pkLeft=buildPendingPacks().length;
   var dis1=(!has||flowBusy);
   S(d,has?'✦ 下一包手动开':'✦ 已全部开完',dis1);
@@ -7163,6 +7168,7 @@ function buildPackSummary(){
 }
 function showPackSummary(){
   if(!lastPackSummary)return;
+  if(packFlow.chaining){ packFlow.chaining=false; clearTimeout(flowTimer); syncStageButtons(); }
   buildPackSummary();
   try{ sfx('summary'); }catch(e){}
 }
@@ -7629,8 +7635,11 @@ function doneReveal(){
 function finishPack(){
   clearTimeout(flipTimer); clearTimeout(flowTimer);
   flowBusy=false; revealSkip=null; susStop();
+  /* 自动连开完本包：待开区还有卡包时，自动把下一包替补上来继续连开（点击屏幕/按钮可取消） */
+  var chainAuto=!!(packFlow.auto&&!packFlow.paused&&st.pending.length>0);
   /* 保留最后一张限定卡的天气舞台效果，直到切下一张或重开卡包 */
   packFlow.active=false; packFlow.finished=true; packFlow.auto=false; packFlow.paused=false; packFlow.current=null; packFlow.presented=false;
+  packFlow.chaining=chainAuto;
   var order=['C','U','R','RR','SR','HR','UR'], counts={}, gold=0, best='C', bestOrder=-1, bestRec=null;
   var newCount=0, gainTotal=0;
   packFlow.results.forEach(function(r){
@@ -7643,7 +7652,7 @@ function finishPack(){
   var names=order.filter(function(l){return counts[l];}).map(function(l){return '<b>'+l+'</b>×'+counts[l];});
   var n=packFlow.results.length;
   resultLine.innerHTML='<b>✦ 本包 '+n+' 张已全部翻开</b> · 最高 <b>'+best+'</b>'+(gold?'（含金卡包 '+gold+' 张）':'')+
-    ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(st.pending.length?' · 下一包已保留在下方待开区，不会自动开':' · 暂无更多待开卡，等待领取新卡包')+'</span>'+
+    ' <span class="rl-tip">· '+(names.join(' / ')||'—')+(chainAuto?' · 自动连开下一包中…（点击屏幕或「停止连开」可取消）':(st.pending.length?' · 下一包已保留在下方待开区，不会自动开':' · 暂无更多待开卡，等待领取新卡包'))+'</span>'+
     ' <button type="button" class="abtn" id="psOpenBtn" style="margin-left:10px;padding:3px 10px;font-size:10px">本包结算</button>'+
     ' <span class="rl-tip">· 上下左右拖动卡面可 720° 旋转看卡背</span>';
   activePackStart=null;
@@ -7658,11 +7667,35 @@ function finishPack(){
   pendingDirty=false;
   updatePackProgress(); renderPending(); syncStageBack(); pack3dApply(); syncStageButtons(); syncNextHit();
   clearTimeout(finishPack._sum);
-  if(typeof showPackSummary==='function'){
+  if(chainAuto){
+    /* 自动连开下一包：不弹本包结算，短暂停顿后自动撕开下一包 */
+    clearTimeout(flowTimer);
+    flowTimer=setTimeout(autoChainNextPack,1100);
+  }else if(typeof showPackSummary==='function'){
     finishPack._sum=setTimeout(function(){ if(packFlow.finished&&!document.getElementById('packSummary').classList.contains('show'))showPackSummary(); },5200);
   }
   var psBtn=document.getElementById('psOpenBtn');
   if(psBtn)psBtn.onclick=function(){ try{ showPackSummary(); }catch(e){} };
+}
+/* 自动连开：取消/暂停自动替补下一包，回到实体卡包舞台，由用户手动选包或撕开 */
+function cancelAutoChain(msg){
+  if(!packFlow.chaining) return false;
+  packFlow.chaining=false;
+  clearTimeout(flowTimer);
+  backToPackStage();
+  toast(msg||'⏸ 已暂停自动连开 · 待开卡包在下方「待开卡片」');
+  return true;
+}
+/* 自动连开：本包开完后自动选待开区第一包替补上来并继续连开 */
+function autoChainNextPack(){
+  if(!packFlow.finished||packFlow.active||flowBusy||!packFlow.chaining) return;
+  packFlow.chaining=false;
+  if(!st.pending.length){ syncStageButtons(); return; }
+  activePackStart=null;
+  resetStageToPack();
+  syncStageBack(); renderPending(); updateStateUI();
+  try{ stage.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+  beginTear(true);
 }
 function beginTear(auto){
   if(flowBusy) return;
@@ -7713,6 +7746,7 @@ function stagePrimaryAction(explicit){
     return;
   }
   if(packFlow.finished){
+    if(packFlow.chaining&&cancelAutoChain()) return;
     if(st.pending.length){
       if(explicit) backToPackStage();
       else toast('本包已开完 · 下一包在下方「待开卡片」中，等你手动开启');
@@ -7732,6 +7766,7 @@ function stageAutoAction(){
     return;
   }
   if(packFlow.finished){
+    if(packFlow.chaining){ cancelAutoChain(); return; }
     if(st.pending.length){
       var pt=document.querySelector('.pending-title')||document.getElementById('pendingGrid');
       if(pt)try{pt.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
@@ -8550,6 +8585,8 @@ stage.addEventListener('click',function(e){
   }
   /* 自动连翻中（含等待切下一张的间隙）点击舞台任意处都暂停，任意等级卡都能停下来查看 */
   if(!onFlip&&packFlow.active&&packFlow.auto&&!packFlow.paused) pauseAuto();
+  /* 本包开完、正在自动替补下一包的间隙点击舞台：取消自动连开 */
+  if(!onFlip&&packFlow.finished&&packFlow.chaining) cancelAutoChain();
 });
 function renderPending(){
   pendingDirty=false;
@@ -9944,27 +9981,90 @@ function acceptGift(raw,quiet){
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 <script>
 /* 版本自检：用户离开页面后再回来（切后台 / 切标签 / 返回）时，向服务器取一份最新页面做指纹比对；
-   站点已发布新版本就强制刷新，避免长期停留在旧版本。10 秒内只自动刷新一次，防止死循环。 */
+   站点已发布新版本时不再直接刷新，而是弹出提示让用户选择是否刷新（部署同步可能需要约 30 秒，
+   点「立即刷新」会先确认新版本已生效再刷新）；点「稍后」关闭后，下次回到页面会再次提醒。 */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var BASE=location.origin+location.pathname;
   function sign(t){ var h=5381,i=0; for(;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0; return t.length+':'+h; }
   function grab(){ return fetch(BASE+'?__v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
-  var base='', busy=false, lastCheck=0;
+  var base='', busy=false, lastCheck=0, lastPrompt=0, updating=false;
+  var ui=null, btnGo=null, btnLater=null, tipEl=null;
+  var TIP0='已发布更新，刷新后即可体验最新内容（部署同步可能需要约 30 秒）';
   function boot(){ grab().then(function(t){ if(t&&!base)base=sign(t); }); }
+  function ensureUI(){
+    if(ui)return;
+    try{
+      var st=document.createElement('style');
+      st.textContent=
+        '#verUpd{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;justify-content:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none;opacity:0;transform:translateY(16px);transition:opacity .22s ease,transform .22s ease}'+
+        '#verUpd.show{opacity:1;transform:none}'+
+        '#verUpd .vu-box{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:560px;width:100%;padding:11px 12px 11px 14px;border-radius:16px;border:1px solid rgba(148,163,184,.35);background:rgba(12,15,28,.96);box-shadow:0 12px 34px rgba(0,0,0,.5);color:#e2e8f0;font-family:inherit}'+
+        '#verUpd .vu-ico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#0b1020;background:linear-gradient(135deg,#7dd3fc,#c4b5fd)}'+
+        '#verUpd .vu-txt{flex:1 1 auto;min-width:0;line-height:1.35}'+
+        '#verUpd .vu-txt b{display:block;font-size:13px;color:#fff}'+
+        '#verUpd .vu-txt span{display:block;font-size:11px;color:#94a3b8;margin-top:1px}'+
+        '#verUpd .vu-btns{flex:0 0 auto;display:flex;gap:6px}'+
+        '#verUpd .vu-btn{appearance:none;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}'+
+        '#verUpd .vu-later{border:1px solid rgba(148,163,184,.35);background:transparent;color:#cbd5e1}'+
+        '#verUpd .vu-go{border:1px solid rgba(125,211,252,.5);background:linear-gradient(135deg,#38bdf8,#818cf8);color:#0b1020}'+
+        '#verUpd .vu-go[disabled]{opacity:.7;cursor:default}';
+      document.head.appendChild(st);
+      ui=document.createElement('div');
+      ui.id='verUpd'; ui.setAttribute('role','dialog'); ui.setAttribute('aria-live','polite');
+      ui.innerHTML='<div class="vu-box"><div class="vu-ico">✦</div><div class="vu-txt"><b>发现新版本</b><span class="vu-tip">'+TIP0+'</span></div><div class="vu-btns"><button type="button" class="vu-btn vu-later">稍后</button><button type="button" class="vu-btn vu-go">立即刷新</button></div></div>';
+      document.body.appendChild(ui);
+      btnGo=ui.querySelector('.vu-go');
+      btnLater=ui.querySelector('.vu-later');
+      tipEl=ui.querySelector('.vu-tip');
+      btnGo.onclick=doRefresh;
+      btnLater.onclick=function(){ ui.classList.remove('show'); lastPrompt=Date.now(); };
+    }catch(e){}
+  }
+  function showPrompt(){
+    ensureUI();
+    if(!ui)return;
+    lastPrompt=Date.now();
+    if(!ui.classList.contains('show')) ui.classList.add('show');
+  }
+  function doRefresh(){
+    if(updating)return;
+    updating=true;
+    ensureUI();
+    if(btnGo){ btnGo.disabled=true; btnGo.textContent='正在更新…'; }
+    if(tipEl) tipEl.textContent='正在确认新版本已生效，请稍候（最长约 30 秒）…';
+    var start=Date.now(), okAny=false;
+    function reset(msg){
+      updating=false;
+      if(btnGo){ btnGo.disabled=false; btnGo.textContent='立即刷新'; }
+      if(tipEl) tipEl.textContent=msg||TIP0;
+    }
+    function done(){ location.reload(); }
+    (function probe(){
+      grab().then(function(t){
+        if(t){ okAny=true; if(sign(t)!==base){ done(); return; } }
+        /* 部署同步可能还需要一段时间：最多轮询 30 秒，期间一旦拉到新版本就立即刷新 */
+        if(Date.now()-start>=30000){
+          if(okAny) done();
+          else reset('网络异常，请检查网络后再试');
+          return;
+        }
+        setTimeout(probe,2000);
+      });
+    })();
+  }
   function check(){
-    if(busy)return; var now=Date.now();
+    if(updating||busy)return; var now=Date.now();
     if(now-lastCheck<1200)return; lastCheck=now; busy=true;
     grab().then(function(t){
       busy=false; if(!t)return;
       var s=sign(t);
       if(!base){ base=s; return; }
       if(s===base)return;
-      var guard=0; try{ guard=Number(sessionStorage.getItem('siyyy_auto_reload_at')||0); }catch(e){}
-      if(Date.now()-guard<10000){ base=s; return; }
-      try{ sessionStorage.setItem('siyyy_auto_reload_at',String(Date.now())); }catch(e){}
-      base=s;
-      location.reload();
+      /* 发现新版本：弹出提示由用户选择是否刷新；已弹出或刚点过「稍后」时不再重复弹 */
+      if(ui&&ui.classList.contains('show'))return;
+      if(lastPrompt&&now-lastPrompt<15000)return;
+      showPrompt();
     });
   }
   boot();
