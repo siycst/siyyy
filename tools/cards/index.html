@@ -1435,7 +1435,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
             <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
-            <li><b>环球护照与赠卡</b>：顶部「护照」页把已收藏的卡按中国 34 个省级行政区与世界各国盖成印章，抽到某省 / 某国任意一张卡即盖章并记录日期，按大洲统计点亮进度，点印章可回看卡牌；卡牌详情里「✉ 寄出明信片」可生成赠卡码或链接，对方在护照页或说明页粘贴即可收下。</li>
+            <li><b>环球护照与赠卡</b>：顶部「护照」页把已收藏的卡按中国 34 个省级行政区与世界各国盖成印章，抽到某省 / 某国任意一张卡即盖章并记录日期，按大洲统计点亮进度，点印章可回看卡牌；任意卡牌详情里「✉ 分享明信片」可生成赠卡码或链接（含限定卡、异画卡），对方在护照页或说明页粘贴即可收下。</li>
           </ul>
           <table class="atable" style="margin-top:12px">
             <tr><th>等级</th><th>概率</th><th>范围</th></tr>
@@ -1478,7 +1478,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
           </div>
           <textarea class="acode" id="backupCode" placeholder="点击「导出进度码」生成备份；或粘贴进度码后点「导入进度码」合并收录记录" spellcheck="false"></textarea>
           <h3 style="margin-top:20px"><i>06 /</i> 赠卡与明信片</h3>
-          <p>已收录的卡牌可在卡片详情里点「✉ 寄出明信片」生成赠卡码或赠卡链接，发给朋友后在下方粘贴并点「✉ 收下这张卡」即可收录；赠卡不会扣减自己的收藏，收下的当天也会在护照上盖下一枚新印章。</p>
+          <p>所有卡牌（城市、星球、地标、美食、省份、国家、异画与天气限定卡）在卡片详情里都点得到「✉ 分享明信片」，可生成赠卡码或赠卡链接，发给朋友后在下方粘贴并点「✉ 收下这张卡」即可收录；赠卡不会扣减自己的收藏，收下的当天也会在护照上盖下一枚新印章。</p>
           <div class="abackup">
             <button class="abtn" id="giftImportBtn" type="button">✉ 收下这张卡</button>
             <span id="giftImportMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)"></span>
@@ -8440,7 +8440,7 @@ function openModal(c){
     (wnow?' · <span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>':'')+'</span>'+
     (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
         :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+
-    ((isOwned(c)&&BY_KEY[c.key]&&!c.variant)?'<button class="abtn" id="giftBtn" type="button">✉ 寄出明信片</button>':'')+
+    '<button class="abtn" id="giftBtn" type="button">✉ 分享明信片</button>'+
     '</div>'+
     '</div>';
   modal.classList.add('show');
@@ -9369,7 +9369,7 @@ function parseGift(raw){
   try{
     var o=JSON.parse(giftUnB64u(tmp));
     if(!o||o.v!==1||!o.k)return null;
-    var c=BY_KEY[o.k]; if(!c)return null;
+    var c=BY_KEY[o.k]||DEX_BY_KEY[o.k]||VARIANT_BY_KEY[o.k]; if(!c)return null;
     return {c:c,t:o.t||0,code:tmp};
   }catch(e){ return null; }
 }
@@ -9386,7 +9386,7 @@ function openGiftSend(c){
   var link=location.origin+location.pathname+'?gift='+encodeURIComponent(code);
   var html='<div class="gift-card">'+
     '<div class="gift-kicker">POSTCARD · 旅行明信片</div>'+
-    '<h3>✉ 寄出「'+esc(c.zh)+'」</h3>'+
+    '<h3>✉ 分享「'+esc(c.zh)+(c.variant&&c.variant.label?' · '+esc(c.variant.label):'')+'」明信片</h3>'+
     '<p class="gift-sub">把下面的赠卡码或链接发给朋友，对方在「护照 → ✉ 接受赠卡」粘贴即可收下这张卡；你自己的收藏不会减少。</p>'+
     '<textarea class="acode gift-code" id="giftCodeBox" readonly spellcheck="false"></textarea>'+
     '<div class="abackup">'+
