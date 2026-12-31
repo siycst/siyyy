@@ -822,9 +822,9 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .card-splash.rr b{font-size:min(34vw,180px);filter:drop-shadow(0 0 10px #c4b5fd) drop-shadow(0 0 24px #6d28d9) drop-shadow(0 10px 18px rgba(20,10,40,.8))}
 .card-splash.sr b{filter:drop-shadow(0 0 10px #f9a8d4) drop-shadow(0 0 24px #db2777) drop-shadow(0 10px 18px rgba(50,8,30,.8))}
 .card-splash.hr b{filter:drop-shadow(0 0 10px #fde68a) drop-shadow(0 0 24px #f59e0b) drop-shadow(0 10px 18px rgba(60,34,4,.8))}
-.card-splash.ur b{font-size:min(44vw,230px);filter:drop-shadow(0 0 10px #f472b6) drop-shadow(0 0 24px #67e8f9) drop-shadow(0 10px 18px rgba(42,20,90,.8))}
+.card-splash.ur b{font-size:min(40vw,210px);filter:drop-shadow(0 0 14px rgba(103,232,249,.68)) drop-shadow(0 10px 18px rgba(42,20,90,.8))}
 .card-splash.go b{animation:splashIn 2.1s cubic-bezier(.3,.7,.3,1) both}
-@keyframes splashIn{0%{opacity:0;transform:scale(1.5);filter:blur(16px)}26%{opacity:1;transform:scale(1);filter:blur(0)}50%{transform:scale(1.03) translateY(-4px)}76%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(.92);filter:blur(12px)}}
+@keyframes splashIn{0%{opacity:0;transform:scale(1.42)}22%{opacity:1;transform:scale(1)}52%{transform:scale(1.03) translateY(-4px)}78%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(.94)}}
 .card-splash u{position:absolute;left:50%;top:50%;width:60vmin;height:60vmin;margin:-30vmin;border-radius:50%;border:5px solid #fff;opacity:0;box-shadow:0 0 30px #f9a8d4,inset 0 0 30px #93c5fd}
 .card-splash.ur.go u{animation:splashRing 1.3s cubic-bezier(.2,.8,.3,1) .32s both}
 @keyframes splashRing{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
@@ -1110,7 +1110,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 @keyframes susPush{0%{transform:scale(1)}70%{transform:scale(1.075)}100%{transform:scale(1.115)}}
 .flip.sus-back .card-turn{transform:rotateY(180deg);animation:susTremble .17s linear infinite}
 @keyframes susTremble{0%,100%{transform:rotateY(180deg) translate3d(0,0,0)}25%{transform:rotateY(180deg) translate3d(-1.1px,.8px,0)}75%{transform:rotateY(180deg) translate3d(1.1px,-.8px,0)}}
-.iris-sweep{position:fixed;inset:-18%;z-index:44;pointer-events:none;opacity:0;background:conic-gradient(from 200deg at 50% 46%,#f472b6,#fb923c,#fde047,#4ade80,#38bdf8,#a78bfa,#f472b6);mix-blend-mode:screen;filter:blur(46px);transform:scale(.4) rotate(-20deg)}
+.iris-sweep{position:fixed;inset:-8%;z-index:44;pointer-events:none;opacity:0;background:conic-gradient(from 200deg at 50% 46%,#f472b6,#fb923c,#fde047,#4ade80,#38bdf8,#a78bfa,#f472b6);mix-blend-mode:screen;filter:blur(26px);transform:scale(.4) rotate(-20deg)}
 .iris-sweep.go{animation:irisGo .95s cubic-bezier(.2,.72,.25,1) both}
 @keyframes irisGo{0%{opacity:0;transform:scale(.35) rotate(-30deg)}28%{opacity:.55}100%{opacity:0;transform:scale(1.55) rotate(42deg)}}
 .speed-lines{position:fixed;inset:-6%;z-index:45;pointer-events:none;opacity:0;mix-blend-mode:screen;
@@ -1171,6 +1171,12 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .ps-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 @media(max-width:520px){.ps-panel{padding:24px 14px 16px}.ps-hero{gap:12px}.ps-card{width:min(150px,40vw)}.ps-info{min-width:0;max-width:100%;flex-basis:150px}.ps-best{font-size:12px}.ps-best b{font-size:15px}}
 @media (prefers-reduced-motion: reduce){.sus-veil,.iris-sweep,.speed-lines{display:none}}
+/* 移动端 / 触屏：UR 全屏大模糊 + 混合模式层最易拖垮手机 GPU（渲染进程崩溃会表现为页面自动刷新），直接关闭并改用不依赖模糊的演出 */
+@media (max-width:900px),(pointer:coarse){
+  .iris-sweep,.speed-lines{display:none}
+  .card-splash.ur b{font-size:min(34vw,170px);filter:drop-shadow(0 0 12px rgba(103,232,249,.7))}
+  .card-foil:before{display:none}
+}
 
 /* ===== v45 实时天气/昼夜卡面 · 环球护照集章 · 赠卡明信片 ===== */
 /* 实时天气 / 昼夜卡面：默认层叠保留原暗角，按当地昼夜微调色调 */
@@ -6815,12 +6821,25 @@ function shakeGo(tier){
   frames[12]={transform:'translate3d(0,0,0)'};
   try{ el.animate(frames,{duration:dur,easing:'cubic-bezier(.2,.7,.3,1)'}); }catch(e){}
 }
+/* 全屏模糊混合层只在高配大屏启用：手机/低内存/低帧率设备跳过，避免 GPU 显存爆掉导致标签页崩溃刷新 */
+function fxHeavyOk(){
+  try{
+    if(fxReduced()||fxLowPower)return false;
+    if(window.innerWidth<=900)return false;
+    if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)return false;
+    var mem=navigator.deviceMemory||8, cores=navigator.hardwareConcurrency||8;
+    if(mem<=4||cores<=4)return false;
+  }catch(e){ return false; }
+  return true;
+}
 function irisGo(){
-  var el=document.getElementById('irisSweep'); if(!el||fxReduced())return;
+  if(!fxHeavyOk())return;
+  var el=document.getElementById('irisSweep'); if(!el)return;
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
 }
 function speedLinesGo(){
-  var el=document.getElementById('speedLines'); if(!el||fxReduced())return;
+  if(!fxHeavyOk())return;
+  var el=document.getElementById('speedLines'); if(!el)return;
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
 }
 function susStart(tier,durMs){
@@ -6960,7 +6979,8 @@ function setTwinkles(tier){
   var box=document.getElementById('cardTwinkles'); if(!box)return;
   box.innerHTML='';
   if(tier<4)return;
-  for(var i=0;i<14;i++){ var el=document.createElement('i'); box.appendChild(el); placeTwinkle(el); el.addEventListener('animationiteration',function(ev){ placeTwinkle(ev.currentTarget); }); }
+  var n=(fxLowPower||window.innerWidth<=600)?8:14;
+  for(var i=0;i<n;i++){ var el=document.createElement('i'); box.appendChild(el); placeTwinkle(el); el.addEventListener('animationiteration',function(ev){ placeTwinkle(ev.currentTarget); }); }
 }
 function renderDeck(remaining,total){
   var deck=document.getElementById('cardDeck'); if(!deck)return;
