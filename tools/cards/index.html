@@ -349,7 +349,8 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 /* v46 详情页卡片可拖动 720° 旋转：结构与抽卡舞台一致（3D 翻转层 + 光影/光栅叠加层） */
 .msp-scene{position:relative;width:100%;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .msp-scene.spinning{cursor:grabbing}
-.msp-turn{position:relative;width:100%;height:auto;transform-style:preserve-3d;will-change:transform}
+.msp-scene .msp-turn{position:relative;width:100%;height:auto;transform-style:preserve-3d;will-change:transform;z-index:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:none}
+.msp-scene .msp-turn.dragging{cursor:grabbing}
 .msp-turn .pcard{position:relative;z-index:1}
 .msp-turn .card-lit,.msp-turn .card-shade{z-index:9}
 .msp-turn .card-grating{z-index:10}
