@@ -204,7 +204,7 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 .pc-art{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:#08101e;border-bottom:2px solid rgba(255,255,255,.14);flex:none}
 .pc-art img{display:block;width:100%;height:100%;object-fit:cover}
 .pc-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%,rgba(2,6,16,.22))}
-.r-HR .pc-art::before,.r-UR .pc-art::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.32) 42%,rgba(103,232,249,.22) 50%,rgba(244,114,182,.22) 58%,transparent 75%);mix-blend-mode:screen;animation:foil 5s linear infinite;background-size:260% 260%}
+.r-HR .pc-art::before,.r-UR .pc-art::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.2) 44%,rgba(103,232,249,.14) 50%,rgba(244,114,182,.14) 58%,transparent 72%);mix-blend-mode:screen;animation:foil 5s linear infinite;background-size:260% 260%}
 @keyframes foil{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 .pc-atag{position:absolute;z-index:3;left:9px;top:8px;padding:3px 8px;border-radius:6px;background:rgba(4,8,18,.76);border:1px solid rgba(255,255,255,.2);font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#dbeafe;backdrop-filter:blur(4px)}
 .pc-ano{position:absolute;z-index:3;right:9px;bottom:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 6px #000}
@@ -1043,19 +1043,19 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
   --grat-pat:repeating-linear-gradient(116deg,transparent 0 3px,rgba(56,189,248,.44) 3px 4px,rgba(125,211,252,.24) 4px 6px,transparent 6px 11px),repeating-linear-gradient(26deg,transparent 0 9px,rgba(224,242,254,.16) 9px 10px,transparent 10px 19px);
   --sheen-pat:linear-gradient(114deg,transparent 28%,rgba(125,211,252,.38) 42%,rgba(56,189,248,.24) 49%,rgba(224,242,254,.2) 56%,transparent 68%)}
 /* RR 紫罗兰交叉光栅 */
-.flip.tier-3{--light-tint:rgba(237,233,254,.72);--sheen-op:.82;--sheen-spin:.5;--grat-op:.46;--grat-size:250% 100%;
+.flip.tier-3{--light-tint:rgba(237,233,254,.44);--sheen-op:.46;--sheen-spin:.32;--grat-op:.32;--grat-size:250% 100%;
   --grat-pat:repeating-linear-gradient(116deg,transparent 0 4px,rgba(167,139,250,.46) 4px 5px,transparent 5px 10px),repeating-linear-gradient(56deg,transparent 0 5px,rgba(240,171,252,.34) 5px 6px,transparent 6px 12px);
   --sheen-pat:linear-gradient(115deg,transparent 26%,rgba(196,181,253,.4) 40%,rgba(240,171,252,.3) 48%,rgba(167,139,250,.24) 56%,transparent 70%)}
 /* SR 玫粉棱镜扇面 + 细光栅 */
-.flip.tier-4{--light-tint:rgba(255,240,248,.74);--sheen-op:.88;--sheen-spin:.56;--grat-op:.54;--grat-size:100% 100%,240% 100%;
+.flip.tier-4{--light-tint:rgba(255,240,248,.44);--sheen-op:.44;--sheen-spin:.32;--grat-op:.32;--grat-size:100% 100%,240% 100%;
   --grat-pat:conic-gradient(from 200deg at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(244,114,182,.44) 26deg,rgba(253,224,71,.36) 44deg,rgba(103,232,249,.34) 62deg,transparent 92deg,transparent 360deg),repeating-linear-gradient(115deg,transparent 0 4px,rgba(255,255,255,.24) 4px 5px,transparent 5px 10px);
   --sheen-pat:linear-gradient(115deg,transparent 24%,rgba(249,168,212,.44) 38%,rgba(253,224,71,.34) 46%,rgba(125,211,252,.34) 54%,rgba(244,114,182,.26) 62%,transparent 76%)}
 /* HR 琥珀金拉丝 + 金粉光栅 */
-.flip.tier-5{--light-tint:rgba(255,247,214,.8);--sheen-op:.82;--sheen-spin:.5;--grat-op:.56;--grat-size:260% 100%,100% 100%;
+.flip.tier-5{--light-tint:rgba(255,247,214,.46);--sheen-op:.42;--sheen-spin:.3;--grat-op:.32;--grat-size:260% 100%,100% 100%;
   --grat-pat:repeating-linear-gradient(112deg,transparent 0 3px,rgba(253,224,71,.5) 3px 4px,rgba(251,191,36,.3) 4px 6px,transparent 6px 10px),radial-gradient(circle at var(--lx,78%) var(--ly,18%),rgba(255,247,214,.5),transparent 54%);
   --sheen-pat:linear-gradient(114deg,transparent 28%,rgba(255,247,214,.36) 40%,rgba(251,191,36,.42) 48%,rgba(245,158,11,.28) 56%,transparent 70%)}
 /* UR 全光谱微棱镜虹彩 */
-.flip.tier-6{--light-tint:rgba(255,255,255,.78);--sheen-op:.95;--sheen-spin:.66;--grat-op:.7;--grat-size:260% 100%,100% 100%;
+.flip.tier-6{--light-tint:rgba(255,255,255,.48);--sheen-op:.46;--sheen-spin:.32;--grat-op:.34;--grat-size:260% 100%,100% 100%;
   --grat-pat:repeating-linear-gradient(114deg,rgba(244,114,182,.34) 0 3px,rgba(253,224,71,.34) 3px 6px,rgba(52,211,153,.34) 6px 9px,rgba(56,189,248,.34) 9px 12px,rgba(167,139,250,.34) 12px 15px,transparent 15px 20px),conic-gradient(from 190deg at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.34),rgba(253,224,71,.32),rgba(52,211,153,.32),rgba(56,189,248,.34),rgba(167,139,250,.34),rgba(244,114,182,.34));
   --sheen-pat:linear-gradient(115deg,transparent 20%,rgba(244,114,182,.45) 34%,rgba(253,224,71,.42) 42%,rgba(52,211,153,.4) 50%,rgba(56,189,248,.42) 58%,rgba(167,139,250,.42) 66%,transparent 80%)}
 .flip.tier-0 .card-sheen,.flip.tier-1 .card-sheen,.flip.tier-2 .card-sheen,.flip.tier-3 .card-sheen,.flip.tier-4 .card-sheen,.flip.tier-5 .card-sheen,.flip.tier-6 .card-sheen{background-image:var(--sheen-pat)}
@@ -1071,7 +1071,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
     var(--grain-powder) 0 0/180px 180px,
     var(--grain-pulp) 0 0/210px 210px,
     linear-gradient(128deg,rgba(255,250,236,.1) 0%,transparent 38%,rgba(255,255,255,.02) 64%,rgba(10,14,28,.1) 100%);
-  mix-blend-mode:soft-light;opacity:.36
+  mix-blend-mode:soft-light;opacity:.26
 }
 .stage.mode-card .pcard,.modal-card .pcard{
   background:
@@ -1120,10 +1120,10 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .flip.tier-0{--grat-op:.2;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(226,232,240,.42),transparent 62%)}
 .flip.tier-1{--grat-op:.34;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(52,211,153,.5),transparent 62%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 30%,rgba(167,243,208,.2) 50%,transparent 70%)}
 .flip.tier-2{--grat-op:.42;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(125,211,252,.5),transparent 60%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 26%,rgba(56,189,248,.34) 48%,transparent 72%)}
-.flip.tier-3{--grat-op:.5;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(196,181,253,.52),transparent 60%),conic-gradient(from calc(var(--ga,41deg) + 159deg) at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(240,171,252,.36) 40deg,transparent 110deg,transparent 360deg)}
-.flip.tier-4{--grat-op:.58;--grat-size:100% 100%;--grat-pat:conic-gradient(from calc(var(--ga,41deg) + 159deg) at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(244,114,182,.46) 30deg,rgba(253,224,71,.36) 50deg,rgba(103,232,249,.34) 72deg,transparent 110deg,transparent 360deg)}
-.flip.tier-5{--grat-op:.6;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(255,247,214,.56),transparent 58%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 28%,rgba(251,191,36,.38) 48%,rgba(245,158,11,.2) 60%,transparent 74%)}
-.flip.tier-6{--grat-op:.72;--grat-size:100% 100%;--grat-pat:conic-gradient(from calc(var(--ga,41deg) + 149deg) at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.4),rgba(253,224,71,.38),rgba(52,211,153,.36),rgba(56,189,248,.4),rgba(167,139,250,.4),rgba(244,114,182,.4))}
+.flip.tier-3{--grat-op:.34;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(196,181,253,.52),transparent 60%),conic-gradient(from calc(var(--ga,41deg) + 159deg) at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(240,171,252,.36) 40deg,transparent 110deg,transparent 360deg)}
+.flip.tier-4{--grat-op:.36;--grat-size:100% 100%;--grat-pat:conic-gradient(from calc(var(--ga,41deg) + 159deg) at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(244,114,182,.46) 30deg,rgba(253,224,71,.36) 50deg,rgba(103,232,249,.34) 72deg,transparent 110deg,transparent 360deg)}
+.flip.tier-5{--grat-op:.36;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(255,247,214,.56),transparent 58%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 28%,rgba(251,191,36,.38) 48%,rgba(245,158,11,.2) 60%,transparent 74%)}
+.flip.tier-6{--grat-op:.38;--grat-size:100% 100%;--grat-pat:conic-gradient(from calc(var(--ga,41deg) + 149deg) at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.4),rgba(253,224,71,.38),rgba(52,211,153,.36),rgba(56,189,248,.4),rgba(167,139,250,.4),rgba(244,114,182,.4))}
 /* 存档区 */
 .acode#saveBox{min-height:88px}
 @media(max-width:620px){
@@ -1459,7 +1459,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
         <div class="acard">
           <h3><i>02 /</i> 领取与抽卡节奏</h3>
           <ul>
-            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>RR 及以上稀有度</b>自动暂停，点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
+            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>SR 及以上稀有度</b>自动暂停（RR 不暂停），点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭共 6 种，打雷也计入限定；夜景限定已取消）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
@@ -3269,7 +3269,7 @@ function pad(n,w){var s=String(n);while(s.length<w)s='0'+s;return s;}
 /* ============================================================
  * 高分辨率卡面插画（900×600，约 3× 显示密度）
  * ============================================================ */
-var ART_CACHE={};
+var ART_CACHE={}, ART_ORDER=[], ART_MAX=90;
 var SKIES={
   night:['#050a1c','#101d47','#26335f','#fde68a',true],
   dusk:['#131129','#432852','#c16a6b','#fbbf24',false],
@@ -4115,14 +4115,23 @@ function drawFoodArt(g,c,rnd){
   g.fillStyle=vg;g.fillRect(0,0,W,H);
 }
 function makeCardArt(c){
-  if(ART_CACHE[c.id])return ART_CACHE[c.id];
+  var hit=ART_CACHE[c.id];
+  if(hit){
+    var hi=ART_ORDER.indexOf(c.id);
+    if(hi>=0&&hi<ART_ORDER.length-1){ ART_ORDER.splice(hi,1); ART_ORDER.push(c.id); }
+    return hit;
+  }
   var cv=document.createElement('canvas');cv.width=900;cv.height=600;
   var g=cv.getContext('2d'),rnd=seeded('siyyy-card-'+c.id);
   if(c.kind==='planet')drawPlanetArt(g,c,rnd);
   else if(c.kind==='country'||c.kind==='province')drawRegionArt(g,c,rnd);
   else if(c.kind==='food')drawFoodArt(g,c,rnd);
   else drawCityArt(g,c,rnd);
-  var url=cv.toDataURL('image/png');ART_CACHE[c.id]=url;return url;
+  var url=cv.toDataURL('image/png');
+  ART_CACHE[c.id]=url; ART_ORDER.push(c.id);
+  /* LRU 上限 90 张：每张 900×600 PNG dataURL 约数百 KB，连续开卡若无限累积会到数百 MB 造成 GC 卡顿 */
+  while(ART_ORDER.length>ART_MAX) delete ART_CACHE[ART_ORDER.shift()];
+  return url;
 }
 
 /* ============================================================
@@ -4132,7 +4141,13 @@ function makeCardArt(c){
 var API_ORIGIN='https://api.siyyy.xyz';
 var IMG_STORE='siyyy_card_imgs_v2', imgMap={}, imgFail={}, imgQueue=[], imgActive=0, IMG_MAX=8, imgLegacyApi=false;
 try{ imgMap=JSON.parse(localStorage.getItem(IMG_STORE)||'{}')||{}; }catch(e){ imgMap={}; }
-function saveImgMap(){ try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} }
+function saveImgMap(){
+  if(saveImgMap._t)return;
+  saveImgMap._t=setTimeout(function(){ saveImgMap._t=null; try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} },800);
+}
+window.addEventListener('pagehide',function(){
+  if(saveImgMap._t){ clearTimeout(saveImgMap._t); saveImgMap._t=null; try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){} }
+});
 /* 旧版维基缓存不再沿用（siyyy_card_imgs_v1），改用国内图片源重新获取 */
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
@@ -4160,16 +4175,18 @@ function applyRealImage(c,url,fallback){
   var key=c.baseKey||c.key, sel='img[data-card="'+key.replace(/"/g,'\\"')+'"]';
   Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){
     if(el.dataset.real==='1'||el.hasAttribute('data-lazy'))return;
-    var fb=makeCardArt(c);
     el.dataset.real='1';
+    /* 兜底插画只在图片真正加载失败时才生成：避免每张卡都预先编码一张 900×600 PNG 白白耗时占内存 */
+    var fb='';
+    function fbArt(){ if(!fb)fb=makeCardArt(c); return fb; }
     el.onerror=function(){
       if(fallback&&el.dataset.fbTried!=='1'){
         el.dataset.fbTried='1';
-        el.onerror=function(){ el.onerror=null; el.src=fb; };
+        el.onerror=function(){ el.onerror=null; el.src=fbArt(); };
         el.src=fallback;
         return;
       }
-      el.onerror=null; el.src=fb;
+      el.onerror=null; el.src=fbArt();
     };
     el.src=url;
   });
@@ -4813,10 +4830,10 @@ function refreshClockNodes(){
   for(var i=0;i<nodes.length;i++){
     var el=nodes[i], zh=el.getAttribute('data-wxzh');
     var c=wxCardByZh(zh); var hm=c?cityLocalHM(c):'';
-    if(hm) el.textContent=(el.getAttribute('data-pfx')==='1'?'◷ ':'')+hm;
+    if(hm) setTx(el,(el.getAttribute('data-pfx')==='1'?'◷ ':'')+hm);
   }
 }
-setInterval(function(){ refreshWxNow(); refreshClockNodes(); },5000);
+setInterval(function(){ refreshWxNow(); refreshClockNodes(); },15000);
 /* 所有城市卡都展示当地时间与实况天气 */
 function wxNowOf(c){
   if(!c||c.kind!=='city')return null;
@@ -6617,6 +6634,9 @@ function syncClaim(showToast){
 }
 function fmtCd(ms){ var s=Math.ceil(ms/1000); return pad(Math.floor(s/60),2)+':'+pad(s%60,2); }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
+/* DOM 写入去抖：值没变就不碰 DOM，避免每秒定时刷新引发无谓的重排/重绘与耗电 */
+function setTx(el,v){ if(!el)return; var s=String(v); if(el.textContent!==s)el.textContent=s; }
+function setW(el,v){ if(el&&el._w!==v){ el._w=v; el.style.width=v; } }
 
 var flip=document.getElementById('flip'),front=document.getElementById('front'),stage=document.getElementById('stage'),resultLine=document.getElementById('resultLine'),nextHit=document.getElementById('nextHit');
 var pouchEl=document.getElementById('pouch'),packProgress=document.getElementById('packProgress');
@@ -6624,8 +6644,8 @@ var flipTimer=null, flowTimer=null, flowBusy=false;
 var revealSkip=null;
 /* 100bcards 式开包流程：实体卡包 → 向右拖拽撕开 → 包内逐张出卡 → 轻点翻面 → 本包合计 */
 var packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false,newStreak:0,presented:false};
-/* 连翻时抽到这些稀有度会自动暂停，等用户点击继续 */
-var AUTO_PAUSE_LEVELS=['RR','SR','HR','UR'];
+/* 连翻时抽到这些稀有度会自动暂停，等用户点击继续（RR 不暂停，继续连翻） */
+var AUTO_PAUSE_LEVELS=['SR','HR','UR'];
 function stageMode(mode){
   stage.classList.toggle('mode-pack',mode==='pack');
   stage.classList.toggle('mode-card',mode==='card');
@@ -6719,13 +6739,12 @@ function setCardBackToFace(c){
 function pouchTypeClass(t){ return (PACK_META[t]&&PACK_META[t].cls)?(' '+PACK_META[t].cls):''; }
 function setPouchText(p){
   var t=p?p.type:'', it=p?p.it:null;
-  var em=document.getElementById('pouchEmblem'); if(em)em.textContent=p?(t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')))):'○';
-  var nm=document.getElementById('pouchName'); if(nm)nm.textContent=p?pendingPackName(it):'暂无卡包';
-  var mt=document.getElementById('pouchMeta'); if(mt)mt.textContent=p?((p.packTotal>1?('第 '+p.packNo+' / '+p.packTotal+' 包'):'共 1 包')+' · '+p.count+' 张'):'到卡池货架领取卡包 · 签到也有赠卡';
+  setTx(document.getElementById('pouchEmblem'),p?(t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')))):'○');
+  setTx(document.getElementById('pouchName'),p?pendingPackName(it):'暂无卡包');
+  setTx(document.getElementById('pouchMeta'),p?((p.packTotal>1?('第 '+p.packNo+' / '+p.packTotal+' 包'):'共 1 包')+' · '+p.count+' 张'):'到卡池货架领取卡包 · 签到也有赠卡');
   var hint=document.getElementById('packHint');
-  if(hint)hint.innerHTML=p?'<i>→</i> 向右拖动卡包撕开封口，或直接点击卡包':'<i>·</i> 暂无待开卡片，等待领取新卡包';
-  var no=document.getElementById('pouchNo');
-  if(no)no.textContent=p?('NO.'+pad(p.packNo*PACK_SIZE-PACK_SIZE+1,3)+' · WORLD CARD PACK'):'SIYYY.XYZ';
+  if(hint){ var hh=p?'<i>→</i> 向右拖动卡包撕开封口，或直接点击卡包':'<i>·</i> 暂无待开卡片，等待领取新卡包'; if(hint._h!==hh){ hint._h=hh; hint.innerHTML=hh; } }
+  setTx(document.getElementById('pouchNo'),p?('NO.'+pad(p.packNo*PACK_SIZE-PACK_SIZE+1,3)+' · WORLD CARD PACK'):'SIYYY.XYZ');
   pack3dApply();
 }
 /* 上方卡包与卡背同步当前选中的待开卡包（包视图空闲时才刷新外观，避免打断拖拽/撕开动画） */
@@ -6733,52 +6752,51 @@ function syncStageBack(){
   var p=currentPack(), t=p?p.type:'', it=p?p.it:null;
   if(!flowBusy&&!packFlow.active&&!packFlow.finished&&stage.classList.contains('mode-pack')){
     if(pouchEl&&!pouchEl.classList.contains('dragging')){
-      pouchEl.className='pouch'+(p?pouchTypeClass(t):' empty')+(pouchEl.classList.contains('torn')?' torn':'');
+      var pc='pouch'+(p?pouchTypeClass(t):' empty')+(pouchEl.classList.contains('torn')?' torn':'');
+      if(pouchEl.className!==pc)pouchEl.className=pc;
     }
     setPouchText(p);
-    var pkEl=document.getElementById('stagePack'); if(pkEl)pkEl.textContent=p?pendingPackName(p.it):'';
+    setTx(document.getElementById('stagePack'),p?pendingPackName(p.it):'');
     var back=document.getElementById('cardBack');
     if(back){
       var keepSwap=back.classList.contains('swap');
-      back.className='cardback'+(p?pouchTypeClass(t):'')+(keepSwap?' swap':'');
+      var bc='cardback'+(p?pouchTypeClass(t):'')+(keepSwap?' swap':'');
+      if(back.className!==bc)back.className=bc;
     }
-    var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel');
-    if(em)em.textContent=t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦')));
-    if(lb)lb.textContent=t==='limit'?'LIMITED · 限定卡包':(t==='gold'?'GOLD PACK · 金卡':(t==='continent'?'CONTINENT · 洲际绿卡':(t==='country'?'COUNTRY · 国家紫卡':(PACK_META[t]&&t!=='normal'?(t.toUpperCase()+' · '+PACK_META[t].name):(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO TEAR · 撕开卡包')))));
+    setTx(document.getElementById('cbEmblem'),t==='limit'?'✧':(t==='gold'?'★':(t==='continent'?'◆':(t==='country'?'❖':'✦'))));
+    setTx(document.getElementById('cbLabel'),t==='limit'?'LIMITED · 限定卡包':(t==='gold'?'GOLD PACK · 金卡':(t==='continent'?'CONTINENT · 洲际绿卡':(t==='country'?'COUNTRY · 国家紫卡':(PACK_META[t]&&t!=='normal'?(t.toUpperCase()+' · '+PACK_META[t].name):(it&&it.bonus?'LEVEL REWARD · 等级奖励':'TAP TO TEAR · 撕开卡包'))))));
   }
-  var sp=document.getElementById('stagePending'); if(sp)sp.textContent=st.pending.length;
+  setTx(document.getElementById('stagePending'),st.pending.length);
 }
 function syncStageButtons(){
   var d=document.getElementById('drawOne'), a=document.getElementById('openAllBtn');
   if(!d||!a)return;
+  function S(el,txt,dis){ if(el.textContent!==txt)el.textContent=txt; if(el.disabled!==dis)el.disabled=dis; }
   var has=st.pending.length>0, mode=stage.classList.contains('mode-card');
   if(!mode && !packFlow.finished){
-    d.textContent='✦ 撕开卡包'; a.textContent='⚡ 自动开一包';
-    d.disabled=a.disabled=(!has||flowBusy||packFlow.active);
-    if(!has&&!flowBusy){ d.textContent='✦ 暂无卡包'; }
+    var dis0=(!has||flowBusy||packFlow.active);
+    S(d,(!has&&!flowBusy)?'✦ 暂无卡包':'✦ 撕开卡包',dis0);
+    S(a,'⚡ 自动开一包',dis0);
     return;
   }
   if(packFlow.active){
     var left=packFlow.total-packFlow.results.length;
     if(packFlow.auto&&!packFlow.paused){
-      d.textContent='… 正在连翻'; a.textContent='⚡ 连翻中（剩 '+left+'）';
-      d.disabled=a.disabled=true; return;
+      S(d,'… 正在连翻',true); S(a,'⚡ 连翻中（剩 '+left+'）',true); return;
     }
     if(packFlow.paused){
-      d.textContent=flowBusy?'… 翻开中':'⟶ 下一张';
-      a.textContent='⚡ 继续连翻（剩 '+left+'）';
-      d.disabled=flowBusy; a.disabled=false; return;
+      S(d,flowBusy?'… 翻开中':'⟶ 下一张',flowBusy);
+      S(a,'⚡ 继续连翻（剩 '+left+'）',false); return;
     }
-    d.textContent=flowBusy?'… 翻开中':('⟶ 下一张（剩 '+left+' 张）');
-    a.textContent='⚡ 连翻本包';
-    d.disabled=flowBusy; a.disabled=false;
+    S(d,flowBusy?'… 翻开中':('⟶ 下一张（剩 '+left+' 张）'),flowBusy);
+    S(a,'⚡ 连翻本包',false);
     return;
   }
   /* 本包已开完：不自动开下一包，只提供「回到未拆卡包」或「去待开区选包」 */
   var pkLeft=buildPendingPacks().length;
-  d.textContent=has?'✦ 下一包手动开':'✦ 已全部开完';
-  a.textContent=has?('▦ 待开区选包（'+pkLeft+' 包）'):'✦ 已全部开完';
-  d.disabled=a.disabled=(!has||flowBusy);
+  var dis1=(!has||flowBusy);
+  S(d,has?'✦ 下一包手动开':'✦ 已全部开完',dis1);
+  S(a,has?('▦ 待开区选包（'+pkLeft+' 包）'):'✦ 已全部开完',dis1);
 }
 function updatePackProgress(){
   if(!packFlow.active&&!packFlow.finished){ packProgress.classList.remove('show'); packProgress.innerHTML=''; return; }
@@ -6818,8 +6836,8 @@ function fxResize(){
   if(fxCap<1&&!fxLowPower)fxDpr=Math.min(fxDpr,1.5);
   fxW=window.innerWidth||document.documentElement.clientWidth||360;
   fxH=window.innerHeight||document.documentElement.clientHeight||640;
-  fxCanvas.width=Math.max(1,Math.round(fxW*fxDpr));
-  fxCanvas.height=Math.max(1,Math.round(fxH*fxDpr));
+  var fw=Math.max(1,Math.round(fxW*fxDpr)), fh=Math.max(1,Math.round(fxH*fxDpr));
+  if(fxCanvas.width!==fw||fxCanvas.height!==fh){ fxCanvas.width=fw; fxCanvas.height=fh; }
 }
 function fxStart(){ if(!fxCtx||fxRaf)return; fxResize(); fxLast=performance.now(); fxRaf=requestAnimationFrame(fxTick); }
 function fxClear(){
@@ -7023,12 +7041,12 @@ function renderPity(){
   var pit=Math.max(0,Math.min(PITY_SP,Number(st.urPity)||0)), left=Math.max(0,PITY_SP-pit), near=left>0&&left<=5;
   box.classList.toggle('near',near);
   if(stage)stage.classList.toggle('pity-near',near);
-  var num=document.getElementById('pityNum'); if(num)num.textContent=pit+' / '+PITY_SP;
-  var bar=document.getElementById('pityBar'); if(bar)bar.style.width=Math.min(100,pit/PITY_SP*100).toFixed(1)+'%';
+  var num=document.getElementById('pityNum'); setTx(num,pit+' / '+PITY_SP);
+  var bar=document.getElementById('pityBar'); setW(bar,Math.min(100,pit/PITY_SP*100).toFixed(1)+'%');
   var tip=document.getElementById('pityTip');
   if(tip){
-    if(left>0) tip.innerHTML='再累计 <b>'+left+'</b> 张 <b>SR</b> 必出 <b>UR</b>'+(near?' · 即将保底！':'');
-    else tip.innerHTML='下一张必出 <b>UR</b>（抽到 UR 后重新累计）';
+    var th=left>0?('再累计 <b>'+left+'</b> 张 <b>SR</b> 必出 <b>UR</b>'+(near?' · 即将保底！':'')):'下一张必出 <b>UR</b>（抽到 UR 后重新累计）';
+    if(tip._h!==th){ tip._h=th; tip.innerHTML=th; }
   }
 }
 /* 本包结算弹窗 */
@@ -7152,6 +7170,7 @@ function resetStageToPack(){
   flowBusy=false;
   packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false,lastLevel:'',newStreak:0,presented:false};
   revealSkip=null; susStop(); closePackSummary(); hideNewStreak();
+  if(pendingDirty){ pendingDirty=false; renderPending(); }
   stage.style.removeProperty('--sus-d');
   stage.classList.remove('hit','ultra','tear','opening','lit','grabbing','suspending');
   stage.removeAttribute('data-tier');
@@ -7187,8 +7206,8 @@ function resolvePendingItem(item){
     st.xp+=xpGainOf(lc.level)+1;
     saveState();
     grantLevelRewards();
-    updateProgress(); updateStateUI(); renderPending();
-    if(dexRendered)renderDex();
+    updateProgress(); updateStateUI(); schedulePendingRefresh();
+    scheduleDexRefresh();
     return {c:lc,dup:ldup,vc:lc,wxRt:lwxRt};
   }
   var c=resolveDrawCard(item);
@@ -7229,8 +7248,8 @@ function resolvePendingItem(item){
   saveState();
   grantLevelRewards();
   rollSpecialCards();
-  updateProgress(); updateStateUI(); renderPending();
-  if(dexRendered)renderDex();
+  updateProgress(); updateStateUI(); schedulePendingRefresh();
+  scheduleDexRefresh();
   return {c:c,dup:dup,vc:vc,wxRt:wxRt};
 }
 /* 撕开封口（拖拽到位 / 点击 / 按钮都会走到这里） */
@@ -7603,6 +7622,7 @@ function finishPack(){
     newCount:newCount, gainTotal:gainTotal, newStreak:Math.max(packFlow.maxStreak||0,packFlow.newStreak||0)
   };
   if(best==='UR'||best==='HR') sfx('level');
+  pendingDirty=false;
   updatePackProgress(); renderPending(); syncStageBack(); pack3dApply(); syncStageButtons(); syncNextHit();
   clearTimeout(finishPack._sum);
   if(typeof showPackSummary==='function'){
@@ -8105,6 +8125,13 @@ function pack3dFrame(now){
   PACK3D.raf=0;
   if(!PACK3D.ok)return;
   if(!stage.classList.contains('mode-pack')||document.hidden)return;
+  /* 舞台滚出视口（用户在看待开区 / 货架 / 小字）时停掉 WebGL 空转，滚回来再由 scroll 监听重新启动 */
+  var vh=window.innerHeight||document.documentElement.clientHeight||800;
+  var sr=stage.getBoundingClientRect();
+  if(sr.bottom<-60||sr.top>vh+60)return;
+  /* 限制到约 30fps：软袋缓摆 60fps 与 30fps 观感差别很小，GPU 占用与耗电直接减半 */
+  if(PACK3D._ft&&now-PACK3D._ft<29){ PACK3D.raf=requestAnimationFrame(pack3dFrame); return; }
+  PACK3D._ft=now;
   PACK3D.lastDraw=now;
   try{ drawPack3d(now); }catch(err){}
   PACK3D.raf=requestAnimationFrame(pack3dFrame);
@@ -8175,6 +8202,12 @@ function drawPack3d(now){
   pack3dInit();
   if(PACK3D.ok){ pack3dApply(); pack3dKick(); }
   document.addEventListener('visibilitychange',function(){ if(!document.hidden&&PACK3D.ok)pack3dKick(); },false);
+  /* 滚回舞台时恢复卡包渲染（上方帧循环在舞台离开视口时会自动停下） */
+  var _p3dScrollT=null;
+  window.addEventListener('scroll',function(){
+    if(_p3dScrollT)return;
+    _p3dScrollT=setTimeout(function(){ _p3dScrollT=null; if(PACK3D.ok&&!PACK3D.raf)pack3dKick(); },120);
+  },{passive:true});
 })();
 
 /* 卡面 3D 倾斜 + 全息反光（跟随鼠标） */
@@ -8466,6 +8499,7 @@ stage.addEventListener('click',function(e){
   if(flowBusy&&revealSkip&&packFlow.active&&packFlow.flipped&&!(e.target&&e.target.closest&&e.target.closest('#flip'))) revealSkip();
 });
 function renderPending(){
+  pendingDirty=false;
   var grid=document.getElementById('pendingGrid');
   var packs=buildPendingPacks();
   var curStart=activePackIndex();
@@ -8495,22 +8529,22 @@ function renderPending(){
   });
 }
 function updateStateUI(){
-  /* 页面隐藏或正在拖动旋转卡片时跳过整组 DOM 轮询，避免 500ms 一次的界面刷新打断旋转帧率 */
+  /* 页面隐藏或正在拖动旋转卡片时跳过整组 DOM 轮询；写入前先比对，值没变不碰 DOM，降低空转耗电 */
   if(document.hidden||(document.body&&document.body.classList.contains('card-spinning')))return;
-  document.getElementById('lvNum').textContent=st.level;
-  document.getElementById('xpNum').textContent=st.xp;
-  document.getElementById('xpBar').style.width=(Math.min(10,st.xp)/10*100).toFixed(1)+'%';
+  setTx(document.getElementById('lvNum'),st.level);
+  setTx(document.getElementById('xpNum'),st.xp);
+  setW(document.getElementById('xpBar'),(Math.min(10,st.xp)/10*100).toFixed(1)+'%');
   syncClaim(false);
-  document.getElementById('pendingCount').textContent=st.pending.length;
+  setTx(document.getElementById('pendingCount'),st.pending.length);
   syncStageBack();
   var nGold=st.pending.filter(function(p){return p.t==='gold';}).length;
   var nGreen=st.pending.filter(function(p){return p.t==='continent';}).length;
   var nPurple=st.pending.filter(function(p){return p.t==='country';}).length;
   var nLimit=st.pending.filter(function(p){return p.limit;}).length;
   var sp=(nGold||nGreen||nPurple||nLimit)?(' · 金 '+nGold+' / 绿 '+nGreen+' / 紫 '+nPurple+(nLimit?' / 限定 '+nLimit:'')):'';
-  document.getElementById('pendingSub').textContent=st.pending.length
+  setTx(document.getElementById('pendingSub'),st.pending.length
     ?('每 10 张为一包 · 右滑或点击卡包撕开，包内逐张翻开'+sp+(st.goldClaimed?' · 累计金卡 '+st.goldClaimed+' 张':''))
-    :'暂无待开卡片 · 到卡池货架领取卡包';
+    :'暂无待开卡片 · 到卡池货架领取卡包');
   syncStageButtons();
   if(typeof renderPity==='function')renderPity();
   if(typeof checkAchievements==='function')checkAchievements();
@@ -8534,7 +8568,26 @@ function matches(c){
   if(query&&(c.zh+' '+c.en+' '+c.country+' '+c.level+' '+(c.variant?c.variant.label:'')).toLowerCase().indexOf(query)<0)return false;
   return true;
 }
-var dexRendered=false, dexFiltered=[];
+var dexRendered=false, dexFiltered=[], dexDirty=false, dexRefreshTimer=null, pendingDirty=false;
+function schedulePendingRefresh(){
+  if(packFlow&&packFlow.active){ pendingDirty=true; return; }
+  renderPending();
+}
+/* 开卡过程中每翻一张都会新增收录：图鉴页不在前台只记脏标记，在前台也合并成 600ms 一次重绘，
+   避免连开时每张卡都重绘整页 50 张卡（含插画 dataURL 重建）造成明显卡顿 */
+function scheduleDexRefresh(){
+  if(!dexRendered)return;
+  dexDirty=true;
+  var view=document.getElementById('view-dex');
+  if(!view||!view.classList.contains('on'))return;
+  if(dexRefreshTimer)return;
+  dexRefreshTimer=setTimeout(function(){
+    dexRefreshTimer=null;
+    if(!dexDirty)return;
+    var v=document.getElementById('view-dex');
+    if(v&&v.classList.contains('on'))renderDex();
+  },600);
+}
 function renderPager(total){
   var box=document.getElementById('dexPager'); if(!box)return;
   var pages=Math.max(1,Math.ceil(total/DEX_PAGE));
@@ -8562,7 +8615,7 @@ function renderPager(total){
   });
 }
 function renderDex(){
-  dexRendered=true;
+  dexRendered=true; dexDirty=false;
   /* 已抽中的卡优先，并按图鉴序号升序排列，避免翻很多页才看到已收录卡 */
   dexFiltered=DEX_CARDS.filter(matches).sort(function(a,b){
     var oa=isOwned(a)?0:1, ob=isOwned(b)?0:1;
@@ -8742,7 +8795,7 @@ function setView(v,noHash){
     b.classList.toggle('on',on);
     b.setAttribute('aria-selected',on?'true':'false');
   });
-  if(v==='dex'){ if(!dexRendered)renderDex(); else hydrateLazyImages(); }
+  if(v==='dex'){ if(!dexRendered||dexDirty)renderDex(); else hydrateLazyImages(); }
   if(v==='passport'&&typeof renderPassport==='function')renderPassport();
   if(!noHash){
     try{ history.replaceState(null,'','#'+v); }catch(e){ location.hash=v; }
@@ -8780,28 +8833,18 @@ document.getElementById('importBtn').onclick=function(){
   }catch(e){ backupMsg.textContent='进度码无效，请检查是否完整复制。'; }
 };
 
-/* 背景星点 */
+/* 背景星点：只静态绘制一次（原先常驻 rAF 循环 20fps 全屏重绘，是待机耗电/发热大户） */
 (function(){
   var cv=document.getElementById('stars'),g=cv.getContext('2d'),W,H,pts=[];
   function rs(){
     W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
     cv.style.width=W+'px';cv.style.height=H+'px';
     pts=[];var n=Math.min(200,Math.max(70,Math.round(W*H/9000)));
-    for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:.3+Math.random()*1.1,a:.15+Math.random()*.55,p:Math.random()*6.283});
-  }
-  var starLast=0;
-  function loop(ts){
-    requestAnimationFrame(loop);
-    /* 背景星点降到约 20fps；页面隐藏或正在拖动旋转卡片时完全让出主线程，避免和卡片旋转抢帧 */
-    if(document.hidden||!ts)return;
-    if(ts-starLast<50)return;
-    if(document.body&&document.body.classList.contains('card-spinning'))return;
-    starLast=ts;
-    var t=ts/1000;
+    for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:.3+Math.random()*1.1,a:.15+Math.random()*.55});
     g.clearRect(0,0,W,H);
-    for(var i=0;i<pts.length;i++){var s=pts[i];g.fillStyle='rgba(210,228,255,'+(s.a*(.65+.35*Math.sin(t+s.p))).toFixed(2)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();}
+    for(var j=0;j<pts.length;j++){var s=pts[j];g.fillStyle='rgba(210,228,255,'+(s.a*.85).toFixed(2)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();}
   }
-  rs();window.addEventListener('resize',rs,{passive:true});requestAnimationFrame(loop);
+  rs();window.addEventListener('resize',rs,{passive:true});
 })();
 
 /* 星系页星尘兑换的卡包到账 */
@@ -9260,8 +9303,8 @@ function marketTick(){
   MARKET_OFFERS.forEach(function(o){
     var tm=grid.querySelector('[data-mktimer="'+o.id+'"]'), btn=grid.querySelector('[data-mkclaim="'+o.id+'"]');
     var rem=marketRemain(o);
-    if(tm)tm.textContent=rem>0?('补货 '+fmtLong(rem)):'库存已就绪';
-    if(btn){ btn.disabled=rem>0; btn.textContent=rem>0?'待补货':'领取'; }
+    if(tm)setTx(tm,rem>0?('补货 '+fmtLong(rem)):'库存已就绪');
+    if(btn){ var dis=rem>0; if(btn.disabled!==dis)btn.disabled=dis; setTx(btn,dis?'待补货':'领取'); }
   });
 }
 function claimMarket(id){
@@ -9411,7 +9454,7 @@ function checkAchievements(){
   var lvbox=document.querySelector('.lucky-row .progress-box.lv');
   if(lvbox){ lvbox.style.cursor='pointer'; lvbox.title='点击查看概率与保底'; lvbox.onclick=openOdds; }
   loadMarket(); renderMarket(); loadAch(); checkAchievements();
-  setInterval(function(){ marketTick(); },1000);
+  /* 货架倒计时由 updateStateUI（1s）内部统一驱动，不再单独多跑一个 1s 定时器 */
 })();
 
 loadCheckin();
@@ -9422,7 +9465,7 @@ consumeGalaxyRewards();
 updateProgress();
 updateStateUI();
 renderPending();
-setInterval(updateStateUI,500);
+setInterval(updateStateUI,1000);
 setView(location.hash.slice(1)||'draw',true);
 
 /* ============================================================
