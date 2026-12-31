@@ -7790,7 +7790,7 @@ var cardSpinReset=null, cardSpinNudge=null;
 (function initCardSpin(){
   var scene=document.getElementById('cardScene'); if(!scene||!flip)return;
   var turn=flip.querySelector('.card-turn');
-  var spin={id:null,sx:0,sy:0,ax:0,ay:0,lastX:0,lastY:0,lastT:0,vx:0,vy:0,started:false,dragging:false,raf:0,paint:0,block:0,active:false};
+  var spin={id:null,sx:0,sy:0,ax:0,ay:0,lastX:0,lastY:0,lastT:0,vx:0,vy:0,hist:[],t:0,started:false,dragging:false,raf:0,paint:0,block:0,active:false};
   var SPIN_K=.72; /* 每拖动 1px 旋转的角度 */
   function canSpin(){
     if(!stage.classList.contains('mode-card')||flowBusy||flip.classList.contains('hold'))return false;
@@ -7815,18 +7815,29 @@ var cardSpinReset=null, cardSpinNudge=null;
     flip.classList.add('spin');
     if(!turn)turn=flip.querySelector('.card-turn');
   }
+  /* 用最近 ~90ms 的位移窗口估算释放速度：避免甩动末帧回拉/静止造成反向“反弹” */
+  function releaseVelocity(){
+    var h=spin.hist; if(h.length<2)return;
+    var last=h[h.length-1], first=h[0];
+    for(var i=h.length-2;i>=0;i--){ if(last.t-h[i].t>=55){ first=h[i]; break; } }
+    var dt=Math.max(30,last.t-first.t), k=16.7/dt, cap=11;
+    var vy=Math.max(-cap,Math.min(cap,(last.x-first.x)*SPIN_K*k)); /* Y 轴（左右） */
+    var vx=Math.max(-cap,Math.min(cap,-(last.y-first.y)*SPIN_K*k)); /* X 轴（上下） */
+    spin.vx=vx; spin.vy=vy;
+  }
   function inertia(now){
-    var dt=Math.min(48,Math.max(8,now-spin.lastT)), step=dt/16.7, decay=Math.pow(.93,step);
-    spin.lastT=now;
-    spin.ax+=spin.vx*step; spin.ay+=spin.vy*step;
+    var dt=Math.min(40,Math.max(8,now-spin.lastT)), step=dt/16.7, decay=Math.pow(.972,step);
+    spin.lastT=now; spin.t+=dt;
+    spin.ax+=Math.max(-12,Math.min(12,spin.vx*step));
+    spin.ay+=Math.max(-12,Math.min(12,spin.vy*step));
     spin.vx*=decay; spin.vy*=decay;
     norm(); applyAngle();
-    if(Math.abs(spin.vx)<.06&&Math.abs(spin.vy)<.06){ spin.raf=0; spin.vx=0; spin.vy=0; setActive(false); return; }
+    if(spin.t>2600||(Math.abs(spin.vx)<.05&&Math.abs(spin.vy)<.05)){ spin.raf=0; spin.vx=0; spin.vy=0; setActive(false); return; }
     spin.raf=requestAnimationFrame(inertia);
   }
   cardSpinReset=function(){
     stopInertia(); cancelPaint(); setActive(false);
-    spin.id=null; spin.started=false; spin.dragging=false; spin.ax=0; spin.ay=0; spin.vx=0; spin.vy=0;
+    spin.id=null; spin.started=false; spin.dragging=false; spin.ax=0; spin.ay=0; spin.vx=0; spin.vy=0; spin.hist=[]; spin.t=0;
     if(flip){ flip.classList.remove('spin','dragging'); ['--cspin','--cspinx','--cspiny'].forEach(function(n){ flip.style.removeProperty(n); }); }
     if(turn)turn.style.transform='';
     if(stage)stage.classList.remove('can-spin');
@@ -7843,7 +7854,8 @@ var cardSpinReset=null, cardSpinNudge=null;
     if(finishPack&&finishPack._sum){ clearTimeout(finishPack._sum); finishPack._sum=null; }
     stopInertia(); cancelPaint();
     spin.id=e.pointerId; spin.sx=e.clientX; spin.sy=e.clientY; spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=performance.now();
-    spin.started=false; spin.dragging=false; spin.vx=0; spin.vy=0;
+    spin.started=false; spin.dragging=false; spin.vx=0; spin.vy=0; spin.t=0;
+    spin.hist=[{t:spin.lastT,x:e.clientX,y:e.clientY}];
   });
   window.addEventListener('pointermove',function(e){
     if(spin.id!==e.pointerId)return;
@@ -7858,16 +7870,16 @@ var cardSpinReset=null, cardSpinNudge=null;
       spin.ay+=dx0*SPIN_K; spin.ax-=dy0*SPIN_K;
       norm(); schedulePaint();
       spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=now;
+      spin.hist.push({t:now,x:e.clientX,y:e.clientY});
       return;
     }
     if(!spin.dragging)return;
-    var dt=Math.max(8,now-spin.lastT);
     var sx=(e.clientX-spin.lastX)*SPIN_K, sy=-(e.clientY-spin.lastY)*SPIN_K;
     spin.ay+=sx; spin.ax+=sy;
     norm(); schedulePaint();
-    spin.vx=spin.vx*.45+Math.max(-16,Math.min(16,sx/dt*16.7))*.55;
-    spin.vy=spin.vy*.45+Math.max(-16,Math.min(16,sy/dt*16.7))*.55;
     spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=now;
+    spin.hist.push({t:now,x:e.clientX,y:e.clientY});
+    while(spin.hist.length>2&&now-spin.hist[0].t>110)spin.hist.shift();
   },{passive:true});
   function endSpin(e){
     if(spin.id!==e.pointerId)return;
@@ -7876,15 +7888,18 @@ var cardSpinReset=null, cardSpinNudge=null;
     try{ if(scene.hasPointerCapture&&scene.hasPointerCapture(e.pointerId))scene.releasePointerCapture(e.pointerId); }catch(err){}
     if(!wasDrag)return;
     flip.classList.remove('dragging');
-    spin.block=performance.now()+340;
-    spin.lastT=performance.now();
-    if(e.type==='pointerup'&&(Math.abs(spin.vx)>.25||Math.abs(spin.vy)>.25)){ stopInertia(); spin.raf=requestAnimationFrame(inertia); }
+    var now=performance.now();
+    spin.block=now+340;
+    spin.hist.push({t:now,x:e.clientX,y:e.clientY});
+    releaseVelocity();
+    spin.t=0; spin.lastT=now;
+    if(Math.abs(spin.vx)>.35||Math.abs(spin.vy)>.35){ stopInertia(); spin.raf=requestAnimationFrame(inertia); }
     else { spin.vx=0; spin.vy=0; setActive(false); }
   }
   window.addEventListener('pointerup',endSpin,{passive:true});
   window.addEventListener('pointercancel',endSpin,{passive:true});
   scene.addEventListener('click',function(e){
-    if(performance.now()<spin.block){ e.preventDefault(); e.stopImmediatePropagation(); }
+    if(spin.active||performance.now()<spin.block){ e.preventDefault(); e.stopImmediatePropagation(); }
   },true);
 })();
 document.getElementById('drawOne').onclick=function(){stagePrimaryAction(true);};
