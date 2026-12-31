@@ -1423,7 +1423,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭共 6 种，打雷也计入限定；夜景限定已取消）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
-            <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；详情中的「◈ 飞到这里」可跳到地球页对应坐标；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报（支持「换一批」随机换 9 座城市），均可保存图片分享。</li>
+            <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报（支持「换一批」随机换 9 座城市），均可保存图片分享。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与卡池货架领取互不影响。</li>
             <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通、美食、地标、洲际、东半球、南半球、国家紫卡包等主题，每包随机 1~10 张；金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。</li>
             <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
@@ -8420,7 +8420,6 @@ function openModal(c){
     (wnow?' · <span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span>':'')+'</span>'+
     (d>=3?'<button class="abtn" id="synthBtn" type="button">✦ 合成升星（消耗 3 张）</button>'
         :'<span style="color:var(--muted)">再得 '+(3-d)+' 张重复卡可合成升星</span>')+
-    ((co||c.kind==='city'||c.kind==='province'||c.kind==='country')?'<button class="abtn" id="globeBtn" type="button">◈ 飞到这里</button>':'')+
     ((isOwned(c)&&BY_KEY[c.key]&&!c.variant)?'<button class="abtn" id="giftBtn" type="button">✉ 寄出明信片</button>':'')+
     '</div>'+
     '</div>';
@@ -8435,8 +8434,6 @@ function openModal(c){
   document.getElementById('mclose').onclick=closeModal;
   var sb=document.getElementById('synthBtn');
   if(sb) sb.onclick=function(){ synthCard(c); };
-  var gb=document.getElementById('globeBtn');
-  if(gb) gb.onclick=function(){ location.href='../globe/?city='+encodeURIComponent(c.zh)+(co?('&lat='+co[0]+'&lng='+co[1]):''); };
   var giftb=document.getElementById('giftBtn');
   if(giftb) giftb.onclick=function(){ if(typeof openGiftSend==='function')openGiftSend(c); };
 }
