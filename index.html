@@ -595,27 +595,90 @@ resize();if(reduceMotion)render(0);else{nextMeteor=performance.now()/1000+1.4;st
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 <script>
 /* 版本自检：用户离开页面后再回来（切后台 / 切标签 / 返回）时，向服务器取一份最新页面做指纹比对；
-   站点已发布新版本就强制刷新，避免长期停留在旧版本。10 秒内只自动刷新一次，防止死循环。 */
+   站点已发布新版本时不再直接刷新，而是弹出提示让用户选择是否刷新（部署同步可能需要约 30 秒，
+   点「立即刷新」会先确认新版本已生效再刷新）；点「稍后」关闭后，下次回到页面会再次提醒。 */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var BASE=location.origin+location.pathname;
   function sign(t){ var h=5381,i=0; for(;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0; return t.length+':'+h; }
   function grab(){ return fetch(BASE+'?__v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
-  var base='', busy=false, lastCheck=0;
+  var base='', busy=false, lastCheck=0, lastPrompt=0, updating=false;
+  var ui=null, btnGo=null, btnLater=null, tipEl=null;
+  var TIP0='已发布更新，刷新后即可体验最新内容（部署同步可能需要约 30 秒）';
   function boot(){ grab().then(function(t){ if(t&&!base)base=sign(t); }); }
+  function ensureUI(){
+    if(ui)return;
+    try{
+      var st=document.createElement('style');
+      st.textContent=
+        '#verUpd{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;justify-content:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none;opacity:0;transform:translateY(16px);transition:opacity .22s ease,transform .22s ease}'+
+        '#verUpd.show{opacity:1;transform:none}'+
+        '#verUpd .vu-box{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:560px;width:100%;padding:11px 12px 11px 14px;border-radius:16px;border:1px solid rgba(148,163,184,.35);background:rgba(12,15,28,.96);box-shadow:0 12px 34px rgba(0,0,0,.5);color:#e2e8f0;font-family:inherit}'+
+        '#verUpd .vu-ico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#0b1020;background:linear-gradient(135deg,#7dd3fc,#c4b5fd)}'+
+        '#verUpd .vu-txt{flex:1 1 auto;min-width:0;line-height:1.35}'+
+        '#verUpd .vu-txt b{display:block;font-size:13px;color:#fff}'+
+        '#verUpd .vu-txt span{display:block;font-size:11px;color:#94a3b8;margin-top:1px}'+
+        '#verUpd .vu-btns{flex:0 0 auto;display:flex;gap:6px}'+
+        '#verUpd .vu-btn{appearance:none;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}'+
+        '#verUpd .vu-later{border:1px solid rgba(148,163,184,.35);background:transparent;color:#cbd5e1}'+
+        '#verUpd .vu-go{border:1px solid rgba(125,211,252,.5);background:linear-gradient(135deg,#38bdf8,#818cf8);color:#0b1020}'+
+        '#verUpd .vu-go[disabled]{opacity:.7;cursor:default}';
+      document.head.appendChild(st);
+      ui=document.createElement('div');
+      ui.id='verUpd'; ui.setAttribute('role','dialog'); ui.setAttribute('aria-live','polite');
+      ui.innerHTML='<div class="vu-box"><div class="vu-ico">✦</div><div class="vu-txt"><b>发现新版本</b><span class="vu-tip">'+TIP0+'</span></div><div class="vu-btns"><button type="button" class="vu-btn vu-later">稍后</button><button type="button" class="vu-btn vu-go">立即刷新</button></div></div>';
+      document.body.appendChild(ui);
+      btnGo=ui.querySelector('.vu-go');
+      btnLater=ui.querySelector('.vu-later');
+      tipEl=ui.querySelector('.vu-tip');
+      btnGo.onclick=doRefresh;
+      btnLater.onclick=function(){ ui.classList.remove('show'); lastPrompt=Date.now(); };
+    }catch(e){}
+  }
+  function showPrompt(){
+    ensureUI();
+    if(!ui)return;
+    lastPrompt=Date.now();
+    if(!ui.classList.contains('show')) ui.classList.add('show');
+  }
+  function doRefresh(){
+    if(updating)return;
+    updating=true;
+    ensureUI();
+    if(btnGo){ btnGo.disabled=true; btnGo.textContent='正在更新…'; }
+    if(tipEl) tipEl.textContent='正在确认新版本已生效，请稍候（最长约 30 秒）…';
+    var start=Date.now(), okAny=false;
+    function reset(msg){
+      updating=false;
+      if(btnGo){ btnGo.disabled=false; btnGo.textContent='立即刷新'; }
+      if(tipEl) tipEl.textContent=msg||TIP0;
+    }
+    function done(){ location.reload(); }
+    (function probe(){
+      grab().then(function(t){
+        if(t){ okAny=true; if(sign(t)!==base){ done(); return; } }
+        /* 部署同步可能还需要一段时间：最多轮询 30 秒，期间一旦拉到新版本就立即刷新 */
+        if(Date.now()-start>=30000){
+          if(okAny) done();
+          else reset('网络异常，请检查网络后再试');
+          return;
+        }
+        setTimeout(probe,2000);
+      });
+    })();
+  }
   function check(){
-    if(busy)return; var now=Date.now();
+    if(updating||busy)return; var now=Date.now();
     if(now-lastCheck<1200)return; lastCheck=now; busy=true;
     grab().then(function(t){
       busy=false; if(!t)return;
       var s=sign(t);
       if(!base){ base=s; return; }
       if(s===base)return;
-      var guard=0; try{ guard=Number(sessionStorage.getItem('siyyy_auto_reload_at')||0); }catch(e){}
-      if(Date.now()-guard<10000){ base=s; return; }
-      try{ sessionStorage.setItem('siyyy_auto_reload_at',String(Date.now())); }catch(e){}
-      base=s;
-      location.reload();
+      /* 发现新版本：弹出提示由用户选择是否刷新；已弹出或刚点过「稍后」时不再重复弹 */
+      if(ui&&ui.classList.contains('show'))return;
+      if(lastPrompt&&now-lastPrompt<15000)return;
+      showPrompt();
     });
   }
   boot();
