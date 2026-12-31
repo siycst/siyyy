@@ -1400,7 +1400,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 
     <div class="section-title market-title">
       <h2>卡池货架</h2>
-      <span id="marketSub">统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张</span>
+      <span id="marketSub">统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张（美食/地标最多 3 张；洲际/半球/国家最多 5 张）</span>
       <button class="abtn mk-all-btn" id="marketAllBtn" type="button">✦ 一键领取</button>
     </div>
     <div class="market-grid" id="marketGrid"></div>
@@ -1476,7 +1476,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
             <li><b>重复卡合成</b>：同一城市或同一限定卡重复抽到会累计张数，3 张重复卡可在卡片详情中合成升星，最高 5 星闪卡；抽卡页的「分享护照」可按「全部 / 古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」生成不同主题的分享长图，「城市巡礼」可生成多城市真实照片合集分享海报（支持「换一批」随机换 9 座城市），均可保存图片分享。</li>
             <li><b>每日签到</b>：每天首次进入可签到一次，连续签到 7 天为一轮，逐日赠送 2 / 3 / 5 / 6 / 8 / 10 / 12 张待开卡，与卡池货架领取互不影响。</li>
-            <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通、美食、地标、洲际、东半球、南半球、国家紫卡包等主题，每包随机 1~10 张；美食卡包、地标卡包无论货架领取还是随机获得（签到、升级礼包等）每包最多 3 张（货架领取 80% 出 1 张、20% 出 2 张），待开区里也按每包最多 3 张分包；金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。标题右侧「一键领取」可把所有已就绪的卡包一次领完。</li>
+            <li><b>卡池货架</b>：所有卡包统一在抽卡页底部「卡池货架」按类型免费领取：普通、美食、地标、洲际、东半球、南半球、国家紫卡包等主题，每包随机 1~10 张；美食卡包、地标卡包无论货架领取还是随机获得（签到、升级礼包等）每包最多 3 张（货架领取 80% 出 1 张、20% 出 2 张），待开区里也按每包最多 3 张分包；洲际绿卡包、半球卡包（东/西/北/南半球）、国家紫卡包在货架领取时一次最多 5 张（1~5 张随机）；金卡包 1 张（3 小时）；补货倒计时按本机时间保存，刷新页面不会重置。标题右侧「一键领取」可把所有已就绪的卡包一次领完。</li>
             <li><b>卡牌档案与成就</b>：点开任意卡牌详情可看到六维雷达档案（城市：风景 / 历史 / 美食 / 自然 / 交通 / 人气；天体：体积 / 距离 / 光环 / 卫星 / 温度 / 神秘）；收录、等级与称号达成时会弹出成就横幅。</li>
             <li><b>完整存档</b>：说明页「完整存档导出 / 导入」可把卡牌、待开卡包、等级、重复卡、签到、货架、成就与设置打包成 JSON 复制、下载或导入，换设备也能完整恢复；「清空数据」需二次确认。</li>
             <li><b>图鉴分页与筛选</b>：图鉴每页 50 张，底部翻页；顶部稀有度进度条、主题分类、限定卡、只看未收录与搜索可组合筛选，切换条件自动回到第 1 页。</li>
@@ -6434,6 +6434,13 @@ var MINI_PACK_MAX=3;
 function isMiniPackType(t){ return t==='food'||t==='landmark'; }
 function randMiniCount(){ return Math.random()<0.8?1:2; }
 function capMiniCount(t,n){ return isMiniPackType(t)?Math.min(MINI_PACK_MAX,n):n; }
+/* 洲际绿卡 / 半球卡（东/西/北/南半球）/ 国家紫卡：货架领取一次最多 5 张（1~5 张随机） */
+var SHELF_CAP5_IDS=['continent','country','east','west','north','south'];
+function randShelfCount(id){
+  if(id==='food'||id==='landmark') return randMiniCount();
+  if(SHELF_CAP5_IDS.indexOf(id)>=0) return 1+Math.floor(Math.random()*5);
+  return randPackCount();
+}
 function makeThemedPack(t,n){
   var arr=[], cap=isMiniPackType(t)?MINI_PACK_MAX:10, k=Math.max(1,Math.min(cap,Number(n)||randPackCount()));
   for(var i=0;i<k;i++) arr.push({t:t,pack:true});
@@ -9351,10 +9358,10 @@ var MARKET_OFFERS=[
   {id:'normal',cls:'',name:'普通卡包',meta:'1~10 张混合卡',gap:15*60*1000},
   {id:'food',cls:'food',name:'美食卡包',meta:'1~2 张全球美食',gap:20*60*1000},
   {id:'landmark',cls:'landmark',name:'地标卡包',meta:'1~2 张建筑地标',gap:25*60*1000},
-  {id:'continent',cls:'continent',name:'洲际绿卡包',meta:'1~10 张同洲城市',gap:30*60*1000},
-  {id:'east',cls:'east',name:'东半球卡包',meta:'1~10 张东半球卡',gap:35*60*1000},
-  {id:'south',cls:'south',name:'南半球卡包',meta:'1~10 张南半球卡',gap:45*60*1000},
-  {id:'country',cls:'country',name:'国家紫卡包',meta:'1~10 张同国城市',gap:60*60*1000},
+  {id:'continent',cls:'continent',name:'洲际绿卡包',meta:'1~5 张同洲城市',gap:30*60*1000},
+  {id:'east',cls:'east',name:'东半球卡包',meta:'1~5 张东半球卡',gap:35*60*1000},
+  {id:'south',cls:'south',name:'南半球卡包',meta:'1~5 张南半球卡',gap:45*60*1000},
+  {id:'country',cls:'country',name:'国家紫卡包',meta:'1~5 张同国城市',gap:60*60*1000},
   {id:'gold',cls:'gold',name:'金卡包',meta:'1 张金卡',gap:3*60*60*1000}
 ];
 function loadMarket(){
@@ -9418,7 +9425,7 @@ function marketTick(){
 /* 按货架档位生成待开卡（单个领取 / 一键领取共用） */
 function marketGrantItems(id){
   var items=[];
-  var n=(id==='food'||id==='landmark')?randMiniCount():randPackCount();
+  var n=randShelfCount(id);
   if(id==='normal') items=makeThemedPack('normal',n);
   else if(THEME_PACK_IDS.indexOf(id)>=0) items=makeThemedPack(id,n);
   else if(id==='continent'){ var cv=pickContinent(); for(var i=0;i<n;i++) items.push({t:'continent',v:cv,pack:true}); }
@@ -9458,7 +9465,7 @@ function claimAllMarket(){
 }
 function syncMarketHint(){
   var sub=document.getElementById('marketSub');
-  if(sub)sub.textContent='统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张（美食/地标最多 3 张，货架 80% 出 1 张、20% 出 2 张）';
+  if(sub)sub.textContent='统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张（美食/地标最多 3 张，货架 80% 出 1 张、20% 出 2 张；洲际/半球/国家最多 5 张）';
 }
 
 /* ---------- 8. 光栅视差：卡面随鼠标移动高光 ---------- */
