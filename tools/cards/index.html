@@ -346,6 +346,13 @@ html.scroll-lock,html.scroll-lock body{overflow:hidden!important;overscroll-beha
 html.scroll-lock body{position:fixed;left:0;right:0;width:100%}
 html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px))}
 .modal-card{flex:none;width:min(320px,44vw);max-width:100%}
+/* v46 详情页卡片可拖动 720° 旋转：结构与抽卡舞台一致（3D 翻转层 + 光影/光栅叠加层） */
+.msp-scene{position:relative;width:100%;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.msp-scene.spinning{cursor:grabbing}
+.msp-turn{position:relative;width:100%;height:auto;transform-style:preserve-3d;will-change:transform}
+.msp-turn .pcard{position:relative;z-index:1}
+.msp-turn .card-lit,.msp-turn .card-shade{z-index:9}
+.msp-turn .card-grating{z-index:10}
 /* 弹窗内的详情卡：不再用固定宽高比锁死高度，按内容自然撑开，避免底部等级栏/描述被裁 */
 .modal-inner .pcard{width:100%;height:auto;aspect-ratio:auto;flex:none}
 .modal-inner .pcard .pcard-inner{height:auto}
@@ -783,6 +790,8 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 /* v37 所有已翻开的卡都可旋转（含单卡包结算后），上下左右拖动实现 720° 双轴旋转 */
 .stage.can-spin .card-scene,.stage.can-spin .next-hit{touch-action:none}
 .stage.spinning .card-rays,.stage.spinning .card-pool i,.stage.spinning .cb-pattern{animation-play-state:paused}
+/* 旋转期间暂停舞台与背景上所有无限动画（含星云漂移、卡面烫金流光），把合成帧留给卡片本身 */
+.card-spinning .nebula,.card-spinning .card-scene *,.card-spinning .card-rays,.card-spinning .card-pool i{animation-play-state:paused!important}
 
 .card-sheen{position:absolute;inset:0;border-radius:20px;z-index:3;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.32) 43%,rgba(255,255,255,.07) 50%,transparent 58%) no-repeat;
@@ -1079,21 +1088,22 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 /* 纸纹只贴在 pcard 本体（::after），不再叠加在浮起的打光层上，避免旋转时纸纹与卡面错层/悬浮感 */
 .card-lit::after{display:none}
 .flip.tier-6 .card-twinkles::after,.flip.foil .card-twinkles::after{background:var(--grain-spark) 0 0/180px 180px;opacity:.2}
-/* 光栅改为彩色珠光微粒：每档保留专属色相，随 --mx/--my 旋转流动，无任何线条 */
+/* v46 光栅物理化：光斑位置随双轴入射角移动，色散扇面/光带朝向随入射光方位角 --ga 旋转，
+   亮度按镜面反射 --gk 变化（正对光源最亮、掠射角带菲涅尔边光）；珠光微粒仍保留不规则颗粒，无网格 */
 .card-grating{
   background-image:var(--grain-spark),var(--grat-pat);
   background-size:180px 180px,var(--grat-size,100% 100%);
   background-position:var(--mx,130%) var(--my,50%);
   background-blend-mode:overlay,normal;
-  opacity:calc(var(--grat-op,.3) * .5)
+  opacity:calc(var(--grat-op,.3) * .5 * var(--gk,1))
 }
 .flip.tier-0{--grat-op:.2;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(226,232,240,.42),transparent 62%)}
-.flip.tier-1{--grat-op:.34;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(52,211,153,.5),transparent 62%),linear-gradient(120deg,transparent 30%,rgba(167,243,208,.2) 50%,transparent 70%)}
-.flip.tier-2{--grat-op:.42;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(125,211,252,.5),transparent 60%),linear-gradient(118deg,transparent 26%,rgba(56,189,248,.34) 48%,transparent 72%)}
-.flip.tier-3{--grat-op:.5;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(196,181,253,.52),transparent 60%),conic-gradient(from 200deg at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(240,171,252,.36) 40deg,transparent 110deg,transparent 360deg)}
-.flip.tier-4{--grat-op:.58;--grat-size:100% 100%;--grat-pat:conic-gradient(from 200deg at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(244,114,182,.46) 30deg,rgba(253,224,71,.36) 50deg,rgba(103,232,249,.34) 72deg,transparent 110deg,transparent 360deg)}
-.flip.tier-5{--grat-op:.6;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(255,247,214,.56),transparent 58%),linear-gradient(118deg,transparent 28%,rgba(251,191,36,.38) 48%,rgba(245,158,11,.2) 60%,transparent 74%)}
-.flip.tier-6{--grat-op:.72;--grat-size:100% 100%;--grat-pat:conic-gradient(from 190deg at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.4),rgba(253,224,71,.38),rgba(52,211,153,.36),rgba(56,189,248,.4),rgba(167,139,250,.4),rgba(244,114,182,.4))}
+.flip.tier-1{--grat-op:.34;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(52,211,153,.5),transparent 62%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 30%,rgba(167,243,208,.2) 50%,transparent 70%)}
+.flip.tier-2{--grat-op:.42;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(125,211,252,.5),transparent 60%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 26%,rgba(56,189,248,.34) 48%,transparent 72%)}
+.flip.tier-3{--grat-op:.5;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(196,181,253,.52),transparent 60%),conic-gradient(from calc(var(--ga,41deg) + 159deg) at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(240,171,252,.36) 40deg,transparent 110deg,transparent 360deg)}
+.flip.tier-4{--grat-op:.58;--grat-size:100% 100%;--grat-pat:conic-gradient(from calc(var(--ga,41deg) + 159deg) at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(244,114,182,.46) 30deg,rgba(253,224,71,.36) 50deg,rgba(103,232,249,.34) 72deg,transparent 110deg,transparent 360deg)}
+.flip.tier-5{--grat-op:.6;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(255,247,214,.56),transparent 58%),linear-gradient(calc(var(--ga,41deg) + 74deg),transparent 28%,rgba(251,191,36,.38) 48%,rgba(245,158,11,.2) 60%,transparent 74%)}
+.flip.tier-6{--grat-op:.72;--grat-size:100% 100%;--grat-pat:conic-gradient(from calc(var(--ga,41deg) + 149deg) at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.4),rgba(253,224,71,.38),rgba(52,211,153,.36),rgba(56,189,248,.4),rgba(167,139,250,.4),rgba(244,114,182,.4))}
 /* 存档区 */
 .acode#saveBox{min-height:88px}
 @media(max-width:620px){
@@ -4721,6 +4731,7 @@ function cityLocalHM(c){
   return pad(hh,2)+':'+pad(mm,2);
 }
 function refreshClockNodes(){
+  if(document.hidden||(document.body&&document.body.classList.contains('card-spinning')))return;
   var nodes=document.querySelectorAll('[data-wxzh]');
   for(var i=0;i<nodes.length;i++){
     var el=nodes[i], zh=el.getAttribute('data-wxzh');
@@ -8103,6 +8114,46 @@ function drawPack3d(now){
   ['pointerleave','pointerup','pointercancel'].forEach(function(t){ flip.addEventListener(t,resetTilt); });
 })();
 /* v39 翻开后的卡：上下左右拖动 720° 双轴旋转；rAF 合帧直写 transform + 指针捕获 + 时间无关惯性 */
+/* v46 共用光照/光栅计算：光源固定在屏幕右上，按卡片双轴角度求卡面局部光向与镜面反射 */
+var CARD_LIGHT_KEYS=['--lx','--ly','--lstr','--lsh','--blx','--bly','--bstr','--bsh','--mx','--my','--ga','--gk'];
+function cardLightSet(el,ax,ay){
+  if(!el)return;
+  var rx=ax*Math.PI/180, ry=ay*Math.PI/180;
+  var sx=Math.sin(ry), cx=Math.cos(ry), sr=Math.sin(rx), cr=Math.cos(rx);
+  var LX=.50, LY=-.58, LZ=.64;
+  /* 正面法线 n=Rx(ax)·Ry(ay)·(0,0,1) */
+  var nx=sx, ny=-sr*cx, nz=cr*cx;
+  var nd=nx*LX+ny*LY+nz*LZ, ndf=Math.max(0,nd), bnd=Math.max(0,-nd);
+  /* 光源在卡面局部的方向（逆旋转）：Rx(-ax)·Ry(-ay)·L */
+  var l1y=LY*cr+LZ*sr, l1z=-LY*sr+LZ*cr;
+  var l2x=LX*cx-l1z*sx;
+  var q=function(v){ return v<-1?-1:(v>1?1:v); };
+  var hx=50+q(l2x)*56, hy=50+q(l1y)*56;
+  el.style.setProperty('--lx',hx.toFixed(1)+'%');
+  el.style.setProperty('--ly',hy.toFixed(1)+'%');
+  el.style.setProperty('--lstr',Math.min(.82,.2+.64*Math.pow(ndf,1.5)).toFixed(3));
+  el.style.setProperty('--lsh',Math.max(.08,.46-.32*ndf).toFixed(3));
+  el.style.setProperty('--blx',(100-hx).toFixed(1)+'%');
+  el.style.setProperty('--bly',hy.toFixed(1)+'%');
+  el.style.setProperty('--bstr',Math.min(.78,.16+.62*Math.pow(bnd,1.5)).toFixed(3));
+  el.style.setProperty('--bsh',Math.max(.1,.48-.32*bnd).toFixed(3));
+  /* 开卡时的全息扫光同步跟随旋转角度移动 */
+  el.style.setProperty('--mx',(100-(hx-50)*1.7).toFixed(1)+'%');
+  el.style.setProperty('--my',(50-(hy-50)*1.1).toFixed(1)+'%');
+  /* 光栅：衍射主方向随入射光在卡面内的投影方位旋转（倾斜时上下也会扫光，而非只左右移动）；
+     亮度按镜面反射（R·V）增强，掠射角追加菲涅尔边缘珠光，更接近实体镭射卡 */
+  var ga=Math.atan2(l2x,-l1y)*180/Math.PI;
+  if(!isFinite(ga))ga=41;
+  var rz=2*nd*nz-LZ, spec=Math.max(0,Math.min(1,rz));
+  var fres=Math.pow(1-Math.min(1,Math.abs(nz)),2);
+  var gk=Math.max(.35,Math.min(1.5,.55+.85*Math.pow(spec,3)+.35*fres));
+  el.style.setProperty('--ga',ga.toFixed(1)+'deg');
+  el.style.setProperty('--gk',gk.toFixed(3));
+}
+function clearCardLight(el){
+  if(!el)return;
+  CARD_LIGHT_KEYS.forEach(function(n){ el.style.removeProperty(n); });
+}
 var cardSpinReset=null, cardSpinNudge=null;
 (function initCardSpin(){
   var scene=document.getElementById('cardScene'); if(!scene||!flip)return;
@@ -8116,38 +8167,10 @@ var cardSpinReset=null, cardSpinNudge=null;
   }
   function stopInertia(){ if(spin.raf){ cancelAnimationFrame(spin.raf); spin.raf=0; } }
   function cancelPaint(){ if(spin.paint){ cancelAnimationFrame(spin.paint); spin.paint=0; } }
-  function setActive(on){ if(spin.active===on)return; spin.active=on; stage.classList.toggle('spinning',on); }
+  function setActive(on){ if(spin.active===on)return; spin.active=on; stage.classList.toggle('spinning',on); document.body.classList.toggle('card-spinning',on); }
   function norm(){ if(Math.abs(spin.ax)>7200)spin.ax=spin.ax%7200; if(Math.abs(spin.ay)>7200)spin.ay=spin.ay%7200; }
-  /* v40 光源固定在屏幕右上：把光向反变换到卡面局部坐标，按角度实时算高光斑、镜面强度与背光阴影 */
-  var LX=.50, LY=-.58, LZ=.64;
-  function updateLight(){
-    var el=turn||flip; if(!el)return;
-    var rx=spin.ax*Math.PI/180, ry=spin.ay*Math.PI/180;
-    var sx=Math.sin(ry), cx=Math.cos(ry), sr=Math.sin(rx), cr=Math.cos(rx);
-    /* 正面法线 n=Rx(ax)·Ry(ay)·(0,0,1) */
-    var nx=sx, ny=-sr*cx, nz=cr*cx;
-    var nd=Math.max(0,nx*LX+ny*LY+nz*LZ), bnd=Math.max(0,-(nx*LX+ny*LY+nz*LZ));
-    /* 光源在卡面局部的方向（逆旋转）：Rx(-ax)·Ry(-ay)·L */
-    var l1y=LY*cr+LZ*sr, l1z=-LY*sr+LZ*cr;
-    var l2x=LX*cx-l1z*sx;
-    var q=function(v){ return v<-1?-1:(v>1?1:v); };
-    var hx=50+q(l2x)*56, hy=50+q(l1y)*56;
-    el.style.setProperty('--lx',hx.toFixed(1)+'%');
-    el.style.setProperty('--ly',hy.toFixed(1)+'%');
-    el.style.setProperty('--lstr',Math.min(.82,.2+.64*Math.pow(nd,1.5)).toFixed(3));
-    el.style.setProperty('--lsh',Math.max(.08,.46-.32*nd).toFixed(3));
-    el.style.setProperty('--blx',(100-hx).toFixed(1)+'%');
-    el.style.setProperty('--bly',hy.toFixed(1)+'%');
-    el.style.setProperty('--bstr',Math.min(.78,.16+.62*Math.pow(bnd,1.5)).toFixed(3));
-    el.style.setProperty('--bsh',Math.max(.1,.48-.32*bnd).toFixed(3));
-    /* 开卡时的全息扫光同步跟随旋转角度移动 */
-    el.style.setProperty('--mx',(100-(hx-50)*1.7).toFixed(1)+'%');
-    el.style.setProperty('--my',(50-(hy-50)*1.1).toFixed(1)+'%');
-  }
-  function clearLight(){
-    var el=turn||flip; if(!el)return;
-    ['--lx','--ly','--lstr','--lsh','--blx','--bly','--bstr','--bsh','--mx','--my'].forEach(function(n){ el.style.removeProperty(n); });
-  }
+  function updateLight(){ cardLightSet(turn||flip,spin.ax,spin.ay); }
+  function clearLight(){ clearCardLight(turn||flip); }
   function applyAngle(){
     spin.paint=0;
     var s='translateZ(0) rotateX('+spin.ax.toFixed(2)+'deg) rotateY('+spin.ay.toFixed(2)+'deg)';
@@ -8251,6 +8274,95 @@ var cardSpinReset=null, cardSpinNudge=null;
     if(spin.active||performance.now()<spin.block){ e.preventDefault(); e.stopImmediatePropagation(); }
   },true);
 })();
+/* v46 图鉴详情页卡片：同样支持上下左右拖动 720° 双轴旋转 + 惯性 + 光影/光栅联动 */
+var modalSpinReset=null;
+function initModalCardSpin(){
+  var scene=document.getElementById('mspScene'), turn=document.getElementById('mspTurn');
+  if(!scene||!turn)return;
+  var sp={id:null,sx:0,sy:0,ax:0,ay:0,lastX:0,lastY:0,lastT:0,vx:0,vy:0,hist:[],t:0,started:false,dragging:false,raf:0,paint:0,block:0};
+  var K=.72;
+  function stopInertia(){ if(sp.raf){ cancelAnimationFrame(sp.raf); sp.raf=0; } }
+  function cancelPaint(){ if(sp.paint){ cancelAnimationFrame(sp.paint); sp.paint=0; } }
+  function norm(){ if(Math.abs(sp.ax)>7200)sp.ax%=7200; if(Math.abs(sp.ay)>7200)sp.ay%=7200; }
+  function apply(){
+    sp.paint=0;
+    turn.style.transform='translateZ(0) rotateX('+sp.ax.toFixed(2)+'deg) rotateY('+sp.ay.toFixed(2)+'deg)';
+    cardLightSet(turn,sp.ax,sp.ay);
+  }
+  function paint(){ if(!sp.paint)sp.paint=requestAnimationFrame(apply); }
+  function inertia(now){
+    var dt=Math.min(40,Math.max(8,now-sp.lastT)), step=dt/16.7, decay=Math.pow(.972,step);
+    sp.lastT=now; sp.t+=dt;
+    sp.ax+=Math.max(-12,Math.min(12,sp.vx*step));
+    sp.ay+=Math.max(-12,Math.min(12,sp.vy*step));
+    sp.vx*=decay; sp.vy*=decay;
+    norm(); apply();
+    if(sp.t>2600||(Math.abs(sp.vx)<.05&&Math.abs(sp.vy)<.05)){ sp.raf=0; sp.vx=0; sp.vy=0; scene.classList.remove('spinning'); turn.classList.remove('dragging'); document.body.classList.remove('card-spinning'); return; }
+    sp.raf=requestAnimationFrame(inertia);
+  }
+  function down(e){
+    if(e.button!==0||e.isPrimary===false)return;
+    stopInertia(); cancelPaint();
+    sp.id=e.pointerId; sp.sx=e.clientX; sp.sy=e.clientY; sp.lastX=e.clientX; sp.lastY=e.clientY; sp.lastT=performance.now();
+    sp.started=false; sp.dragging=false; sp.vx=0; sp.vy=0; sp.t=0;
+    sp.hist=[{t:sp.lastT,x:e.clientX,y:e.clientY}];
+  }
+  function move(e){
+    if(sp.id!==e.pointerId)return;
+    var now=performance.now();
+    if(!sp.started){
+      var dx0=e.clientX-sp.sx, dy0=e.clientY-sp.sy;
+      if(Math.max(Math.abs(dx0),Math.abs(dy0))<6)return;
+      sp.started=true; sp.dragging=true;
+      scene.classList.add('spinning'); turn.classList.add('dragging'); document.body.classList.add('card-spinning');
+      try{ scene.setPointerCapture(e.pointerId); }catch(err){}
+      sp.ay+=dx0*K; sp.ax-=dy0*K; norm(); paint();
+      sp.lastX=e.clientX; sp.lastY=e.clientY; sp.lastT=now;
+      sp.hist.push({t:now,x:e.clientX,y:e.clientY});
+      return;
+    }
+    if(!sp.dragging)return;
+    sp.ay+=(e.clientX-sp.lastX)*K; sp.ax-=(e.clientY-sp.lastY)*K;
+    norm(); paint();
+    sp.lastX=e.clientX; sp.lastY=e.clientY; sp.lastT=now;
+    sp.hist.push({t:now,x:e.clientX,y:e.clientY});
+    while(sp.hist.length>2&&now-sp.hist[0].t>110)sp.hist.shift();
+  }
+  function end(e){
+    if(sp.id!==e.pointerId)return;
+    var was=sp.dragging;
+    sp.id=null; sp.dragging=false;
+    try{ if(scene.hasPointerCapture&&scene.hasPointerCapture(e.pointerId))scene.releasePointerCapture(e.pointerId); }catch(err){}
+    if(!was)return;
+    turn.classList.remove('dragging');
+    var now=performance.now();
+    sp.block=now+340;
+    sp.hist.push({t:now,x:e.clientX,y:e.clientY});
+    var h=sp.hist, last=h[h.length-1], first=h[0];
+    for(var i=h.length-2;i>=0;i--){ if(last.t-h[i].t>=55){ first=h[i]; break; } }
+    var dt=Math.max(30,last.t-first.t), k=16.7/dt, cap=11;
+    sp.vx=Math.max(-cap,Math.min(cap,-(last.y-first.y)*K*k));
+    sp.vy=Math.max(-cap,Math.min(cap,(last.x-first.x)*K*k));
+    sp.t=0; sp.lastT=now;
+    if(Math.abs(sp.vx)>.35||Math.abs(sp.vy)>.35){ stopInertia(); sp.raf=requestAnimationFrame(inertia); }
+    else { sp.vx=0; sp.vy=0; scene.classList.remove('spinning'); document.body.classList.remove('card-spinning'); }
+  }
+  function clickBlock(e){ if(performance.now()<sp.block){ e.preventDefault(); e.stopImmediatePropagation(); } }
+  scene.addEventListener('pointerdown',down);
+  window.addEventListener('pointermove',move,{passive:true});
+  window.addEventListener('pointerup',end,{passive:true});
+  window.addEventListener('pointercancel',end,{passive:true});
+  scene.addEventListener('click',clickBlock,true);
+  modalSpinReset=function(){
+    stopInertia(); cancelPaint();
+    document.body.classList.remove('card-spinning');
+    window.removeEventListener('pointermove',move);
+    window.removeEventListener('pointerup',end);
+    window.removeEventListener('pointercancel',end);
+    try{ scene.removeEventListener('pointerdown',down); scene.removeEventListener('click',clickBlock,true); }catch(e){}
+    modalSpinReset=null;
+  };
+}
 document.getElementById('drawOne').onclick=function(){stagePrimaryAction(true);};
 document.getElementById('openAllBtn').onclick=stageAutoAction;
 nextHit.onclick=stagePrimaryAction;
@@ -8289,6 +8401,8 @@ function renderPending(){
   });
 }
 function updateStateUI(){
+  /* 页面隐藏或正在拖动旋转卡片时跳过整组 DOM 轮询，避免 500ms 一次的界面刷新打断旋转帧率 */
+  if(document.hidden||(document.body&&document.body.classList.contains('card-spinning')))return;
   document.getElementById('lvNum').textContent=st.level;
   document.getElementById('xpNum').textContent=st.xp;
   document.getElementById('xpBar').style.width=(Math.min(10,st.xp)/10*100).toFixed(1)+'%';
@@ -8458,6 +8572,7 @@ function unlockBodyScroll(){
 }
 var modal=document.getElementById('modal'),modalInner=document.getElementById('modalInner');
 function openModal(c){
+  if(typeof modalSpinReset==='function')modalSpinReset();
   modalInner.classList.remove('poster-modal');
   modalInner.classList.add('card-modal');
   loadWeather();
@@ -8479,7 +8594,9 @@ function openModal(c){
     '</div>';
   }
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+
-    '<div class="modal-card r-'+c.level+'">'+cardHTML(c,false)+'</div>'+
+    '<div class="modal-card r-'+c.level+'"><div class="msp-scene" id="mspScene" title="拖动卡片可 720° 旋转查看"><div class="flip msp-turn tier-'+ptRankOf(c.level)+'" id="mspTurn">'+cardHTML(c,false)+
+      '<i class="card-lit f" aria-hidden="true"></i><i class="card-shade f" aria-hidden="true"></i><i class="card-grating" aria-hidden="true"></i>'+
+    '</div></div></div>'+
     '<div class="modal-copy r-'+c.level+'"><div class="kicker">'+kind+' · '+esc(LEVEL_CN[c.level])+(c.variant?' · '+esc(c.variant.label):'')+'</div>'+
     '<h3>'+esc(c.zh)+(pshort?' <span class="modal-prov">'+esc(pshort)+'</span>':'')+(s?' <span style="font-size:16px;color:#fde68a">'+'★'.repeat(s)+'</span>':'')+'</h3><div class="en">'+esc(c.en)+'</div>'+
     '<p>'+esc(c.desc)+'</p>'+
@@ -8508,8 +8625,9 @@ function openModal(c){
   if(sb) sb.onclick=function(){ synthCard(c); };
   var giftb=document.getElementById('giftBtn');
   if(giftb) giftb.onclick=function(){ if(typeof openGiftSend==='function')openGiftSend(c); };
+  initModalCardSpin();
 }
-function closeModal(){modal.classList.remove('show');unlockBodyScroll();wxStageStop();}
+function closeModal(){ if(typeof modalSpinReset==='function')modalSpinReset(); modal.classList.remove('show');unlockBodyScroll();wxStageStop(); }
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
 
@@ -8575,10 +8693,17 @@ document.getElementById('importBtn').onclick=function(){
     pts=[];var n=Math.min(200,Math.max(70,Math.round(W*H/9000)));
     for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:.3+Math.random()*1.1,a:.15+Math.random()*.55,p:Math.random()*6.283});
   }
-  function loop(){
-    g.clearRect(0,0,W,H);var t=performance.now()/1000;
-    pts.forEach(function(s){g.fillStyle='rgba(210,228,255,'+(s.a*(.65+.35*Math.sin(t+s.p))).toFixed(2)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();});
+  var starLast=0;
+  function loop(ts){
     requestAnimationFrame(loop);
+    /* 背景星点降到约 20fps；页面隐藏或正在拖动旋转卡片时完全让出主线程，避免和卡片旋转抢帧 */
+    if(document.hidden||!ts)return;
+    if(ts-starLast<50)return;
+    if(document.body&&document.body.classList.contains('card-spinning'))return;
+    starLast=ts;
+    var t=ts/1000;
+    g.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){var s=pts[i];g.fillStyle='rgba(210,228,255,'+(s.a*(.65+.35*Math.sin(t+s.p))).toFixed(2)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();}
   }
   rs();window.addEventListener('resize',rs,{passive:true});requestAnimationFrame(loop);
 })();
@@ -8744,6 +8869,7 @@ function bindSaveUI(){
 
 /* ---------- 2. 抽卡概率公示 + 保底计数 ---------- */
 function openInfoDialog(html){
+  if(typeof modalSpinReset==='function')modalSpinReset();
   modalInner.classList.remove('poster-modal','card-modal');
   modalInner.innerHTML='<button class="mclose" type="button" id="mclose">✕</button>'+html;
   modal.classList.add('show'); lockBodyScroll();
@@ -8981,6 +9107,7 @@ function renderMarket(){
   marketTick();
 }
 function marketTick(){
+  if(document.hidden||(document.body&&document.body.classList.contains('card-spinning')))return;
   var grid=document.getElementById('marketGrid'); if(!grid||!grid.children.length)return;
   MARKET_OFFERS.forEach(function(o){
     var tm=grid.querySelector('[data-mktimer="'+o.id+'"]'), btn=grid.querySelector('[data-mkclaim="'+o.id+'"]');
@@ -9140,8 +9267,8 @@ function checkAchievements(){
 
 loadCheckin();
 syncSfxBtn(); renderLucky(); renderThemes(); renderCheckin(); loadWeather(true);
-setInterval(renderLucky,60000);
-setInterval(renderCheckin,60000);
+setInterval(function(){ if(!document.hidden&&!(document.body&&document.body.classList.contains('card-spinning')))renderLucky(); },60000);
+setInterval(function(){ if(!document.hidden&&!(document.body&&document.body.classList.contains('card-spinning')))renderCheckin(); },60000);
 consumeGalaxyRewards();
 updateProgress();
 updateStateUI();
