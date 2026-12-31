@@ -1040,6 +1040,60 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
   --grat-pat:repeating-linear-gradient(114deg,rgba(244,114,182,.34) 0 3px,rgba(253,224,71,.34) 3px 6px,rgba(52,211,153,.34) 6px 9px,rgba(56,189,248,.34) 9px 12px,rgba(167,139,250,.34) 12px 15px,transparent 15px 20px),conic-gradient(from 190deg at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.34),rgba(253,224,71,.32),rgba(52,211,153,.32),rgba(56,189,248,.34),rgba(167,139,250,.34),rgba(244,114,182,.34));
   --sheen-pat:linear-gradient(115deg,transparent 20%,rgba(244,114,182,.45) 34%,rgba(253,224,71,.42) 42%,rgba(52,211,153,.4) 50%,rgba(56,189,248,.42) 58%,rgba(167,139,250,.42) 66%,transparent 80%)}
 .flip.tier-0 .card-sheen,.flip.tier-1 .card-sheen,.flip.tier-2 .card-sheen,.flip.tier-3 .card-sheen,.flip.tier-4 .card-sheen,.flip.tier-5 .card-sheen,.flip.tier-6 .card-sheen{background-image:var(--sheen-pat)}
+/* v43 去除所有规则网格/条纹，统一改为不规则颗粒磨砂质感（保留分级彩色珠光与旋转联动） */
+:root{
+  --grain-powder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.85'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --grain-pulp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='q'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.28' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 .15 .35 .7'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23q)'/%3E%3C/svg%3E");
+  --grain-spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 .25 .6 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+}
+/* 卡面：细粉 + 粗纸浆粒 + 柔和漫反射，彻底移除横竖亚麻网格线 */
+.stage.mode-card .pcard::after,.modal-card .pcard::after{
+  background:
+    var(--grain-powder) 0 0/140px 140px,
+    var(--grain-pulp) 0 0/170px 170px,
+    linear-gradient(128deg,rgba(255,250,236,.12) 0%,transparent 38%,rgba(255,255,255,.02) 64%,rgba(10,14,28,.12) 100%);
+  mix-blend-mode:overlay;opacity:.95
+}
+.stage.mode-card .pcard,.modal-card .pcard{
+  background:
+    var(--grain-powder) 0 0/140px 140px,
+    linear-gradient(145deg,rgba(255,251,240,.24),rgba(255,247,230,.07) 38%,rgba(212,222,240,.08) 72%,rgba(255,251,240,.2)),
+    var(--rf,linear-gradient(145deg,rgba(255,255,255,.22),rgba(103,232,249,.12) 38%,rgba(167,139,250,.16) 72%,rgba(255,255,255,.18)))
+}
+/* 卡背：移除斜条纹、圆环与交叉网纹，改为磨砂颗粒底 */
+.stage.mode-card .cardback.match-face{
+  background:
+    var(--grain-powder) 0 0/140px 140px,
+    radial-gradient(circle at 50% 42%,var(--rglow,rgba(148,163,184,.24)),transparent 62%),
+    linear-gradient(150deg,var(--rg1,rgba(255,255,255,.06)),transparent 62%),
+    #0a1022
+}
+.stage.mode-card .cardback .cb-pattern::before{background:var(--grain-pulp) 0 0/170px 170px;opacity:.55}
+.stage.mode-card .cardback .cb-pattern::after{background:var(--grain-powder) 0 0/140px 140px;opacity:.5}
+.stage.mode-card .cardback .paper-grain{
+  background:
+    var(--grain-powder) 0 0/140px 140px,
+    var(--grain-pulp) 0 0/170px 170px;
+  mix-blend-mode:overlay;opacity:.9
+}
+.stage.mode-card .deck-sheet{background:radial-gradient(circle at 50% 42%,rgba(167,139,250,.24),transparent 58%),#0a1022}
+.card-lit::after{background:var(--grain-powder) 0 0/140px 140px;mix-blend-mode:multiply;opacity:.72}
+.flip.tier-6 .card-twinkles::after,.flip.foil .card-twinkles::after{background:var(--grain-spark) 0 0/120px 120px;opacity:.35}
+/* 光栅改为彩色珠光微粒：每档保留专属色相，随 --mx/--my 旋转流动，无任何线条 */
+.card-grating{
+  background-image:var(--grain-spark),var(--grat-pat);
+  background-size:120px 120px,var(--grat-size,100% 100%);
+  background-position:var(--mx,130%) var(--my,50%);
+  background-blend-mode:overlay,normal;
+  opacity:var(--grat-op,.3)
+}
+.flip.tier-0{--grat-op:.2;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(226,232,240,.42),transparent 62%)}
+.flip.tier-1{--grat-op:.34;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(52,211,153,.5),transparent 62%),linear-gradient(120deg,transparent 30%,rgba(167,243,208,.2) 50%,transparent 70%)}
+.flip.tier-2{--grat-op:.42;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(125,211,252,.5),transparent 60%),linear-gradient(118deg,transparent 26%,rgba(56,189,248,.34) 48%,transparent 72%)}
+.flip.tier-3{--grat-op:.5;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(196,181,253,.52),transparent 60%),conic-gradient(from 200deg at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(240,171,252,.36) 40deg,transparent 110deg,transparent 360deg)}
+.flip.tier-4{--grat-op:.58;--grat-size:100% 100%;--grat-pat:conic-gradient(from 200deg at var(--lx,78%) var(--ly,18%),transparent 0deg,rgba(244,114,182,.46) 30deg,rgba(253,224,71,.36) 50deg,rgba(103,232,249,.34) 72deg,transparent 110deg,transparent 360deg)}
+.flip.tier-5{--grat-op:.6;--grat-size:100% 100%;--grat-pat:radial-gradient(ellipse at var(--lx,78%) var(--ly,18%),rgba(255,247,214,.56),transparent 58%),linear-gradient(118deg,transparent 28%,rgba(251,191,36,.38) 48%,rgba(245,158,11,.2) 60%,transparent 74%)}
+.flip.tier-6{--grat-op:.72;--grat-size:100% 100%;--grat-pat:conic-gradient(from 190deg at var(--lx,78%) var(--ly,18%),rgba(244,114,182,.4),rgba(253,224,71,.38),rgba(52,211,153,.36),rgba(56,189,248,.4),rgba(167,139,250,.4),rgba(244,114,182,.4))}
 /* 存档区 */
 .acode#saveBox{min-height:88px}
 @media(max-width:620px){
