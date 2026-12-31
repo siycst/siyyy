@@ -1465,7 +1465,7 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
         <div class="acard">
           <h3><i>02 /</i> 领取与抽卡节奏</h3>
           <ul>
-            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>SR 及以上稀有度</b>自动暂停（RR 不暂停），点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
+            <li>首次进入赠送 <b>100 张待开卡</b>（每 10 张一包共 10 包；老用户首次打开新版也会一次性补发 100 张）。上方是一包实体卡包：<b>向右拖动撕开封口</b>（也可直接点击卡包或按「撕开卡包」），包内卡片逐张居中弹出，<b>轻点卡面翻面</b>，翻完展示本包合计与稀有度统计；点「⚡ 自动开一包 / 连翻本包」可快速翻开，途中开到 <b>SR 及以上稀有度</b>自动暂停（RR 不暂停）；连翻途中<b>点击屏幕 / 卡面</b>也会立即暂停（任意等级卡都能停下来查看），点「继续连翻」接着翻。待开卡片<b>每 10 张打成一包</b>（如 46 张会分成 4 包 10 张 + 1 包 6 张，共 5 包），点击下方任意一包可切换当前要开的卡包。</li>
             <li>升级与金卡奖励会额外进入待开区，不消耗本轮冷却次数，也不会被当前 10 张批次顺带开掉。</li>
             <li>所有城市卡都会显示<b>当地时间</b>与<b>实时天气</b>；当抽到时当地正在下雨 / 下雪 / 雷雨 / 起雾或处于夜间，会额外获得一张<b>独立限定卡</b>（雨天 / 雨夜 / 雪景 / 雪夜 / 雷电 / 雾霭共 6 种，打雷也计入限定；夜景限定已取消）。抽中限定卡或点开图鉴中的限定卡时，全屏会播放对应限定天气效果、持续 3 秒后自动消散（雨 / 雪按强度分档，雷电有分叉闪电与雷声，夜晚覆灰色夜膜；小图卡面限定效果保持不变），同时独立收录一张限定卡、独立累计重复与升星，并额外 +1 进度。每天另有一座 <b>今日幸运城市</b>，抽到后进度翻倍。</li>
             <li><b>主题套装与称号</b>：图鉴顶部「古都记忆 / 海岛假日 / 冰雪极光 / 世界之巅 / 丝路古道 / 星辰大海」<b>可点击筛选</b>，集齐对应类型全部基础卡后自动解锁专属称号（古都寻踪者 / 逐浪岛主 / 极光猎人 / 巅峰行者 / 丝路旅人 / 星际收藏家）并发放 10 张卡包奖励；称号与收集进度可在「分享护照」中选择对应主题标签查看。</li>
@@ -6650,7 +6650,7 @@ var flipTimer=null, flowTimer=null, flowBusy=false;
 var revealSkip=null;
 /* 100bcards 式开包流程：实体卡包 → 向右拖拽撕开 → 包内逐张出卡 → 轻点翻面 → 本包合计 */
 var packFlow={active:false,finished:false,queue:[],total:0,dealt:0,current:null,flipped:false,results:[],auto:false,paused:false,newStreak:0,presented:false};
-/* 连翻时抽到这些稀有度会自动暂停，等用户点击继续（RR 不暂停，继续连翻） */
+/* 连翻时抽到这些稀有度会自动暂停，等用户点击继续（RR 不暂停，继续连翻）；任意等级卡点击屏幕/卡面也会暂停查看 */
 var AUTO_PAUSE_LEVELS=['SR','HR','UR'];
 function stageMode(mode){
   stage.classList.toggle('mode-pack',mode==='pack');
@@ -6817,11 +6817,30 @@ function updatePackProgress(){
   if(packFlow.finished) txt='本包 '+packFlow.total+' 张 · 已全部翻开';
   else if(packFlow.current){
     var curNo=Math.min(packFlow.total,Math.max(1,packFlow.results.length+(packFlow.flipped?0:1)));
-    txt=(packFlow.flipped&&packFlow.presented)?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击卡面继续 · 上下左右拖动可 720° 旋转')
-      :('第 '+curNo+' / '+packFlow.total+' 张 · 正在翻开…'+(revealSkip?'（点击屏幕加速）':''));
+    var faceUp=packFlow.flipped&&!flowBusy;
+    if(packFlow.auto&&!packFlow.paused){
+      txt=faceUp?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 自动连翻中 · 点击屏幕/卡面可暂停查看')
+        :('第 '+curNo+' / '+packFlow.total+' 张 · 自动连翻中…（点击屏幕可暂停）');
+    }else if(packFlow.paused){
+      txt='已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 连翻已暂停 · 点「继续连翻」或点卡面看下一张';
+    }else{
+      txt=faceUp?('已翻开 '+packFlow.results.length+' / '+packFlow.total+' 张 · 点击卡面继续 · 上下左右拖动可 720° 旋转')
+        :('第 '+curNo+' / '+packFlow.total+' 张 · 正在翻开…'+(revealSkip?'（点击屏幕可暂停）':''));
+    }
   }else txt='本包 '+packFlow.total+' 张';
   packProgress.innerHTML='<span>'+txt+'</span><span class="pp-dots">'+dots+'</span>';
   packProgress.classList.add('show');
+}
+/* 自动连翻中用户点击屏幕/卡面：任意等级都暂停，停在当前卡方便查看 */
+function pauseAuto(reason){
+  if(!packFlow.active||!packFlow.auto||packFlow.paused) return false;
+  /* 本包最后一张已翻开：直接进入本包结算，不再暂停（否则会拦掉结算计时器） */
+  if(packFlow.results.length>=packFlow.total) return false;
+  packFlow.paused=true;
+  clearTimeout(flowTimer);
+  updatePackProgress(); syncStageButtons(); syncNextHit();
+  toast(reason||'⏸ 已暂停连翻 · 拖动卡面可旋转查看，点击「继续连翻」接着翻本包');
+  return true;
 }
 /* ===== 开包演出引擎：全屏粒子 / 光环 / 极光带 / 光泡 ===== */
 var fxCanvas=document.getElementById('fxCanvas'),fxCtx=(fxCanvas&&fxCanvas.getContext)?fxCanvas.getContext('2d'):null;
@@ -7550,7 +7569,7 @@ function flipCurrent(){
     (wnow?' · <span style="color:#bae6fd"><span data-wxzh="'+esc(c.zh)+'" data-pfx="1">◷ '+esc(wnow.hm||'--:--')+'</span> · '+esc(wnow.text)+'</span>':'')+
     (item._lucky?' · <span style="color:#fde68a">✦ 今日幸运 ×2</span>':'')+
     (item._wx?' · <span style="color:#7dd3fc;font-weight:700">✦ 限定「'+esc(item._wx)+(wxRt&&wxRt.sub?' · '+wxRt.sub:'')+'」</span>':'')+
-    (left>0?' <span class="rl-tip">· 点击卡面继续 · 上下左右拖动可 720° 旋转看卡背与顶底（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计 · 上下左右拖动可 720° 旋转看卡背与顶底</span>');
+    (left>0?' <span class="rl-tip">· '+(packFlow.auto?'点击屏幕可暂停连翻':'点击卡面继续')+' · 上下左右拖动可 720° 旋转看卡背与顶底（本包还剩 '+left+' 张）</span>':' <span class="rl-tip">· 点击卡面查看本包合计 · 上下左右拖动可 720° 旋转看卡背与顶底</span>');
   packFlow.results.push({level:c.level,gold:!!item.gold,zh:c.zh,wx:item._wx||'',isNew:!dup,gain:gain,tier:tier,wxRt:wxRt||null,card:showC});
   packFlow.lastLevel=c.level;
   /* 演出期间点击屏幕 / 卡面：直接快进到本张结果 */
@@ -7580,10 +7599,12 @@ function doneReveal(){
   stage.classList.add('can-spin');
   var cbLb=document.getElementById('cbLabel'); if(cbLb)cbLb.textContent='✥ 拖动 720° 旋转 · 点击继续';
   var total=packFlow.total, got=packFlow.results.length;
-  if(packFlow.auto&&got<total&&AUTO_PAUSE_LEVELS.indexOf(packFlow.lastLevel)>=0){
+  if(packFlow.auto&&!packFlow.paused&&got<total&&AUTO_PAUSE_LEVELS.indexOf(packFlow.lastLevel)>=0){
     packFlow.paused=true;
+    clearTimeout(flowTimer);
     toast('✦ '+packFlow.lastLevel+' 稀有卡 · 连翻已暂停，点击「继续连翻」接着翻本包');
   }
+  updatePackProgress();
   if(got>=total){
     syncNextHit(); syncStageButtons();
     clearTimeout(flowTimer);
@@ -7667,12 +7688,19 @@ function beginNextPack(auto){
 /* 主按钮 / 点击卡面：按当前阶段推进（撕包 → 翻开 → 下一张 → 再开一包） */
 function stagePrimaryAction(explicit){
   if(flowBusy){
+    /* 自动连翻中点击：任意等级都先暂停（翻牌演出中则同时快进到本张结果），停在当前卡方便查看 */
+    if(packFlow.active&&packFlow.auto&&!packFlow.paused){
+      pauseAuto();
+      if(revealSkip&&packFlow.flipped){ revealSkip(); }
+      return;
+    }
     if(revealSkip&&packFlow.active&&packFlow.flipped){ revealSkip(); }
     return;
   }
   if(stage.classList.contains('mode-pack')){ beginTear(false); return; }
   if(packFlow.active){
-    if(packFlow.paused){ packFlow.auto=false; packFlow.paused=false; }
+    if(packFlow.auto&&!packFlow.paused&&pauseAuto()) return;
+    if(packFlow.paused){ packFlow.auto=false; packFlow.paused=false; updatePackProgress(); }
     if(packFlow.flipped) advanceCard(1);
     return;
   }
@@ -7691,6 +7719,7 @@ function stageAutoAction(){
     if(packFlow.auto&&!packFlow.paused) return;
     packFlow.auto=true;
     if(packFlow.paused){ packFlow.paused=false; }
+    updatePackProgress();
     if(packFlow.flipped&&packFlow.results.length<packFlow.total) advanceCard(1);
     return;
   }
@@ -8504,7 +8533,15 @@ nextHit.onclick=stagePrimaryAction;
 flip.addEventListener('click',stagePrimaryAction);
 flip.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stagePrimaryAction(); return; } var k=''; if(e.key==='ArrowLeft')k='L'; else if(e.key==='ArrowRight')k='R'; else if(e.key==='ArrowUp')k='U'; else if(e.key==='ArrowDown')k='D'; if(k&&cardSpinNudge){ var ok=cardSpinNudge(k==='L'?-36:(k==='R'?36:0),k==='U'?-36:(k==='D'?36:0)); if(ok)e.preventDefault(); } });
 stage.addEventListener('click',function(e){
-  if(flowBusy&&revealSkip&&packFlow.active&&packFlow.flipped&&!(e.target&&e.target.closest&&e.target.closest('#flip'))) revealSkip();
+  var onFlip=!!(e.target&&e.target.closest&&e.target.closest('#flip'));
+  if(flowBusy){
+    /* 翻牌/切卡动画任意阶段点击都先暂停连翻（卡面点击由 flip 自己的监听处理，这里只管舞台空白处） */
+    if(!onFlip&&packFlow.active&&packFlow.auto&&!packFlow.paused) pauseAuto();
+    if(revealSkip&&packFlow.active&&packFlow.flipped&&!onFlip) revealSkip();
+    return;
+  }
+  /* 自动连翻中（含等待切下一张的间隙）点击舞台任意处都暂停，任意等级卡都能停下来查看 */
+  if(!onFlip&&packFlow.active&&packFlow.auto&&!packFlow.paused) pauseAuto();
 });
 function renderPending(){
   pendingDirty=false;
