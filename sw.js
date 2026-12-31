@@ -1,5 +1,5 @@
 /* SIYYY.XYZ Service Worker · 离线缓存（应用外壳 + 已加载资源运行时缓存） */
-const SW_VER = 'v1';
+const SW_VER = 'v2';
 const STATIC_CACHE = 'siyyy-static-' + SW_VER;
 const RUNTIME_CACHE = 'siyyy-runtime-' + SW_VER;
 const SHELL = [
@@ -37,6 +37,11 @@ self.addEventListener('activate', function (e) {
       return k.indexOf('siyyy-') === 0 && k !== STATIC_CACHE && k !== RUNTIME_CACHE;
     }).map(function (k) { return caches.delete(k); }));
     await self.clients.claim();
+    /* 新版本 SW 接管后通知所有已打开页面做一次版本自检，有更新即刷新 */
+    try {
+      const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      all.forEach(function (c) { c.postMessage({ type: 'siyyy-sw-updated' }); });
+    } catch (err) {}
   })());
 });
 
@@ -64,7 +69,9 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     e.respondWith((async function () {
       try {
-        const fresh = await fetch(req);
+        /* 导航请求禁用 HTTP 缓存，保证刷新/重新进入时拿到的永远是最新页面 */
+        let fresh;
+        try { fresh = await fetch(req, { cache: 'no-store' }); } catch (e1) { fresh = await fetch(req); }
         if (fresh && fresh.ok) {
           try { const c = await caches.open(STATIC_CACHE); c.put(req, fresh.clone()); } catch (err) {}
         }
@@ -93,29 +100,18 @@ self.addEventListener('fetch', function (e) {
 
   const sameOrigin = url.origin === self.location.origin;
 
-  /* 同源静态资源：缓存优先 + 后台更新 */
+  /* 同源静态资源：网络优先（保证更新后立即生效），离线回退缓存 */
   if (sameOrigin) {
     e.respondWith((async function () {
-      const cached = await caches.match(req);
-      if (cached) {
-        (async function () {
-          try {
-            const fresh = await fetch(req);
-            if (fresh && fresh.ok) {
-              const c = await caches.open(STATIC_CACHE);
-              await c.put(req, fresh.clone());
-            }
-          } catch (err) {}
-        })();
-        return cached;
-      }
+      const versionProbe = url.searchParams.has('__v');
       try {
         const res = await fetch(req);
-        if (res && res.ok) {
+        if (res && res.ok && !versionProbe) {
           try { const c = await caches.open(STATIC_CACHE); c.put(req, res.clone()); } catch (err) {}
         }
         return res;
       } catch (err) {
+        if (versionProbe) return new Response('', { status: 504, statusText: 'Offline' });
         const fb = await caches.match(req, { ignoreSearch: true });
         if (fb) return fb;
         return new Response('', { status: 504, statusText: 'Offline' });
