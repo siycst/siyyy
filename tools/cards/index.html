@@ -778,8 +778,17 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .flip.spin.dragging{cursor:grabbing}
 .flip.spin .card-turn{animation:none!important;transform:translateZ(0) rotateX(var(--cspinx,0deg)) rotateY(var(--cspiny,0deg));transition:none}
 .flip.spin .card-sheen{opacity:.3}
+/* v39 旋转跟手与流畅度优化：rAF 合帧直写 card-turn 的 transform，触控交 Cards 层处理 */
+.flip.spin{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.flip.spin.dragging{cursor:grabbing}
+.flip.spin .card-turn{animation:none!important;transform:translateZ(0) rotateX(var(--cspinx,0deg)) rotateY(var(--cspiny,0deg));transition:none;will-change:transform}
+.flip.spin .card-sheen{opacity:.3}
+.flip.spin .card-foil,.flip.spin .card-foil:before,.flip.spin .card-foil:after,.flip.spin .card-twinkles i{animation-play-state:paused}
+.flip.spin .card-twinkles i{filter:none}
+.flip.spin .cardback{animation:none}
 /* v37 所有已翻开的卡都可旋转（含单卡包结算后），上下左右拖动实现 720° 双轴旋转 */
 .stage.can-spin .card-scene,.stage.can-spin .next-hit{touch-action:none}
+.stage.spinning .card-rays,.stage.spinning .card-pool i,.stage.spinning .cb-pattern{animation-play-state:paused}
 
 .card-sheen{position:absolute;inset:0;border-radius:20px;z-index:3;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.32) 43%,rgba(255,255,255,.07) 50%,transparent 58%) no-repeat;
@@ -912,6 +921,13 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .flip.tier-4 .card-sheen,.flip.tier-5 .card-sheen,.flip.tier-6 .card-sheen,.flip.foil .card-sheen{background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.3) 44%,rgba(125,211,252,.28) 50%,rgba(244,114,182,.24) 56%,rgba(253,224,71,.3) 62%,transparent 74%);background-size:240% 240%;background-position:var(--mx,20%) var(--my,30%)}
 .flip.tier-5 .card-sheen{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.15) 46%,rgba(253,224,71,.16) 54%,transparent 62%);background-size:260% 100%;background-position:var(--mx,130%) 0;opacity:.5}
 .flip.tier-6 .card-twinkles::after,.flip.foil .card-twinkles::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px);mix-blend-mode:screen;opacity:.65}
+/* v39 翻开后的卡背与卡面同色：沿用卡面稀有度配色变量 --rc/--rc2/--rb/--rf/--rglow/--rg1 */
+.cardback.match-face{border-color:var(--rb,var(--rc,#cbd5e1));background:radial-gradient(circle at 50% 42%,var(--rglow,rgba(148,163,184,.24)),transparent 60%),linear-gradient(150deg,var(--rg1,rgba(255,255,255,.06)),transparent 62%),repeating-linear-gradient(45deg,#0a1022 0 12px,#0d1429 12px 24px);box-shadow:0 22px 60px -26px rgba(0,0,0,.9),0 0 40px -12px var(--rglow,rgba(148,163,184,.24))}
+.cardback.match-face::before{border-color:var(--rb,var(--rc,#cbd5e1))}
+.cardback.match-face .cb-emblem{border-color:var(--rc,#cbd5e1);color:var(--rc,#cbd5e1);box-shadow:0 0 34px var(--rglow,rgba(148,163,184,.24)),inset 0 0 24px var(--rg1,rgba(255,255,255,.05))}
+.cardback.match-face .cb-label,.cardback.match-face .cb-pack{color:var(--rc,#cbd5e1)}
+.cardback.match-face .cb-pattern::before{background:radial-gradient(circle at 50% 44%,var(--rglow,rgba(148,163,184,.24)),transparent 62%),repeating-radial-gradient(circle at 50% 44%,transparent 0 44px,var(--rb,rgba(148,163,184,.4)) 45px 46px)}
+.cardback.match-face .cb-pattern::after{background:repeating-linear-gradient(45deg,var(--rg1,rgba(255,255,255,.06)) 0 12px,transparent 12px 24px)}
 /* 存档区 */
 .acode#saveBox{min-height:88px}
 @media(max-width:620px){
@@ -6295,6 +6311,17 @@ function setCardBackFor(it){
   var pk=document.getElementById('stagePack'); if(pk)pk.textContent=pendingPackName(it);
   back.setAttribute('data-pack',t);
 }
+/* v39 翻开后：卡背改用当前卡面的稀有度配色，与卡面颜色保持一致 */
+function setCardBackToFace(c){
+  var back=document.getElementById('cardBack'); if(!back||!c)return;
+  var keepSwap=back.classList.contains('swap');
+  back.className='cardback match-face r-'+c.level+(keepSwap?' swap':'');
+  var em=document.getElementById('cbEmblem'), lb=document.getElementById('cbLabel'), pk=document.getElementById('stagePack');
+  if(em)em.textContent='✦';
+  if(lb)lb.textContent=c.level+' · '+LEVEL_CN[c.level];
+  if(pk)pk.textContent=c.zh;
+  back.setAttribute('data-pack','face');
+}
 function pouchTypeClass(t){ return (PACK_META[t]&&PACK_META[t].cls)?(' '+PACK_META[t].cls):''; }
 function setPouchText(p){
   var t=p?p.type:'', it=p?p.it:null;
@@ -6895,6 +6922,7 @@ function flipCurrent(){
   front.innerHTML=cardHTML(showC,false,false,false,wxRt||undefined);
   requestRealImage(c);
   var tier=tierOfCard(item,c);
+  setCardBackToFace(showC||c);
   var colors=FX_TIER[tier];
   stage.setAttribute('data-tier',String(tier));
   stage.classList.remove('lit');
@@ -7757,87 +7785,101 @@ function drawPack3d(now){
   }
   ['pointerleave','pointerup','pointercancel'].forEach(function(t){ flip.addEventListener(t,resetTilt); });
 })();
-/* v36 翻开后的卡：上下左右拖动 720° 双轴旋转（横转看卡背、竖转看顶底，点击卡面仍继续下一张） */
+/* v39 翻开后的卡：上下左右拖动 720° 双轴旋转；rAF 合帧直写 transform + 指针捕获 + 时间无关惯性 */
 var cardSpinReset=null, cardSpinNudge=null;
 (function initCardSpin(){
   var scene=document.getElementById('cardScene'); if(!scene||!flip)return;
-  var spin={id:null,x:0,y:0,ax:0,ay:0,lastX:0,lastY:0,lastT:0,vx:0,vy:0,started:false,dragging:false,raf:0,block:0};
-  var SPIN_K=.62; /* 每拖动 1px 旋转的角度 */
+  var turn=flip.querySelector('.card-turn');
+  var spin={id:null,sx:0,sy:0,ax:0,ay:0,lastX:0,lastY:0,lastT:0,vx:0,vy:0,started:false,dragging:false,raf:0,paint:0,block:0,active:false};
+  var SPIN_K=.72; /* 每拖动 1px 旋转的角度 */
   function canSpin(){
     if(!stage.classList.contains('mode-card')||flowBusy||flip.classList.contains('hold'))return false;
     if(packFlow.active)return !!packFlow.flipped;
     return !!packFlow.finished; /* 单卡包 / 最后一包翻完结算后依然可以旋转 */
   }
   function stopInertia(){ if(spin.raf){ cancelAnimationFrame(spin.raf); spin.raf=0; } }
+  function cancelPaint(){ if(spin.paint){ cancelAnimationFrame(spin.paint); spin.paint=0; } }
+  function setActive(on){ if(spin.active===on)return; spin.active=on; stage.classList.toggle('spinning',on); }
+  function norm(){ if(Math.abs(spin.ax)>7200)spin.ax=spin.ax%7200; if(Math.abs(spin.ay)>7200)spin.ay=spin.ay%7200; }
   function applyAngle(){
-    flip.style.setProperty('--cspinx',spin.ax.toFixed(2)+'deg');
-    flip.style.setProperty('--cspiny',spin.ay.toFixed(2)+'deg');
+    spin.paint=0;
+    var s='translateZ(0) rotateX('+spin.ax.toFixed(2)+'deg) rotateY('+spin.ay.toFixed(2)+'deg)';
+    if(turn)turn.style.transform=s;
+    else { flip.style.setProperty('--cspinx',spin.ax.toFixed(2)+'deg'); flip.style.setProperty('--cspiny',spin.ay.toFixed(2)+'deg'); }
   }
+  function schedulePaint(){ if(!spin.paint)spin.paint=requestAnimationFrame(applyAngle); }
   function ensureSpin(){
     if(flip.classList.contains('spin'))return;
     flip.classList.remove('tilting','rest');
     ['--rx','--ry','--mx'].forEach(function(n){ flip.style.removeProperty(n); });
     flip.classList.add('spin');
+    if(!turn)turn=flip.querySelector('.card-turn');
   }
-  function inertia(){
-    if(Math.abs(spin.vx)<.05&&Math.abs(spin.vy)<.05){ spin.raf=0; spin.vx=0; spin.vy=0; return; }
-    spin.ax+=spin.vx; spin.ay+=spin.vy;
-    applyAngle();
-    spin.vx*=.94; spin.vy*=.94;
-    if(Math.abs(spin.ax)>3600)spin.ax=spin.ax%3600;
-    if(Math.abs(spin.ay)>3600)spin.ay=spin.ay%3600;
+  function inertia(now){
+    var dt=Math.min(48,Math.max(8,now-spin.lastT)), step=dt/16.7, decay=Math.pow(.93,step);
+    spin.lastT=now;
+    spin.ax+=spin.vx*step; spin.ay+=spin.vy*step;
+    spin.vx*=decay; spin.vy*=decay;
+    norm(); applyAngle();
+    if(Math.abs(spin.vx)<.06&&Math.abs(spin.vy)<.06){ spin.raf=0; spin.vx=0; spin.vy=0; setActive(false); return; }
     spin.raf=requestAnimationFrame(inertia);
   }
   cardSpinReset=function(){
-    stopInertia();
+    stopInertia(); cancelPaint(); setActive(false);
     spin.id=null; spin.started=false; spin.dragging=false; spin.ax=0; spin.ay=0; spin.vx=0; spin.vy=0;
     if(flip){ flip.classList.remove('spin','dragging'); ['--cspin','--cspinx','--cspiny'].forEach(function(n){ flip.style.removeProperty(n); }); }
+    if(turn)turn.style.transform='';
     if(stage)stage.classList.remove('can-spin');
   };
   cardSpinNudge=function(dx,dy){
     if(!canSpin())return false;
     stopInertia(); ensureSpin();
     spin.ax+=dy||0; spin.ay+=dx||0;
-    applyAngle();
+    norm(); applyAngle();
     return true;
   };
   scene.addEventListener('pointerdown',function(e){
     if(e.button!==0||e.isPrimary===false||!canSpin())return;
     if(finishPack&&finishPack._sum){ clearTimeout(finishPack._sum); finishPack._sum=null; }
-    stopInertia();
-    spin.id=e.pointerId; spin.x=e.clientX; spin.y=e.clientY; spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=performance.now();
+    stopInertia(); cancelPaint();
+    spin.id=e.pointerId; spin.sx=e.clientX; spin.sy=e.clientY; spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=performance.now();
     spin.started=false; spin.dragging=false; spin.vx=0; spin.vy=0;
   });
   window.addEventListener('pointermove',function(e){
     if(spin.id!==e.pointerId)return;
-    var dx=e.clientX-spin.x, dy=e.clientY-spin.y;
+    var now=performance.now();
     if(!spin.started){
-      if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+      var dx0=e.clientX-spin.sx, dy0=e.clientY-spin.sy;
+      if(Math.max(Math.abs(dx0),Math.abs(dy0))<6)return;
       spin.started=true; spin.dragging=true;
-      ensureSpin(); flip.classList.add('dragging');
-      spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=performance.now();
+      ensureSpin(); flip.classList.add('dragging'); setActive(true);
+      try{ scene.setPointerCapture(e.pointerId); }catch(err){}
+      /* 补上起步死区的位移，避免前 6px 丢失导致不跟手 */
+      spin.ay+=dx0*SPIN_K; spin.ax-=dy0*SPIN_K;
+      norm(); schedulePaint();
+      spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=now;
       return;
     }
     if(!spin.dragging)return;
-    var now=performance.now(), dt=Math.max(8,now-spin.lastT);
+    var dt=Math.max(8,now-spin.lastT);
     var sx=(e.clientX-spin.lastX)*SPIN_K, sy=-(e.clientY-spin.lastY)*SPIN_K;
     spin.ay+=sx; spin.ax+=sy;
-    if(Math.abs(spin.ay)>3600)spin.ay=spin.ay%3600;
-    if(Math.abs(spin.ax)>3600)spin.ax=spin.ax%3600;
-    applyAngle();
-    spin.vx=spin.vx*.55+Math.max(-22,Math.min(22,sx/dt*16.7))*.45;
-    spin.vy=spin.vy*.55+Math.max(-22,Math.min(22,sy/dt*16.7))*.45;
+    norm(); schedulePaint();
+    spin.vx=spin.vx*.45+Math.max(-16,Math.min(16,sx/dt*16.7))*.55;
+    spin.vy=spin.vy*.45+Math.max(-16,Math.min(16,sy/dt*16.7))*.55;
     spin.lastX=e.clientX; spin.lastY=e.clientY; spin.lastT=now;
   },{passive:true});
   function endSpin(e){
     if(spin.id!==e.pointerId)return;
     var wasDrag=spin.dragging;
     spin.id=null; spin.dragging=false;
+    try{ if(scene.hasPointerCapture&&scene.hasPointerCapture(e.pointerId))scene.releasePointerCapture(e.pointerId); }catch(err){}
     if(!wasDrag)return;
     flip.classList.remove('dragging');
     spin.block=performance.now()+340;
-    if(e.type==='pointerup'&&(Math.abs(spin.vx)>.3||Math.abs(spin.vy)>.3)){ stopInertia(); spin.raf=requestAnimationFrame(inertia); }
-    else { spin.vx=0; spin.vy=0; }
+    spin.lastT=performance.now();
+    if(e.type==='pointerup'&&(Math.abs(spin.vx)>.25||Math.abs(spin.vy)>.25)){ stopInertia(); spin.raf=requestAnimationFrame(inertia); }
+    else { spin.vx=0; spin.vy=0; setActive(false); }
   }
   window.addEventListener('pointerup',endSpin,{passive:true});
   window.addEventListener('pointercancel',endSpin,{passive:true});
