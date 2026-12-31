@@ -6397,6 +6397,8 @@ var PACK_META={
 };
 var THEME_PACK_IDS=['food','landmark','east','west','north','south'];
 function randPackCount(){ return 1+Math.floor(Math.random()*10); }
+/* 美食 / 地标卡包：随机 1~3 张（其余卡包仍为 1~10 张） */
+function randMiniCount(){ return 1+Math.floor(Math.random()*3); }
 function makeThemedPack(t,n){
   var arr=[], k=Math.max(1,Math.min(10,Number(n)||randPackCount()));
   for(var i=0;i<k;i++) arr.push({t:t,pack:true});
@@ -9204,8 +9206,8 @@ function mouthLightBurst(p){
 var MARKET_KEY='siyyy_market_v1', market={next:{}};
 var MARKET_OFFERS=[
   {id:'normal',cls:'',name:'普通卡包',meta:'1~10 张混合卡',gap:15*60*1000},
-  {id:'food',cls:'food',name:'美食卡包',meta:'1~10 张全球美食',gap:20*60*1000},
-  {id:'landmark',cls:'landmark',name:'地标卡包',meta:'1~10 张建筑地标',gap:25*60*1000},
+  {id:'food',cls:'food',name:'美食卡包',meta:'1~3 张全球美食',gap:20*60*1000},
+  {id:'landmark',cls:'landmark',name:'地标卡包',meta:'1~3 张建筑地标',gap:25*60*1000},
   {id:'continent',cls:'continent',name:'洲际绿卡包',meta:'1~10 张同洲城市',gap:30*60*1000},
   {id:'east',cls:'east',name:'东半球卡包',meta:'1~10 张东半球卡',gap:35*60*1000},
   {id:'south',cls:'south',name:'南半球卡包',meta:'1~10 张南半球卡',gap:45*60*1000},
@@ -9267,7 +9269,7 @@ function claimMarket(id){
   if(!o)return;
   if(marketRemain(o)>0){ toast('该卡包补货中，还需 '+fmtLong(marketRemain(o))); return; }
   var items=[];
-  var n=randPackCount();
+  var n=(id==='food'||id==='landmark')?randMiniCount():randPackCount();
   if(id==='normal') items=makeThemedPack('normal',n);
   else if(THEME_PACK_IDS.indexOf(id)>=0) items=makeThemedPack(id,n);
   else if(id==='continent'){ var cv=pickContinent(); for(var i=0;i<n;i++) items.push({t:'continent',v:cv,pack:true}); }
@@ -9283,7 +9285,7 @@ function claimMarket(id){
 }
 function syncMarketHint(){
   var sub=document.getElementById('marketSub');
-  if(sub)sub.textContent='统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张';
+  if(sub)sub.textContent='统一货架领取 · 普通/美食/地标/东半球/南半球等主题卡包 · 每包随机 1~10 张（美食/地标 1~3 张）';
 }
 
 /* ---------- 8. 光栅视差：卡面随鼠标移动高光 ---------- */
