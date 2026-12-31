@@ -526,6 +526,15 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .pager button.on{color:#04060c;font-weight:700;border-color:transparent;background:linear-gradient(100deg,#67e8f9,#a78bfa)}
 .pager button:disabled{opacity:.35;cursor:not-allowed}
 .pager .pg-info{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:0 6px}
+.dex-reset{display:flex;flex-direction:column;align-items:center;gap:7px;margin:26px 0 10px;padding-top:20px;border-top:1px dashed rgba(255,255,255,.08)}
+.dex-reset small{max-width:520px;text-align:center;font-family:var(--mono);font-size:10px;line-height:1.7;color:var(--muted)}
+.confirm-box{margin:0 auto;width:min(420px,92vw);padding:22px 24px;border-radius:20px;border:1px solid rgba(248,113,113,.32);background:linear-gradient(180deg,rgba(30,18,26,.98),rgba(10,10,20,.98))}
+.confirm-box h3{margin:8px 0 8px;font-size:19px;color:#fee2e2}
+.confirm-box p{margin:0 0 10px;font-family:var(--mono);font-size:11px;line-height:1.75;color:var(--muted)}
+.confirm-box p b{color:#fecaca}
+.confirm-box .confirm-keep{padding:9px 12px;border-radius:11px;border:1px solid rgba(103,232,249,.28);background:rgba(103,232,249,.07);color:#bae6fd}
+.confirm-act{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.confirm-act .abtn{padding:9px 18px;font-size:11.5px}
 .dex .pcard{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
 .dex .pcard:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px)}
 .dex .pcard-inner::after{content:"";position:absolute;inset:0;z-index:6;border-radius:13px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.26),transparent 62%)}
@@ -1426,6 +1435,10 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
     </div>
     <div class="dex" id="dex"></div>
     <div class="pager" id="dexPager"></div>
+    <div class="dex-reset">
+      <button class="abtn danger" id="dexResetBtn" type="button">清空进度</button>
+      <small>清空收录卡牌、等级经验、重复卡与升星、保底、签到、成就及护照进度，待开卡包会保留</small>
+    </div>
   </section>
 
   <section class="view" id="view-passport" role="tabpanel">
@@ -8961,6 +8974,50 @@ function bindSaveUI(){
   }
 }
 
+/* ---------- 1.5 图鉴底部：清空抽卡进度（保留待开卡包） ---------- */
+function resetProgressKeepPacks(){
+  /* 待开卡包（含未领包数）原样保留，其余抽卡进度清空 */
+  var keepPending=Array.isArray(st.pending)?st.pending.slice():[];
+  var keepPackLeft=Math.max(0,Number(st.packLeft)||0);
+  /* 1) 已收录卡牌 */
+  Object.keys(owned).forEach(function(k){ delete owned[k]; });
+  saveOwned();
+  /* 2) 重复卡 / 升星 / 主题奖励领取记录 */
+  exdata.dup={}; exdata.star={}; exdata.themes={};
+  saveExtra();
+  /* 3) 玩法状态归零；gifted/gift100/limitPack 保持 true，避免重新触发新手 100 包与限定卡包赠送 */
+  st.pending=keepPending;
+  st.packLeft=keepPackLeft;
+  st.bank=0; st.xp=0; st.level=1; st.goldClaimed=0; st.urPity=0; st.chests=0; st.lvGifts=0;
+  st.cooldownUntil=0; st.claimAt=Date.now();
+  st.gifted=true; st.gift100=true; st.limitPack=true;
+  saveState();
+  /* 4) 签到 / 成就 / 护照印章 */
+  ck.last=''; ck.streak=0; if(typeof saveCheckin==='function')saveCheckin();
+  achState.u=[]; if(typeof saveAch==='function')saveAch();
+  Object.keys(seals).forEach(function(k){ delete seals[k]; });
+  if(typeof saveSeals==='function')saveSeals();
+  try{ localStorage.removeItem('siyyy_cards_wish_v1'); }catch(e){}
+}
+function openDexClearConfirm(){
+  var pend=Array.isArray(st.pending)?st.pending.length:0;
+  var html='<div class="confirm-box"><div class="kicker">RESET · 清空进度</div><h3>确认清空抽卡进度？</h3>'+
+    '<p>将清空全部已收录卡牌、等级与经验、重复卡与升星、UR 保底进度、签到、成就、主题称号与护照集章进度。</p>'+
+    '<p class="confirm-keep">当前待开卡包 <b>'+pend+'</b> 张（含限定卡包 / 特殊赠卡）会保留，清空后可继续开启。</p>'+
+    '<p style="color:#fca5a5">此操作不可恢复，建议先在说明页导出完整存档。</p>'+
+    '<div class="confirm-act"><button class="abtn" type="button" id="dexClearNo">取消</button><button class="abtn danger" type="button" id="dexClearOk">确认清空</button></div></div>';
+  openInfoDialog(html);
+  var ok=document.getElementById('dexClearOk'), no=document.getElementById('dexClearNo');
+  if(no)no.onclick=closeModal;
+  if(ok)ok.onclick=function(){
+    ok.disabled=true; ok.textContent='正在清空…';
+    resetProgressKeepPacks();
+    toast('已清空抽卡进度 · 待开卡包已保留');
+    setTimeout(function(){ location.reload(); },420);
+  };
+  sfx('nav');
+}
+
 /* ---------- 2. 抽卡概率公示 + 保底计数 ---------- */
 function openInfoDialog(html){
   if(typeof modalSpinReset==='function')modalSpinReset();
@@ -9352,6 +9409,7 @@ function checkAchievements(){
 /* ---------- 绑定新 UI ---------- */
 (function initV11UI(){
   bindSaveUI();
+  var drb=document.getElementById('dexResetBtn'); if(drb)drb.onclick=openDexClearConfirm;
   var ob=document.getElementById('oddsBtn'); if(ob)ob.onclick=openOdds;
   var lvbox=document.querySelector('.lucky-row .progress-box.lv');
   if(lvbox){ lvbox.style.cursor='pointer'; lvbox.title='点击查看概率与保底'; lvbox.onclick=openOdds; }
