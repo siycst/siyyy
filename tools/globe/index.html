@@ -1011,7 +1011,6 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!LIVE_FLIGHTS_ENABLED && type==='flight')return;
     gtipSuppress = true; hideGtip();
     selected = {type:type,id:id};
-    if(type==='card') bringCardToTop(id);
     var o = findObj(type,id);
     if (o && viewer && type!=='satellite'){
       if ((type==='flight'||type==='weather'||type==='card') && typeof o.lng==='number' && typeof o.lat==='number'){
@@ -1556,7 +1555,6 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     gtipSuppress = true; hideGtip();
     var itm=findObj('card',cid);
     if(!itm) return;
-    bringCardToTop(cid);
     var anchorKey=itm._anchor||itm.key;
     var grec=CARD_REC_BY_KEY[anchorKey];
     if(grec&&grec.item&&grec.item._attached&&grec.item._attached.length){
@@ -1600,6 +1598,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         bb.pixelOffset=new Cesium.Cartesian2(dx,-2-lift);
         bb.scale=fanSc*(1-0.06*Math.abs(u));
         bb.rotation=u*0.2*ease;
+        bb.eyeOffset=rec.e.billboard.eyeOffset;
       }catch(err){}
       m.e.show=true;
     }
@@ -1633,6 +1632,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var minDim=Math.min(w,h)||600;
     var cr=minDim*0.52, mr=minDim*0.34;
     var occluder=new C.EllipsoidalOccluder(scene.globe.ellipsoid, camera.positionWC);
+    var centerKey=null, bestDc=Infinity;
     CARD_ENTS.forEach(function(rec){
       rec.single=false; rec._vis=false;
       if(!cardMatchesTheme(rec.item,CARD_THEME)||!cardMatchesScope(rec.item)){ return; }
@@ -1648,11 +1648,21 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         if(dm<1){ var k2=1-dm; boost=Math.max(boost,1+0.68*k2*k2); }
       }
       if(selected && selected.type==='card' && selected.id===rec.item.id) boost=Math.max(boost,1.25);
-      rec._vis=true; rec._win=win; rec._winW=w;
+      rec._vis=true; rec._win=win; rec._winW=w; rec._dc=dc;
       rec._scale=base*(rec.item.planet?1.75:1)*Math.min(1.75,boost);
       rec.single=true;
+      if(dc<bestDc){ bestDc=dc; centerKey=rec.item.key; }
     });
     CARD_ENTS.forEach(function(rec){
+      /* 越靠近屏幕中心的卡 eyeOffset 越靠前，滚动时自然从下方浮到上层；仅在变化明显时写入，避免频繁触发 Cesium 属性更新 */
+      if(rec._vis){
+        var eyeZ=-4000-Math.round(Math.max(0,1-Math.min(1,rec._dc||0))*7000);
+        try{
+          var bb=rec.e.billboard, prop=bb.eyeOffset;
+          var oldZ=prop && prop.getValue ? (prop.getValue(C.JulianDate.now())||{}).z : (prop && prop.z);
+          if(oldZ===undefined || Math.abs(oldZ-eyeZ)>=40) bb.eyeOffset=new C.Cartesian3(0,0,eyeZ);
+        }catch(err){}
+      }
       if(rec.fan && (CARD_FAN_OPEN_KEY===rec.item.key || rec.fan.v>0 || rec.fan.target)){
         applyRecFan(rec, now);
       } else {
@@ -1661,10 +1671,14 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           if(rec._vis&&rec.e.billboard){
             rec.e.billboard.pixelOffset=new C.Cartesian2(0,rec.item.planet?0:-2);
             rec.e.billboard.scale=rec._scale;
-              }
+          }
         }catch(err){}
       }
     });
+    /* 加一点滞回，避免两张卡在中心附近交替时反复重排实体 */
+    var curTop=null;
+    if(CARD_TOP_KEY) CARD_ENTS.forEach(function(rec){ if(rec.item.key===CARD_TOP_KEY) curTop=rec; });
+    if(centerKey && (!curTop || !curTop._vis || bestDc+0.05 < (curTop._dc||0))) raiseCardToLayerTop(centerKey);
     for(var k=0;k<CARD_CLUSTER_ENTS.length;k++) CARD_CLUSTER_ENTS[k].show=false;
   }
   function zoomIntoCluster(info){
@@ -2496,19 +2510,18 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }catch(e){}
     });
   }
-  var CARD_FAN_ENTS=[], CARD_REC_BY_KEY={}, CARD_ENT_BY_KEY={}, CARD_TOP_EYE=-4000;
-  /* 点击到被遮挡的卡片时，把该卡提到最上层：加大向相机的 eyeOffset 并移到实体集合末尾（后绘制覆盖先绘制） */
-  function bringCardToTop(key){
-    if(!viewer || !key) return;
+  var CARD_FAN_ENTS=[], CARD_REC_BY_KEY={}, CARD_ENT_BY_KEY={}, CARD_TOP_KEY=null;
+  /* 把指定卡片移到实体集合末尾（后绘制覆盖先绘制），仅在中心置顶卡切换时调用 */
+  function raiseCardToLayerTop(key){
+    if(!viewer || !key || CARD_TOP_KEY===key) return;
     var e=CARD_ENT_BY_KEY[key];
-    if(!e || !e.billboard) return;
-    CARD_TOP_EYE=Math.max(-24000, CARD_TOP_EYE-400);
-    try{ e.billboard.eyeOffset=new Cesium.Cartesian3(0,0,CARD_TOP_EYE); }catch(err){}
+    if(!e) return;
     try{
       viewer.entities.remove(e);
       var arr=entByLayer.cards, i=arr.indexOf(e);
       if(i>=0){ arr.splice(i,1); arr.push(e); }
       viewer.entities.add(e);
+      CARD_TOP_KEY=key;
     }catch(err){}
   }
   var thumbRefreshTimer=0;
@@ -2535,7 +2548,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var C=Cesium;
     clearLayer('cards');
     CARD_FAN_ENTS.forEach(function(e){ try{ viewer.entities.remove(e); }catch(err){} });
-    CARD_FAN_ENTS=[]; CARD_REC_BY_KEY={}; CARD_ENT_BY_KEY={}; CARD_TOP_EYE=-4000; CARD_FAN_OPEN_KEY=null;
+    CARD_FAN_ENTS=[]; CARD_REC_BY_KEY={}; CARD_ENT_BY_KEY={}; CARD_TOP_KEY=null; CARD_FAN_OPEN_KEY=null;
     CARD_ENTS=[]; CARD_CLUSTER_ENTS=[]; CARD_CLUSTER_INFO={};
     CARD_ITEMS=loadCardItems();
     CARD_ITEMS.forEach(function(item){
