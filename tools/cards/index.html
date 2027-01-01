@@ -4169,6 +4169,87 @@ if(imgLegacy) saveImgMap();
 var imgPurged=0;
 Object.keys(imgMap).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0){ delete imgMap[k]; imgPurged++; } });
 if(imgPurged) saveImgMap();
+
+/* ============================================================
+ * 真实图本体统一缓存（IndexedDB，按卡牌 key 存 Blob）
+ * 只要某张卡的真实图成功加载过一次，图鉴列表 / 图鉴详情 / 舞台 /
+ * 护照海报 / 足迹地球都共用同一个本地 blob: 地址，不再各自重复请求
+ * 可能失效的外链，彻底消除「有时有、有时没有」。
+ * ============================================================ */
+var IMG_DB_NAME='siyyy_imgdb_v1', IMG_DB_STORE='imgs';
+var IMG_BLOB_URL={}, IMG_BLOB_BUSY={}, IMG_DB_P=null;
+function openImgDB(){
+  if(IMG_DB_P)return IMG_DB_P;
+  IMG_DB_P=new Promise(function(res,rej){
+    if(typeof indexedDB==='undefined'){ rej(new Error('no idb')); return; }
+    try{
+      var rq=indexedDB.open(IMG_DB_NAME,1);
+      rq.onupgradeneeded=function(){
+        var db=rq.result;
+        if(!db.objectStoreNames.contains(IMG_DB_STORE))db.createObjectStore(IMG_DB_STORE,{keyPath:'k'});
+      };
+      rq.onsuccess=function(){ res(rq.result); };
+      rq.onerror=function(){ rej(rq.error||new Error('idb open failed')); };
+    }catch(e){ rej(e); }
+  });
+  return IMG_DB_P;
+}
+function saveImgBlob(k,blob,url){
+  return openImgDB().then(function(db){ return new Promise(function(res,rej){
+    try{
+      var tx=db.transaction(IMG_DB_STORE,'readwrite');
+      tx.objectStore(IMG_DB_STORE).put({k:k,b:blob,u:url,t:Date.now()});
+      tx.oncomplete=function(){ res(true); };
+      tx.onerror=function(){ rej(tx.error||new Error('idb put')); };
+      tx.onabort=function(){ rej(tx.error||new Error('idb abort')); };
+    }catch(e){ rej(e); }
+  }); }).catch(function(){ return false; });
+}
+function cacheImgBlob(k,url){
+  if(!k||!url||/^(blob:|data:)/.test(url))return Promise.resolve(IMG_BLOB_URL[k]||null);
+  if(IMG_BLOB_URL[k])return Promise.resolve(IMG_BLOB_URL[k]);
+  if(IMG_BLOB_BUSY[k])return IMG_BLOB_BUSY[k];
+  var p=fetch(url,{mode:'cors',credentials:'omit'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.blob();
+  }).then(function(b){
+    if(!b||b.size<800)throw new Error('bad blob');
+    var u=URL.createObjectURL(b);
+    IMG_BLOB_URL[k]=u;
+    saveImgBlob(k,b,url);
+    return u;
+  }).catch(function(){ return null; }).then(function(u){ delete IMG_BLOB_BUSY[k]; return u; });
+  IMG_BLOB_BUSY[k]=p;
+  return p;
+}
+function restoreImgBlobs(){
+  return openImgDB().then(function(db){ return new Promise(function(res){
+    try{
+      var tx=db.transaction(IMG_DB_STORE,'readonly'), rq=tx.objectStore(IMG_DB_STORE).getAll();
+      rq.onsuccess=function(){
+        (rq.result||[]).forEach(function(r){
+          if(r&&r.k&&r.b&&r.b.size>800&&!IMG_BLOB_URL[r.k]){
+            try{ IMG_BLOB_URL[r.k]=URL.createObjectURL(r.b); }catch(e){}
+          }
+        });
+        res(IMG_BLOB_URL);
+      };
+      rq.onerror=function(){ res(IMG_BLOB_URL); };
+    }catch(e){ res(IMG_BLOB_URL); }
+  }); }).catch(function(){ return IMG_BLOB_URL; });
+}
+function applyAllRealImages(){
+  var seen={};
+  Array.prototype.forEach.call(document.querySelectorAll('img[data-card]'),function(el){
+    var k=el.getAttribute('data-card');
+    if(!k||!IMG_BLOB_URL[k]||seen[k])return;
+    seen[k]=1;
+    var c=DEX_BY_KEY[k]||BY_KEY[k];
+    if(c)applyRealImage(c,IMG_BLOB_URL[k]);
+  });
+}
+var IMG_BLOBS_READY=restoreImgBlobs().then(function(m){ applyAllRealImages(); return m; });
+
 var WP_TITLE_FIX={
  '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
  '大阪·奈良':'Nara','大阪·神户':'Kobe','渥太华·魁北克市':'Quebec City','温哥华·维多利亚':'Victoria, British Columbia',
@@ -4185,24 +4266,39 @@ var WP_TITLE_FIX={
 function wpTitle(c){ return WP_TITLE_FIX[c.zh] || c.en; }
 function applyRealImage(c,url,fallback){
   if(!url||url==='0')return;
-  var key=c.baseKey||c.key, sel='img[data-card="'+key.replace(/"/g,'\\"')+'"]';
+  var key=c.baseKey||c.key;
+  var finalUrl=IMG_BLOB_URL[key]||url;
+  var sel='img[data-card="'+key.replace(/"/g,'\\"')+'"]';
   Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){
-    if(el.dataset.real==='1'||el.hasAttribute('data-lazy'))return;
-    el.dataset.real='1';
+    if(el.hasAttribute('data-lazy'))return;
+    if(el.getAttribute('src')===finalUrl)return;
     /* 兜底插画只在图片真正加载失败时才生成：避免每张卡都预先编码一张 900×600 PNG 白白耗时占内存 */
     var fb='';
     function fbArt(){ if(!fb)fb=makeCardArt(c); return fb; }
     el.onerror=function(){
+      /* 外链失败退回插画后清除标记，允许后续命中本地图片库时再次套用 */
+      el.removeAttribute('data-real');
+      el.onerror=null;
       if(fallback&&el.dataset.fbTried!=='1'){
         el.dataset.fbTried='1';
-        el.onerror=function(){ el.onerror=null; el.src=fbArt(); };
+        el.onerror=function(){ el.onerror=null; el.removeAttribute('data-real'); el.src=fbArt(); };
         el.src=fallback;
         return;
       }
-      el.onerror=null; el.src=fbArt();
+      el.src=fbArt();
     };
-    el.src=url;
+    el.dataset.real='1';
+    el.dataset.fbTried='';
+    el.src=finalUrl;
   });
+}
+function dropBadImgUrl(key){
+  imgFail[key]=(imgFail[key]||0)+1;
+  delete imgMap[key];
+  saveImgMap();
+  if(imgFail[key]<2){
+    if(imgQueue.indexOf(key)<0){ imgQueue.push(key); pumpImgQueue(); }
+  }else imgMap[key]='0';
 }
 /* 只对维基回退图做 500px 缩略优化；百度直链直接使用 */
 function imgUrlOf(j){
@@ -4272,7 +4368,10 @@ function pumpImgQueue(){
         var u=imgUrlOf(j);
         /* 旧接口兜底得到的是维基慢图，不写入 v2 缓存；Worker 部署后下次直接取国内图 */
         if(!imgLegacyApi){ imgMap[key]=u; saveImgMap(); }
-        applyRealImage(c,u,(j.url&&j.url!==u)?j.url:'');
+        /* 拿到外链后立刻固化为本地图片本体，所有入口统一使用同一张；外网缓存 URL 保持可跨页读取 */
+        cacheImgBlob(key,u).then(function(local){
+          applyRealImage(c,local||u,(j.url&&j.url!==u)?j.url:'');
+        });
       }else miss();
     }).catch(miss).then(done,done);
   }
@@ -4281,7 +4380,17 @@ function requestRealImage(c){
   if(!c)return;
   var base=(c.baseKey&&DEX_BY_KEY[c.baseKey])?DEX_BY_KEY[c.baseKey]:c;
   var key=base.key;
-  if(imgMap[key]){ if(imgMap[key]!=='0')applyRealImage(base,imgMap[key]); return; }
+  var bl=IMG_BLOB_URL[key];
+  if(bl){ applyRealImage(base,bl); return; }
+  var cached=imgMap[key];
+  if(cached&&cached!=='0'){
+    applyRealImage(base,cached);
+    cacheImgBlob(key,cached).then(function(local){
+      if(local)applyRealImage(base,local);
+      else dropBadImgUrl(key);
+    });
+    return;
+  }
   if(imgQueue.indexOf(key)<0){ imgQueue.push(key); pumpImgQueue(); }
 }
 
@@ -5393,12 +5502,12 @@ function drawPoster(themeId,opt){
   lastPosterKeys=tops.map(function(c){ return c.key; });
   lastPosterBatch=batch;
   /* 优先用已缓存的百度/国内真实卡图；尚未缓存的先触发拉取并短暂等待，失败才退回程序占位画 */
-  var missing=tops.filter(function(c){ return !imgMap[c.key]||imgMap[c.key]==='0'; });
+  var missing=tops.filter(function(c){ return !IMG_BLOB_URL[c.key] && (!imgMap[c.key]||imgMap[c.key]==='0'); });
   missing.forEach(function(c){ requestRealImage(c); });
   var pre=missing.length?new Promise(function(r){ setTimeout(r,2400); }):Promise.resolve();
   return pre.then(function(){
     return Promise.all(tops.map(function(c){
-      var u=(imgMap[c.key]&&imgMap[c.key]!=='0')?imgMap[c.key]:'';
+      var u=IMG_BLOB_URL[c.key]||((imgMap[c.key]&&imgMap[c.key]!=='0')?imgMap[c.key]:'');
       return (u?loadImageEl(u):Promise.resolve(null)).then(function(im){
         return im || loadImageEl(makeCardArt(c));
       });
@@ -5585,7 +5694,10 @@ function showcaseArt(c){
   return loadImageEl(makeCardArt(c),4000);
 }
 function showcaseLoad(c){
-  var key=c.key, cached=imgMap[key];
+  var key=c.key, blobU=IMG_BLOB_URL[key], cached=imgMap[key];
+  if(blobU){
+    return loadImageEl(blobU,6000).then(function(im){ return im||showcaseArt(c); });
+  }
   if(cached&&cached!=='0'){
     return loadImageEl(cached,6000).then(function(im){ return im||showcaseArt(c); });
   }
