@@ -301,7 +301,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <input class="wf-search" id="wsearch" type="search" placeholder="搜索城市…" autocomplete="off">
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot" id="panelFoot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（国内默认仅显示省会，地标与美食叠加在省会卡后，右上角显示个数，点击省会即可在右侧竖向展开并按序号上下滑动；可在卡册标签栏切换全部/省会）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
+  <div class="panel-foot" id="panelFoot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（中国大陆按省级行政区聚合，国外按国家卡聚合；地标与美食叠加在对应省卡/国家卡后，右上角显示个数，点击卡片即可在右侧竖向展开并按序号上下滑动；可在卡册标签栏切换主题）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -922,21 +922,27 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           '</div>'+
           '<div class="sub" style="margin-top:10px">星球卡参照星系页相对地球的真实方位与距离顺序，经对数压缩后悬浮在地球周围；距离与方位非实时星历。</div>'+
           '<div class="cact"><button type="button" id="cdex">查看图鉴</button></div></div>';
-      } else if(cd.kind==='province'){
+      } else if(cd.kind==='province'||cd.kind==='country'){
+        var isCntry=cd.kind==='country';
         var pnLand=(cd._attached||[]).filter(function(x){return x.kind==='landmark';}).length;
         var pnFood=(cd._attached||[]).length-pnLand;
         var pnCity=cd._cities||0;
-        html = '<img id="cardBigImg" src="'+cd._hero+'" alt="'+esc(cd.zh)+'省卡">'+
+        var kindName=isCntry?'国家卡':'省卡';
+        var scopeName=isCntry?((cd.country||'世界')+' · 国家'):'中国 · 省级行政区';
+        var areaName=isCntry?'该国':'省内';
+        var introText=(cd._drawn?('这张'+kindName+'已收录到你的世界卡册。'):('还未抽到该'+kindName+'，已按'+areaName+'地标 / 美食'+(isCntry?'':' / 城市')+'收藏生成'+(isCntry?'国家':'省级')+'入口。'))
+          +areaName+'地标、美食统一归到'+kindName+'下，点击'+kindName+'可在右侧展开全部地标与美食。';
+        html = '<img id="cardBigImg" src="'+cd._hero+'" alt="'+esc(cd.zh)+kindName+'">'+
           '<div class="cbody"><button class="cclose" type="button" id="cclose" aria-label="关闭卡片">✕</button>'+
-          '<div class="kicker">PROVINCE CARD · '+esc(cd.no)+'</div>'+
-          '<div class="ctitle">✦ '+esc(cd.zh)+' <span style="font-size:12px;color:var(--muted)">'+(cd._drawn?'省卡':'省卡 · 按省内收藏生成')+'</span></div>'+
-          '<div class="cen">中国 · 省级行政区 · '+cd.lat.toFixed(2)+'°N, '+cd.lng.toFixed(2)+'°E</div>'+
-          '<p class="cintro">'+(cd._drawn?'这张省卡已收录到你的世界卡册。':'还未抽到该省卡，已按省内地标 / 美食 / 城市收藏生成省级入口。')+'省内地标、美食与城市卡统一归到省卡下，点击省卡可在右侧展开全部地标与美食。</p>'+
+          '<div class="kicker">'+(isCntry?'COUNTRY CARD':'PROVINCE CARD')+' · '+esc(cd.no)+'</div>'+
+          '<div class="ctitle">✦ '+esc(cd.zh)+' <span style="font-size:12px;color:var(--muted)">'+(cd._drawn?kindName:(kindName+' · 按'+areaName+'收藏生成'))+'</span></div>'+
+          '<div class="cen">'+esc(scopeName)+' · '+cd.lat.toFixed(2)+'°N, '+cd.lng.toFixed(2)+'°E</div>'+
+          '<p class="cintro">'+esc(introText)+'</p>'+
           '<div class="kv">'+
-            '<div><span>省内城市卡</span><b>'+pnCity+' 张</b></div>'+
+            (isCntry?'':'<div><span>省内城市卡</span><b>'+pnCity+' 张</b></div>')+
             '<div><span>地标卡</span><b>'+pnLand+' 张</b></div>'+
             '<div><span>美食卡</span><b>'+pnFood+' 张</b></div>'+
-            '<div><span>省内合计</span><b>'+(pnCity+pnLand+pnFood)+' 张</b></div>'+
+            '<div><span>'+(isCntry?'该国':'省内')+'合计</span><b>'+(pnCity+pnLand+pnFood)+' 张</b></div>'+
           '</div>'+
           '<div class="cact"><button type="button" id="cdex">查看图鉴</button></div></div>';
       } else {
@@ -1004,7 +1010,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if (big){ big.title='点击查看图鉴卡面'; big.onclick = openDexForSelected; }
       if (selected.type==='card'){
         var curCd = findObj('card', selected.id);
-        if (LIVE_FLIGHTS_ENABLED && curCd && !curCd.planet && curCd.kind!=='province') loadTransport(curCd);
+        if (LIVE_FLIGHTS_ENABLED && curCd && !curCd.planet && curCd.kind!=='province' && curCd.kind!=='country') loadTransport(curCd);
         Array.prototype.forEach.call(detailEl.querySelectorAll('.cdup button[data-cardid]'), function(b){
           b.onclick = function(){
             var id = b.getAttribute('data-cardid'), target = findObj('card', id);
@@ -1382,7 +1388,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function cardMatchesTheme(item,id){
     if(!id||id==='all') return true;
     if(id==='cosmos') return false;
-    if(item&&item.kind==='province') return true;
+    if(item&&(item.kind==='province'||item.kind==='country')) return true;
     var t=null;
     for(var i=0;i<CARD_THEMES.length;i++){ if(CARD_THEMES[i].id===id){ t=CARD_THEMES[i]; break; } }
     if(!t) return true;
@@ -1390,7 +1396,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function themedCardCount(id){
     if(id==='cosmos') return 0;
-    return CARD_ITEMS.filter(function(it){ return it.kind!=='province'&&cardMatchesTheme(it,id)&&cardMatchesScope(it); }).length;
+    return CARD_ITEMS.filter(function(it){ return it.kind!=='province'&&it.kind!=='country'&&cardMatchesTheme(it,id)&&cardMatchesScope(it); }).length;
   }
   function cardScaleAt(height,near,nearV,far,farV){
     if(height<=near) return nearV;
@@ -1554,7 +1560,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!albumStackEl){
       albumStackEl=document.createElement('div');
       albumStackEl.className='album-stack'; albumStackEl.id='albumStack';
-      albumStackEl.setAttribute('role','dialog'); albumStackEl.setAttribute('aria-label','省卡附属卡列表');
+      albumStackEl.setAttribute('role','dialog'); albumStackEl.setAttribute('aria-label','地区卡附属卡列表');
       document.body.appendChild(albumStackEl);
       /* 彻底隔离滚动 / 拖动事件，地球不会跟着转 */
       ['wheel','pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mousemove'].forEach(function(ev){
@@ -1897,7 +1903,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     g.save();
     g.beginPath(); g.rect(x,y,w,h); g.clip();
     if(item&&item.planet){ drawPlanetArt(g,item,x,y,w,h); g.restore(); return; }
-    if(item&&item.kind==='province'&&!(img&&(img.naturalWidth||img.width))){ drawProvinceArt(g,item,x,y,w,h); g.restore(); return; }
+    if(item&&(item.kind==='province'||item.kind==='country')&&!(img&&(img.naturalWidth||img.width))){ drawProvinceArt(g,item,x,y,w,h); g.restore(); return; }
     if(img&&(img.naturalWidth||img.width)){
       var iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, ar=w/h;
       if(iw&&ih){
@@ -2364,29 +2370,59 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var c=String(country||'');
     return c==='中国'||c==='中国香港'||c==='中国澳门'||c==='中国台湾';
   }
+  /* 国家卡坐标（各国首都，与 Worker 国际天气首都表一致）+ 洲际归属 + 国外地标/美食归属 */
+  var COUNTRY_COORDS={'日本':[35.69,139.69],'美国':[38.9,-77.04],'英国':[51.51,-0.13],'法国':[48.86,2.35],'新加坡':[1.35,103.82],'阿联酋':[24.45,54.38],'韩国':[37.57,126.98],'泰国':[13.76,100.5],'印度':[28.61,77.21],'土耳其':[41.01,28.98],'意大利':[41.9,12.5],'西班牙':[40.42,-3.7],'德国':[52.52,13.4],'澳大利亚':[-35.28,149.13],'埃及':[30.04,31.24],'巴西':[-15.79,-47.88],'俄罗斯':[55.76,37.62],'加拿大':[45.42,-75.7],'印度尼西亚':[-6.21,106.85],'菲律宾':[14.6,120.98],'马来西亚':[3.14,101.69],'越南':[21.03,105.85],'伊朗':[35.69,51.39],'沙特阿拉伯':[24.71,46.68],'希腊':[37.98,23.73],'奥地利':[48.21,16.37],'荷兰':[52.37,4.9],'瑞士':[46.2,6.14],'捷克':[50.08,14.44],'墨西哥':[19.43,-99.13],'阿根廷':[-34.6,-58.38],'南非':[-25.75,28.19],'肯尼亚':[-1.29,36.82],'新西兰':[-41.29,174.78],'瑞典':[59.33,18.07],'丹麦':[55.68,12.57],'匈牙利':[47.5,19.04],'波兰':[52.23,21.01],'葡萄牙':[38.72,-9.14],'摩洛哥':[34.02,-6.84],'以色列':[31.77,35.21],'朝鲜':[39.03,125.75],'蒙古':[47.92,106.92],'柬埔寨':[11.56,104.92],'缅甸':[19.76,96.08],'老挝':[17.97,102.6],'斯里兰卡':[6.93,79.86],'尼泊尔':[27.72,85.32],'巴基斯坦':[33.68,73.05],'伊拉克':[33.31,44.36],'约旦':[31.95,35.93],'黎巴嫩':[33.89,35.5],'卡塔尔':[25.29,51.53],'阿曼':[23.59,58.41],'阿塞拜疆':[40.38,49.89],'格鲁吉亚':[41.72,44.79],'亚美尼亚':[40.18,44.51],'哈萨克斯坦':[51.17,71.43],'乌兹别克斯坦':[41.3,69.24],'芬兰':[60.17,24.94],'挪威':[59.91,10.75],'冰岛':[64.15,-21.94],'比利时':[50.85,4.35],'古巴':[23.11,-82.37],'巴拿马':[8.98,-79.52],'哥伦比亚':[4.71,-74.07],'秘鲁':[-12.05,-77.04],'厄瓜多尔':[-0.18,-78.47],'智利':[-33.45,-70.67],'乌拉圭':[-34.9,-56.16],'阿尔及利亚':[36.75,3.06],'突尼斯':[36.81,10.18],'埃塞俄比亚':[9.03,38.74],'坦桑尼亚':[6.16,35.75],'卢森堡':[49.61,6.13],'摩纳哥':[43.73,7.42],'圣马力诺':[43.94,12.45],'安道尔':[42.51,1.52],'马耳他':[35.9,14.51],'爱沙尼亚':[59.44,24.75],'拉脱维亚':[56.95,24.11],'立陶宛':[54.69,25.28],'波黑':[43.86,18.41],'塞尔维亚':[44.79,20.45],'克罗地亚':[45.81,15.98],'斯洛文尼亚':[46.06,14.51],'斯洛伐克':[48.15,17.11],'保加利亚':[42.7,23.32],'罗马尼亚':[44.43,26.1],'白俄罗斯':[53.9,27.57],'乌克兰':[50.45,30.52],'阿尔巴尼亚':[41.33,19.82],'北马其顿':[41.99,21.43],'黑山':[42.44,19.26],'塞浦路斯':[35.17,33.36],'科威特':[29.38,47.98],'巴林':[26.23,50.59],'也门':[15.37,44.19],'叙利亚':[33.51,36.29],'利比亚':[32.89,13.19],'苏丹':[15.5,32.56],'吉布提':[11.59,43.15],'索马里':[2.04,45.34],'乌干达':[0.35,32.58],'卢旺达':[-1.95,30.06],'布隆迪':[-3.38,29.36],'刚果（金）':[-4.32,15.31],'刚果（布）':[-4.27,15.28],'加蓬':[0.39,9.45],'喀麦隆':[3.87,11.52],'尼日利亚':[9.06,7.49],'加纳':[5.6,-0.19],'塞内加尔':[14.72,-17.47],'马里':[12.64,-8],'科特迪瓦':[6.82,-5.28],'布基纳法索':[12.37,-1.53],'尼日尔':[13.51,2.12],'乍得':[12.11,15.05],'贝宁':[6.5,2.62],'多哥':[6.13,1.22],'几内亚':[9.51,-13.71],'塞拉利昂':[8.48,-13.23],'利比里亚':[6.3,-10.8],'毛里塔尼亚':[18.09,-15.98],'纳米比亚':[-22.56,17.08],'博茨瓦纳':[-24.65,25.91],'津巴布韦':[-17.83,31.05],'赞比亚':[-15.42,28.28],'马拉维':[-13.96,33.79],'莫桑比克':[-25.97,32.57],'马达加斯加':[-18.88,47.51],'毛里求斯':[-20.16,57.5],'塞舌尔':[-4.62,55.45],'莱索托':[-29.31,27.48],'斯威士兰':[-26.32,31.14],'安哥拉':[-8.84,13.23],'危地马拉':[14.63,-90.51],'伯利兹':[17.25,-88.77],'洪都拉斯':[14.07,-87.19],'萨尔瓦多':[13.69,-89.19],'尼加拉瓜':[12.11,-86.24],'哥斯达黎加':[9.93,-84.09],'牙买加':[17.97,-76.79],'海地':[18.54,-72.34],'多米尼加':[18.49,-69.93],'巴哈马':[25.05,-77.35],'巴巴多斯':[13.1,-59.62],'特立尼达和多巴哥':[10.66,-61.52],'委内瑞拉':[10.48,-66.9],'玻利维亚':[-16.49,-68.15],'巴拉圭':[-25.26,-57.58],'圭亚那':[6.8,-58.16],'苏里南':[5.87,-55.17],'斐济':[-18.14,178.44],'巴布亚新几内亚':[-9.44,147.18],'萨摩亚':[-13.85,-171.76],'汤加':[-21.14,-175.2],'瓦努阿图':[-17.73,168.32],'所罗门群岛':[-9.43,159.95],'基里巴斯':[1.45,173],'法罗群岛':[62.01,-6.77],'文莱':[4.9,114.94],'东帝汶':[-8.56,125.57],'孟加拉国':[23.81,90.41],'马尔代夫':[4.17,73.51],'吉尔吉斯斯坦':[42.87,74.59],'塔吉克斯坦':[38.56,68.79],'土库曼斯坦':[37.96,58.38],'摩尔多瓦':[47.01,28.86],'留尼汪':[-20.88,55.45],'新喀里多尼亚':[-22.28,166.46],'法属波利尼西亚':[-17.55,-149.57],'关岛':[13.48,144.75],'北马里亚纳群岛':[15.19,145.75],'爱尔兰':[53.35,-6.26],'梵蒂冈':[41.9,12.45],'列支敦士登':[47.14,9.52],'不丹':[27.47,89.64],'阿富汗':[34.53,69.17],'帕劳':[7.5,134.62],'图瓦卢':[-8.52,179.2],'直布罗陀':[36.14,-5.35]};
+  var COUNTRY_CONTINENT={'日本':'亚洲','美国':'北美洲','英国':'欧洲','法国':'欧洲','新加坡':'亚洲','阿联酋':'亚洲','韩国':'亚洲','泰国':'亚洲','印度':'亚洲','土耳其':'亚洲','意大利':'欧洲','西班牙':'欧洲','德国':'欧洲','澳大利亚':'大洋洲','埃及':'非洲','巴西':'南美洲','俄罗斯':'欧洲','加拿大':'北美洲','印度尼西亚':'亚洲','菲律宾':'亚洲','马来西亚':'亚洲','越南':'亚洲','伊朗':'亚洲','沙特阿拉伯':'亚洲','希腊':'欧洲','奥地利':'欧洲','荷兰':'欧洲','瑞士':'欧洲','捷克':'欧洲','墨西哥':'北美洲','阿根廷':'南美洲','南非':'非洲','肯尼亚':'非洲','新西兰':'大洋洲','瑞典':'欧洲','丹麦':'欧洲','匈牙利':'欧洲','波兰':'欧洲','葡萄牙':'欧洲','摩洛哥':'非洲','以色列':'亚洲','朝鲜':'亚洲','蒙古':'亚洲','柬埔寨':'亚洲','缅甸':'亚洲','老挝':'亚洲','斯里兰卡':'亚洲','尼泊尔':'亚洲','巴基斯坦':'亚洲','伊拉克':'亚洲','约旦':'亚洲','黎巴嫩':'亚洲','卡塔尔':'亚洲','阿曼':'亚洲','阿塞拜疆':'亚洲','格鲁吉亚':'亚洲','亚美尼亚':'亚洲','哈萨克斯坦':'亚洲','乌兹别克斯坦':'亚洲','芬兰':'欧洲','挪威':'欧洲','冰岛':'欧洲','比利时':'欧洲','古巴':'北美洲','巴拿马':'北美洲','哥伦比亚':'南美洲','秘鲁':'南美洲','厄瓜多尔':'南美洲','智利':'南美洲','乌拉圭':'南美洲','阿尔及利亚':'非洲','突尼斯':'非洲','埃塞俄比亚':'非洲','坦桑尼亚':'非洲','卢森堡':'欧洲','摩纳哥':'欧洲','圣马力诺':'欧洲','安道尔':'欧洲','马耳他':'欧洲','爱沙尼亚':'欧洲','拉脱维亚':'欧洲','立陶宛':'欧洲','波黑':'欧洲','塞尔维亚':'欧洲','克罗地亚':'欧洲','斯洛文尼亚':'欧洲','斯洛伐克':'欧洲','保加利亚':'欧洲','罗马尼亚':'欧洲','白俄罗斯':'欧洲','乌克兰':'欧洲','阿尔巴尼亚':'欧洲','北马其顿':'欧洲','黑山':'欧洲','塞浦路斯':'亚洲','科威特':'亚洲','巴林':'亚洲','也门':'亚洲','叙利亚':'亚洲','利比亚':'非洲','苏丹':'非洲','吉布提':'非洲','索马里':'非洲','乌干达':'非洲','卢旺达':'非洲','布隆迪':'非洲','刚果（金）':'非洲','刚果（布）':'非洲','加蓬':'非洲','喀麦隆':'非洲','尼日利亚':'非洲','加纳':'非洲','塞内加尔':'非洲','马里':'非洲','科特迪瓦':'非洲','布基纳法索':'非洲','尼日尔':'非洲','乍得':'非洲','贝宁':'非洲','多哥':'非洲','几内亚':'非洲','塞拉利昂':'非洲','利比里亚':'非洲','毛里塔尼亚':'非洲','纳米比亚':'非洲','博茨瓦纳':'非洲','津巴布韦':'非洲','赞比亚':'非洲','马拉维':'非洲','莫桑比克':'非洲','马达加斯加':'非洲','毛里求斯':'非洲','塞舌尔':'非洲','莱索托':'非洲','斯威士兰':'非洲','安哥拉':'非洲','危地马拉':'北美洲','伯利兹':'北美洲','洪都拉斯':'北美洲','萨尔瓦多':'北美洲','尼加拉瓜':'北美洲','哥斯达黎加':'北美洲','牙买加':'北美洲','海地':'北美洲','多米尼加':'北美洲','巴哈马':'北美洲','巴巴多斯':'北美洲','特立尼达和多巴哥':'北美洲','委内瑞拉':'南美洲','玻利维亚':'南美洲','巴拉圭':'南美洲','圭亚那':'南美洲','苏里南':'南美洲','斐济':'大洋洲','巴布亚新几内亚':'大洋洲','萨摩亚':'大洋洲','汤加':'大洋洲','瓦努阿图':'大洋洲','所罗门群岛':'大洋洲','基里巴斯':'大洋洲','法罗群岛':'欧洲','文莱':'亚洲','东帝汶':'亚洲','孟加拉国':'亚洲','马尔代夫':'亚洲','吉尔吉斯斯坦':'亚洲','塔吉克斯坦':'亚洲','土库曼斯坦':'亚洲','摩尔多瓦':'欧洲','留尼汪':'非洲','新喀里多尼亚':'大洋洲','法属波利尼西亚':'大洋洲','关岛':'大洋洲','北马里亚纳群岛':'大洋洲','爱尔兰':'欧洲','梵蒂冈':'欧洲','列支敦士登':'欧洲','不丹':'亚洲','阿富汗':'亚洲','帕劳':'大洋洲','图瓦卢':'大洋洲','直布罗陀':'欧洲'};
+  var FOREIGN_LF_BY_COUNTRY={'不丹':['L|虎穴寺'],'丹麦':['L|罗斯基勒大教堂','F|丹麦酥'],'乌兹别克斯坦':['L|雷吉斯坦','F|抓饭'],'以色列':['L|圆顶清真寺'],'伊朗':['L|波斯波利斯','L|伊玛目清真寺','L|自由纪念塔'],'俄罗斯':['L|克里姆林宫','L|圣瓦西里大教堂','L|冬宫','L|滴血救世主教堂','L|叶卡捷琳娜宫','F|罗宋汤','F|鱼子酱'],'克罗地亚':['L|杜布罗夫尼克城墙'],'冰岛':['L|哈尔格林姆教堂'],'利比亚':['L|大莱普提斯'],'加拿大':['L|尼亚加拉瀑布','L|加拿大国家电视塔','L|蒙特利尔圣母圣殿','L|渥太华国会山','L|芳堤娜城堡','F|肉汁奶酪薯条'],'加纳':['L|埃尔米纳城堡'],'匈牙利':['L|布达佩斯国会大厦','L|渔人堡','L|塞切尼链桥','F|古拉什'],'南非':['L|联合大厦','F|博博提'],'卡塔尔':['L|伊斯兰艺术博物馆','L|卡塔尔国家博物馆'],'印度':['L|泰姬陵','L|琥珀堡','L|顾特卜塔','L|莲花寺','L|阿格拉堡','L|金庙','L|迈索尔宫','L|埃洛拉石窟','F|咖喱','F|坦都里烤鸡'],'印度尼西亚':['L|婆罗浮屠','L|普兰巴南','F|印尼炒饭'],'危地马拉':['L|蒂卡尔'],'厄瓜多尔':['L|基多国家誓言圣殿'],'古巴':['L|哈瓦那大教堂','F|古巴三明治'],'哥伦比亚':['F|阿雷帕'],'土耳其':['L|蓝色清真寺','L|圣索菲亚大教堂','L|苏莱曼尼耶清真寺','L|加拉塔塔','L|托普卡帕宫','L|塞尔苏斯图书馆','F|土耳其冰淇淋'],'埃及':['L|吉萨金字塔','L|阿布辛贝神庙','L|亚历山大图书馆','L|卢克索神庙','L|卡纳克神庙','L|萨拉丁城堡','F|库莎丽','F|法拉费'],'埃塞俄比亚':['L|拉利贝拉岩石教堂','L|法西尔盖比','F|英吉拉'],'墨西哥':['L|奇琴伊察','L|墨西哥城大都会大教堂','L|特奥蒂瓦坎','L|艺术宫','F|塔可','F|鳄梨酱'],'奥地利':['L|美泉宫','L|霍夫堡皇宫','L|美景宫','L|维也纳圣斯蒂芬大教堂','L|维也纳国家歌剧院','F|萨赫蛋糕','F|维也纳炸肉排'],'尼泊尔':['L|斯瓦扬布纳特'],'巴基斯坦':['L|巴德夏希清真寺'],'巴西':['L|里约基督像','L|巴西利亚大教堂','L|圣保罗艺术博物馆','F|巴西黑豆饭'],'希腊':['L|帕特农神庙','L|奥林匹亚宙斯神庙','F|木萨卡'],'德国':['L|新天鹅堡','L|科隆大教堂','L|勃兰登堡门','L|慕尼黑新市政厅','L|柏林电视塔','L|柏林国会大厦','L|德累斯顿圣母教堂','L|海德堡城堡','F|德国香肠','F|咖喱香肠','F|椒盐卷饼'],'意大利':['L|罗马斗兽场','L|比萨斜塔','L|庞贝古城','L|圣马可大教堂','L|米兰大教堂','L|圣母百花大教堂','L|罗马万神殿','L|圣天使城堡','L|威尼斯总督宫','L|安托内利尖塔','F|披萨','F|玛格丽特披萨','F|意式卡邦尼面','F|意式冰淇淋'],'挪威':['L|布吕根','L|奥斯陆歌剧院','F|烟熏三文鱼'],'捷克':['L|查理大桥','L|布拉格天文钟','L|圣维特主教座堂','L|布拉格城堡'],'摩洛哥':['L|哈桑二世清真寺','L|库图比亚清真寺','L|巴希亚宫','F|塔吉锅'],'斯里兰卡':['L|狮子岩','L|佛牙寺'],'新加坡':['L|滨海湾金沙','L|鱼尾狮','L|滨海湾花园','F|辣椒螃蟹','F|咖椰吐司','F|海南鸡饭'],'新西兰':['L|天空塔','L|但尼丁火车站','F|帕夫洛娃'],'日本':['L|东京塔','L|东京晴空塔','L|浅草寺','L|清水寺','L|金阁寺','L|姬路城','L|伏见稻荷大社','L|东大寺','L|大阪城','L|严岛神社','L|白川乡合掌村','L|二条城','L|日光东照宫','F|寿司','F|章鱼烧','F|大阪烧','F|拉面','F|天妇罗','F|怀石料理','F|札幌味噌拉面'],'智利':['L|摩艾石像','F|恩潘纳达'],'柬埔寨':['L|吴哥窟','F|阿莫克鱼'],'格鲁吉亚':['L|第比利斯圣三一主教座堂'],'梵蒂冈':['L|圣彼得大教堂'],'比利时':['L|布鲁塞尔原子球塔','L|布鲁塞尔大广场','F|华夫饼'],'沙特阿拉伯':['L|王国中心'],'法国':['L|埃菲尔铁塔','L|卢浮宫','L|凡尔赛宫','L|巴黎圣母院','L|凯旋门','L|巴黎先贤祠','L|巴黎圣心堂','L|奥赛博物馆','L|蓬皮杜中心','L|圣米歇尔山','L|舍农索城堡','L|卡尔卡松城堡','F|长棍面包','F|马卡龙','F|法式焗蜗牛'],'波兰':['L|瓦维尔城堡'],'泰国':['L|曼谷大皇宫','L|黎明寺','F|冬阴功汤','F|泰式炒河粉','F|青木瓜沙拉'],'津巴布韦':['L|大津巴布韦'],'澳大利亚':['L|悉尼歌剧院','L|大堡礁','L|悉尼海港大桥','L|澳大利亚国会大厦','L|墨尔本皇家展览馆','L|弗林德斯街车站','F|肉派'],'牙买加':['F|牙买加烤鸡'],'瑞典':['L|斯德哥尔摩市政厅','L|斯德哥尔摩王宫','F|瑞典肉丸'],'瑞士':['L|西庸城堡','F|奶酪火锅'],'科威特':['L|科威特塔'],'秘鲁':['L|马丘比丘','F|秘鲁酸橘汁腌鱼'],'突尼斯':['L|迦太基','F|库斯库斯'],'约旦':['L|佩特拉古城','L|杰拉什'],'缅甸':['L|仰光大金塔','L|阿南达寺'],'美国':['L|自由女神像','L|金门大桥','L|帝国大厦','L|大峡谷','L|布鲁克林大桥','L|白宫','L|美国国会大厦','L|拉什莫尔山','L|圣路易斯拱门','L|克莱斯勒大厦','L|华盛顿纪念碑','L|林肯纪念堂','L|大都会艺术博物馆','L|纽约公共图书馆','L|大中央车站','L|太空针塔','L|胡佛大坝','L|费城市政厅','F|汉堡包','F|贝果','F|纽约芝士蛋糕','F|加州卷'],'芬兰':['L|赫尔辛基主教座堂','L|赫尔辛基岩石教堂'],'苏丹':['L|麦罗埃金字塔'],'英国':['L|大本钟','L|伦敦塔桥','L|巨石阵','L|威斯敏斯特教堂','L|圣保罗大教堂','L|大英博物馆','L|伦敦眼','L|爱丁堡城堡','L|伦敦塔','L|温莎城堡','F|炸鱼薯条','F|英式下午茶','F|英式早餐','F|苏格兰威士忌'],'荷兰':['L|阿姆斯特丹王宫','L|鹿特丹伊拉斯谟桥'],'菲律宾':['L|圣奥古斯丁教堂','F|阿多波'],'葡萄牙':['L|贝伦塔','L|热罗尼莫斯修道院','F|贝伦蛋挞','F|马介休'],'西班牙':['L|圣家族大教堂','L|阿尔罕布拉宫','L|塞维利亚大教堂','L|毕尔巴鄂古根海姆博物馆','L|巴特罗之家','L|马德里王宫','L|米拉之家','L|科尔多瓦清真寺','L|圣地亚哥-德孔波斯特拉主教座堂','F|西班牙海鲜饭','F|塔帕斯','F|吉事果'],'越南':['L|顺化皇城','F|越南河粉','F|越式法包'],'阿根廷':['L|布宜诺斯艾利斯方尖碑','L|科隆剧院'],'阿联酋':['L|哈利法塔','L|帆船酒店','L|谢赫扎耶德大清真寺','L|阿布扎比卢浮宫','L|迪拜未来博物馆'],'韩国':['L|景福宫','L|佛国寺','L|昌德宫','L|崇礼门','F|泡菜','F|韩式炸鸡','F|石锅拌饭','F|部队锅'],'马来西亚':['L|双子塔','L|极乐寺','F|椰浆饭','F|肉骨茶'],'马达加斯加':['L|女王宫'],'马里':['L|杰内大清真寺'],'黎巴嫩':['L|巴勒贝克','F|鹰嘴豆泥']};
+  var FOREIGN_LF_COUNTRY={};
+  Object.keys(FOREIGN_LF_BY_COUNTRY).forEach(function(cn){ FOREIGN_LF_BY_COUNTRY[cn].forEach(function(k){ FOREIGN_LF_COUNTRY[k]=cn; }); });
   function loadCardItems(){
     var raw={}, imgs={};
     try{ raw=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{}; }catch(e){}
     /* 只认卡面页同一份 v2 外链缓存；已固化的本地图片本体优先（与卡面页共用同一个 blob: 地址） */
     try{ imgs=JSON.parse(localStorage.getItem('siyyy_card_imgs_v2')||'{}')||{}; }catch(e){ imgs={}; }
-    var groups={}, order=[], planets=[], provMap={}, provList=[], cached={};
+    var groups={}, order=[], planets=[], provMap={}, provList=[], ctryMap={}, ctryList=[], cached={};
     WEATHER.forEach(function(x){ if(x.city)cached[x.city]=x; if(x.name)cached[x.name]=x; });
-    function cachedImgUrl(key,pk){
+    function cachedImgUrl(key,pk,cn){
       if(IMG_BLOB_URL[key])return IMG_BLOB_URL[key];
       var u=imgs[key];
       if(u&&u!=='0')return u;
-      /* 省份小图未单独缓存时，复用省内已加载过的真实图（优先省会），避免地球上有卡却没照片 */
+      /* 省份/国家小图未单独缓存时，复用辖区内已加载过的真实图（优先省会/首都），避免地球上有卡却没照片 */
+      var cand=[], caps={};
       if(pk){
-        var p=PROV_BY_KEY[pk], cand=[];
+        var p=PROV_BY_KEY[pk];
         if(p&&p.cap)cand.push('C|'+p.cap+'|中国');
-        Object.keys(IMG_BLOB_URL).forEach(function(k){ if(k.indexOf('C|')===0&&provOfPlace(k.split('|')[1])===pk)cand.push(k); });
-        Object.keys(imgs).forEach(function(k){ if(k.indexOf('C|')===0&&imgs[k]&&imgs[k]!=='0'&&provOfPlace(k.split('|')[1])===pk)cand.push(k); });
-        for(var i=0;i<cand.length;i++){
-          if(IMG_BLOB_URL[cand[i]])return IMG_BLOB_URL[cand[i]];
-          if(imgs[cand[i]]&&imgs[cand[i]]!=='0')return imgs[cand[i]];
-        }
+      }
+      if(cn){
+        Object.keys(CAPITAL_COUNTRY).forEach(function(cap){ if(CAPITAL_COUNTRY[cap]===cn) caps[cap]=1; });
+        Object.keys(caps).forEach(function(cap){ cand.push('C|'+cap+'|'+cn); });
+      }
+      Object.keys(IMG_BLOB_URL).forEach(function(k){
+        if(k.indexOf('C|')!==0)return;
+        var city=k.split('|')[1]||'';
+        if((pk&&provOfPlace(city)===pk)||(cn&&caps[city]))cand.push(k);
+      });
+      Object.keys(imgs).forEach(function(k){
+        if(k.indexOf('C|')!==0||!imgs[k]||imgs[k]==='0')return;
+        var city=k.split('|')[1]||'';
+        if((pk&&provOfPlace(city)===pk)||(cn&&caps[city]))cand.push(k);
+      });
+      for(var i=0;i<cand.length;i++){
+        if(IMG_BLOB_URL[cand[i]])return IMG_BLOB_URL[cand[i]];
+        if(imgs[cand[i]]&&imgs[cand[i]]!=='0')return imgs[cand[i]];
       }
       return null;
+    }
+    function ensureCountry(cn){
+      if(ctryMap[cn])return ctryMap[cn];
+      var cc=COUNTRY_COORDS[cn]; if(!cc)return null;
+      var key='N|'+cn, h=cardHash(key), off=(h%7-3)*0.22;
+      var item={id:key,key:key,zh:cn,country:COUNTRY_CONTINENT[cn]||'世界',kind:'country',
+        lat:cc[0]+off,lng:cc[1]-off,no:'#'+String(100+(h%900)),
+        realUrl:cachedImgUrl(key,'',cn),_img:null,_group:[],_count:1,_attached:[],_badge:0,_drawn:false,_country:cn};
+      item._group=[item]; item._anchor=key;
+      ctryMap[cn]=item; ctryList.push(item);
+      return item;
     }
     function ensureProvince(pk){
       if(provMap[pk])return provMap[pk];
@@ -2409,16 +2445,29 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         if(pk){ var pi=ensureProvince(pk); if(pi) pi._drawn=true; }
         return;
       }
+      if(pre==='N'){
+        if(COUNTRY_COORDS[zh]){ var ci=ensureCountry(zh); if(ci) ci._drawn=true; }
+        return;
+      }
       if(pre==='L'||pre==='F'){
         var place=CARD_GEO[key]||'';
-        if(!place)return;
-        var pk2=provOfPlace(place);
-        if(!pk2)return;
-        var pi2=ensureProvince(pk2); if(!pi2)return;
-        var h=cardHash(key);
-        pi2._attached.push({id:key,key:key,zh:zh,country:'中国',kind:pre==='L'?'landmark':'food',
-          lat:pi2.lat,lng:pi2.lng,no:'#'+String(100+(h%900)),
-          realUrl:cachedImgUrl(key),_prov:pk2});
+        if(place){
+          var pk2=provOfPlace(place);
+          if(!pk2)return;
+          var pi2=ensureProvince(pk2); if(!pi2)return;
+          var h=cardHash(key);
+          pi2._attached.push({id:key,key:key,zh:zh,country:'中国',kind:pre==='L'?'landmark':'food',
+            lat:pi2.lat,lng:pi2.lng,no:'#'+String(100+(h%900)),
+            realUrl:cachedImgUrl(key,pk2),_prov:pk2});
+          return;
+        }
+        var cn2=FOREIGN_LF_COUNTRY[key];
+        if(!cn2)return;
+        var ci2=ensureCountry(cn2); if(!ci2)return;
+        var h2=cardHash(key);
+        ci2._attached.push({id:key,key:key,zh:zh,country:cn2,kind:pre==='L'?'landmark':'food',
+          lat:ci2.lat,lng:ci2.lng,no:'#'+String(100+(h2%900)),
+          realUrl:cachedImgUrl(key,null,cn2),_country:cn2});
         return;
       }
       if(pre==='P'){
@@ -2466,11 +2515,18 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var shownProv=provList.filter(function(it){ return it._drawn||it._attached.length||it._cities>0; });
     shownProv.forEach(function(it){ it.order=cityOut.length; cityOut.push(it); });
     PROV_ITEMS=shownProv;
-    /* 足迹航线按收录顺序连接全部已收集城市与省份（同坐标已合并去重，不含星球卡） */
+    /* 国家卡：抽到国家卡，或有属于该国的地标/美食时显示；地标与美食统一挂在国家卡后 */
+    ctryList.forEach(function(it){
+      var att=it._attached.slice().sort(function(a,b){return a.no.localeCompare(b.no);});
+      it._attached=att; it._badge=att.length;
+    });
+    var shownCountry=ctryList.filter(function(it){ return it._drawn||it._attached.length; });
+    shownCountry.forEach(function(it){ it.order=cityOut.length; cityOut.push(it); });
+    /* 足迹航线按收录顺序连接全部已收集城市、省份与国家（同坐标已合并去重，不含星球卡） */
     CARD_ROUTE_ITEMS=cityOut.slice().sort(function(a,b){return a.order-b.order;});
     var out=cityOut.concat(planets);
     out.sort(function(a,b){return a.no.localeCompare(b.no);});
-    return out.slice(0,420);
+    return out.slice(0,900);
   }
   /* ===== v41 已收集省份地图高亮（全国省级边界一次加载，按省渲染面 + 描边） ===== */
   var PROV_GEO_URL='https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json';
@@ -3018,7 +3074,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           var cd = findObj('card', eid.slice(5));
           if (cd){
             var tipSub = cd.planet ? '已收录星球卡 · 点击查看大图'
-              : (cd.kind==='province' ? ('省卡 · 地标/美食 '+((cd._attached||[]).length)+' 张 · 点击'+(cd._attached&&cd._attached.length?'展开':'查看'))
+              : (cd.kind==='province'||cd.kind==='country' ? ((cd.kind==='country'?'国家卡':'省卡')+' · 地标/美食 '+((cd._attached||[]).length)+' 张 · 点击'+(cd._attached&&cd._attached.length?'展开':'查看'))
               : (cd._count>1 && cd._anchor===cd.key ? '已收录城市卡 ×'+cd._count+' · 点击展开堆叠' : '已收录城市卡 · 点击查看大图'));
             gtip.innerHTML = '<b>▣ '+esc(cd.zh)+' '+esc(cd.no)+'</b> · '+esc(cd.country)+
               '<small>'+tipSub+'</small>';
