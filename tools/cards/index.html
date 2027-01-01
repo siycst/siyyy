@@ -4170,16 +4170,19 @@ window.addEventListener('pagehide',function(){
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
 if(imgLegacy) saveImgMap();
-/* v37 一次性迁移：地标/美食改用维基实拍后，旧版百度「航拍/风景」误取的城市/国家图仍固化在
-   IndexedDB Blob 中，而 requestRealImage 优先命中 Blob，导致新取图逻辑对已看过的卡无效。
-   只清一次 L| / F| 的 URL 与 Blob 缓存；城市/国家/省份/星球缓存保留。 */
-var IMG_FIX_FLAG='siyyy_imgdb_fix_fl_v1', IMG_FIX_DONE=false;
+/* v38 一次性清空：清空所有地标(L|)/美食(F|)卡的真实图缓存（URL + IndexedDB Blob），
+   随后按当前取图逻辑重新拉取；与地球页共用标记与缓存库，只清一次。
+   城市/国家/省份/星球缓存保留。 */
+var IMG_FIX_FLAG='siyyy_imgdb_clear_fl_v2', IMG_FIX_DONE=false;
 try{ IMG_FIX_DONE=localStorage.getItem(IMG_FIX_FLAG)==='1'; }catch(e){}
 var IMG_FIX_P=Promise.resolve();
 if(!IMG_FIX_DONE){
   var imgPurged=0;
   Object.keys(imgMap).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0){ delete imgMap[k]; imgPurged++; } });
-  if(imgPurged) saveImgMap();
+  if(imgPurged){
+    if(saveImgMap._t){ clearTimeout(saveImgMap._t); saveImgMap._t=null; }
+    try{ localStorage.setItem(IMG_STORE,JSON.stringify(imgMap)); }catch(e){}
+  }
   IMG_FIX_P=openImgDB().then(function(db){ return new Promise(function(res){
     try{
       var tx=db.transaction(IMG_DB_STORE,'readwrite'), st=tx.objectStore(IMG_DB_STORE), rq=st.openCursor(), n=0;
