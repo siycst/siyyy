@@ -280,8 +280,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <p>像谷歌地球一样拖拽转球、倾斜俯视、滚轮拉近；可转到背面与极区。点击列表可平滑飞抵城市。</p>
   </div>
   <div class="tabs" role="tablist">
-    <button class="tab active" type="button" data-layer="flights">航班</button>
-    <button class="tab" type="button" data-layer="weather">天气</button>
+    <button class="tab" type="button" data-layer="flights" style="display:none">航班</button>
+    <button class="tab active" type="button" data-layer="weather">天气</button>
     <button class="tab" type="button" data-layer="news">资讯</button>
     <button class="tab" type="button" data-layer="satellites">卫星</button>
   </div>
@@ -294,7 +294,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <input class="wf-search" id="wsearch" type="search" placeholder="搜索城市…" autocomplete="off">
   </div>
   <div class="feed" id="feed"></div>
-  <div class="panel-foot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（国内默认仅显示省会，地标与美食叠加在省会卡后，右上角显示个数，点击省会即可在右侧竖向展开并按序号上下滑动；可在卡册标签栏切换全部/省会）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
+  <div class="panel-foot" id="panelFoot">底图为<b>天地图官方卫星影像与中文注记</b>。航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；天气覆盖<b>国内全量城市 + 各国首都</b>（Open-Meteo 实况）；已抽到的城市卡按<b>真实坐标</b>显示为照片式卡片（国内默认仅显示省会，地标与美食叠加在省会卡后，右上角显示个数，点击省会即可在右侧竖向展开并按序号上下滑动；可在卡册标签栏切换全部/省会）；资讯与卫星轨道仍为演示数据，背景星云为艺术化示意。</div>
 </aside>
 
 <aside class="detail" id="detail" aria-label="选中项详情"></aside>
@@ -351,6 +351,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   /* 真实数据源：优先独立 API Worker，失败回退同源 /api/
    * 若暂未绑定 api.siyyy.xyz，把首项改为部署后得到的 *.workers.dev 域名 */
   var API_BASES = ['https://api.siyyy.xyz', ''];
+  /* 总开关：暂时隐藏并关闭航班(ADS-B)与火车/航班交通接口
+   * 恢复时改回 true，即可同时恢复「航班」标签、飞机图层、/api/flights 与 /api/transport 请求 */
+  var LIVE_FLIGHTS_ENABLED = false;
   var FLIGHTS = [];
   var WEATHER = [];
   var liveState = { flights:false, weather:false, flightsMsg:'', weatherMsg:'' };
@@ -373,9 +376,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     try{ return window.innerWidth>=1024 && window.matchMedia('(hover:hover) and (pointer:fine)').matches; }
     catch(e){ return window.innerWidth>=1024; }
   })();
-  var layers = {flights:true,weather:true,news:true,satellites:true,cards:true};
-  var activeLayer = 'flights';
-  var selected = {type:'flight',id:'f1'};
+  var layers = {flights:LIVE_FLIGHTS_ENABLED,weather:true,news:true,satellites:true,cards:true};
+  var activeLayer = LIVE_FLIGHTS_ENABLED ? 'flights' : 'weather';
+  var selected = LIVE_FLIGHTS_ENABLED ? {type:'flight',id:'f1'} : {type:'weather',id:''};
   var baseMode = 'surface'; // surface | satellite | vector
   var spin = false, speedIdx = 0, speeds = [1,5,20];
   var viewer = null, Cesium = null, userDragging = false, pauseUntil = 0;
@@ -706,12 +709,12 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function updateLiveBadge(){
     var el = document.getElementById('liveBadge');
     if (!el) return;
-    var ok = liveState.flights && liveState.weather;
-    var any = liveState.flights || liveState.weather;
-    el.innerHTML = '<i></i>' + (ok ? 'LIVE · ADS-B / METEO' : (any ? 'PARTIAL LIVE' : 'OFFLINE'));
+    var ok = liveState.weather && (!LIVE_FLIGHTS_ENABLED || liveState.flights);
+    var any = liveState.weather || (LIVE_FLIGHTS_ENABLED && liveState.flights);
+    el.innerHTML = '<i></i>' + (ok ? (LIVE_FLIGHTS_ENABLED ? 'LIVE · ADS-B / METEO' : 'LIVE · METEO') : (any ? 'PARTIAL LIVE' : 'OFFLINE'));
     el.style.color = ok ? 'var(--cyan)' : (any ? '#fbbf24' : '#fca5a5');
     var details = [];
-    if (liveState.flightsMsg) details.push('航班：' + liveState.flightsMsg);
+    if (LIVE_FLIGHTS_ENABLED && liveState.flightsMsg) details.push('航班：' + liveState.flightsMsg);
     if (liveState.weatherMsg) details.push('天气：' + liveState.weatherMsg);
     el.title = details.join(' | ') || '实时数据源连接正常';
   }
@@ -739,7 +742,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function renderFeed(){
     var html = '';
-    if (activeLayer==='flights'){
+    if (LIVE_FLIGHTS_ENABLED && activeLayer==='flights'){
       if (!FLIGHTS.length){
         html = '<div style="padding:18px 8px;font-size:11px;line-height:1.6;color:var(--muted)">'+
           (liveState.flightsMsg || (liveState.flights ? '当前暂无国内 → 国际在途航班信号，稍后自动重试。' : '正在连接实时 ADS-B 数据源…')) + '</div>';
@@ -905,7 +908,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
           return '<button type="button" class="'+(g.id===cd.id?'on':'')+'" data-cardid="'+esc(g.id)+'">'+esc(g.country)+' '+esc(g.no)+'</button>';
         }).join('')+'</div>':'')+
         '<div class="cact"><button type="button" id="cdex">查看图鉴</button></div>'+
-        '<div class="transport" id="transportBox"><div class="th"><span>前往这里的交通</span><em>正在查询车次与航班…</em></div></div></div>';
+        (LIVE_FLIGHTS_ENABLED ? '<div class="transport" id="transportBox"><div class="th"><span>前往这里的交通</span><em>正在查询车次与航班…</em></div></div>' : '')+'</div>';
       }
     } else if (selected.type==='news'){
       var c2=CITIES[o.city];
@@ -941,7 +944,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       };
       if (selected.type==='card'){
         var curCd = findObj('card', selected.id);
-        if (curCd && !curCd.planet && curCd.kind!=='province') loadTransport(curCd);
+        if (LIVE_FLIGHTS_ENABLED && curCd && !curCd.planet && curCd.kind!=='province') loadTransport(curCd);
         Array.prototype.forEach.call(detailEl.querySelectorAll('.cdup button[data-cardid]'), function(b){
           b.onclick = function(){
             var id = b.getAttribute('data-cardid'), target = findObj('card', id);
@@ -971,6 +974,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }).join('');
   }
   async function loadTransport(cd){
+    if(!LIVE_FLIGHTS_ENABLED)return;
     var box=document.getElementById('transportBox'); if(!box)return;
     var seq=++transportSeq, city=cd.zh, ck=city+'|'+new Date().toDateString();
     function paint(d,err){
@@ -998,6 +1002,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     finally{ delete transportPending[ck]; }
   }
   function select(type,id){
+    if(!LIVE_FLIGHTS_ENABLED && type==='flight')return;
     selected = {type:type,id:id};
     var o = findObj(type,id);
     if (o && viewer && type!=='satellite'){
@@ -1008,7 +1013,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         if (c) flyToCity(c.lng,c.lat);
       }
     }
-    activeLayer = {flight:'flights',weather:'weather',news:'news',satellite:'satellites',card:'weather'}[type] || 'flights';
+    activeLayer = ({flight:'flights',weather:'weather',news:'news',satellite:'satellites',card:'weather'}[type]) || (LIVE_FLIGHTS_ENABLED ? 'flights' : 'weather');
     renderTabs(); renderFeed(); renderDetail();
     if (typeof syncProvinceHighlightStyle === 'function') syncProvinceHighlightStyle();
   }
@@ -1091,9 +1096,10 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     entByLayer[k] = [];
   }
   function buildFlightEntities(){
-    var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
     clearLayer('flights');
     planeEnt = {};
+    if(!LIVE_FLIGHTS_ENABLED)return;
+    var C = Cesium, col = (h,a)=>C.Color.fromCssColorString(h).withAlpha(a===undefined?1:a);
     FLIGHTS.forEach(function(f){
       var geo = new C.EllipsoidGeodesic(
         C.Cartographic.fromDegrees(f.fromLng,f.fromLat),
@@ -2874,7 +2880,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
             for(var pi0=0;pi0<PROV_ITEMS.length;pi0++){ if((PROV_ITEMS[pi0].prov||PROV_ITEMS[pi0].zh)===pv.k){ pit=PROV_ITEMS[pi0]; break; } }
             if(pit) handleCardClick(pit.id);
           }
-        } else if (typeof eid === 'string' && eid.indexOf('plane:')===0){
+        } else if (LIVE_FLIGHTS_ENABLED && typeof eid === 'string' && eid.indexOf('plane:')===0){
           select('flight', eid.slice(6));
         } else if (typeof eid === 'string' && eid.indexOf('weather:')===0){
           select('weather', eid.slice(8));
@@ -2930,7 +2936,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
             gtip.style.top = Math.max(56, movement.endPosition.y-46)+'px';
             gtip.classList.add('show');
           }
-        } else if (typeof eid === 'string' && eid.indexOf('plane:')===0){
+        } else if (LIVE_FLIGHTS_ENABLED && typeof eid === 'string' && eid.indexOf('plane:')===0){
           var f = findObj('flight', eid.slice(6));
           if (f){
             gtip.innerHTML = '<b>'+esc(f.no)+'</b> · '+esc(cityName(f.from,f.fromName||f.fromCity))+' → '+esc(cityName(f.to,f.toName||f.toCity))+
@@ -3032,17 +3038,19 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     throw lastErr || new Error('无可用数据接口');
   }
   async function refreshLive(){
-    try {
-      var d = await fetchLive('/api/flights');
-      if (!d || !Array.isArray(d.flights)) throw new Error('返回格式异常');
-      normalizeFlights(d.flights);
-      FLIGHTS = d.flights;
-      liveState.flights = true; liveState.flightsMsg = '';
-      if (!findObj('flight', selected.id) && FLIGHTS.length) selected = { type:'flight', id:FLIGHTS[0].id };
-      if (viewer) buildFlightEntities();
-    } catch(e){
-      liveState.flights = false;
-      liveState.flightsMsg = '实时航班暂不可用（' + esc(e.message || e) + '），请稍后自动重试。';
+    if (LIVE_FLIGHTS_ENABLED){
+      try {
+        var d = await fetchLive('/api/flights');
+        if (!d || !Array.isArray(d.flights)) throw new Error('返回格式异常');
+        normalizeFlights(d.flights);
+        FLIGHTS = d.flights;
+        liveState.flights = true; liveState.flightsMsg = '';
+        if (!findObj('flight', selected.id) && FLIGHTS.length) selected = { type:'flight', id:FLIGHTS[0].id };
+        if (viewer) buildFlightEntities();
+      } catch(e){
+        liveState.flights = false;
+        liveState.flightsMsg = '实时航班暂不可用（' + esc(e.message || e) + '），请稍后自动重试。';
+      }
     }
     try {
       var w = await fetchLive('/api/weather');
@@ -3075,7 +3083,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   var badgeEl = document.getElementById('liveBadge');
   if (badgeEl) badgeEl.addEventListener('click',function(){
-    toast((liveState.flightsMsg ? '航班：' + liveState.flightsMsg : '航班：正常') + ' | ' +
+    toast((LIVE_FLIGHTS_ENABLED ? ((liveState.flightsMsg ? '航班：' + liveState.flightsMsg : '航班：正常') + ' | ') : '') +
       (liveState.weatherMsg ? '天气：' + liveState.weatherMsg : '天气：正常'));
   });
   document.getElementById('baseBtn').addEventListener('click',function(){
@@ -3173,6 +3181,10 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     snapTo(1);
   })();
 
+  if (!LIVE_FLIGHTS_ENABLED){
+    var pf = document.getElementById('panelFoot');
+    if (pf) pf.innerHTML = pf.innerHTML.replace('航班仅显示<b>省级行政中心 → 境外</b>的实时 ADS-B 信号；', '');
+  }
   renderTabs(); renderFeed(); renderDetail(); updateLiveBadge();
   startNebulaBg(); loadCesium(); refreshLive();
   setInterval(refreshLive, 120000);
