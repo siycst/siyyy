@@ -9010,6 +9010,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()
  * ============================================================ */
 var VIEW_NAMES=['draw','dex','passport','about'];
 function setView(v,noHash){
+  v=(v||'').split('?')[0];
   if(VIEW_NAMES.indexOf(v)<0)v='draw';
   VIEW_NAMES.forEach(function(n){
     var el=document.getElementById('view-'+n);
@@ -9033,7 +9034,23 @@ document.getElementById('viewTabs').addEventListener('click',function(e){
 Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){
   b.onclick=function(){setView(b.getAttribute('data-go'));};
 });
-window.addEventListener('hashchange',function(){setView(location.hash.slice(1),true);});
+/* 从地球/分享链接跳入：#dex?card=<key> 直接进入图鉴并打开该卡详情 */
+function openCardFromLink(){
+  var h=location.hash||'', q=h.indexOf('?')>=0?h.slice(h.indexOf('?')+1):'';
+  var m=/(?:^|&)card=([^&]+)/.exec(q);
+  if(!m&&location.search)m=/(?:^|&)card=([^&]+)/.exec(location.search.slice(1));
+  if(!m)return;
+  try{
+    var key=decodeURIComponent(m[1].replace(/\+/g,' '));
+    var c=DEX_BY_KEY[key]||BY_KEY[key]||(typeof VARIANT_BY_KEY!=='undefined'?VARIANT_BY_KEY[key]:null);
+    if(c){
+      setView('dex',true);
+      openModal(c);
+      try{ history.replaceState(null,'','#dex'); }catch(e){}
+    }
+  }catch(e){}
+}
+window.addEventListener('hashchange',function(){setView(location.hash.slice(1),true);openCardFromLink();});
 
 /* 进度码备份 / 合并恢复 */
 function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
@@ -9724,6 +9741,7 @@ updateStateUI();
 renderPending();
 setInterval(updateStateUI,1000);
 setView(location.hash.slice(1)||'draw',true);
+openCardFromLink();
 
 /* ============================================================
  * v45 新增：环球护照集章 / 赠卡明信片 / 实时天气与昼夜卡面
