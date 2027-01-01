@@ -1275,7 +1275,12 @@ html.scroll-lock .topbar{padding-right:calc(clamp(14px,4vw,44px) + var(--sbw,0px
 .gift-sub{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.8}
 .gift-code{min-height:76px!important;font-size:11px!important;line-height:1.7;word-break:break-all}
 .gift-msg{font-family:var(--mono);font-size:10.5px;color:var(--cyan)}
+/* 地球页内嵌图鉴详情：只显示与图鉴完全一致的卡片详情弹窗，背景透出地球 */
+html.embed-dex,html.embed-dex body{background:transparent!important;overflow:hidden!important}
+html.embed-dex .nebula,html.embed-dex #stars,html.embed-dex .wrap{display:none!important}
+html.embed-dex #modal{background:rgba(4,9,20,.58)!important;backdrop-filter:blur(5px)!important}
 </style>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed-dex');</script>
 <link rel="stylesheet" href="../../assets/nav.css">
 </head>
 <body>
@@ -8987,6 +8992,7 @@ function openModal(c){
     '</div>'+
     '</div>';
   modal.classList.add('show');
+  try{ if(window.parent&&window.parent!==window)window.parent.postMessage({type:'siyyy-dex-modal-opened'},'*'); }catch(e){}
   modal.scrollTop=0;
   lockBodyScroll();
   wxStageStop();
@@ -9001,7 +9007,12 @@ function openModal(c){
   if(giftb) giftb.onclick=function(){ if(typeof openGiftSend==='function')openGiftSend(c); };
   initModalCardSpin();
 }
-function closeModal(){ if(typeof modalSpinReset==='function')modalSpinReset(); modal.classList.remove('show');unlockBodyScroll();wxStageStop(); }
+function closeModal(){
+  if(typeof modalSpinReset==='function')modalSpinReset();
+  modal.classList.remove('show');unlockBodyScroll();wxStageStop();
+  /* 作为地球页内嵌图鉴详情时，关闭卡片详情即通知父页收起弹层、回到地球 */
+  try{ if(window.parent&&window.parent!==window)window.parent.postMessage({type:'siyyy-dex-modal-closed'},'*'); }catch(e){}
+}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
 
