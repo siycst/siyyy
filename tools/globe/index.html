@@ -89,7 +89,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .kv b{display:block;margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--text)}
 /* 城市档案卡（仿星系详情页） */
 .detail.city-card{padding:0;width:320px}
-.detail.city-card img{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;background:#07101f;border-radius:15px 15px 0 0}
+.detail.city-card img{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;background:#07101f;border-radius:15px 15px 0 0;cursor:pointer}
 .cbody{padding:14px 16px 16px}
 .cclose{float:right;margin:-2px 0 0 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
   color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;line-height:1.4}
@@ -190,6 +190,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .gtip.show{opacity:1}
 .gtip b{color:#fde68a}
 .gtip small{display:block;font-family:var(--mono);font-size:9px;color:var(--muted)}
+/* 地球页内嵌图鉴卡片详情：与图鉴页同一套卡面与真实图，关闭即回到地球 */
+.dex-overlay{position:fixed;inset:0;z-index:45;background:transparent;display:none}
+.dex-overlay.show{display:block}
+.dex-overlay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.dex-overlay .dx-load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+  color:var(--cyan);font-family:var(--mono);font-size:12px;letter-spacing:.08em}
+.dex-overlay .dx-back{position:fixed;left:12px;bottom:14px;z-index:2;cursor:pointer;padding:7px 13px;border-radius:999px;
+  border:1px solid rgba(103,232,249,.4);background:rgba(7,11,22,.92);color:#bae6fd;font-size:11px;font-family:var(--mono)}
 
 @media(max-width:1080px){.detail:not(.city-open){display:none}.panel{width:250px}}
 @media(max-width:720px) and (orientation:landscape){.detail.city-open{left:10px;right:10px;top:52px;bottom:10px;width:auto;max-height:none}}
@@ -805,6 +813,49 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var gt = document.getElementById('gtip');
     if (gt) gt.classList.remove('show');
   }
+  /* 地球页内嵌图鉴详情：点详情大图 / 查看图鉴 / 列表图鉴按钮时原地弹出，不跳转页面 */
+  var dexOverlay=null, dexFrame=null, dexLoad=null;
+  function ensureDexOverlay(){
+    if(dexOverlay)return;
+    dexOverlay=document.createElement('div');
+    dexOverlay.className='dex-overlay';
+    dexOverlay.innerHTML='<iframe title="图鉴卡片详情"></iframe><div class="dx-load">正在打开图鉴卡面…</div>'+
+      '<button class="dx-back" type="button">✕ 返回地球</button>';
+    document.body.appendChild(dexOverlay);
+    dexFrame=dexOverlay.querySelector('iframe');
+    dexLoad=dexOverlay.querySelector('.dx-load');
+    dexOverlay.querySelector('.dx-back').onclick=closeDexInGlobe;
+    window.addEventListener('message',function(e){
+      var d=e.data; if(!d||!dexOverlay||!dexOverlay.classList.contains('show'))return;
+      if(d.type==='siyyy-dex-modal-opened'){ if(dexLoad)dexLoad.style.display='none'; }
+      else if(d.type==='siyyy-dex-modal-closed'){ closeDexInGlobe(); }
+    });
+  }
+  function openDexInGlobe(key){
+    if(!key)return;
+    gtipSuppress=true; hideGtip();
+    pauseUntil=Number.POSITIVE_INFINITY;
+    ensureDexOverlay();
+    if(dexLoad)dexLoad.style.display='';
+    dexFrame.src='../cards/index.html?embed=1#dex?card='+encodeURIComponent(key);
+    dexOverlay.classList.add('show');
+  }
+  function closeDexInGlobe(){
+    if(!dexOverlay||!dexOverlay.classList.contains('show'))return;
+    dexOverlay.classList.remove('show');
+    dexFrame.src='about:blank';
+    pauseUntil=performance.now()+900;
+    gtipSuppress=!!(cityCardOpen||albumStackKey);
+  }
+  function openDexForSelected(){
+    var cur=findObj(selected.type,selected.id);
+    var ck=(selected.type==='card'&&cur)?cur.key:'';
+    if(ck){ openDexInGlobe(ck); return; }
+    var nm=cur?(cur.city||cur.name):'';
+    var match=nm&&typeof CARD_ITEMS!=='undefined'&&CARD_ITEMS.find(function(x){ return x.zh===nm&&x.key&&x.key.indexOf('P|')!==0; });
+    if(match){ openDexInGlobe(match.key); return; }
+    toast('暂未收录这座城市的卡牌');
+  }
   var cityCardOpen = false;
   function closeCityCard(){
     cityCardOpen = false;
@@ -948,11 +999,9 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if (c1) c1.onclick = closeCityCard;
       if (c2) c2.onclick = closeCityCard;
       var cd = document.getElementById('cdex');
-      if (cd) cd.onclick = function(){
-        var cur = findObj(selected.type, selected.id);
-        var ck = (selected.type==='card' && cur) ? cur.key : '';
-        location.href = '../cards/#dex' + (ck ? ('?card='+encodeURIComponent(ck)) : '');
-      };
+      if (cd) cd.onclick = openDexForSelected;
+      var big = detailEl.querySelector('img');
+      if (big){ big.title='点击查看图鉴卡面'; big.onclick = openDexForSelected; }
       if (selected.type==='card'){
         var curCd = findObj('card', selected.id);
         if (LIVE_FLIGHTS_ENABLED && curCd && !curCd.planet && curCd.kind!=='province') loadTransport(curCd);
@@ -1533,7 +1582,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       var dex=e.target&&e.target.closest&&e.target.closest('.as-dex');
       if(dex){
         e.stopPropagation();
-        location.href='../cards/#dex?card='+encodeURIComponent(dex.getAttribute('data-dex'));
+        openDexInGlobe(dex.getAttribute('data-dex'));
         return;
       }
       var row=e.target&&e.target.closest&&e.target.closest('.as-item');
