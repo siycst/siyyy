@@ -7415,7 +7415,6 @@ function flipCurrent(){
   front.innerHTML=cardHTML(showC,false,false,false,wxRt||undefined);
   requestRealImage(c);
   var tier=tierOfCard(item,c);
-  setCardBackToFace(showC||c);
   var colors=FX_TIER[tier];
   stage.setAttribute('data-tier',String(tier));
   stage.classList.remove('lit');
@@ -7627,6 +7626,9 @@ function doneReveal(){
   flowBusy=false; stage.classList.add('can-spin');
   revealSkip=null; packFlow.presented=false; susStop();
   stage.classList.add('can-spin');
+  /* 卡面已完整呈现后，背面才切换为当前卡的配色与名称，避免翻牌前剧透 */
+  var lastRes=packFlow.results[packFlow.results.length-1];
+  if(lastRes&&lastRes.card)setCardBackToFace(lastRes.card);
   var cbLb=document.getElementById('cbLabel'); if(cbLb)cbLb.textContent='✥ 拖动 720° 旋转 · 点击继续';
   var total=packFlow.total, got=packFlow.results.length;
   if(packFlow.auto&&!packFlow.paused&&AUTO_PAUSE_LEVELS.indexOf(packFlow.lastLevel)>=0){
