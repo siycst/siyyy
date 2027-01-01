@@ -4170,10 +4170,45 @@ window.addEventListener('pagehide',function(){
 var imgLegacy=0;
 Object.keys(imgMap).forEach(function(k){ if(imgMap[k]==='0'){ delete imgMap[k]; imgLegacy++; } });
 if(imgLegacy) saveImgMap();
-/* v36：地标卡与美食卡改用维基实拍图，清掉旧的地标缓存（此前为百度随机图） */
-var imgPurged=0;
-Object.keys(imgMap).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0){ delete imgMap[k]; imgPurged++; } });
-if(imgPurged) saveImgMap();
+/* v37 一次性迁移：地标/美食改用维基实拍后，旧版百度「航拍/风景」误取的城市/国家图仍固化在
+   IndexedDB Blob 中，而 requestRealImage 优先命中 Blob，导致新取图逻辑对已看过的卡无效。
+   只清一次 L| / F| 的 URL 与 Blob 缓存；城市/国家/省份/星球缓存保留。 */
+var IMG_FIX_FLAG='siyyy_imgdb_fix_fl_v1', IMG_FIX_DONE=false;
+try{ IMG_FIX_DONE=localStorage.getItem(IMG_FIX_FLAG)==='1'; }catch(e){}
+var IMG_FIX_P=Promise.resolve();
+if(!IMG_FIX_DONE){
+  var imgPurged=0;
+  Object.keys(imgMap).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0){ delete imgMap[k]; imgPurged++; } });
+  if(imgPurged) saveImgMap();
+  IMG_FIX_P=openImgDB().then(function(db){ return new Promise(function(res){
+    try{
+      var tx=db.transaction(IMG_DB_STORE,'readwrite'), st=tx.objectStore(IMG_DB_STORE), rq=st.openCursor(), n=0;
+      rq.onsuccess=function(){
+        var cur=rq.result;
+        if(!cur)return;
+        var k=cur.value&&cur.value.k;
+        if(k&&(k.indexOf('L|')===0||k.indexOf('F|')===0)){ cur.delete(); n++; }
+        cur.continue();
+      };
+      tx.oncomplete=function(){ res(n); };
+      tx.onerror=tx.onabort=function(){ res(0); };
+    }catch(e){ res(0); }
+  }); }).catch(function(){ return 0; }).then(function(n){
+    try{ localStorage.setItem(IMG_FIX_FLAG,'1'); }catch(e){}
+    if(n){
+      Object.keys(IMG_BLOB_URL).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0)delete IMG_BLOB_URL[k]; });
+      var stale={};
+      Array.prototype.forEach.call(document.querySelectorAll('img[data-real][data-card]'),function(el){
+        var k=el.getAttribute('data-card');
+        if(!k||(k.indexOf('L|')!==0&&k.indexOf('F|')!==0)||stale[k])return;
+        stale[k]=1;
+        var c=DEX_BY_KEY[k]||BY_KEY[k];
+        if(c)requestRealImage(c);
+      });
+    }
+    return n;
+  });
+}
 
 /* ============================================================
  * 真实图本体统一缓存（IndexedDB，按卡牌 key 存 Blob）
@@ -4253,7 +4288,7 @@ function applyAllRealImages(){
     if(c)applyRealImage(c,IMG_BLOB_URL[k]);
   });
 }
-var IMG_BLOBS_READY=restoreImgBlobs().then(function(m){ applyAllRealImages(); return m; });
+var IMG_BLOBS_READY=IMG_FIX_P.then(restoreImgBlobs).then(function(m){ applyAllRealImages(); return m; });
 
 var WP_TITLE_FIX={
  '中国香港':'Hong Kong','中国澳门':'Macau','中国台湾·台北':'Taipei','巴厘岛登巴萨':'Denpasar',
@@ -4331,9 +4366,19 @@ function fetchWikiImg(title,lang,signal){
     .then(function(j){ return (j&&j.url)?j:null; })
     .catch(function(){ return null; });
 }
+/* 地标/美食百度兜底过滤：剔掉城市航拍、全景、市镇宣传、资讯广告等错图，宁可退回程序插画也不串城市/国家图 */
+function foodLandmarkImgOk(c,j){
+  if(!j||!j.url)return false;
+  if(j.source!=='baidu')return true;
+  var t=String(j.title||'');
+  if(/航拍|全景|城市|市镇|全城|风光|宣传|旅游攻略|攻略|路线|楼盘|房价|地图|机票|酒店|产业|品牌|加盟|招商|新品|资讯|新闻|大会|展览会/i.test(t))return false;
+  var core=String(c.wt||c.zh||'').replace(/[（(·・].*$/,'');
+  var keys=[core,core.slice(0,2),core.slice(-2),c.zh,c.zh.slice(0,2),c.zh.slice(-2)];
+  return keys.some(function(x){ return x&&x.length>=2&&t.toLowerCase().indexOf(x.toLowerCase())>=0; });
+}
 function fetchCardImg(c,signal){
   if(c.kind==='landmark'||c.kind==='food'){
-    /* 建筑 / 美食：优先维基条目实拍（zh 主标题 → 英文标题 → 百度图库兜底） */
+    /* 建筑 / 美食：优先维基条目实拍（zh 主标题 → 英文标题 → 严格校验后的百度图库兜底） */
     var tries=[{t:c.wt||c.zh,l:'zh'}];
     if(c.we)tries.push({t:c.we,l:'en'});
     if(c.en)tries.push({t:c.en,l:'en'});
@@ -4342,7 +4387,9 @@ function fetchCardImg(c,signal){
     function step(i){
       if(i>=uniq.length){
         var fb=API_ORIGIN+'/api/cardimg?v=5&title='+encodeURIComponent(c.wt||c.zh)+'&en='+encodeURIComponent(wpTitle(c))+'&kind=city';
-        return fetch(fb,signal?{signal:signal}:undefined).then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; });
+        return fetch(fb,signal?{signal:signal}:undefined).then(function(r){ return r.ok?r.json():{}; })
+          .then(function(j){ return foodLandmarkImgOk(c,j)?j:{}; })
+          .catch(function(){ return {}; });
       }
       return fetchWikiImg(uniq[i].t,uniq[i].l,signal).then(function(j){
         if(j){ j.big=true; return j; }
