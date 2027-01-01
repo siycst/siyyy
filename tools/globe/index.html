@@ -223,7 +223,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 }
 /* 手机竖屏：底部可上下拉动的信息抽屉 */
 @media(max-width:720px) and (orientation:portrait){
-  .panel{left:0;right:0;bottom:0;width:auto;height:var(--drawer-h,44vh);top:auto;
+  .panel{left:0;right:0;bottom:0;width:auto;height:var(--drawer-h,62px);top:auto;
     border-radius:18px 18px 0 0;border-bottom:0;transition:height .28s cubic-bezier(.22,1,.36,1);
     padding-bottom:env(safe-area-inset-bottom)}
   .panel.dragging{transition:none}
@@ -232,9 +232,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .panel-head .kicker,.panel-head h1,.panel-head p{display:none}
   .tabs{padding:2px 8px 5px}
   .wfilter{padding:6px 10px;gap:5px}
-  .controls{bottom:calc(var(--drawer-h,44vh) + 8px);transition:bottom .28s cubic-bezier(.22,1,.36,1)}
+  .controls{bottom:calc(var(--drawer-h,62px) + 8px);transition:bottom .28s cubic-bezier(.22,1,.36,1)}
   .controls.dragging{transition:none}
-  .themebar{bottom:calc(var(--drawer-h,44vh) + 58px);transition:bottom .28s cubic-bezier(.22,1,.36,1);max-width:calc(100vw - 16px)}
+  .themebar{bottom:calc(var(--drawer-h,62px) + 58px);transition:bottom .28s cubic-bezier(.22,1,.36,1);max-width:calc(100vw - 16px)}
   .detail.city-open{left:10px;right:10px;top:54px;bottom:10px;width:auto;max-height:none;z-index:14}
   .toast{top:54px}
 }
@@ -279,7 +279,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div class="dbd" id="dbd" aria-hidden="true"></div>
 <aside class="panel" id="panel" aria-label="信息图层列表">
   <div class="drawer-handle" id="drawerHandle" role="button" tabindex="0" aria-label="上下拖动展开或收起面板">
-    <span class="grab"></span><small id="drawerHint">上拉展开 · 下拉收起</small>
+    <span class="grab"></span><small id="drawerHint">上拉展开面板</small>
   </div>
   <div class="panel-head">
     <div class="kicker">TRUE SPHERICAL PROJECTION</div>
@@ -3223,7 +3223,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var controls = document.querySelector('.controls'), hint = document.getElementById('drawerHint');
     if (!handle || !panel) return;
     var stops = [62, Math.round(window.innerHeight * .44), Math.round(window.innerHeight * .84)];
-    var idx = 1, dragging = false, startY = 0, startH = 0, curH = stops[1], moved = 0;
+    var idx = 0, dragging = false, startY = 0, startH = 0, curH = stops[0], moved = 0;
     function isPortrait(){ return window.innerWidth <= 720 && window.innerHeight > window.innerWidth; }
     function setHeight(h, noTransition){
       curH = clamp(h, stops[0], stops[2]);
@@ -3277,7 +3277,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     });
     var bd = document.getElementById('dbd');
     if (bd) bd.addEventListener('click', closeCityCard);
-    snapTo(1);
+    snapTo(0);
   })();
 
   if (!LIVE_FLIGHTS_ENABLED){
