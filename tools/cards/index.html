@@ -4260,6 +4260,8 @@ function cacheImgBlob(k,url){
     var u=URL.createObjectURL(b);
     IMG_BLOB_URL[k]=u;
     saveImgBlob(k,b,url);
+    /* 内嵌在地球页的图鉴取到新图时通知父页同步本地 Blob，避免父页重复拉取 */
+    try{ if(window.parent&&window.parent!==window)window.parent.postMessage({type:'siyyy-img-cached',key:k},'*'); }catch(e){}
     return u;
   }).catch(function(){ return null; }).then(function(u){ delete IMG_BLOB_BUSY[k]; return u; });
   IMG_BLOB_BUSY[k]=p;
