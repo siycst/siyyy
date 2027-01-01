@@ -798,9 +798,16 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       el.addEventListener('click',function(){ select(el.dataset.type, el.dataset.id); });
     });
   }
+  /* 点击卡片/图片后隐藏悬停小提示并抑制再次弹出，避免遮挡详情与展开列表 */
+  var gtipSuppress = false;
+  function hideGtip(){
+    var gt = document.getElementById('gtip');
+    if (gt) gt.classList.remove('show');
+  }
   var cityCardOpen = false;
   function closeCityCard(){
     cityCardOpen = false;
+    gtipSuppress = false; hideGtip();
     detailEl.classList.remove('city-open');
     var bd = document.getElementById('dbd');
     if (bd) bd.classList.remove('show');
@@ -1003,6 +1010,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function select(type,id){
     if(!LIVE_FLIGHTS_ENABLED && type==='flight')return;
+    gtipSuppress = true; hideGtip();
     selected = {type:type,id:id};
     var o = findObj(type,id);
     if (o && viewer && type!=='satellite'){
@@ -1425,6 +1433,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   /* v38 省会卡右侧竖向展开地标 / 美食列表：独立滚动且暂停地球自转与相机拖动 */
   var albumStackEl=null, albumStackKey=null;
   function closeAlbumStack(silent){
+    gtipSuppress = false; hideGtip();
     if(albumStackEl){ albumStackEl.classList.remove('show'); albumStackEl.innerHTML=''; }
     albumStackKey=null;
     pauseUntil=performance.now()+900;
@@ -1485,6 +1494,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }).catch(function(){ delete IMG_FETCH_WAIT[key]; });
   }
   function openAlbumStack(key){
+    gtipSuppress = true; hideGtip();
     var rec=CARD_REC_BY_KEY[key];
     if(!rec||!rec.item||!rec.item._attached||!rec.item._attached.length)return;
     var it=rec.item, list=it._attached.slice().sort(function(a,b){return a.no.localeCompare(b.no);});
@@ -1543,6 +1553,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     });
   }
   function handleCardClick(cid){
+    gtipSuppress = true; hideGtip();
     var itm=findObj('card',cid);
     if(!itm) return;
     var anchorKey=itm._anchor||itm.key;
@@ -2857,6 +2868,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       handler.setInputAction(function(){ userDragging = false; pauseUntil = performance.now() + 1100; }, Cesium.ScreenSpaceEventType.LEFT_UP);
       handler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_CLICK);
       handler.setInputAction(function(movement){
+        hideGtip();
         var ids=[];
         try{
           var picks=viewer.scene.drillPick(movement.position,14)||[];
@@ -2872,6 +2884,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         if(!eid){ for(var k2=0;k2<ids.length;k2++){ if(ids[k2].indexOf('provhl:')===0){ eid=ids[k2]; break; } } }
         if(!eid){ for(var j=0;j<ids.length;j++){ if(ids[j].indexOf('plane:')===0||ids[j].indexOf('weather:')===0){ eid=ids[j]; break; } } }
         if(!eid) eid=ids[0]||null;
+        if(!eid) gtipSuppress = false;
         if(CARD_FAN_OPEN_KEY && !(eid && eid.indexOf('card:')===0)) collapseCardFan(true);
         if (typeof eid === 'string' && eid.indexOf('provhl:')===0){
           var pv=PROV_BY_AD[Number(eid.slice(7))];
@@ -2892,6 +2905,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
       var gtip = document.getElementById('gtip');
       handler.setInputAction(function(movement){
+        if (gtipSuppress || cityCardOpen || albumStackKey){ gtip.classList.remove('show'); return; }
         var pick = viewer.scene.pick(movement.endPosition);
         var eid = pick && pick.id && pick.id.id;
         if (typeof eid === 'string' && eid.indexOf('provhl:')===0){
