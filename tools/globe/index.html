@@ -89,7 +89,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .kv b{display:block;margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--text)}
 /* 城市档案卡（仿星系详情页） */
 .detail.city-card{padding:0;width:320px}
-.detail.city-card img{display:block;width:100%;height:158px;object-fit:cover;background:#07101f;border-radius:15px 15px 0 0}
+.detail.city-card img{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;background:#07101f;border-radius:15px 15px 0 0}
 .cbody{padding:14px 16px 16px}
 .cclose{float:right;margin:-2px 0 0 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
   color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;line-height:1.4}
@@ -228,7 +228,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   .controls.dragging{transition:none}
   .themebar{bottom:calc(var(--drawer-h,44vh) + 58px);transition:bottom .28s cubic-bezier(.22,1,.36,1);max-width:calc(100vw - 16px)}
   .detail.city-open{left:10px;right:10px;top:54px;bottom:10px;width:auto;max-height:none;z-index:14}
-  .detail.city-open img{height:132px}
   .toast{top:54px}
 }
 /* 手机竖屏精简：顶栏横滑、详情/控件贴边留安全区、底部面板不超出屏幕 */
@@ -1986,22 +1985,22 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(compact&&url.indexOf('data:image/webp')!==0)url=c.toDataURL('image/png');
     return cachePut(THUMB_CACHE,THUMB_KEYS,THUMB_MAX,key,url);
   }
-  /* 详情卡用 2:1 高清横图：仅在打开详情时按需生成并缓存 */
+  /* 详情卡用 3:2 高清横图（与抽卡页卡面 .pc-art 比例一致）：仅在打开详情时按需生成并缓存 */
   function drawCardHero(item, img){
-    var key=(item&&(item.key||item.zh)||'card')+'|'+(img?'1':'0');
+    var key=(item&&(item.key||item.zh)||'card')+'|'+(img?'1':'0')+'|3x2';
     if(HERO_CACHE[key])return HERO_CACHE[key];
-    var W=960, H=480;
+    var W=960, H=640;
     var c=document.createElement('canvas'); c.width=W; c.height=H;
     var g=c.getContext('2d');
     g.fillStyle='#07101f'; g.fillRect(0,0,W,H);
     drawPhotoArea(g,img,0,0,W,H,cardHash(item.key||item.zh||'card'),item);
-    var gr=g.createLinearGradient(0,220,0,H);
+    var gr=g.createLinearGradient(0,H*.45,0,H);
     gr.addColorStop(0,'rgba(5,9,20,0)'); gr.addColorStop(1,'rgba(5,9,20,.82)');
-    g.fillStyle=gr; g.fillRect(0,220,W,H-220);
+    g.fillStyle=gr; g.fillRect(0,H*.45,W,H*.55);
     g.textBaseline='middle'; g.textAlign='right';
     g.fillStyle='rgba(255,255,255,.94)';
     g.font='bold 46px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-    g.fillText(item.zh||'',W-45,H-70,W-240);
+    g.fillText(item.zh||'',W-45,H-64,W-240);
     return cachePut(HERO_CACHE,HERO_KEYS,HERO_MAX,key,c.toDataURL('image/jpeg',.86));
   }
   /* 真实照片并发限流：避免数百张图片同时请求/解码拖死页面 */
