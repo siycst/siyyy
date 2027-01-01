@@ -1787,6 +1787,82 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }
     g.restore();
   }
+  /* ============================================================
+   * 与卡面页共用 IndexedDB 真实图本体缓存（库名 / 卡牌 key 完全一致）：
+   * 卡面页加载过的真实图，地球直接取同一个 blob: 地址；地球取到的也写回
+   * 同一库，保证图鉴列表 / 详情 / 地球小图始终同一张，不再时有时无。
+   * ============================================================ */
+  var IMG_DB_NAME='siyyy_imgdb_v1', IMG_DB_STORE='imgs';
+  var IMG_BLOB_URL={}, IMG_BLOB_BUSY={}, IMG_DB_P=null, IMG_READY_DONE=false;
+  function openImgDB(){
+    if(IMG_DB_P)return IMG_DB_P;
+    IMG_DB_P=new Promise(function(res,rej){
+      if(typeof indexedDB==='undefined'){ rej(new Error('no idb')); return; }
+      try{
+        var rq=indexedDB.open(IMG_DB_NAME,1);
+        rq.onupgradeneeded=function(){
+          var db=rq.result;
+          if(!db.objectStoreNames.contains(IMG_DB_STORE))db.createObjectStore(IMG_DB_STORE,{keyPath:'k'});
+        };
+        rq.onsuccess=function(){ res(rq.result); };
+        rq.onerror=function(){ rej(rq.error||new Error('idb open failed')); };
+      }catch(e){ rej(e); }
+    });
+    return IMG_DB_P;
+  }
+  function saveImgBlob(k,blob,url){
+    return openImgDB().then(function(db){ return new Promise(function(res,rej){
+      try{
+        var tx=db.transaction(IMG_DB_STORE,'readwrite');
+        tx.objectStore(IMG_DB_STORE).put({k:k,b:blob,u:url,t:Date.now()});
+        tx.oncomplete=function(){ res(true); };
+        tx.onerror=function(){ rej(tx.error||new Error('idb put')); };
+        tx.onabort=function(){ rej(tx.error||new Error('idb abort')); };
+      }catch(e){ rej(e); }
+    }); }).catch(function(){ return false; });
+  }
+  function cacheImgBlob(k,url){
+    if(!k||!url||/^(blob:|data:)/.test(url))return Promise.resolve(IMG_BLOB_URL[k]||null);
+    if(IMG_BLOB_URL[k])return Promise.resolve(IMG_BLOB_URL[k]);
+    if(IMG_BLOB_BUSY[k])return IMG_BLOB_BUSY[k];
+    var p=fetch(url,{mode:'cors',credentials:'omit'}).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.blob();
+    }).then(function(b){
+      if(!b||b.size<800)throw new Error('bad blob');
+      var u=URL.createObjectURL(b);
+      IMG_BLOB_URL[k]=u;
+      saveImgBlob(k,b,url);
+      return u;
+    }).catch(function(){ return null; }).then(function(u){ delete IMG_BLOB_BUSY[k]; return u; });
+    IMG_BLOB_BUSY[k]=p;
+    return p;
+  }
+  function restoreImgBlobs(){
+    return openImgDB().then(function(db){ return new Promise(function(res){
+      try{
+        var tx=db.transaction(IMG_DB_STORE,'readonly'), rq=tx.objectStore(IMG_DB_STORE).getAll();
+        rq.onsuccess=function(){
+          (rq.result||[]).forEach(function(r){
+            if(r&&r.k&&r.b&&r.b.size>800&&!IMG_BLOB_URL[r.k]){
+              try{ IMG_BLOB_URL[r.k]=URL.createObjectURL(r.b); }catch(e){}
+            }
+          });
+          res(IMG_BLOB_URL);
+        };
+        rq.onerror=function(){ res(IMG_BLOB_URL); };
+      }catch(e){ res(IMG_BLOB_URL); }
+    }); }).catch(function(){ return IMG_BLOB_URL; });
+  }
+  var IMG_READY_P=restoreImgBlobs();
+  function whenImgReady(fn){
+    if(IMG_READY_DONE)fn();
+    else IMG_READY_P.then(function(){ IMG_READY_DONE=true; fn(); },function(){ IMG_READY_DONE=true; fn(); });
+  }
+  function purgeThumbCaches(key){
+    Object.keys(THUMB_CACHE).forEach(function(k){ if(k.indexOf(key+'|')===0)delete THUMB_CACHE[k]; });
+    Object.keys(HERO_CACHE).forEach(function(k){ if(k.indexOf(key+'|')===0)delete HERO_CACHE[k]; });
+  }
   var CARD_IMG_CACHE={}, THUMB_CACHE={}, THUMB_KEYS=[], THUMB_MAX=900, HERO_CACHE={}, HERO_KEYS=[], HERO_MAX=120;
   function cachePut(cache,keys,max,key,val){
     cache[key]=val; keys.push(key);
@@ -1893,15 +1969,29 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       rec.img.src=url;
     }
   }
-  function withCardImage(item, cb){
-    if(!item.realUrl) return;
-    var rec=CARD_IMG_CACHE[item.realUrl];
+  function loadWithCardCache(url, cb){
+    var rec=CARD_IMG_CACHE[url];
     if(rec){
       if(rec.ok){ cb(rec.img); } else rec.cbs.push(cb);
       return;
     }
-    IMG_QUEUE.push({url:item.realUrl,cbs:[cb]});
+    IMG_QUEUE.push({url:url,cbs:[cb]});
     pumpImgQueue();
+  }
+  function withCardImage(item, cb){
+    if(!item.realUrl) return;
+    var key=item.key, bl=IMG_BLOB_URL[key];
+    if(bl){
+      if(item.realUrl!==bl){ item.realUrl=bl; purgeThumbCaches(key); }
+      loadWithCardCache(bl,cb);
+      return;
+    }
+    if(/^(blob:|data:)/.test(item.realUrl)){ loadWithCardCache(item.realUrl,cb); return; }
+    /* 未固化本地图片本体时先按同一外链取回 Blob 存入共用库，再统一显示 */
+    cacheImgBlob(key,item.realUrl).then(function(local){
+      if(local){ item.realUrl=local; purgeThumbCaches(key); }
+      loadWithCardCache(item.realUrl,cb);
+    });
   }
   var CARD_ROUTE_ITEMS = [];
   /* 星球卡：相对地球的真实方位（赤经/赤纬）与真实距离（光年），参照星系页 SOLAR_DATA */
@@ -2145,32 +2235,33 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function loadCardItems(){
     var raw={}, imgs={};
     try{ raw=JSON.parse(localStorage.getItem('siyyy_cards_v1')||'{}')||{}; }catch(e){}
-    /* 图片缓存 v2（国内图片源）优先，旧 v1 仅作尚未加载新图时的兜底 */
-    ['siyyy_card_imgs_v1','siyyy_card_imgs_v2'].forEach(function(k){
-      try{
-        var o=JSON.parse(localStorage.getItem(k)||'{}')||{};
-        Object.keys(o).forEach(function(x){ if(o[x]&&o[x]!=='0') imgs[x]=o[x]; });
-      }catch(e){}
-    });
+    /* 只认卡面页同一份 v2 外链缓存；已固化的本地图片本体优先（与卡面页共用同一个 blob: 地址） */
+    try{ imgs=JSON.parse(localStorage.getItem('siyyy_card_imgs_v2')||'{}')||{}; }catch(e){ imgs={}; }
     var groups={}, order=[], planets=[], provMap={}, provList=[], cached={};
     WEATHER.forEach(function(x){ if(x.city)cached[x.city]=x; if(x.name)cached[x.name]=x; });
-    function cleanImgUrl(u){
-      /* 旧缓存若是 250px 低清图，展示时自动改用 500px 清晰版 */
-      if(u&&u.indexOf('/api/wikipic?url=')>=0){
-        try{
-          var pos=u.indexOf('url=')+4, target=decodeURIComponent(u.slice(pos));
-          var sharp=target.replace(/\/\d+px-/,'/500px-');
-          if(sharp!==target) u=u.slice(0,pos)+encodeURIComponent(sharp);
-        }catch(e){}
+    function cachedImgUrl(key,pk){
+      if(IMG_BLOB_URL[key])return IMG_BLOB_URL[key];
+      var u=imgs[key];
+      if(u&&u!=='0')return u;
+      /* 省份小图未单独缓存时，复用省内已加载过的真实图（优先省会），避免地球上有卡却没照片 */
+      if(pk){
+        var p=PROV_BY_KEY[pk], cand=[];
+        if(p&&p.cap)cand.push('C|'+p.cap+'|中国');
+        Object.keys(IMG_BLOB_URL).forEach(function(k){ if(k.indexOf('C|')===0&&provOfPlace(k.split('|')[1])===pk)cand.push(k); });
+        Object.keys(imgs).forEach(function(k){ if(k.indexOf('C|')===0&&imgs[k]&&imgs[k]!=='0'&&provOfPlace(k.split('|')[1])===pk)cand.push(k); });
+        for(var i=0;i<cand.length;i++){
+          if(IMG_BLOB_URL[cand[i]])return IMG_BLOB_URL[cand[i]];
+          if(imgs[cand[i]]&&imgs[cand[i]]!=='0')return imgs[cand[i]];
+        }
       }
-      return u;
+      return null;
     }
     function ensureProvince(pk){
       if(provMap[pk])return provMap[pk];
       var p=PROV_BY_KEY[pk]; if(!p)return null;
       var cc=CARD_COORDS[p.cap]||CARD_COORDS[p.k]; if(!cc)return null;
       var key='A|'+pk, h=cardHash(key);
-      var im=(imgs[key]&&imgs[key]!=='0')?cleanImgUrl(imgs[key]):null;
+      var im=cachedImgUrl(key,pk);
       var item={id:key,key:key,zh:pk,country:'中国',kind:'province',prov:pk,
         lat:cc[0],lng:cc[1],no:'#'+String(100+(h%900)),
         realUrl:im,_img:null,_group:[],_count:1,_attached:[],_badge:0,_cities:0,_drawn:false,_prov:pk};
@@ -2195,7 +2286,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         var h=cardHash(key);
         pi2._attached.push({id:key,key:key,zh:zh,country:'中国',kind:pre==='L'?'landmark':'food',
           lat:pi2.lat,lng:pi2.lng,no:'#'+String(100+(h%900)),
-          realUrl:(imgs[key]&&imgs[key]!=='0')?cleanImgUrl(imgs[key]):null,_prov:pk2});
+          realUrl:cachedImgUrl(key),_prov:pk2});
         return;
       }
       if(pre==='P'){
@@ -2204,7 +2295,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         var ph=cardHash(key);
         var pit={id:key,key:key,zh:pzh,en:pm.en,country:pm.type,planet:true,
           scene:pm.art,color:pm.color,desc:pm.desc,skyMeta:pm,
-          no:'#'+String(100+(ph%900)),realUrl:null,_img:null};
+          no:'#'+String(100+(ph%900)),realUrl:cachedImgUrl(key),_img:null};
         pit._pos=planetPosOf(pm);
         pit._group=[pit]; pit._count=1; pit._anchor=pit.key;
         planets.push(pit);
@@ -2221,7 +2312,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       var lat=w?w.lat:null, lng=w?w.lng:null;
       if(lat==null&&CARD_COORDS[zh]){ lat=CARD_COORDS[zh][0]; lng=CARD_COORDS[zh][1]; }
       if(typeof lat!=='number'||typeof lng!=='number')return;
-      var imgUrl=(imgs[key]&&imgs[key]!=='0')?cleanImgUrl(imgs[key]):null;
+      var imgUrl=cachedImgUrl(key);
       var h2=cardHash(key);
       if(!groups[zh]){ groups[zh]=[]; order.push(zh); }
       groups[zh].push({id:key,key:key,zh:zh,country:country,lat:lat,lng:lng,
@@ -2536,7 +2627,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     // 实时航班、天气与已收集城市卡（数据源就绪后也会增量重建）
     buildFlightEntities();
     buildWeatherEntities();
-    buildCardEntities();
+    whenImgReady(buildCardEntities);
     // 资讯锚点
     NEWS.forEach(function(n){
       var c = CITIES[n.city];
@@ -2913,7 +3004,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if (!w || !Array.isArray(w.weather)) throw new Error('返回格式异常');
       WEATHER = w.weather;
       liveState.weather = true; liveState.weatherMsg = '';
-      if (viewer){ buildWeatherEntities(); buildCardEntities(); }
+      if (viewer){ buildWeatherEntities(); whenImgReady(buildCardEntities); }
     } catch(e){
       liveState.weather = false;
       liveState.weatherMsg = '实况天气暂不可用（' + esc(e.message || e) + '），请稍后自动重试。';
