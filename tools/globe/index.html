@@ -375,6 +375,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     try{ return window.innerWidth>=1024 && window.matchMedia('(hover:hover) and (pointer:fine)').matches; }
     catch(e){ return window.innerWidth>=1024; }
   })();
+  /* 点击卡片/图片/列表/聚合/深链时不自动飞行、缩放或改变角度，视角完全由用户手动控制 */
+  var AUTO_CAMERA_ON_CLICK = false;
   var layers = {flights:LIVE_FLIGHTS_ENABLED,weather:true,news:true,satellites:true,cards:true};
   var activeLayer = LIVE_FLIGHTS_ENABLED ? 'flights' : 'weather';
   var selected = LIVE_FLIGHTS_ENABLED ? {type:'flight',id:'f1'} : {type:'weather',id:''};
@@ -807,6 +809,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   function closeCityCard(){
     cityCardOpen = false;
     gtipSuppress = false; hideGtip();
+    pauseUntil = performance.now() + 900;
     detailEl.classList.remove('city-open');
     var bd = document.getElementById('dbd');
     if (bd) bd.classList.remove('show');
@@ -930,6 +933,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     }
     detailEl.innerHTML = html;
     var isCity = selected.type==='weather' || selected.type==='card';
+    /* 查看详情/图片期间暂停自转，避免地球位置与角度自动变化 */
+    if (isCity) pauseUntil = Number.POSITIVE_INFINITY;
     detailEl.classList.toggle('city-card', isCity);
     if (isCity && !cityCardOpen && window.innerWidth <= 1080){
       cityCardOpen = true;
@@ -1012,7 +1017,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     gtipSuppress = true; hideGtip();
     selected = {type:type,id:id};
     var o = findObj(type,id);
-    if (o && viewer && type!=='satellite'){
+    if (AUTO_CAMERA_ON_CLICK && o && viewer && type!=='satellite'){
       if ((type==='flight'||type==='weather'||type==='card') && typeof o.lng==='number' && typeof o.lat==='number'){
         flyToCity(o.lng,o.lat);
       } else if (type!=='flight'){
@@ -1683,6 +1688,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
   }
   function zoomIntoCluster(info){
     if(!viewer||!info) return;
+    if(!AUTO_CAMERA_ON_CLICK){ toast('此处叠有 '+info.count+' 张城市卡 · 请手动拖动或缩放查看'); return; }
     var C=Cesium;
     var pos=C.Cartesian3.fromDegrees(info.lng,info.lat,0);
     var carto=C.Cartographic.fromCartesian(viewer.camera.positionWC);
@@ -2631,8 +2637,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       if(found.planet){ toast('✦ 星球卡已显示在地球周围太空中'); return; }
       if(!layers.cards){ layers.cards=true; var cb=document.getElementById('cardsBtn'); if(cb)cb.classList.add('on'); applyLayerVisibility(); }
       select('card',found.id);
-      flyToCity(found.lng,found.lat);
-      toast('已飞到收藏城市 · '+found.zh);
+      if(AUTO_CAMERA_ON_CLICK) flyToCity(found.lng,found.lat);
+      toast('已找到收藏城市 · '+found.zh);
       return;
     }
     /* 未收录的城市也按已知坐标飞过去，方便从图鉴直接定位 */
@@ -2646,8 +2652,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }
     }
     if(isFinite(lat)&&isFinite(lng)&&lat&&lng){
-      flyToCity(lng,lat);
-      toast('已飞到 '+city+(CARD_ITEMS.length?' · 该城市尚未收录':''));
+      if(AUTO_CAMERA_ON_CLICK) flyToCity(lng,lat);
+      toast('已找到 '+city+(CARD_ITEMS.length?' · 该城市尚未收录':''));
     }else{
       toast('暂未找到「'+city+'」的地理坐标');
     }
