@@ -1512,6 +1512,16 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     albumStackEl.style.top=Math.round(top)+'px';
   }
   var CARD_API_ORIGIN='https://api.siyyy.xyz', IMG_FETCH_WAIT={};
+  /* 与卡面页一致的百度兜底过滤，避免清空后重新取图又混入城市/国家全景 */
+  function goodAttachedImg(a,j){
+    if(!j||!j.url)return false;
+    if(j.source!=='baidu')return true;
+    var t=String(j.title||'');
+    if(/航拍|全景|城市|市镇|全城|风光|宣传|旅游攻略|攻略|路线|楼盘|房价|地图|机票|酒店|产业|品牌|加盟|招商|新品|资讯|新闻|大会|展览会/i.test(t))return false;
+    var core=String(a.zh||'').replace(/[（(·・].*$/,'');
+    var keys=[core,core.slice(0,2),core.slice(-2)];
+    return keys.some(function(x){ return x&&x.length>=2&&t.toLowerCase().indexOf(x.toLowerCase())>=0; });
+  }
   function fetchAttachedImgUrl(a){
     var zh=a.zh||(a.key.split('|')[1]||''), q=encodeURIComponent(zh);
     return fetch(CARD_API_ORIGIN+'/api/wikiimg?v=6&lang=zh&title='+q)
@@ -1520,9 +1530,16 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       .catch(function(){ return null; })
       .then(function(u){
         if(u)return u;
-        return fetch(CARD_API_ORIGIN+'/api/cardimg?v=5&title='+q+'&en='+q+'&kind=city')
+        return fetch(CARD_API_ORIGIN+'/api/wikiimg?v=6&lang=en&title='+q)
           .then(function(r){ return r.ok?r.json():null; })
           .then(function(j){ return (j&&j.url)?j.url:null; })
+          .catch(function(){ return null; });
+      })
+      .then(function(u){
+        if(u)return u;
+        return fetch(CARD_API_ORIGIN+'/api/cardimg?v=5&title='+q+'&en='+q+'&kind=city')
+          .then(function(r){ return r.ok?r.json():null; })
+          .then(function(j){ return goodAttachedImg(a,j)?j.url:null; })
           .catch(function(){ return null; });
       });
   }
@@ -1992,7 +2009,35 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }catch(e){ res(IMG_BLOB_URL); }
     }); }).catch(function(){ return IMG_BLOB_URL; });
   }
-  var IMG_READY_P=restoreImgBlobs();
+  /* v38 与卡面页共用一次性清空标记：清空所有地标 L| / 美食 F| 的真实图缓存（URL + Blob），
+     清空后由两页各自按当前取图逻辑重新拉取；城市/国家/省份/星球缓存不动。 */
+  var IMG_FIX_FLAG='siyyy_imgdb_clear_fl_v2', IMG_CLEAR_P=Promise.resolve();
+  try{
+    if(localStorage.getItem(IMG_FIX_FLAG)!=='1'){
+      var o={}, purged=0;
+      try{ o=JSON.parse(localStorage.getItem('siyyy_card_imgs_v2')||'{}')||{}; }catch(e){}
+      Object.keys(o).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0){ delete o[k]; purged++; } });
+      if(purged){ try{ localStorage.setItem('siyyy_card_imgs_v2',JSON.stringify(o)); }catch(e){} }
+      IMG_CLEAR_P=openImgDB().then(function(db){ return new Promise(function(res){
+        try{
+          var tx=db.transaction(IMG_DB_STORE,'readwrite'), st=tx.objectStore(IMG_DB_STORE), rq=st.openCursor(), n=0;
+          rq.onsuccess=function(){
+            var cur=rq.result; if(!cur)return;
+            var k=cur.value&&cur.value.k;
+            if(k&&(k.indexOf('L|')===0||k.indexOf('F|')===0)){ cur.delete(); n++; }
+            cur.continue();
+          };
+          tx.oncomplete=function(){ res(n); };
+          tx.onerror=tx.onabort=function(){ res(0); };
+        }catch(e){ res(0); }
+      }); }).catch(function(){ return 0; }).then(function(n){
+        try{ localStorage.setItem(IMG_FIX_FLAG,'1'); }catch(e){}
+        Object.keys(IMG_BLOB_URL).forEach(function(k){ if(k.indexOf('L|')===0||k.indexOf('F|')===0)delete IMG_BLOB_URL[k]; });
+        return n;
+      });
+    }
+  }catch(e){}
+  var IMG_READY_P=IMG_CLEAR_P.then(restoreImgBlobs);
   function whenImgReady(fn){
     if(IMG_READY_DONE)fn();
     else IMG_READY_P.then(function(){ IMG_READY_DONE=true; fn(); },function(){ IMG_READY_DONE=true; fn(); });
