@@ -1011,6 +1011,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     if(!LIVE_FLIGHTS_ENABLED && type==='flight')return;
     gtipSuppress = true; hideGtip();
     selected = {type:type,id:id};
+    if(type==='card') bringCardToTop(id);
     var o = findObj(type,id);
     if (o && viewer && type!=='satellite'){
       if ((type==='flight'||type==='weather'||type==='card') && typeof o.lng==='number' && typeof o.lat==='number'){
@@ -1555,6 +1556,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     gtipSuppress = true; hideGtip();
     var itm=findObj('card',cid);
     if(!itm) return;
+    bringCardToTop(cid);
     var anchorKey=itm._anchor||itm.key;
     var grec=CARD_REC_BY_KEY[anchorKey];
     if(grec&&grec.item&&grec.item._attached&&grec.item._attached.length){
@@ -2494,7 +2496,21 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       }catch(e){}
     });
   }
-  var CARD_FAN_ENTS=[], CARD_REC_BY_KEY={};
+  var CARD_FAN_ENTS=[], CARD_REC_BY_KEY={}, CARD_ENT_BY_KEY={}, CARD_TOP_EYE=-4000;
+  /* 点击到被遮挡的卡片时，把该卡提到最上层：加大向相机的 eyeOffset 并移到实体集合末尾（后绘制覆盖先绘制） */
+  function bringCardToTop(key){
+    if(!viewer || !key) return;
+    var e=CARD_ENT_BY_KEY[key];
+    if(!e || !e.billboard) return;
+    CARD_TOP_EYE=Math.max(-24000, CARD_TOP_EYE-400);
+    try{ e.billboard.eyeOffset=new Cesium.Cartesian3(0,0,CARD_TOP_EYE); }catch(err){}
+    try{
+      viewer.entities.remove(e);
+      var arr=entByLayer.cards, i=arr.indexOf(e);
+      if(i>=0){ arr.splice(i,1); arr.push(e); }
+      viewer.entities.add(e);
+    }catch(err){}
+  }
   var thumbRefreshTimer=0;
   function scheduleThumbRefresh(){
     if(thumbRefreshTimer)return;
@@ -2519,7 +2535,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     var C=Cesium;
     clearLayer('cards');
     CARD_FAN_ENTS.forEach(function(e){ try{ viewer.entities.remove(e); }catch(err){} });
-    CARD_FAN_ENTS=[]; CARD_REC_BY_KEY={}; CARD_FAN_OPEN_KEY=null;
+    CARD_FAN_ENTS=[]; CARD_REC_BY_KEY={}; CARD_ENT_BY_KEY={}; CARD_TOP_EYE=-4000; CARD_FAN_OPEN_KEY=null;
     CARD_ENTS=[]; CARD_CLUSTER_ENTS=[]; CARD_CLUSTER_INFO={};
     CARD_ITEMS=loadCardItems();
     CARD_ITEMS.forEach(function(item){
@@ -2540,6 +2556,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
         }
       });
       entByLayer.cards.push(e);
+      CARD_ENT_BY_KEY[item.key]=e;
       var rec={item:item,e:e,single:false,fan:null};
       CARD_ENTS.push(rec);
       if(!isPlanet) CARD_REC_BY_KEY[item.key]=rec;
@@ -2564,6 +2581,7 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
             }
           });
           CARD_FAN_ENTS.push(ge);
+          CARD_ENT_BY_KEY[gm.key]=ge;
           fanMembers.push({item:gm,e:ge});
           withCardImage(gm,function(im){
             gm._img=im;
