@@ -1009,6 +1009,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       var big = detailEl.querySelector('img');
       if (big){ big.title='点击查看图鉴卡面'; big.onclick = openDexForSelected; }
       if (selected.type==='card'){
+        var ac = findObj('card', selected.id);
+        if (ac && (ac.kind==='landmark'||ac.kind==='food')) ensureAttachedImage(ac, function(){});
         var curCd = findObj('card', selected.id);
         if (LIVE_FLIGHTS_ENABLED && curCd && !curCd.planet && curCd.kind!=='province' && curCd.kind!=='country') loadTransport(curCd);
         Array.prototype.forEach.call(detailEl.querySelectorAll('.cdup button[data-cardid]'), function(b){
@@ -1550,12 +1552,47 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       localStorage.setItem('siyyy_card_imgs_v2',JSON.stringify(o));
     }catch(e){}
   }
+  /* 地标/美食真实图：本地缓存优先，取到即固化到共用 IndexedDB，失败卡 24h 内不重复请求 */
+  var ATTACH_FAIL={}, ATTACH_QUEUE=[], ATTACH_ACTIVE=0, ATTACH_MAX=2, ATTACH_PREFETCH_STARTED=false;
+  try{
+    var _af=JSON.parse(localStorage.getItem('siyyy_attach_fail_v1')||'{}')||{};
+    Object.keys(_af).forEach(function(k){ if(Date.now()-(Number(_af[k])||0)<86400000)ATTACH_FAIL[k]=Number(_af[k]); });
+  }catch(e){}
+  function markAttachFail(k,on){
+    if(on){
+      ATTACH_FAIL[k]=Date.now();
+      try{
+        var f=JSON.parse(localStorage.getItem('siyyy_attach_fail_v1')||'{}')||{};
+        f[k]=ATTACH_FAIL[k]; localStorage.setItem('siyyy_attach_fail_v1',JSON.stringify(f));
+      }catch(e){}
+    }else{
+      delete ATTACH_FAIL[k];
+      try{
+        var f2=JSON.parse(localStorage.getItem('siyyy_attach_fail_v1')||'{}')||{};
+        if(f2[k]){ delete f2[k]; localStorage.setItem('siyyy_attach_fail_v1',JSON.stringify(f2)); }
+      }catch(e){}
+    }
+  }
+  function refreshAttachedView(a,im){
+    if(!im)return;
+    a._img=im;
+    if(albumStackKey&&albumStackEl){
+      var row=albumStackEl.querySelector('[data-aid="'+a.id+'"] img');
+      if(row)row.src=drawPhotoThumb(a,im,true);
+    }
+    scheduleThumbRefresh();
+  }
   function ensureAttachedImage(a,cb){
-    if(a._img){ cb(a._img); return; }
-    var key=a.key;
-    if(IMG_BLOB_URL[key]){ a.realUrl=IMG_BLOB_URL[key]; withCardImage(a,cb); return; }
-    if(IMG_FETCH_WAIT[key]){ IMG_FETCH_WAIT[key].push(cb); return; }
-    IMG_FETCH_WAIT[key]=[cb];
+    var done=cb||function(){}, key=a.key;
+    if(a._img){ done(a._img); return; }
+    if(IMG_BLOB_URL[key]){
+      a.realUrl=IMG_BLOB_URL[key];
+      withCardImage(a,function(im){ if(im){ refreshAttachedView(a,im); markAttachFail(key,false); } done(im); });
+      return;
+    }
+    if(ATTACH_FAIL[key]){ done(null); return; }
+    if(IMG_FETCH_WAIT[key]){ IMG_FETCH_WAIT[key].push(done); return; }
+    IMG_FETCH_WAIT[key]=[done];
     var cached=a.realUrl;
     (cached?Promise.resolve(cached):fetchAttachedImgUrl(a)).then(function(u){
       if(!u)throw new Error('no image url');
@@ -1563,12 +1600,94 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
       return cacheImgBlob(key,u);
     }).then(function(bu){
       if(!bu)throw new Error('no blob');
+      markAttachFail(key,false);
       a.realUrl=bu;
       purgeThumbCaches(key);
       var waiting=IMG_FETCH_WAIT[key]||[]; delete IMG_FETCH_WAIT[key];
-      waiting.forEach(function(fn){ try{ withCardImage(a,fn); }catch(e){} });
-    }).catch(function(){ delete IMG_FETCH_WAIT[key]; });
+      waiting.forEach(function(fn){ try{
+        withCardImage(a,function(im){ if(im){ refreshAttachedView(a,im); fn(im); } else fn(null); });
+      }catch(e){ try{ fn(null); }catch(err){} } });
+    }).catch(function(){
+      markAttachFail(key,true);
+      var waiting=IMG_FETCH_WAIT[key]||[]; delete IMG_FETCH_WAIT[key];
+      waiting.forEach(function(fn){ try{ fn(null); }catch(e){} });
+    });
   }
+  /* 先从共用本地库挂载已缓存的 L|F 图（零网络请求），缺失的再低并发取一次并固化 */
+  function syncCachedAttachedImages(){
+    CARD_ITEMS.forEach(function(it){
+      (it._attached||[]).forEach(function(a){
+        var k=a.key, bl=IMG_BLOB_URL[k];
+        if(bl){
+          if(a.realUrl!==bl){ a.realUrl=bl; purgeThumbCaches(k); }
+          withCardImage(a,function(im){ if(im)refreshAttachedView(a,im); });
+          return;
+        }
+        if(ATTACH_FAIL[k])return;
+        if(a.realUrl&&!/^(blob:|data:)/.test(a.realUrl)){
+          cacheImgBlob(k,a.realUrl).then(function(local){
+            if(local){
+              markAttachFail(k,false);
+              a.realUrl=local; purgeThumbCaches(k);
+              withCardImage(a,function(im){ if(im)refreshAttachedView(a,im); });
+            }
+          });
+        }
+      });
+    });
+  }
+  function pumpAttachPrefetch(){
+    while(ATTACH_ACTIVE<ATTACH_MAX&&ATTACH_QUEUE.length){
+      var a=ATTACH_QUEUE.shift(), k=a.key;
+      if(a._img||IMG_BLOB_URL[k]||ATTACH_FAIL[k])continue;
+      ATTACH_ACTIVE++;
+      (function(item){
+        ensureAttachedImage(item,function(){
+          ATTACH_ACTIVE--;
+          setTimeout(pumpAttachPrefetch,180);
+        });
+      })(a);
+    }
+  }
+  function prefetchAttachedImages(){
+    if(ATTACH_PREFETCH_STARTED)return;
+    ATTACH_PREFETCH_STARTED=true;
+    CARD_ITEMS.forEach(function(it){
+      (it._attached||[]).forEach(function(a){
+        var k=a.key;
+        if(a._img||IMG_BLOB_URL[k]||ATTACH_FAIL[k])return;
+        if(ATTACH_QUEUE.indexOf(a)<0)ATTACH_QUEUE.push(a);
+      });
+    });
+    setTimeout(pumpAttachPrefetch,1200);
+  }
+  /* 内嵌图鉴（同源 iframe）取到新图后通知父页，直接从共用库读 Blob，不重复请求 API */
+  window.addEventListener('message',function(e){
+    if(!e||!e.data||e.data.type!=='siyyy-img-cached')return;
+    if(e.origin&&location.origin&&location.origin!=='null'&&e.origin!==location.origin)return;
+    var k=e.data.key;
+    if(!k||(k.indexOf('L|')!==0&&k.indexOf('F|')!==0))return;
+    openImgDB().then(function(db){ return new Promise(function(res){
+      try{
+        var rq=db.transaction(IMG_DB_STORE,'readonly').objectStore(IMG_DB_STORE).get(k);
+        rq.onsuccess=function(){
+          var r=rq.result;
+          if(r&&r.b&&r.b.size>800){
+            if(!IMG_BLOB_URL[k]){ try{ IMG_BLOB_URL[k]=URL.createObjectURL(r.b); }catch(err){} }
+            markAttachFail(k,false);
+            purgeThumbCaches(k);
+            CARD_ITEMS.forEach(function(it){
+              (it._attached||[]).forEach(function(a){
+                if(a.key===k){ a.realUrl=IMG_BLOB_URL[k]; withCardImage(a,function(im){ if(im)refreshAttachedView(a,im); }); }
+              });
+            });
+          }
+          res();
+        };
+        rq.onerror=function(){ res(); };
+      }catch(err){ res(); }
+    }); }).catch(function(){});
+  });
   function openAlbumStack(key){
     gtipSuppress = true; hideGtip();
     var rec=CARD_REC_BY_KEY[key];
@@ -1617,9 +1736,10 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     };
     albumStackEl.classList.add('show');
     tuneAlbumStack();
-    /* 只在点击展开列表时按需加载真实图片：优先共用本地图片库，缺失则按卡名现取并固化 */
+    /* 展开列表立即显示本地已缓存的真实图，缺失的按卡名现取并固化到本地库 */
     list.forEach(function(a){
       ensureAttachedImage(a,function(im){
+        if(!im)return;
         a._img=im;
         if(albumStackKey===key&&albumStackEl){
           var row=albumStackEl.querySelector('[data-aid="'+a.id+'"] img');
@@ -2771,6 +2891,8 @@ window.CESIUM_BASE_URL = 'https://registry.npmmirror.com/cesium/1.143.0/files/Bu
     updateCardClusters(true);
     if(typeof renderProvinceHighlights==='function') renderProvinceHighlights();
     applyDeepLink();
+    syncCachedAttachedImages();
+    prefetchAttachedImages();
   }
   var deepLinkDone=false;
   function applyDeepLink(){
